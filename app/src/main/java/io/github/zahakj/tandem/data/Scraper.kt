@@ -490,7 +490,8 @@ object Scraper {
             val (kinds, types) = o.needs(m) { k -> Media.has(g, k) }
             val clip = appContext?.takeIf { Store.settings.look.gameSoundbites && ScrapeSource.Iidb in sources.order &&
                 sources.covers(ScrapeSource.Iidb, g) }?.let { SoundbiteCache.file(it, g.key) }
-            val needClip = clip != null && (force || !clip.isFile)
+            val miss = clip?.let { SoundbiteCache.missFile(it, sources.nameOf(g), g.platform.title, o.region) }
+            val needClip = clip != null && miss != null && SoundbiteCache.needsDownload(clip, miss, force)
             if (kinds.isEmpty() && types.isEmpty() && !needClip) { p.upToDate.incrementAndGet(); return }
 
             val hits = HashMap<ScrapeSource, Hit?>()
@@ -528,9 +529,15 @@ object Scraper {
                 }
             }
 
-            val savedClip = if (needClip && clip != null) {
-                val urls = hit(ScrapeSource.Iidb)?.soundbites.orEmpty()
-                if (urls.isNotEmpty()) offered = true
+            val savedClip = if (needClip) {
+                val result = hit(ScrapeSource.Iidb)
+                if (result?.soundbiteMissing == true) SoundbiteCache.rememberMiss(miss)
+                val urls = result?.soundbites.orEmpty()
+                if (urls.isNotEmpty()) {
+                    // Once iiDB offers a clip, ordinary scrapes should retry even if the download fails.
+                    miss.delete()
+                    offered = true
+                }
                 urls.take(2).any { url ->
                     waitWhileBackgrounded()
                     try {
