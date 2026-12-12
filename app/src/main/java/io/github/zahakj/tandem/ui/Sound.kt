@@ -539,6 +539,10 @@ object Music {
     private var fade = 0f
     private var duck = 1f
     private var dim = 1f
+    /** Down while a game's soundbite plays ([soundbite]). */
+    private var bite = 1f
+    private var biteOn = false
+    private val BITE = Any()
     @Volatile private var gameUp = false
     /** Another app was playing when we came back: leave it alone until next time. */
     @Volatile private var yielded = false
@@ -584,6 +588,10 @@ object Music {
         shownBy += id
         visible = true
         dim = 1f
+        // A soundbite left ducked when Tandem went away (a launch) is over: the music comes back at full level.
+        main.removeCallbacksAndMessages(BITE)
+        bite = 1f
+        biteOn = false
         // Back from a game: whatever is still playing is that game, left open behind Tandem (an emulator keeps its audio
         // stream), not someone's music, so it doesn't count. Yielding to it silenced the music after every game.
         val fromGame = gameUp
@@ -747,6 +755,26 @@ object Music {
     /** The launched game failed to start or is no longer running. */
     fun gameClosed() { if (gameUp) { gameUp = false; refresh() } }
 
+    /**
+     * A game's soundbite started ([on]) or ended (GameSoundbites): the music steps back under it and swells back after
+     * ([io.github.zahakj.tandem.audio.SoundbiteDuck]). Main thread. While a game is starting or Tandem is away the
+     * level is left alone; [front] resets it.
+     */
+    fun soundbite(on: Boolean) {
+        if (biteOn == on) return
+        biteOn = on
+        main.removeCallbacksAndMessages(BITE)
+        val tick = object : Runnable {
+            override fun run() {
+                if (gameUp || !visible) return
+                bite = io.github.zahakj.tandem.audio.SoundbiteDuck.next(bite, biteOn)
+                applyVolume()
+                if (bite != io.github.zahakj.tandem.audio.SoundbiteDuck.target(biteOn)) main.postAtTime(this, BITE, SystemClock.uptimeMillis() + 40)
+            }
+        }
+        main.postAtTime(tick, BITE, SystemClock.uptimeMillis())
+    }
+
     /** Quieter while the screensaver is up. */
     fun dim(on: Boolean) { dim = if (on) 0.45f else 1f; applyVolume() }
 
@@ -755,11 +783,11 @@ object Music {
 
     val playing: Boolean get() = SynthEngine.running || player?.isPlaying == true
 
-    private fun synthVolume() = Store.settings.look.musicVolume * duck * dim
+    private fun synthVolume() = Store.settings.look.musicVolume * duck * dim * bite
 
     private fun applyVolume() {
         SynthEngine.volume = synthVolume()
-        val v = fade * Store.settings.look.musicVolume * duck * dim
+        val v = fade * Store.settings.look.musicVolume * duck * dim * bite
         player?.runCatching { setVolume(v, v) }
     }
 

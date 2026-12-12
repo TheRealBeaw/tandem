@@ -75,9 +75,11 @@ internal object GameSoundbites {
         val old = player
         player = null
         old?.release()
+        Music.soundbite(false)
     }
 
     fun play(file: File, volume: Float) {
+        player?.release() // never two at once, whoever forgot to stop the last
         val next = MediaPlayer()
         player = next
         try {
@@ -89,6 +91,7 @@ internal object GameSoundbites {
                     val gain = volume.coerceIn(0f, 1f)
                     it.setVolume(gain, gain)
                     it.start()
+                    Music.soundbite(true)
                 }
             }
             next.setOnCompletionListener { if (player === it) stop() }
