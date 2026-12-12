@@ -18,15 +18,12 @@ they belong to whoever registers them.
 | LaunchBox Games Database | None | Box art, clear logos, fanart, title screens, screenshots, some trailers, and details (name, description, genres, developer, publisher, year, players, rating). Strong for Switch, Wii U, Vita and PC. |
 | ScreenScraper | Developer credentials required, user login recommended | Matches the file by checksum: box art, fanart, logos, screenshots, video snaps and details |
 | IGDB (Twitch) | Free Twitch application (client ID + secret) | Covers, artwork, screenshots and details |
-| [iiDB](https://iidb.iisu.network) (by iiSU) | Personal API key | Box art, backgrounds, logos and screenshots for matched games |
+| [iiDB](https://iidb.iisu.network) (by iiSU) | Personal API key | Box art, backgrounds, logos and screenshots for matched games, and soundbites |
 | SteamGridDB | Free API key | Community box grids, heroes and logos, matched by title |
 | libretro thumbnails | None | Box art, title screens and screenshots for classic systems |
 | HowLongToBeat | None (off until you turn it on) | Time to beat (main, main + extras, 100%), shown on the bottom screen |
 
 ### Order
-
-When iiDB confirms a matched game has no soundbite, Tandem remembers the miss for a week. A normal scrape skips
-that soundbite lookup while the miss is fresh, and can still fetch other art. **Force all** checks again.
 
 Sources are asked in order, and each is asked only for what is still missing: if LaunchBox found the box art and
 description but no logo, SteamGridDB is asked for the logo only. Change the order with L1 / R1 on a source in
@@ -80,6 +77,13 @@ The access token is kept in memory only. Requests stay under IGDB's limit of 4 a
 
 Sign in at steamgriddb.com, open https://www.steamgriddb.com/profile/preferences/api, generate a key and enter it
 on the SteamGridDB card.
+
+### iiDB
+
+Sign in to iiSU, copy the iiDB key from your profile and enter it on the iiDB card. Ambiguous titles are skipped.
+With **Game soundbites** on, a scrape also asks for a short clip. When iiDB confirms a matched game has none, Tandem
+remembers the miss for a week, so normal scrapes stop asking; a new title, system or region asks again, and
+**Force all** always does.
 
 ### HowLongToBeat
 
