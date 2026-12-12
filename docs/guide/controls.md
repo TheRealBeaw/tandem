@@ -19,7 +19,7 @@ These work on almost every screen.
 | <kbd>Start</kbd> (tap) | The Start panel (see [The Start panel](#the-start-panel)); in Settings, close Settings |
 | <kbd>Start</kbd> (hold) | Quick settings: brightness, volume, Wi-Fi, Battery saver and the like |
 | <kbd>Select</kbd> (tap) | Surprise me: a reel of covers spins for a second and lands on a game from [This week](library.md#this-week)'s board, then on one you have never played, which the list then shows. Any button stops the reel; with **Reduce motion** it just jumps there |
-| <kbd>Select</kbd> (hold), or <kbd>Select</kbd> + <kbd>Start</kbd> | Game switcher: every running game, to resume or close |
+| <kbd>Select</kbd> (hold), or <kbd>Select</kbd> + <kbd>Start</kbd> | [Game switcher](#the-game-switcher): every running game, to resume or close |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The next bigger move than the D-pad's. On Home each layout's pages, tabs or sections (see [L1 and R1 on Home](#l1-and-r1-on-home)); inside a system, collection or genre, bigger or smaller cards in the grid and a long jump in its other views (see [L1 and R1 in folders](#l1-and-r1-in-folders)); in Settings the page before or after; in Stats the tabs. On the icon grid: bigger or smaller icons. Held on its own a moment, it keeps going, four steps a second |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | In a list of games, the previous or next letter (or year, rating); in other long lists and grids a page up or down (on home, <kbd>R2</kbd> opens the side panel; on the icon grid <kbd>L2</kbd> shows the Recently played strip, and on its Continue card both step through your last games; on Orbit's ring, Stage's row and Library's list they make the bigger jump, see [L1 and R1 on Home](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Private mode off: turn it on at once. Private mode on: show hidden games (after your PIN), or tuck them away again. See [Private mode](privacy.md#private-mode) |
@@ -186,7 +186,7 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 | --- | --- | --- |
 | **The system bar** | On the home screen, in the middle (on the icon grid, in its caption strip) | Opens the highlighted button: see below |
 | **✦ Scraping 12/40** | While a scrape runs (**⏸ Scraping paused** while it waits) | Nothing; the progress is on the other screen |
-| **▶ 2 open** | While games are running | The game switcher |
+| **● 2 open** | While games are running (the dot pulses) | The [game switcher](#the-game-switcher) |
 | **▦ Grid** (the games view) | Inside a system or collection | The next view: Grid, List, Carousel, Shelf, Case (and System world on Console) |
 | **★ Stats** | Only with **Stats and Quick buttons** on, everywhere but Stats | The Stats screen |
 | **◐ Quick** | Only with **Stats and Quick buttons** on | Quick settings |
@@ -202,6 +202,19 @@ On the home screen, the **system bar** sits in the middle of the top bar: the Pl
 ![The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Bottom screen: its preview")
 
 ![The top bar over a system's games: Tandem › Nintendo DS on the left, the Shelf view chip, Wi-Fi, Bluetooth, the battery and the clock on the right, over the DS games on a shelf.](../../site/assets/screenshots/guide/top-bar.webp "The top bar")
+
+## The game switcher
+
+Hold <kbd>Select</kbd> (or press <kbd>Select</kbd> + <kbd>Start</kbd>, or pick **● 2 open** in the top bar) to see every game running in the background, like a console's suspended software. Each game gets the same wide card: its art, a pulsing **● Playing** with how long it has been open, the emulator's icon, and the system with the time played. One game sits in the middle; more scroll sideways.
+
+| Button | Does |
+| --- | --- |
+| <kbd>A</kbd> | Resume the highlighted game |
+| <kbd>X</kbd> | Close the highlighted game. The first press turns its card peach with **X again to close** and a bar that runs out in four seconds; the second press closes it |
+| <kbd>Y</kbd> | Close all, from the button at the top right. The first press turns it peach with **Again to close them all**; the second closes every game |
+| <kbd>B</kbd> | Back |
+
+By touch: tap a card to resume, hold it to close (twice), tap **Close all** (twice). <kbd>▲</kbd> from the cards reaches **Close all** too. Games kept hidden show only their emulator. Closing a game is like turning a console off, so save first.
 
 ## Quick settings
 

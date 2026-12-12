@@ -1,6 +1,9 @@
 package io.github.zahakj.tandem.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -30,6 +33,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
@@ -283,6 +287,36 @@ fun ClippedStory(
                 }
             }
         }
+    }
+}
+
+/**
+ * Whether the bottom screen is telling the highlighted game's story right now: Tandem's details are up on it (shown,
+ * not a single-screen device, details or art-and-details). The hero layouts (Console, Stage) then leave the story to
+ * it and give the top screen's room to the logo and the art; with nothing below, they show it themselves.
+ */
+val storyBelow: Boolean
+    get() = !io.github.zahakj.tandem.data.SystemPrefs.data.singleScreen && ScreenRoles.bottomShowing &&
+        Store.settings.bottomMode.let { it == "details" || it == "both" }
+
+/**
+ * A game's story in a card of its own (beside a hero's words on Console, a system's world and Stage, under the facts in
+ * the details on the other screen): a quiet pane of the theme's night over the art, as many whole lines as the room
+ * gives it rather than a ticker of one or two (at most [lines]), the rest drifting through slowly once the highlight
+ * rests, with the Read hint and a tap for all of it. A short story makes a short card.
+ */
+@Composable
+fun StoryCard(story: String, game: Game, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE) {
+    val shape = RoundedCornerShape(Themes.live.corner.coerceIn(10f, 22f).dp)
+    Box(
+        modifier.clip(shape).background(Palette.NightDeep.copy(alpha = 0.62f), shape)
+            .border(1.dp, Palette.Text.copy(alpha = 0.08f), shape)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+    ) {
+        ClippedStory(
+            story, MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp, textDirection = TextDirection.Content),
+            Palette.Text.copy(alpha = 0.9f), Modifier.fillMaxWidth(), game = game, lines = lines,
+        )
     }
 }
 

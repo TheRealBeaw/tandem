@@ -236,8 +236,6 @@
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">%1$s cerrado</string>
     <string name="home_running_close_failed">No se pudo cerrar. ¿Shizuku está en marcha?</string>
-    <string name="home_running_close_again">Presiona X de nuevo para cerrar %1$s</string>
-    <string name="home_running_close_all_again">Presiona Y de nuevo para cerrar todos los juegos</string>
     <plurals name="home_running_closed_all">
         <item quantity="one">Se cerró %1$d juego. ¡Todo en orden!</item>
         <item quantity="other">Se cerraron %1$d juegos. ¡Todo en orden!</item>
@@ -252,11 +250,10 @@
     <string name="home_running_no_access_detail">Inicia Shizuku y dale permiso a Tandem ahí, y mostraré aquí todos los juegos abiertos.</string>
     <string name="home_running_nothing">Nada abierto</string>
     <string name="home_running_nothing_detail">Inicia un juego y te esperará aquí.</string>
-    <string name="home_running_close_all_armed">Otra vez para\ncerrar todos</string>
+    <string name="home_running_close_all_armed">Otra vez y se cierran todos</string>
     <string name="home_running_close_all">Cerrar todos</string>
     <string name="home_running_hint_resume">Continuar</string>
     <string name="home_running_hint_close">Cerrar</string>
-    <string name="home_running_hint_close_all">Cerrar todos</string>
     <string name="home_running_save_first">Cerrar un juego es como apagar la consola: ¡guarda antes!</string>
     <string name="home_running_pill">● Abierto</string>
     <string name="home_running_close_armed">X otra vez\npara cerrar</string>

@@ -46,6 +46,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalHapticFeedback
 import kotlinx.coroutines.launch
@@ -417,7 +418,10 @@ fun FocusCard(
     androidx.compose.runtime.DisposableEffect(view) { onDispose { if (counted) FocusCards.held(view.rootView, hasFocus, false) } }
     // A card on the screen itself is where Down from the top bar can go back to.
     val layer = LocalLayer.current
-    val onPage = !LocalTopBar.current && (layer == null || layer is KeptLayer)
+    val topBar = LocalTopBar.current
+    val onPage = !topBar && (layer == null || layer is KeptLayer)
+    // A tap highlights a top-bar button on purpose (TopBarGate).
+    fun tapFocus() { if (topBar) TopBarFocus.ask { requester.requestFocus() } else requester.requestFocus() }
     androidx.compose.runtime.DisposableEffect(onPage) {
         val token = Any()
         if (onPage) PageFocus.add(token, view.rootView, layer, null, null, requester)
@@ -469,6 +473,9 @@ fun FocusCard(
             }
             // Focus, keys and taps sit outside the lift and zoom below, so D-pad focus search measures where the
             // card really is: a lifted card made its neighbours look "below" it and Down jumped sideways.
+            // A top-bar button takes the focus only by Up, from beside it or when asked (TopBarGate): never as the
+            // first thing in the window when the screen's highlighted item went away.
+            .then(if (topBar) Modifier.focusProperties { canFocus = TopBarFocus.mayFocus() } else Modifier)
             // Focusable even in touch mode, so a screen can highlight something before the first button press.
             .focusRequester(requester)
             .focusable(interactionSource = interaction)
@@ -487,7 +494,7 @@ fun FocusCard(
                     onPress = { pressed = true; tryAwaitRelease(); pressed = false },
                     onTap = {
                         val highlighted = hasFocus[0]
-                        if (!highlighted) runCatching { requester.requestFocus() }
+                        if (!highlighted) runCatching { tapFocus() }
                         // An entry's first tap only highlights it; a second one opens it.
                         if (highlighted || !entry) { tap(); Sounds.select() }
                     },
@@ -495,8 +502,8 @@ fun FocusCard(
                     onLongPress = if (!holds) null else { _: Offset ->
                         Touch.buzz(haptic)
                         val own = hold
-                        if (own != null) { if (!hasFocus[0]) runCatching { requester.requestFocus() }; own() }
-                        else scope.launch { Touch.holdForY({ hasFocus[0] }) { runCatching { requester.requestFocus() } } }
+                        if (own != null) { if (!hasFocus[0]) runCatching { tapFocus() }; own() }
+                        else scope.launch { Touch.holdForY({ hasFocus[0] }) { runCatching { tapFocus() } } }
                     },
                 )
             }

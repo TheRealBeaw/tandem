@@ -19,7 +19,7 @@ Estes funcionam em quase todas as telas.
 | <kbd>Start</kbd> (toque) | O painel do Start (veja [O painel do Start](#the-start-panel)); nas Configurações, fecha as Configurações |
 | <kbd>Start</kbd> (segurar) | Configurações rápidas: brilho, volume, Wi-Fi, Economia de bateria e afins |
 | <kbd>Select</kbd> (toque) | Surpreenda-me: um rolo de capas gira por um segundo e para em um jogo do quadro de [Esta semana](library.md#this-week), depois em um que você nunca jogou, que a lista então mostra. Qualquer botão para o rolo; com **Reduzir animações** ele só pula para lá |
-| <kbd>Select</kbd> (segurar), ou <kbd>Select</kbd> + <kbd>Start</kbd> | Seletor de jogos: todos os jogos em execução, para retomar ou fechar |
+| <kbd>Select</kbd> (segurar), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Seletor de jogos](#the-game-switcher): todos os jogos em execução, para retomar ou fechar |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | O próximo movimento maior que o do direcional. No Início, as páginas, abas ou seções de cada layout (veja [L1 e R1 no Início](#l1-and-r1-on-home)); dentro de um sistema, coleção ou gênero, cartões maiores ou menores na grade e um salto longo nas outras exibições (veja [L1 e R1 nas pastas](#l1-and-r1-in-folders)); nas Configurações, a página anterior ou a próxima; nas Estatísticas, as abas. Na grade de ícones: ícones maiores ou menores. Segurado sozinho por um momento, continua andando, quatro passos por segundo |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Em uma lista de jogos, a letra anterior ou a próxima (ou ano, nota); em outras listas e grades longas, uma página acima ou abaixo (no início, <kbd>R2</kbd> abre o painel lateral; na grade de ícones <kbd>L2</kbd> mostra a faixa Jogados recentemente, e no cartão Continuar dela os dois passam pelos seus últimos jogos; no anel da Órbita, na linha do Palco e na lista da Biblioteca eles dão o salto maior, veja [L1 e R1 no Início](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Modo privado desativado: ativa na hora. Modo privado ativado: mostra os jogos ocultos (depois do seu PIN), ou os guarda de novo. Veja [Modo privado](privacy.md#private-mode) |
@@ -186,7 +186,7 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 | --- | --- | --- |
 | **A barra do sistema** | Na tela inicial, no meio (na grade de ícones, na faixa do título) | Abre o botão destacado: veja abaixo |
 | **✦ Buscando 12/40** | Enquanto uma busca de arte roda (**⏸ Busca pausada** enquanto espera) | Nada; o andamento está na outra tela |
-| **▶ 2 abertos** | Enquanto há jogos em execução | O seletor de jogos |
+| **● 2 abertos** | Enquanto há jogos em execução | [O seletor de jogos](#the-game-switcher) |
 | **▦ Grade** (a exibição dos jogos) | Dentro de um sistema ou coleção | A próxima exibição: Grade, Lista, Carrossel, Estante, Estojo (e Mundo do sistema no Console) |
 | **★ Estatísticas** | Só com **Botões Estatísticas e Rápido** ativado, em todo lugar menos nas Estatísticas | A tela de Estatísticas |
 | **◐ Rápido** | Só com **Botões Estatísticas e Rápido** ativado | Configurações rápidas |
@@ -202,6 +202,19 @@ Na tela inicial, a **barra do sistema** fica no meio da barra superior: Plaza, E
 ![A tela inferior no mesmo momento: a prévia das Estatísticas, uma barra para cada dia da semana, depois hoje, a sequência e o total da semana.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Tela inferior: a prévia")
 
 ![A barra superior sobre os jogos de um sistema: Tandem › Nintendo DS à esquerda, o botão da exibição Estante, Wi-Fi, Bluetooth, a bateria e o relógio à direita, sobre os jogos de DS em uma estante.](../../site/assets/screenshots/guide/top-bar.webp "A barra superior")
+
+## O seletor de jogos
+
+Segure <kbd>Select</kbd> (ou aperte <kbd>Select</kbd> + <kbd>Start</kbd>, ou escolha **● 2 abertos** na barra superior) para ver todos os jogos abertos em segundo plano, como os softwares suspensos de um console. Cada jogo ganha o mesmo cartão largo: a arte dele, um **Jogando** pulsando com há quanto tempo está aberto, o ícone do emulador, e o sistema com o tempo jogado. Um jogo só fica no centro; com mais, eles rolam para o lado.
+
+| Botão | O que faz |
+| --- | --- |
+| <kbd>A</kbd> | Retoma o jogo destacado |
+| <kbd>X</kbd> | Fecha o jogo destacado. Na primeira vez o cartão fica pêssego com **X de novo para fechar** e uma barra que se esgota em quatro segundos; na segunda ele fecha |
+| <kbd>Y</kbd> | Fechar todos, pelo botão no canto superior. Na primeira vez ele fica pêssego com **De novo pra fechar tudo**; na segunda fecha todos os jogos |
+| <kbd>B</kbd> | Voltar |
+
+No toque: toque num cartão para retomar, segure para fechar (duas vezes), toque em **Fechar todos** (duas vezes). Dos cartões, <kbd>▲</kbd> também chega em **Fechar todos**. Jogos ocultos mostram só o emulador. Fechar um jogo é como desligar o console: salve antes!
 
 ## Configurações rápidas
 

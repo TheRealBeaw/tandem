@@ -23,7 +23,7 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] Optional Home-screen mode, and a controller Home button that works in every app
 
 ## Milestone 3: artwork and more systems
-- [x] Scraping: LaunchBox and libretro thumbnails (no account), ScreenScraper, IGDB and SteamGridDB (your own keys), HowLongToBeat; runs in the background with progress on the bottom screen
+- [x] Scraping: LaunchBox and libretro thumbnails (no account), ScreenScraper, IGDB and SteamGridDB (your own keys), iiDB (an iiSU account), HowLongToBeat; runs in the background with progress on the bottom screen
 - [x] Per-game art picker and manual art, and Find art on the edit screen for one game at a time
 - [x] One cover rule for every view: the game's best picture for the spot, cropped to fill
 - [x] A picker for each screen's background, with every picture's kind, size and source
@@ -36,7 +36,7 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] Bottom-screen modes: details, art, animated art, clock, video snaps, widgets, and an in-game art or companion screen
 - [x] Game manuals and guides (PDF, pictures, text) read page by page, on the bottom screen while playing too
 - [x] Single-screen mode and swappable screens (X, animated)
-- [x] Background music and UI sounds (three original grooves, nine sound packs)
+- [x] Background music and UI sounds (three original grooves, nine sound packs), and game soundbites from iiDB
 - [x] Bump and the Plaza: swap a small card with Tandems you pass, over Bluetooth, and meet them in a little square
 - [x] Screensaver, also as Android's screensaver
 - [x] Private mode for hidden games, folders and systems

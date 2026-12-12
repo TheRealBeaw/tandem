@@ -147,7 +147,7 @@ You can get most box art, logos and descriptions without an account.
 >
 > It is the closest thing to Cocoon's zero-setup scraper: no account, no key, and games are looked up on the handheld.
 
-That gives most systems box art, logos, hero art, screenshots and descriptions. For more, free keys of your own for SteamGridDB (best for PC and Switch), IGDB and ScreenScraper are optional. [Artwork and scraping](scraping.md) has every step, a worked example, and what to do when a scrape finds nothing.
+That gives most systems box art, logos, hero art, screenshots and descriptions. For more, free keys of your own for SteamGridDB (best for PC and Switch), IGDB and ScreenScraper are optional, and so is iiDB with an iiSU account (it also brings the clips for **Game soundbites**). [Artwork and scraping](scraping.md) has every step, a worked example, and what to do when a scrape finds nothing.
 
 <details>
 <summary>Why Tandem can't come with keys built in</summary>
@@ -182,7 +182,7 @@ The bottom screen shows details for whatever is highlighted. The basics:
 
 The [controller reference](controls.md) lists every button.
 
-Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **▶ 2 open** while games are running (the game switcher), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Up next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
+Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **● 2 open** while games are running (the [game switcher](controls.md#the-game-switcher)), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Up next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
 
 ![The Y menu on Mario Kart 7: Play, Favorite, Status, Add to Up next, Notes, Art, Edit game and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 

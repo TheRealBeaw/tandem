@@ -12,6 +12,10 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.ui.draw.blur
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -162,6 +166,13 @@ fun continueGame(): io.github.zahakj.tandem.Game? = nowPlaying()?.game ?: io.git
 /** How a running game is named on screen: hidden games show only their emulator while private. */
 private fun RunningGame.shownTitle(): String = game?.takeIf { Privacy.canShow(it) }?.title ?: appName
 
+/** A card's second line: the system and what it runs in (its badge already counts the time). */
+private fun RunningGame.where(): String {
+    val g = game?.takeIf { Privacy.canShow(it) }
+    return if (g == null) Tx.s(if (game == null) R.string.home_running_outside else R.string.home_running_running)
+    else Tx.s(R.string.home_running_app, g.platform.shortName, appName)
+}
+
 private fun RunningGame.detail(): String {
     val g = game?.takeIf { Privacy.canShow(it) }
     val played = RunningGames.sessionSeconds(this)
@@ -243,7 +254,8 @@ fun closeGameAction(ctx: Context, r: RunningGame, done: () -> Unit): MenuAction 
 fun switcherCloseFocused(ctx: Context) {
     val list = RunningGames.list
     val r = list.firstOrNull { it.pkg == Panels.focusedRunning } ?: return
-    if (!switcherConfirm.press("one:${r.pkg}", Tx.s(R.string.home_running_close_again, r.shownTitle()))) return
+    // The card itself asks (SwitcherCard), so no toast says it again.
+    if (!switcherConfirm.press("one:${r.pkg}")) { Sounds.move(); return }
     // Land on the neighbour once this card is gone.
     val i = list.indexOf(r)
     val next = (list.getOrNull(i + 1) ?: list.getOrNull(i - 1))?.pkg
@@ -260,7 +272,8 @@ fun switcherCloseFocused(ctx: Context) {
 /** Y in the switcher: close everything (press twice). */
 fun switcherCloseAll(ctx: Context) {
     if (RunningGames.list.isEmpty()) return
-    if (!switcherConfirm.press("all", Tx.s(R.string.home_running_close_all_again))) return
+    // Close all asks in its own button (CloseAllButton).
+    if (!switcherConfirm.press("all")) { Sounds.move(); return }
     closeCue()
     var n = 0
     inBackground({ n = RunningGames.closeAll(ctx) }) {
@@ -279,13 +292,24 @@ fun GameSwitcher() {
     }
     OverlayPanel(Panels.switcher, onClose = { Panels.close() }) {
         val list = RunningGames.list
-        PanelSurface(Modifier.widthIn(min = 420.dp, max = 780.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(Tx.s(R.string.home_running_title), style = MaterialTheme.typography.headlineSmall)
+        val showing = RunningGames.canSee && list.isNotEmpty()
+        val armed = switcherConfirm.armed
+        // One game sits centred in a smaller panel; more get the room to scroll.
+        val width = when { !showing -> 520.dp; list.size == 1 -> 600.dp; else -> 820.dp }
+        PanelSurface(Modifier.width(width)) {
+            Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (showing) { LiveDot(size = 10.dp); Spacer(Modifier.width(12.dp)) }
+                Text(Tx.s(R.string.home_running_title), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
                 Spacer(Modifier.width(10.dp))
-                if (list.isNotEmpty()) Pill(Tx.p(R.plurals.home_running_open, list.size), Palette.Mint)
+                if (showing) Pill(Tx.p(R.plurals.home_running_open, list.size), Palette.Mint)
+                Spacer(Modifier.weight(1f))
+                // Close all is an action of the panel, in its header, not a tile in the row of games. Up reaches it.
+                if (showing) CloseAllButton(
+                    armed == "all",
+                    Modifier.takesFocus("switcher:$switcherGen", "closeall", false),
+                ) { switcherCloseAll(ctx) }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(6.dp))
             when {
                 !RunningGames.canSee -> PipNote(
                     Tx.s(R.string.home_running_no_access),
@@ -295,84 +319,188 @@ fun GameSwitcher() {
                 else -> {
                     val gen = switcherGen
                     val routeKey = "switcher:$gen"
-                    val target = rememberFocusTarget(routeKey, list.map { it.pkg } + "closeall")
+                    // Opens on a game, never on Close all: it is only in the list so a remembered focus is found.
+                    val target = rememberFocusTarget(routeKey, list.map { it.pkg } + "closeall").takeIf { it != "closeall" } ?: list.first().pkg
                     val row = androidx.compose.foundation.lazy.rememberLazyListState()
                     LazyRow(
-                        Modifier.fadingEdges(row, horizontal = true).focusRow(),
+                        Modifier.fillMaxWidth().fadingEdges(row, horizontal = true).focusRow(),
                         state = row,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp),
+                        horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
                         contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom),
                     ) {
                         items(list, key = { it.pkg }) { r ->
-                            SwitcherCard(r, Modifier.takesFocus(routeKey, r.pkg, r.pkg == target))
-                        }
-                        item("closeall") {
-                            FocusCard(
-                                Modifier.width(120.dp).height(232.dp).takesFocus(routeKey, "closeall", target == "closeall"),
-                                glow = Palette.Peach,
-                                onFocus = { Panels.focusedRunning = null },
-                                onClick = { switcherCloseAll(ctx) },
-                            ) {
-                                Column(Modifier.fillMaxSize().padding(10.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Palette.Peach.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-                                        GlyphIcon(Glyph.Close, Palette.Peach, Modifier.size(24.dp))
-                                    }
-                                    Spacer(Modifier.height(10.dp))
-                                    Text(
-                                        Tx.s(if (switcherConfirm.armed == "all") R.string.home_running_close_all_armed else R.string.home_running_close_all),
-                                        style = MaterialTheme.typography.titleSmall,
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                    )
-                                }
-                            }
+                            SwitcherCard(r, armed == "one:${r.pkg}", armed == "all", Modifier.takesFocus(routeKey, r.pkg, r.pkg == target))
                         }
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                if (list.isNotEmpty()) {
-                    ButtonHint("A", Tx.s(R.string.home_running_hint_resume), Palette.Mint)
-                    ButtonHint("X", Tx.s(R.string.home_running_hint_close), Palette.Peach)
-                    ButtonHint("Y", Tx.s(R.string.home_running_hint_close_all), Palette.Butter)
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    // On Close all, A closes them all and X has nothing to close.
+                    if (showing && Panels.focusedRunning == null) ButtonHint("A", Tx.s(R.string.home_running_close_all), Palette.Peach)
+                    else if (showing) {
+                        ButtonHint("A", Tx.s(R.string.home_running_hint_resume), Palette.Mint)
+                        ButtonHint("X", Tx.s(R.string.home_running_hint_close), Palette.Peach)
+                    }
+                    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
                 }
-                ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+                Spacer(Modifier.width(18.dp))
+                // While a close is asked, the reminder lights up in the colour of closing.
+                if (showing) Text(
+                    Tx.s(R.string.home_running_save_first),
+                    Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
+                    color = if (armed != null) Palette.readable(Palette.Peach) else Palette.Muted,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
             }
+        }
+    }
+}
+
+/** The switcher's running-game cards: one shape for every game, art first, wide like a console's suspended software. */
+private val SwitcherCardWidth = 240.dp
+private val SwitcherCardHeight = 150.dp
+
+/**
+ * How much of a press-twice window is left, 1 → 0, while [armed]: drawn as a line or a fill that runs out with the time
+ * left to answer, so the question never outstays its window. Still under Reduce motion: the full bar until it expires.
+ */
+@Composable
+private fun rememberTimeLeft(armed: Boolean): androidx.compose.runtime.State<Float> {
+    val left = remember { androidx.compose.animation.core.Animatable(0f) }
+    val still = Store.settings.reduceMotion
+    LaunchedEffect(armed, still) {
+        if (!armed) { left.snapTo(0f); return@LaunchedEffect }
+        left.snapTo(1f)
+        if (!still) left.animateTo(0f, androidx.compose.animation.core.tween(PressTwice.WINDOW_MS.toInt(), easing = androidx.compose.animation.core.LinearEasing))
+    }
+    return left.asState()
+}
+
+/** Close all, in the switcher's header: Y's own pill. Pressed once it turns peach and asks, with the time left in it. */
+@Composable
+private fun CloseAllButton(armed: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val peach = Palette.Peach
+    val left by rememberTimeLeft(armed)
+    val still = Store.settings.reduceMotion
+    FocusCard(
+        modifier.height(36.dp),
+        glow = peach,
+        shape = RoundedCornerShape(50),
+        lifts = false,
+        onFocus = { Panels.focusedRunning = null },
+        onClick = onClick,
+    ) {
+        Row(
+            Modifier.fillMaxHeight()
+                .animateContentSize(if (still) androidx.compose.animation.core.snap() else androidx.compose.animation.core.spring(0.86f, 520f))
+                .background(if (armed) androidx.compose.ui.graphics.lerp(peach, Color.Black, 0.32f) else peach.copy(alpha = 0.16f))
+                .drawBehind {
+                    // The time left: the bright peach burns down like a fuse, towards the start (the reading direction).
+                    if (armed && left > 0f) {
+                        val w = size.width * left
+                        val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
+                        drawRect(peach, androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Size(w, size.height))
+                    }
+                }
+                .padding(start = 8.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ButtonHint("Y", "", if (armed) Color.White else Palette.Butter, tappable = false)
+            Spacer(Modifier.width(8.dp))
             Text(
-                Tx.s(R.string.home_running_save_first),
-                Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodySmall, color = Palette.Muted,
+                Tx.s(if (armed) R.string.home_running_close_all_armed else R.string.home_running_close_all),
+                style = MaterialTheme.typography.titleSmall, maxLines = 1,
+                color = if (armed) Palette.OnAccent else Palette.readable(peach),
             )
         }
     }
 }
 
 @Composable
-private fun SwitcherCard(r: RunningGame, modifier: Modifier) {
+private fun SwitcherCard(r: RunningGame, armed: Boolean, doomed: Boolean, modifier: Modifier) {
     val ctx = LocalContext.current
     val shown = r.game?.takeIf { Privacy.canShow(it) }
-    val color = shown?.let { Palette.forName(it.platform.id) } ?: Palette.Lavender
-    Column(modifier.width(170.dp)) {
-        FocusCard(
-            Modifier.fillMaxWidth().height(170.dp).onFocusChanged { if (!it.isFocused && Panels.focusedRunning == r.pkg) Panels.focusedRunning = null },
-            glow = color,
-            onFocus = {
-                Panels.focusedRunning = r.pkg
-                Selection.current = if (shown != null) Selected.GameItem(shown) else Selected.Home
-            },
-            onClick = { Panels.close(); RunningGames.resume(ctx, r) },
-        ) {
-            if (shown != null) GameArt(shown) else AppIcon(r.pkg, Modifier.align(Alignment.Center).size(84.dp))
-            LiveBadge(r, Modifier.align(Alignment.TopStart).padding(8.dp), compact = true)
-            if (switcherConfirm.armed == "one:${r.pkg}") {
-                // The card's own colour, deepened, rather than a grey veil over the art.
-                Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.lerp(color, Palette.NightDeep, 0.72f).copy(alpha = 0.88f)), contentAlignment = Alignment.Center) {
-                    Text(Tx.s(R.string.home_running_close_armed), style = MaterialTheme.typography.titleMedium, color = Palette.Peach, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    val color = shown?.let { Palette.forName(it.platform.id) } ?: Palette.forName(r.pkg)
+    val lib = shown?.let { Libraries.of(it) }
+    val wide = shown?.let { lib?.hero(it) ?: lib?.screenshot(it) }
+    val cover = shown?.let { lib?.box(it) }
+    val peach = Palette.Peach
+    val left by rememberTimeLeft(armed)
+    FocusCard(
+        modifier.width(SwitcherCardWidth).height(SwitcherCardHeight)
+            .onFocusChanged { if (!it.isFocused && Panels.focusedRunning == r.pkg) Panels.focusedRunning = null },
+        glow = if (armed) peach else color,
+        onFocus = {
+            Panels.focusedRunning = r.pkg
+            Selection.current = if (shown != null) Selected.GameItem(shown) else Selected.Home
+        },
+        // By touch: a long press asks to close, as X does (twice).
+        onLongPress = { Panels.focusedRunning = r.pkg; switcherCloseFocused(ctx) },
+        onClick = { Panels.close(); RunningGames.resume(ctx, r) },
+    ) { focused ->
+        // The ground: the game's wide art; its cover blurred when it has none; the emulator's colour otherwise.
+        Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(
+            androidx.compose.ui.graphics.lerp(color, Color.Black, 0.3f), androidx.compose.ui.graphics.lerp(color, Color.Black, 0.72f),
+        ))))
+        when {
+            wide != null -> AsyncImage(wide, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            cover != null -> AsyncImage(cover, null, Modifier.fillMaxSize().blur(14.dp).graphicsLayer { alpha = 0.7f }, contentScale = ContentScale.Crop)
+            shown == null -> AppIcon(r.pkg, Modifier.align(Alignment.Center).padding(bottom = 26.dp).size(62.dp))
+        }
+        // Text sits on the art's own shadow, not a band.
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.3f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.86f))))
+        LiveBadge(r, Modifier.align(Alignment.TopStart).padding(8.dp))
+        // What it runs in: the emulator's icon, unless the icon is the picture already.
+        if (shown != null) Box(Modifier.align(Alignment.TopEnd).padding(8.dp).size(26.dp).darkChip().padding(3.dp)) { AppIcon(r.pkg, Modifier.fillMaxSize()) }
+        Row(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (shown != null) Box(Modifier.size(46.dp).shadow(6.dp, RoundedCornerShape(9.dp)).clip(RoundedCornerShape(9.dp))) { GameArt(shown) }
+            Column(Modifier.weight(1f).padding(start = if (shown != null) 10.dp else 2.dp)) {
+                Text(r.shownTitle(), style = MaterialTheme.typography.titleSmall.forNames(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(r.where(), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.72f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        // The highlighted game stands out: the others rest a little dimmer. With Close all asked, every card blushes peach.
+        val dim by androidx.compose.animation.core.animateFloatAsState(if (focused || armed) 0f else 0.3f, label = "switcher-dim")
+        Box(Modifier.fillMaxSize().drawBehind {
+            if (dim > 0f) drawRect(Color.Black.copy(alpha = dim))
+            if (doomed) drawRect(peach.copy(alpha = 0.26f))
+        })
+        // Asked to close (X once): the card turns to the question, in the peach of closing, its time running out below.
+        AnimatedVisibility(armed, Modifier.fillMaxSize(), enter = fadeIn(), exit = fadeOut()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .background(Brush.verticalGradient(listOf(
+                        androidx.compose.ui.graphics.lerp(peach, Color.Black, 0.5f).copy(alpha = 0.93f),
+                        androidx.compose.ui.graphics.lerp(peach, Color.Black, 0.75f).copy(alpha = 0.98f),
+                    )))
+                    .drawBehind {
+                        val f = left
+                        if (f > 0f) {
+                            val h = 4.dp.toPx()
+                            val w = size.width * f
+                            val x = if (layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl) size.width - w else 0f
+                            drawRect(peach, androidx.compose.ui.geometry.Offset(x, size.height - h), androidx.compose.ui.geometry.Size(w, h))
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(peach), contentAlignment = Alignment.Center) {
+                        GlyphIcon(Glyph.Close, Palette.OnAccent, Modifier.size(18.dp))
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        Tx.s(R.string.home_running_close_armed).replace('\n', ' '), style = MaterialTheme.typography.titleSmall, color = Color.White,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2,
+                    )
+                    Text(
+                        r.shownTitle(), style = MaterialTheme.typography.labelMedium.forNames(), color = Color.White.copy(alpha = 0.7f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 14.dp),
+                    )
                 }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        Text(r.shownTitle(), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(r.detail(), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -432,9 +560,11 @@ fun NowPlayingCard(r: RunningGame, target: String?) {
                     onFocus = { Selection.current = Selected.Home },
                     onClick = { Panels.openSwitcher() },
                 ) {
-                    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("+$others", style = MaterialTheme.typography.headlineSmall, color = Palette.Lavender)
-                        Text(Tx.s(R.string.home_now_more), style = MaterialTheme.typography.labelLarge)
+                    // The other running games as a small fanned stack, the switcher in miniature, and how many.
+                    Column(Modifier.fillMaxSize().padding(vertical = 8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+                        MiniStack(RunningGames.list.filter { it.pkg != r.pkg }.take(2))
+                        Spacer(Modifier.height(6.dp))
+                        Text("+$others " + Tx.s(R.string.home_now_more), style = MaterialTheme.typography.labelLarge, color = Palette.readable(Palette.Lavender), maxLines = 1)
                     }
                 }
             }
@@ -508,7 +638,8 @@ val TopChipsRoom = 110.dp
 fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.Dp.Infinity) {
     val n = RunningGames.list.size
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) { Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (n > 0) TopChip(if (room >= TopChipsRoom) Tx.p(R.plurals.home_top_open, n) else "▶ $n", Palette.Mint) { Panels.openSwitcher() }
+        // The live pulse in front, as on every running game, instead of the ▶ the words carry for screen readers.
+        if (n > 0) TopChip(if (room >= TopChipsRoom) Tx.p(R.plurals.home_top_open, n).replace("▶", "").trim() else "$n", Palette.Mint, live = true) { Panels.openSwitcher() }
         // On a system or collection opened as a page, how its games show: grid, list, carousel, shelf or case.
         // Not on This week: its board is its own, the view never applies there.
         if (Nav.route is Route.System || (Nav.route as? Route.Collection)?.id.let { it != null && it != io.github.zahakj.tandem.ThisWeek.ID }) {
@@ -526,7 +657,7 @@ fun TopBarButtons(room: androidx.compose.ui.unit.Dp = androidx.compose.ui.unit.D
 }
 
 @Composable
-private fun TopChip(label: String, color: Color, onClick: () -> Unit) {
+private fun TopChip(label: String, color: Color, live: Boolean = false, onClick: () -> Unit) {
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val view = androidx.compose.ui.platform.LocalView.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
@@ -559,8 +690,29 @@ private fun TopChip(label: String, color: Color, onClick: () -> Unit) {
         onFocus = { Selection.current = Selected.Home; FocusMemory.hold(Nav.route.key, "topbar", true) },
         onClick = onClick,
     ) {
-        Box(Modifier.fillMaxHeight().background(color.copy(alpha = 0.16f)).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxHeight().background(color.copy(alpha = 0.16f)).padding(start = if (live) 10.dp else 12.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (live) { LiveDot(size = 7.dp, color = color); Spacer(Modifier.width(7.dp)) }
             FitText(label, MaterialTheme.typography.labelLarge, color = color)
+        }
+    }
+}
+
+/** Up to two running games as small overlapping tiles, the front one upright and the one behind it tilted. */
+@Composable
+private fun MiniStack(games: List<RunningGame>) {
+    Box(Modifier.width(62.dp).height(44.dp), contentAlignment = Alignment.Center) {
+        games.asReversed().forEachIndexed { i, g ->
+            val back = i == 0 && games.size > 1
+            val shown = g.game?.takeIf { Privacy.canShow(it) }
+            Box(
+                Modifier.size(40.dp)
+                    .graphicsLayer { rotationZ = if (back) -10f else 4f; translationX = (if (back) -9 else 7).dp.toPx() }
+                    .shadow(4.dp, RoundedCornerShape(9.dp)).clip(RoundedCornerShape(9.dp))
+                    .background(androidx.compose.ui.graphics.lerp(Palette.forName(g.pkg), Color.Black, 0.6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (shown != null) GameArt(shown) else AppIcon(g.pkg, Modifier.size(28.dp))
+            }
         }
     }
 }

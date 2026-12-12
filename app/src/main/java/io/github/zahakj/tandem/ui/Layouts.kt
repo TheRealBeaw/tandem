@@ -609,7 +609,7 @@ private fun EntryPreview(e: HomeEntry) {
 /**
  * Console home: a dashboard with one strong focal point. Tabs along the top name the home's sections (Continue,
  * Systems, Collections; L1 / R1 step through them, as tabs do). Under them the highlighted thing speaks: its key art
- * fills the screen behind, its name (or the game's logo) stands large with a line of facts and story under it (its own
+ * fills the screen behind, its name (or the game's logo) stands large over a line of facts, its story in a card beside them (its own
  * line, Continue · its system, rides beside the tabs). Along the bottom runs one row, the current section's, every tile the same size (only the
  * highlighted one grows): on Continue the last games played, then the systems and the collections. Left / Right
  * past either end of a row carry on into the next section, so the D-pad alone reaches everything.
@@ -648,7 +648,7 @@ private fun HomeConsole(entries: List<HomeEntry>) {
             // The focal words take the room between the tabs and the row, sized to it: the row and the dock always fit.
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp, end = 30.dp), contentAlignment = Alignment.BottomStart) {
                 val room = maxHeight
-                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(0.62f), room) }
+                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) }
             }
             val sign = startSign.toInt()
             AnimatedContent(
@@ -736,38 +736,43 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
     }
 }
 
-/** The focal words: the logo or the name, then a line of facts and the story or a summary (the game's own line rides on the tabs). */
+/**
+ * The focal words: the logo or the name and a line of facts (the game's own line rides on the tabs). The story is the
+ * bottom screen's to tell while it shows the game's details ([storyBelow]); with nothing below, it sits beside the
+ * words in its own card (StoryCard), as tall as the room, a paragraph and not a line at a time.
+ */
 @Composable
 internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
-    // The facts line and the gaps take about 32 dp, a story line 20; the logo gets the rest (36 to 120 dp) but keeps
-    // 60 before a story line is given up.
-    val storyLines = ((room.value - 32f - 60f) / 20f).toInt().coerceIn(0, 2)
-    val logoMax = (room.value - 32f - storyLines * 20f).toInt().coerceIn(36, 120)
+    // The facts line and the gaps take about 32 dp; the logo gets the rest (36 to 120 dp).
+    val logoMax = (room.value - 32f).toInt().coerceIn(36, 120)
+    val below = storyBelow
     AnimatedContent(e, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "console-words") { entry ->
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            val g = entry.game
-            val live = runningOf(g)
-            if (g != null && live != null) {
-                // A game running now: its live line and what A and Y do take the facts' and the story's room.
-                HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = (room.value - 92f).toInt().coerceIn(36, 120), textColor = Palette.Text, start = true)
-                LiveLine(live, Modifier.riseIn(entry.key, 2, 12.dp))
-                Spacer(Modifier.height(2.dp))
-                LiveActions(live, Modifier.riseIn(entry.key, 3, 12.dp))
-            } else if (g != null) {
-                HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = logoMax, textColor = Palette.Text, start = true)
-                val m = g.meta
-                val facts = listOfNotNull(m.year?.toString(), m.developer?.trim()?.ifEmpty { null }, m.genres.firstOrNull()?.let { io.github.zahakj.tandem.Collections.tidyGenre(it) })
-                    .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
-                if (facts.isNotEmpty()) Text(facts.joinParts(), Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                // The story in whole lines; more scrolls by itself once the highlight rests, and R3 or a tap reads it all.
-                if (storyLines > 0) storyLine(m.description)?.let {
-                    ClippedStory(it, MaterialTheme.typography.bodyMedium.overArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Palette.Text.copy(alpha = 0.8f), Modifier.riseIn(entry.key, 3, 12.dp), game = g, lines = storyLines)
+        val g = entry.game
+        val live = runningOf(g)
+        val story = if (g != null && live == null && !below) storyLine(g.meta.description) else null
+        Row(verticalAlignment = Alignment.Bottom) {
+            Column(Modifier.fillMaxWidth(if (story != null) 0.48f else 0.62f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (g != null && live != null) {
+                    // A game running now: its live line and what A and Y do take the facts' and the story's room.
+                    HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = (room.value - 92f).toInt().coerceIn(36, 120), textColor = Palette.Text, start = true)
+                    LiveLine(live, Modifier.riseIn(entry.key, 2, 12.dp))
+                    Spacer(Modifier.height(2.dp))
+                    LiveActions(live, Modifier.riseIn(entry.key, 3, 12.dp))
+                } else if (g != null) {
+                    HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = logoMax, textColor = Palette.Text, start = true)
+                    val m = g.meta
+                    val facts = listOfNotNull(m.year?.toString(), m.developer?.trim()?.ifEmpty { null }, m.genres.firstOrNull()?.let { io.github.zahakj.tandem.Collections.tidyGenre(it) })
+                        .plus(listOfNotNull(m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }, m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) }))
+                    if (facts.isNotEmpty()) Text(facts.joinParts(), Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                } else {
+                    Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.forNames().overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(entry.subtitle, Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
-            } else {
-                Text(entry.title, Modifier.riseIn(entry.key, 1, 14.dp), style = MaterialTheme.typography.displaySmall.forNames().overArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(entry.subtitle, Modifier.riseIn(entry.key, 2, 12.dp), style = MaterialTheme.typography.titleSmall.overArt(), color = Palette.Text.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(6.dp))
             }
-            Spacer(Modifier.height(6.dp))
+            // The story in whole lines, as many as the room holds; more drifts through once the highlight rests, and
+            // the Read button or a tap reads it all.
+            if (g != null && story != null) StoryCard(story, g, Modifier.weight(1f).padding(start = 24.dp, bottom = 6.dp).riseIn(entry.key, 3, 12.dp))
         }
     }
 }
@@ -970,6 +975,9 @@ val DockStyles: List<Pair<String, String>>
         "bar" to Tx.s(R.string.home_dock_style_bar), "shelf" to Tx.s(R.string.home_dock_style_shelf), "minimal" to Tx.s(R.string.home_dock_style_minimal),
     )
 
+/** The room between the dock's ground and its apps' boxes, all round. */
+private val DockInset = 8.dp
+
 /**
  * The apps dock for the grid, carousel, list and console layouts. Styled from Appearance: a floating bar, a
  * full-width shelf, or bare icons; with or without a background; and optionally hidden until you move into it.
@@ -989,7 +997,9 @@ fun DockBar(inList: Boolean = false) {
     val iconSize by animateDpAsState(if (hidden) 22.dp else 44.dp, Motion.move(), label = "dock-size")
     val labels = look.dockStyle != "minimal" && !hidden
     val background = look.dockBackground && look.dockStyle != "minimal"
-    val shape = if (look.dockStyle == "shelf" || inList) RoundedCornerShape(20.dp) else RoundedCornerShape(50)
+    // Concentric with the apps' own tinted boxes (16 dp corners, DockInset in from the edge): a pill's round ends cut
+    // through the first and last app's box.
+    val shape = RoundedCornerShape(16.dp + DockInset)
     Box(
         Modifier.fillMaxWidth().padding(horizontal = if (inList) 0.dp else 22.dp, vertical = 8.dp),
         contentAlignment = if (look.dockStyle == "shelf" || inList) Alignment.CenterStart else Alignment.Center,
@@ -1003,7 +1013,7 @@ fun DockBar(inList: Boolean = false) {
                 .onFocusChanged { inside = it.hasFocus }
                 .focusRow()
                 .graphicsLayer { alpha = if (hidden) 0.55f else 1f }
-                .padding(horizontal = 10.dp, vertical = 6.dp),
+                .padding(DockInset),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

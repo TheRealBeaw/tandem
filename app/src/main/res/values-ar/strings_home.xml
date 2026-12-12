@@ -292,8 +292,6 @@
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">أُغلقت %1$s</string>
     <string name="home_running_close_failed">تعذّر إغلاقها. هل Shizuku يعمل؟</string>
-    <string name="home_running_close_again">اضغط X مرة أخرى لإغلاق %1$s</string>
-    <string name="home_running_close_all_again">اضغط Y مرة أخرى لإغلاق كل الألعاب</string>
     <plurals name="home_running_closed_all">
         <item quantity="zero">لا شيء لإغلاقه. كل شيء مرتّب!</item>
         <item quantity="one">أُغلقت لعبة واحدة. كل شيء مرتّب!</item>
@@ -316,11 +314,10 @@
     <string name="home_running_no_access_detail">شغّل Shizuku واسمح لـ Tandem فيه، وسأعرض لك هنا كل لعبة تعمل.</string>
     <string name="home_running_nothing">لا شيء يعمل</string>
     <string name="home_running_nothing_detail">ابدأ لعبة وستنتظرك هنا.</string>
-    <string name="home_running_close_all_armed">مرة أخرى\nلإغلاق الكل</string>
+    <string name="home_running_close_all_armed">مرّة ثانية ونُغلقها كلّها</string>
     <string name="home_running_close_all">إغلاق الكل</string>
     <string name="home_running_hint_resume">استئناف</string>
     <string name="home_running_hint_close">إغلاق</string>
-    <string name="home_running_hint_close_all">إغلاق الكل</string>
     <string name="home_running_save_first">إغلاق اللعبة مثل إطفاء الجهاز: احفظ أولًا!</string>
     <string name="home_running_pill">● تعمل</string>
     <string name="home_running_close_armed">X مرة أخرى\nللإغلاق</string>

@@ -203,7 +203,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
             )
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp, end = 30.dp), contentAlignment = Alignment.BottomStart) {
                 val room = maxHeight
-                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(0.62f), room) }
+                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) }
             }
             AnimatedContent(tab, label = "world-row", transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }) { t ->
                 val items = tabs.getOrNull(t)?.entries.orEmpty()

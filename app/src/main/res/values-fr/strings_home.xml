@@ -309,8 +309,6 @@
     <string name="home_running_closed">%1$s est fermé</string>
     <string name="home_running_close_failed">Impossible de le fermer. Shizuku est bien lancé ?</string>
     <!-- X once on a running game: %1$s is its name. -->
-    <string name="home_running_close_again">Appuie encore sur X pour fermer %1$s</string>
-    <string name="home_running_close_all_again">Appuie encore sur Y pour fermer tous les jeux</string>
     <plurals name="home_running_closed_all">
         <item quantity="one">%1$d jeu fermé. Place nette !</item>
         <item quantity="other">%1$d jeux fermés. Place nette !</item>
@@ -327,11 +325,10 @@
     <string name="home_running_nothing">Rien de lancé</string>
     <string name="home_running_nothing_detail">Lance un jeu, il t’attendra ici.</string>
     <!-- On the Close all card, after X once: two short lines. -->
-    <string name="home_running_close_all_armed">Encore pour\ntout fermer</string>
+    <string name="home_running_close_all_armed">Encore une fois pour tout fermer</string>
     <string name="home_running_close_all">Tout fermer</string>
     <string name="home_running_hint_resume">Reprendre</string>
     <string name="home_running_hint_close">Fermer</string>
-    <string name="home_running_hint_close_all">Tout fermer</string>
     <string name="home_running_save_first">Fermer un jeu, c’est comme éteindre la console : sauvegarde d’abord !</string>
     <!-- On a running game's card. Keep the dot. -->
     <string name="home_running_pill">● Lancé</string>

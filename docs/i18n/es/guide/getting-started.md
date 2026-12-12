@@ -147,7 +147,7 @@ Puedes conseguir la mayoría de portadas, logos y descripciones sin cuenta.
 >
 > Es lo más parecido al escrapeador sin configuración de Cocoon: sin cuenta, sin clave, y los juegos se buscan en la propia consola.
 
-Con eso, la mayoría de los sistemas tienen portadas, logos, imágenes destacadas, capturas y descripciones. Si quieres más, puedes sacar tus propias claves gratis de SteamGridDB (lo mejor para PC y Switch), IGDB y ScreenScraper, pero son opcionales. [Arte y escrapeo](scraping.md) tiene cada paso, un ejemplo completo y qué hacer cuando un escrapeo no encuentra nada.
+Con eso, la mayoría de los sistemas tienen portadas, logos, imágenes destacadas, capturas y descripciones. Si quieres más, puedes sacar tus propias claves gratis de SteamGridDB (lo mejor para PC y Switch), IGDB y ScreenScraper, pero son opcionales; lo mismo iiDB, con una cuenta de iiSU (de ahí salen también los clips de **Fragmentos de sonido**). [Arte y escrapeo](scraping.md) tiene cada paso, un ejemplo completo y qué hacer cuando un escrapeo no encuentra nada.
 
 <details>
 <summary>Por qué Tandem no puede traer claves incluidas</summary>
@@ -182,7 +182,7 @@ La pantalla de abajo muestra los detalles de lo que esté resaltado. Lo básico:
 
 La [referencia de controles](controls.md) tiene todos los botones.
 
-En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **▶ 2 abiertos** mientras hay juegos abiertos (el selector de juegos), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos). En el inicio, la **barra del sistema** queda en el centro de la barra superior, o de la franja de títulos de la cuadrícula de íconos: botones redondos para Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación, con una vista previa del resaltado en la otra pantalla (mira [La barra superior](controls.md#the-top-bar)).
+En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **● 2 abiertos** mientras hay juegos abiertos (el [selector de juegos](controls.md#the-game-switcher)), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos). En el inicio, la **barra del sistema** queda en el centro de la barra superior, o de la franja de títulos de la cuadrícula de íconos: botones redondos para Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación, con una vista previa del resaltado en la otra pantalla (mira [La barra superior](controls.md#the-top-bar)).
 
 ![El menú Y sobre Mario Kart 7: Jugar, Favorito, Estado, Agregar a A continuación, Notas, Arte, Editar juego y Opciones de vista.](../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
 

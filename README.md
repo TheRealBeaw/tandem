@@ -95,7 +95,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Playing**
 
-- Resume a game that's still open, and a switcher for every running game (needs [Shizuku](https://shizuku.rikka.app/)).
+- Resume a game that's still open. Hold **Select** for the game switcher: a card for each running game, to resume or
+  close, and **Close all** (needs [Shizuku](https://shizuku.rikka.app/)).
   On Console the running game greets you live in the hero, with Resume and Close.
 - While you play, the bottom screen shows the game's art and session time, a companion with Pip, quick controls
   and the few apps you choose (Discord, a browser, on the bottom screen), the manual, notes, or stays free for
@@ -115,10 +116,9 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   time…); collections, favourites and Up next. Multi-disc games are one tile.
 - Search with filters by system, genre, year, rating, status and more.
 - A story too long for its box scrolls by itself when you rest on a game; **R3** reads it whole, on every layout.
-- Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB and
-  [iiDB](https://iidb.iisu.network) by iiSU (your keys) and
-  HowLongToBeat, scraped in the background. **Get a key** opens the source's key page in the browser, and a key you
-  copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
+- Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB (your keys),
+  [iiDB](https://iidb.iisu.network) by iiSU (your iiSU account) and HowLongToBeat, scraped in the background.
+  **Get a key** opens the source's key page in the browser, and a key you copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
 - One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
   will look, each with its picture and who chose it: Tandem's pick, or yours from every picture the game has.
   **Find art** says what it found, and what to
@@ -141,7 +141,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as
   tile art, 15 widgets.
 - Real system art from the web, or Tandem's own drawn art sets.
-- Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music.
+- Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music. With iiDB,
+  **Game soundbites** play a short clip of the game you rest on, and the music steps back under it.
 - Share your look, or get one from the community gallery.
 - English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil); Gregorian, Hijri or Chinese calendars.
 

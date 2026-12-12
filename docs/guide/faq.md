@@ -34,21 +34,22 @@ Yes. Your installed Android games show up as their own system, every other app i
 
 ### I skipped the art sources at first launch. How do I set them up later and get art?
 
-Nothing is lost by skipping; everything in the welcome is in Settings. The no-account path is steps 1, 2 and 7; the rest are optional extras.
+Nothing is lost by skipping; everything in the welcome is in Settings. The no-account path is steps 1, 2 and 8; the rest are optional extras.
 
 1. **Settings › Library & art › Set up sources** (<kbd>Start</kbd> › **Settings**). The **Artwork & details setup** popup lists the sources in the order they are asked, each with its state.
 2. **LaunchBox (no account):** <kbd>A</kbd> on **LaunchBox**, then **Download (105 MB)** and **Download**. Wait for "LaunchBox is ready". This one download is all the no-account path needs; libretro thumbnails is always ready too.
 3. **SteamGridDB (optional, free key, best for PC and Switch):** <kbd>A</kbd> on **SteamGridDB**, then **Get a key**: the browser opens its API page. Copy the key, come back, and press **Use the copied key**.
 4. **ScreenScraper (optional):** it needs your own **developer ID and password** (ask for API access in screenscraper.fr's forum), entered on its card; **Your login** and **Your password** are optional and give you your own, bigger daily quota.
 5. **IGDB (optional):** a free Twitch application's **Client ID** and **Client secret** (dev.twitch.tv/console/apps). **HowLongToBeat** needs no key but is off until you press **Turn on** on its card.
-6. Each key is tested as soon as you save it (**Test** runs it again): ✓ means it works, ✗ says why.
-7. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **Edit game** › **Find art** for one.
+6. **iiDB (optional):** it needs an iiSU account. <kbd>A</kbd> on **iiDB**, then **Get a key**, sign in to iiSU and copy the iiDB key from your profile into **API key**. It also brings the clips for **Settings › Sound & music › Game soundbites**.
+7. Each key is tested as soon as you save it (**Test** runs it again): ✓ means it works, ✗ says why.
+8. Get the art: **Settings › Library & art › Scrape library › Start scraping** for everything, or <kbd>Y</kbd> on a system › **Scrape these games**, or <kbd>Y</kbd> on a game › **Edit game** › **Find art** for one.
 
 [Artwork and scraping](scraping.md) has a worked example and every option. If a scrape finds nothing, see [A scrape gets no art](#a-scrape-gets-no-art) below.
 
-### Why doesn't Tandem come with keys for ScreenScraper, SteamGridDB or IGDB?
+### Why doesn't Tandem come with keys for ScreenScraper, SteamGridDB, IGDB or iiDB?
 
-Those services hand keys to a person or a project, under terms that don't allow publishing them, and anything built into an open-source app can be read by anyone. A shared key would also share one quota among every user, and be revoked. So each person uses their own free key. LaunchBox and libretro thumbnails need none, and between them cover most systems.
+Those services hand keys to a person or a project, under terms that don't allow publishing them, and anything built into an open-source app can be read by anyone. A shared key would also share one quota among every user, and be revoked. So each person uses their own key. LaunchBox and libretro thumbnails need none, and between them cover most systems.
 
 ### I'm coming from Cocoon. Do I lose my art?
 

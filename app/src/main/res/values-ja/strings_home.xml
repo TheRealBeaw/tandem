@@ -236,8 +236,6 @@
     <string name="home_running_app">%1$s · %2$s</string>
     <string name="home_running_closed">「%1$s」を終了しました</string>
     <string name="home_running_close_failed">終了できませんでした。Shizukuは動いていますか？</string>
-    <string name="home_running_close_again">もう一度Xで「%1$s」を終了</string>
-    <string name="home_running_close_all_again">もう一度Yで全部のゲームを終了</string>
     <plurals name="home_running_closed_all">
         <item quantity="other">%1$d本のゲームを終了しました。すっきり！</item>
     </plurals>
@@ -250,11 +248,10 @@
     <string name="home_running_no_access_detail">Shizukuを起動してTandemを許可してくれたら、起動中のゲームを全部ここに出しますね。</string>
     <string name="home_running_nothing">起動中のゲームはありません</string>
     <string name="home_running_nothing_detail">ゲームを始めると、ここで待っていてくれます。</string>
-    <string name="home_running_close_all_armed">もう一度で\n全部終了</string>
+    <string name="home_running_close_all_armed">もう一度で全部おしまい</string>
     <string name="home_running_close_all">全部終了</string>
     <string name="home_running_hint_resume">再開</string>
     <string name="home_running_hint_close">終了</string>
-    <string name="home_running_hint_close_all">全部終了</string>
     <string name="home_running_save_first">ゲームの終了は電源を切るのと同じです。先にセーブを！</string>
     <string name="home_running_pill">● 起動中</string>
     <string name="home_running_close_armed">もう一度Xで\n終了</string>

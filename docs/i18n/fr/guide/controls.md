@@ -19,7 +19,7 @@ Cette page part des réglages par défaut : boutons placés comme sur une manet
 | <kbd>Start</kbd> (appui) | Le panneau Start (voir [Le panneau Start](#the-start-panel)) ; dans les Paramètres, les ferme |
 | <kbd>Start</kbd> (maintenu) | Les réglages rapides : luminosité, volume, Wi-Fi, Économiseur de batterie et compagnie |
 | <kbd>Select</kbd> (appui) | Surprends-moi : un rouleau de jaquettes tourne une seconde et s’arrête sur un jeu du tableau [Cette semaine](library.md#this-week), puis sur un jeu jamais lancé, que la liste affiche ensuite. N’importe quel bouton arrête le rouleau ; avec **Réduire les animations**, il saute directement dessus |
-| <kbd>Select</kbd> (maintenu), ou <kbd>Select</kbd> + <kbd>Start</kbd> | Le sélecteur de jeux : tous les jeux lancés, pour les reprendre ou les fermer |
+| <kbd>Select</kbd> (maintenu), ou <kbd>Select</kbd> + <kbd>Start</kbd> | [Le sélecteur de jeux ](#the-game-switcher): tous les jeux lancés, pour les reprendre ou les fermer |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | Un cran au-dessus de la croix. Sur l’accueil, les pages, onglets ou rubriques de chaque disposition (voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) ; dans un système, une collection ou un genre, des cartes plus grandes ou plus petites en grille, et un grand saut dans les autres vues (voir [L1 et R1 dans les dossiers](#l1-and-r1-in-folders)) ; dans les Paramètres, la page d’avant ou d’après ; dans Stats, les onglets. Sur la grille d’icônes : des icônes plus grandes ou plus petites. Maintenu seul un instant, il continue, quatre crans par seconde |
 | <kbd>L2</kbd> / <kbd>R2</kbd> | Dans une liste de jeux, la lettre (ou l’année, la note) d’avant ou d’après ; dans les autres longues listes et grilles, une page plus haut ou plus bas (sur l’accueil, <kbd>R2</kbd> ouvre le panneau latéral ; sur la grille d’icônes, <kbd>L2</kbd> affiche le bandeau Joués récemment, et sur sa carte Continuer les deux font défiler tes derniers jeux ; sur l’anneau d’Orbite, la rangée de Scène et la liste de Bibliothèque, ils font le grand saut, voir [L1 et R1 sur l’accueil](#l1-and-r1-on-home)) |
 | <kbd>L1</kbd> + <kbd>R1</kbd> + <kbd>Select</kbd> | Mode privé désactivé : l’active aussitôt. Mode privé activé : affiche les jeux masqués (après ton code PIN), ou les range de nouveau en douce. Voir [Mode privé](privacy.md#private-mode) |
@@ -186,7 +186,7 @@ Une barre en haut de chaque écran, sauf l’accueil en grille d’icônes (et l
 | --- | --- | --- |
 | **La barre système** | Sur l’accueil, au milieu (sur la grille d’icônes, dans son bandeau de titre) | Ouvre le bouton en surbrillance : voir plus bas |
 | **✦ Scraping 12/40** | Pendant un scraping (**⏸ Scraping en pause** quand il attend) | Rien ; la progression est sur l’autre écran |
-| **▶ 2 ouverts** | Quand des jeux tournent | Le sélecteur de jeux |
+| **● 2 ouverts** | Quand des jeux tournent | [Le sélecteur de jeux](#the-game-switcher) |
 | **▦ Grille** (la vue des jeux) | Dans un système ou une collection | La vue suivante : Grille, Liste, Carrousel, Étagère, Boîtier (et Monde du système sur Console) |
 | **★ Stats** | Seulement avec **Boutons Stats et Rapide** activé, partout sauf dans Stats | L’écran Stats |
 | **◐ Réglages** | Seulement avec **Boutons Stats et Rapide** activé | Les réglages rapides |
@@ -202,6 +202,19 @@ Sur l’accueil, la **barre système** se place au milieu de la barre du haut : 
 ![L’écran du bas au même moment : l’aperçu des Stats, une barre par jour de la semaine, puis aujourd’hui, la série et le total de la semaine.](../../site/assets/screenshots/guide/system-bar-bottom.webp "Écran du bas : son aperçu")
 
 ![La barre du haut au-dessus des jeux d’un système : Tandem › Nintendo DS à gauche, l’étiquette de la vue Étagère, le Wi-Fi, le Bluetooth, la batterie et l’horloge à droite, au-dessus des jeux DS rangés sur une étagère.](../../site/assets/screenshots/guide/top-bar.webp "La barre du haut")
+
+## Le sélecteur de jeux
+
+Maintiens <kbd>Select</kbd> (ou appuie sur <kbd>Select</kbd> + <kbd>Start</kbd>, ou choisis **● 2 ouverts** dans la barre du haut) pour voir tous les jeux restés ouverts en arrière-plan, comme les logiciels en pause d’une console. Chaque jeu a la même grande carte : son illustration, un **En jeu** qui pulse avec depuis combien de temps il est ouvert, l’icône de l’émulateur, et le système avec le temps de jeu. Un seul jeu se place au centre ; s’il y en a plusieurs, ils défilent sur le côté.
+
+| Bouton | Action |
+| --- | --- |
+| <kbd>A</kbd> | Reprend le jeu en surbrillance |
+| <kbd>X</kbd> | Ferme le jeu en surbrillance. Au premier appui sa carte passe en pêche avec **Encore X pour fermer** et une barre qui se vide en quatre secondes ; le second le ferme |
+| <kbd>Y</kbd> | Tout fermer, avec le bouton en haut à droite. Au premier appui il passe en pêche avec **Encore une fois pour tout fermer** ; le second ferme tous les jeux |
+| <kbd>B</kbd> | Retour |
+
+Au toucher : touche une carte pour reprendre, maintiens-la pour fermer (deux fois), touche **Tout fermer** (deux fois). Depuis les cartes, <kbd>▲</kbd> atteint aussi **Tout fermer**. Les jeux cachés ne montrent que leur émulateur. Fermer un jeu, c’est comme éteindre la console : sauvegarde d’abord !
 
 ## Réglages rapides
 

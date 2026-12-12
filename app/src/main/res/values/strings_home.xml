@@ -307,9 +307,6 @@
     <!-- %1$s is a game's name. -->
     <string name="home_running_closed">Closed %1$s</string>
     <string name="home_running_close_failed">Couldn\'t close it. Is Shizuku running?</string>
-    <!-- X once on a running game: %1$s is its name. -->
-    <string name="home_running_close_again">Press X again to close %1$s</string>
-    <string name="home_running_close_all_again">Press Y again to close all games</string>
     <plurals name="home_running_closed_all">
         <item quantity="one">Closed %1$d game. All tidy!</item>
         <item quantity="other">Closed %1$d games. All tidy!</item>
@@ -325,12 +322,11 @@
     <string name="home_running_no_access_detail">Start Shizuku and allow Tandem in it, and I\'ll show every running game here.</string>
     <string name="home_running_nothing">Nothing running</string>
     <string name="home_running_nothing_detail">Start a game and it\'ll wait for you here.</string>
-    <!-- On the Close all card, after X once: two short lines. -->
-    <string name="home_running_close_all_armed">Again to\nclose all</string>
+    <!-- The switcher's Close all button after Y once, one line after the Y button glyph: press it again to close every game. -->
+    <string name="home_running_close_all_armed">Again to close them all</string>
     <string name="home_running_close_all">Close all</string>
     <string name="home_running_hint_resume">Resume</string>
     <string name="home_running_hint_close">Close</string>
-    <string name="home_running_hint_close_all">Close all</string>
     <string name="home_running_save_first">Closing a game is like turning the console off: save first!</string>
     <!-- On a running game's card. Keep the dot. -->
     <string name="home_running_pill">● Running</string>

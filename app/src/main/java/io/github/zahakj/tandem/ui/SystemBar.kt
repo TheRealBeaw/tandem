@@ -361,7 +361,8 @@ private fun BarItem(
             Selection.current = Selected.Bar(id)
             onFocused(id)
         },
-        onClick = { SystemBar.open(ctx, id) },
+        // B back from the app lands on this button again (HeaderItem).
+        onClick = { TopBarFocus.returnTo = id; SystemBar.open(ctx, id) },
     ) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             BarButton(id, BarDiscSize)
@@ -404,10 +405,12 @@ fun barCrumb(): String? {
  */
 @Composable
 fun HeaderSystemBar(modifier: Modifier = Modifier) {
-    if (Nav.route != Route.Home || !SystemBar.shownIn()) return
-    val live = rememberBarLive()
-    val ids = SystemBar.shownIds()
+    val home = Nav.route == Route.Home
+    val ids = if (home && SystemBar.shownIn()) SystemBar.shownIds() else emptyList()
+    // Back on the home with that button gone (the bar switched off meanwhile): the page takes the focus as usual.
+    if (home && TopBarFocus.returnTo.let { it != null && it !in ids }) androidx.compose.runtime.SideEffect { TopBarFocus.returnTo = null }
     if (ids.isEmpty()) return
+    val live = rememberBarLive()
     androidx.compose.runtime.CompositionLocalProvider(LocalTopBar provides true) {
         Row(modifier.awayWhileTrying(), horizontalArrangement = Arrangement.spacedBy(BarStep), verticalAlignment = Alignment.CenterVertically) {
             for (id in ids) androidx.compose.runtime.key(id) { HeaderItem(id, live[id] ?: BarLive()) }
@@ -434,6 +437,17 @@ private fun HeaderItem(id: String, live: BarLive) {
     androidx.compose.runtime.DisposableEffect(Unit) {
         TopBarFocus.chip(requester, true)
         onDispose { TopBarFocus.chip(requester, false); if (mine[0]) TopBarFocus.holders-- }
+    }
+    // B back from the app this button opened: the highlight comes back here, not to the page (which waits, see
+    // takesFocus). Composed again when the home shows, so this runs then.
+    LaunchedEffect(Unit) {
+        if (TopBarFocus.returnTo != id) return@LaunchedEffect
+        repeat(6) { i ->
+            if (i == 0) androidx.compose.runtime.withFrameNanos { } else kotlinx.coroutines.delay(50)
+            if (mine[0]) { TopBarFocus.returnTo = null; return@LaunchedEffect }
+            if (layerActive(null)) TopBarFocus.ask { runCatching { requester.requestFocus() } }
+        }
+        if (TopBarFocus.returnTo == id) TopBarFocus.returnTo = null
     }
     BarItem(
         id, live, requester,

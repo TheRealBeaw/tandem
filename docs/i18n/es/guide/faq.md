@@ -34,21 +34,22 @@ Sí. Tus juegos de Android instalados aparecen como su propio sistema, todas las
 
 ### Me salté las fuentes de arte en el primer inicio. ¿Cómo las configuro después para tener arte?
 
-No pierdes nada por saltártelas; todo lo de la bienvenida está en Ajustes. El camino sin cuenta son los pasos 1, 2 y 7; los demás son extras opcionales.
+No pierdes nada por saltártelas; todo lo de la bienvenida está en Ajustes. El camino sin cuenta son los pasos 1, 2 y 8; los demás son extras opcionales.
 
 1. **Ajustes › Biblioteca y arte › Configurar fuentes** (<kbd>Start</kbd> › **Ajustes**). La ventana **Configuración de arte y detalles** lista las fuentes en el orden en que se consultan, cada una con su estado.
 2. **LaunchBox (sin cuenta):** <kbd>A</kbd> sobre **LaunchBox**, luego **Descargar (105 MB)** y **Descargar**. Espera a que diga “LaunchBox está listo”. Esta única descarga es todo lo que necesita el camino sin cuenta; las miniaturas de libretro también están siempre listas.
 3. **SteamGridDB (opcional, clave gratis, ideal para PC y Switch):** <kbd>A</kbd> sobre **SteamGridDB**, luego **Conseguir una clave**: el navegador abre su página de API. Copia la clave, vuelve y presiona **Usar la clave copiada**.
 4. **ScreenScraper (opcional):** necesita tu propio **ID y contraseña de desarrollador** (pide acceso a la API en el foro de screenscraper.fr), que se ingresan en su tarjeta; **Tu usuario** y **Tu contraseña** son opcionales y te dan tu propia cuota diaria, más grande.
 5. **IGDB (opcional):** el **Client ID** y el **Client secret** de una aplicación gratis de Twitch (dev.twitch.tv/console/apps). **HowLongToBeat** no necesita clave, pero está desactivado hasta que presionas **Activar** en su tarjeta.
-6. Cada clave se prueba en cuanto la guardas (**Probar** la vuelve a probar): ✓ quiere decir que funciona, ✗ dice por qué no.
-7. Consigue el arte: **Ajustes › Biblioteca y arte › Escrapear biblioteca › Empezar a escrapear** para todo, o <kbd>Y</kbd> sobre un sistema › **Escrapear estos juegos**, o <kbd>Y</kbd> sobre un juego › **Editar juego** › **Buscar arte** para uno solo.
+6. **iiDB (opcional):** necesita una cuenta de iiSU. <kbd>A</kbd> sobre **iiDB**, luego **Conseguir una clave**: inicia sesión en iiSU, copia la clave de iiDB de tu perfil y pégala en **Clave de API**. De ahí salen también los clips de **Ajustes › Sonido y música › Fragmentos de sonido**.
+7. Cada clave se prueba en cuanto la guardas (**Probar** la vuelve a probar): ✓ quiere decir que funciona, ✗ dice por qué no.
+8. Consigue el arte: **Ajustes › Biblioteca y arte › Escrapear biblioteca › Empezar a escrapear** para todo, o <kbd>Y</kbd> sobre un sistema › **Escrapear estos juegos**, o <kbd>Y</kbd> sobre un juego › **Editar juego** › **Buscar arte** para uno solo.
 
 [Arte y escrapeo](scraping.md) tiene un ejemplo paso a paso y todas las opciones. Si un escrapeo no encuentra nada, mira [Un escrapeo no trae arte](#a-scrape-gets-no-art) más abajo.
 
-### ¿Por qué Tandem no trae claves de ScreenScraper, SteamGridDB o IGDB?
+### ¿Por qué Tandem no trae claves de ScreenScraper, SteamGridDB, IGDB o iiDB?
 
-Esos servicios dan claves a una persona o a un proyecto, con condiciones que no permiten publicarlas, y cualquier cosa incluida en una app de código abierto la puede leer cualquiera. Una clave compartida también repartiría una sola cuota entre todos los usuarios, y terminarían revocándola. Por eso cada quien usa su propia clave gratis. LaunchBox y las miniaturas de libretro no necesitan ninguna, y entre las dos cubren la mayoría de los sistemas.
+Esos servicios dan claves a una persona o a un proyecto, con condiciones que no permiten publicarlas, y cualquier cosa incluida en una app de código abierto la puede leer cualquiera. Una clave compartida también repartiría una sola cuota entre todos los usuarios, y terminarían revocándola. Por eso cada quien usa su propia clave. LaunchBox y las miniaturas de libretro no necesitan ninguna, y entre las dos cubren la mayoría de los sistemas.
 
 ### Vengo de Cocoon. ¿Pierdo mi arte?
 

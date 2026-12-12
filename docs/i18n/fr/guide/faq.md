@@ -34,21 +34,22 @@ Oui. Tes jeux Android installés apparaissent comme un système à part entière
 
 ### J’ai sauté les sources de visuels au premier lancement. Comment les configurer plus tard et récupérer des visuels ?
 
-Rien n’est perdu en sautant cette étape : tout ce que propose la bienvenue se retrouve dans les Paramètres. Le chemin sans compte, ce sont les étapes 1, 2 et 7 ; le reste, ce sont des bonus facultatifs.
+Rien n’est perdu en sautant cette étape : tout ce que propose la bienvenue se retrouve dans les Paramètres. Le chemin sans compte, ce sont les étapes 1, 2 et 8 ; le reste, ce sont des bonus facultatifs.
 
 1. **Paramètres › Bibliothèque et visuels › Configurer les sources** (<kbd>Start</kbd> › **Paramètres**). La fenêtre **Configuration des visuels et infos** liste les sources dans l’ordre où elles sont interrogées, chacune avec son état.
 2. **LaunchBox (sans compte) :** <kbd>A</kbd> sur **LaunchBox**, puis **Télécharger (105 Mo)** et **Télécharger**. Attends « LaunchBox est prêt ». Ce seul téléchargement suffit au chemin sans compte ; les miniatures libretro sont toujours prêtes, elles aussi.
 3. **SteamGridDB (facultatif, clé gratuite, idéal pour le PC et la Switch) :** <kbd>A</kbd> sur **SteamGridDB**, puis **Obtenir une clé** : le navigateur ouvre sa page d’API. Copie la clé, reviens, et appuie sur **Utiliser la clé copiée**.
 4. **ScreenScraper (facultatif) :** il lui faut ton propre **ID développeur et mot de passe** (demande un accès API sur le forum de screenscraper.fr), à saisir sur sa carte ; **Ton identifiant** et **Ton mot de passe** sont facultatifs et te donnent ton propre quota quotidien, plus gros.
 5. **IGDB (facultatif) :** le **Client ID** et le **Client secret** d’une application Twitch gratuite (dev.twitch.tv/console/apps). **HowLongToBeat** ne demande pas de clé, mais reste désactivé tant que tu n’appuies pas sur **Activer** sur sa carte.
-6. Chaque clé est testée dès que tu l’enregistres (**Tester** la relance) : ✓ veut dire qu’elle marche, ✗ dit pourquoi.
-7. Récupère les visuels : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque › Lancer le scraping** pour tout, ou <kbd>Y</kbd> sur un système › **Scraper ces jeux**, ou <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Trouver des visuels** pour un seul.
+6. **iiDB (facultatif) :** il faut un compte iiSU. <kbd>A</kbd> sur **iiDB**, puis **Obtenir une clé** : connecte-toi à iiSU, copie la clé iiDB de ton profil et colle-la dans **Clé API**. C’est aussi lui qui fournit les sons de **Paramètres › Son et musique › Extraits sonores**.
+7. Chaque clé est testée dès que tu l’enregistres (**Tester** la relance) : ✓ veut dire qu’elle marche, ✗ dit pourquoi.
+8. Récupère les visuels : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque › Lancer le scraping** pour tout, ou <kbd>Y</kbd> sur un système › **Scraper ces jeux**, ou <kbd>Y</kbd> sur un jeu › **Modifier le jeu** › **Trouver des visuels** pour un seul.
 
 [Visuels et scraping](scraping.md) propose un exemple complet et toutes les options. Si un scraping ne trouve rien, voir [Un scraping ne trouve aucun visuel](#a-scrape-gets-no-art) plus bas.
 
-### Pourquoi Tandem n’est-il pas fourni avec des clés pour ScreenScraper, SteamGridDB ou IGDB ?
+### Pourquoi Tandem n’est-il pas fourni avec des clés pour ScreenScraper, SteamGridDB, IGDB ou iiDB ?
 
-Ces services donnent des clés à une personne ou à un projet, avec des conditions qui interdisent de les publier, et tout ce qui est intégré à une appli open source peut être lu par n’importe qui. Une clé partagée partagerait aussi un seul quota entre tous les utilisateurs, et finirait révoquée. Chacun utilise donc sa propre clé gratuite. LaunchBox et les miniatures libretro n’en demandent aucune, et à eux deux couvrent la plupart des systèmes.
+Ces services donnent des clés à une personne ou à un projet, avec des conditions qui interdisent de les publier, et tout ce qui est intégré à une appli open source peut être lu par n’importe qui. Une clé partagée partagerait aussi un seul quota entre tous les utilisateurs, et finirait révoquée. Chacun utilise donc sa propre clé. LaunchBox et les miniatures libretro n’en demandent aucune, et à eux deux couvrent la plupart des systèmes.
 
 ### Je viens de Cocoon. Je perds mes visuels ?
 

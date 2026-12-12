@@ -458,10 +458,11 @@ private fun GameDetails(game: Game, mode: String) {
         "art" -> ArtOnly(game, resumable)
         "both" -> BoxWithConstraints(Modifier.fillMaxSize()) {
             // The same room for the logo as in the details' usual look (detailsLogoBox).
-            val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight)
+            val lines = detailsStoryLines(maxHeight)
+            val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight, story = storyLine(game.meta.description) != null)
             ArtWithInfo(game, resumable) {
                 AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
-                GameInfo(game, resumable, descriptionLines = 3, pinHints = false)
+                GameInfo(game, resumable, descriptionLines = lines, pinHints = false)
             }
         }
         else -> ArtDetails(game, resumable)
@@ -480,7 +481,8 @@ private fun ArtDetails(game: Game, resumable: Boolean) {
     var infoTop by remember(game.key) { mutableFloatStateOf(-1f) }
     var artTop by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
-        val logo = detailsLogoBox(maxWidth - 52.dp, maxHeight)
+        val lines = detailsStoryLines(maxHeight)
+        val logo = detailsLogoBox(maxWidth - 52.dp, maxHeight, story = storyLine(game.meta.description) != null)
         Box(Modifier.fillMaxSize().onPlaced { artTop = it.positionInRoot().y }.spotlightDetailsFade { infoTop - artTop }) {
             // A picture too small to cover the screen sits at the top, above the logo and the words (ContainedArt).
             SpotlightArt(game, if (look.spotlightBackdrop == "art") "art" else "blur", look.spotlightMotion, place = Alignment.TopCenter)
@@ -494,21 +496,30 @@ private fun ArtDetails(game: Game, resumable: Boolean) {
             Column(
                 Modifier.fillMaxWidth().onPlaced { infoTop = it.positionInRoot().y },
                 verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) { GameInfo(game, resumable, descriptionLines = 3, pinHints = false, onArt = true) }
+            ) { GameInfo(game, resumable, descriptionLines = lines, pinHints = false, onArt = true) }
         }
     }
 }
 
 /**
  * The room a game's logo gets in its details on a screen [width] by [height] (the room beside the edges): most of the
- * width up to 420 dp, and about a third of the height (120 to 170 dp). [AnimatedLogo] sizes it by area within that
- * box, so a wide logo and a nearly square one weigh about the same; the story under it gives up lines first, so the
- * logo never pushes the facts or the buttons off. The setting's logo size (Hero.logoScale) scales it as before.
+ * width up to 420 dp, and about a third of the height (120 to 170 dp), a little less when the game has a [story] to
+ * make room for it (96 to 150 dp). [AnimatedLogo] sizes it by area within that box, so a wide logo and a nearly
+ * square one weigh about the same; the story under it gives up lines first, so the logo never pushes the facts or the
+ * buttons off. The setting's logo size (Hero.logoScale) scales it as before.
  */
-internal fun detailsLogoBox(width: Dp, height: Dp): DpSize {
+internal fun detailsLogoBox(width: Dp, height: Dp, story: Boolean = false): DpSize {
     val s = (Hero.logoScale / 0.7f).coerceIn(0.6f, 1.4f)
-    return DpSize(minOf(width * 0.86f, 420.dp), (height * 0.3f).coerceIn(120.dp, 170.dp) * s)
+    val h = if (story) (height * 0.24f).coerceIn(96.dp, 150.dp) else (height * 0.3f).coerceIn(120.dp, 170.dp)
+    return DpSize(minOf(width * 0.86f, 420.dp), h * s)
 }
+
+/**
+ * How many lines of story a game's details show on a screen [height] tall: about a third of it (a paragraph, 3 to 10
+ * lines of about 21 dp), never the one or two of a ticker. Fewer when the facts and buttons need the room
+ * ([GameInfo] gives the story what is left, in whole lines).
+ */
+internal fun detailsStoryLines(height: Dp): Int = (height * 0.34f / 21.dp).toInt().coerceIn(3, 10)
 
 /**
  * The art above the info: whole down to a little over the logo, then fading so that from where the info begins
@@ -567,17 +578,24 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
         Text(it, style = MaterialTheme.typography.labelLarge.art(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     Text(playLine(meta), style = MaterialTheme.typography.titleSmall.art(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    AchievementsStrip(game)
     val description = remember(meta.description) { storyLine(meta.description) }
-    if (description != null) {
-        // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
-        ClippedStory(
-            description, MaterialTheme.typography.bodyMedium.art().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-            if (onArt) Palette.Text else Palette.Muted, Modifier.weight(1f, fill = false), game = game, lines = descriptionLines,
-        )
-    } else if (pinHints) {
-        // No description: the space below shows the game's box and a few facts instead of a big empty gap.
-        GameFacts(game, Modifier.weight(1f))
+    // The details on the other screen (pinHints off): the story is the page's reading, in its own card under the
+    // facts, as many whole lines as are left; the achievements follow it.
+    if (!pinHints && description != null) {
+        StoryCard(description, game, Modifier.fillMaxWidth().weight(1f, fill = false), lines = descriptionLines)
+        AchievementsStrip(game)
+    } else {
+        AchievementsStrip(game)
+        if (description != null) {
+            // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
+            ClippedStory(
+                description, MaterialTheme.typography.bodyMedium.art().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
+                if (onArt) Palette.Text else Palette.Muted, Modifier.weight(1f, fill = false), game = game, lines = descriptionLines,
+            )
+        } else if (pinHints) {
+            // No description: the space below shows the game's box and a few facts instead of a big empty gap.
+            GameFacts(game, Modifier.weight(1f))
+        }
     }
     if (pinHints && description != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(2.dp))
     FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

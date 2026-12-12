@@ -59,6 +59,10 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   emulator, the plain page). B goes back to Systems on the same system. A second Home press leaves the world too.
 - **Sizes:** every tile 116 dp; only the highlighted one grows (FocusCard). No lift of its own: a tile standing
   higher than its neighbours made them count as "below" it, and Down slid sideways instead of reaching the dock.
+- **The story:** on a dual-screen device the details on the other screen tell it (a card under the facts, a third
+  of that screen), so the top keeps to the logo, a line of facts and the art. With nothing below (one screen, Tandem's
+  bottom screen not up, or showing art or the clock) it sits beside the words in a card as tall as their room
+  (`StoryCard`, `storyBelow`). Stage does the same.
 - **Motion and sound:** tabs slide the way the shoulder went (cross-fade with Reduce motion); `page` on L1 / R1,
   `select` entering a world, `back` leaving.
 - **Bottom screen:** the highlighted game's or system's details.
@@ -163,7 +167,7 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
 
 ### Long stories
 
-- A game's story is never cut with "…". Wherever it shows in part (Console's hero, Stage, Spotlight, Carousel's box
+- A game's story is never cut with "…". Wherever it shows in part (Console's and Stage's card, Spotlight, Carousel's box
   back, Library's pane, a system's list, the details on the other screen) it is a `ClippedStory` (ui/StoryBox.kt):
   whole lines up to the box's line count and height, a fade where more is hidden, and a **Read more** hint (the Read
   the story command, R3 by default) in the box's end corner when something is.

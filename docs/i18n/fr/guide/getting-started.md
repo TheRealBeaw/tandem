@@ -147,7 +147,7 @@ Tu peux obtenir la plupart des jaquettes, logos et descriptions sans aucun compt
 >
 > C’est ce qui se rapproche le plus du scraper sans configuration de Cocoon : pas de compte, pas de clé, et les jeux sont recherchés directement sur la console.
 
-Ça donne à la plupart des systèmes jaquettes, logos, bannières, captures et descriptions. Pour aller plus loin, des clés gratuites à ton nom pour SteamGridDB (idéal pour le PC et la Switch), IGDB et ScreenScraper sont en option. [Visuels et scraping](scraping.md) détaille chaque étape, avec un exemple complet et quoi faire quand un scraping ne trouve rien.
+Ça donne à la plupart des systèmes jaquettes, logos, bannières, captures et descriptions. Pour aller plus loin, des clés gratuites à ton nom pour SteamGridDB (idéal pour le PC et la Switch), IGDB et ScreenScraper sont en option, tout comme iiDB avec un compte iiSU (c’est lui qui fournit aussi les sons d’**Extraits sonores**). [Visuels et scraping](scraping.md) détaille chaque étape, avec un exemple complet et quoi faire quand un scraping ne trouve rien.
 
 <details>
 <summary>Pourquoi Tandem ne peut pas fournir de clés intégrées</summary>
@@ -182,7 +182,7 @@ L’écran du bas affiche les infos de ce qui est sélectionné. L’essentiel 
 
 La [référence des commandes](controls.md) liste tous les boutons.
 
-En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **▶ 2 ouverts** quand des jeux tournent (le sélecteur de jeux), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.) Sur l’accueil, la **barre système** se place au milieu de la barre du haut, ou du bandeau de titre de la grille d’icônes : des boutons ronds pour la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux, avec l’aperçu de celui en surbrillance sur l’autre écran (voir [La barre du haut](controls.md#the-top-bar)).
+En haut de la plupart des écrans court la **barre du haut** : où tu es, une pastille **✦ Scraping** pendant un scraping, **● 2 ouverts** quand des jeux tournent (le [sélecteur de jeux](controls.md#the-game-switcher)), la pastille de vue des jeux dans un système (plus **★ Stats** et **◐ Réglages** si tu les actives), la batterie et l’heure. Appuie sur <kbd>▲</kbd> pour l’atteindre et sur <kbd>▼</kbd> pour revenir à la page. (La grille d’icônes n’a pas de barre du haut : elle laisse tout l’écran à ses icônes.) Sur l’accueil, la **barre système** se place au milieu de la barre du haut, ou du bandeau de titre de la grille d’icônes : des boutons ronds pour la Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux, avec l’aperçu de celui en surbrillance sur l’autre écran (voir [La barre du haut](controls.md#the-top-bar)).
 
 ![Le menu Y sur Mario Kart 7 : Jouer, Ajouter aux favoris, Statut, Ajouter aux prochains jeux, Notes, Visuels, Modifier le jeu et Options d’affichage.](../../site/assets/screenshots/guide/game-menu.webp "Y sur un jeu")
 

@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -73,18 +74,23 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
     val views = remember(all) { val tidied = HashMap<String, String>(); all.map { it to Collections.filterView(it, tidied) } }
     val filter = SearchState.filter
     val sort = Store.settings.sort
-    val shown = remember(views, filter, sort) {
+    val kept = remember(views, filter) {
         // With no filter set, search shows nothing (it waits for letters); the Library shows everything.
-        val kept = if (!filter.active) views.map { it.first }
-            else SearchFilter.results(views, "", filter, Int.MAX_VALUE, { "" }, { it.second }).first.map { it.first }
-        Library.sorted(kept, sort)
+        if (!filter.active) views.map { it.first }
+        else SearchFilter.results(views, "", filter, Int.MAX_VALUE, { "" }, { it.second }).first.map { it.first }
     }
+    val shown = remember(kept, sort) { Library.sorted(kept, sort) }
+    val latestKept = rememberUpdatedState(kept)
     val keys = remember(shown) { shown.map { LIB + it.key } }
     var focusedKey by remember { mutableStateOf(FocusMemory.get(route)?.takeIf { it in keys } ?: keys.firstOrNull()) }
     val focused = shown.firstOrNull { LIB + it.key == focusedKey } ?: shown.firstOrNull()
     val state = rememberLazyListState()
     KeepInView(state, Nav.focusTick.let { keys.indexOf(FocusMemory.get(route)) })
     val latest = rememberUpdatedState(shown)
+    // A new order shows from its top: the list kept its place on the highlighted game (lazy lists hold on to the
+    // first item by key, and the highlight kept it in view), so after L1 / R1 the rows around it looked unchanged.
+    val top = remember { booleanArrayOf(false) }
+    LaunchedEffect(shown) { if (top[0]) { top[0] = false; state.scrollToItem(0) } }
 
     fun land(g: Game) { FocusMemory.remember(route, LIB + g.key); Nav.focusTick++ }
     InterceptButtons(true) { b ->
@@ -92,12 +98,17 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
         if (!free || !GroupPaging.free) return@InterceptButtons false
         val list = latest.value
         when (b) {
-            // L1 / R1: the order before or after; the highlight stays on its game.
+            // L1 / R1: the order before or after, shown from its top (LibrarySort).
             Button.L1, Button.R1 -> {
                 val n = SortOrder.entries.size
-                Store.updateSettings { it.copy(sort = SortOrder.entries[Math.floorMod(it.sort.ordinal + if (b == Button.R1) 1 else -1, n)]) }
+                val next = SortOrder.entries[Math.floorMod(Store.settings.sort.ordinal + if (b == Button.R1) 1 else -1, n)]
+                val order = Library.sorted(latestKept.value, next).map { it.key }
+                Store.updateSettings { it.copy(sort = next) }
                 Sounds.page()
-                focused?.let(::land)
+                LibrarySort.landing(order, focused?.key, LibrarySort.rowsShown(state.layoutInfo))?.let { k ->
+                    top[0] = true
+                    FocusMemory.remember(route, LIB + k); Nav.focusTick++
+                }
                 true
             }
             // L2 / R2: the letter before or after (by name), else a page.
@@ -231,5 +242,20 @@ private fun LibraryPane(g: Game) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Where the highlight goes when L1 / R1 change the Library's order (pure, LibrarySortTest). The list shows the new
+ * order from its top, so the highlighted game keeps the highlight only when it is among the [rows] that show there;
+ * otherwise the first game takes it.
+ */
+internal object LibrarySort {
+    fun landing(order: List<String>, focused: String?, rows: Int): String? =
+        focused?.takeIf { it in order.take(rows.coerceAtLeast(1)) } ?: order.firstOrNull()
+
+    /** How many rows the list shows whole now (the dock at its end isn't one). */
+    fun rowsShown(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Int = info.visibleItemsInfo.count {
+        it.key != "dock" && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
     }
 }

@@ -1,0 +1,6 @@
+Tandem 0.14.5
+- iiDB by iiSU as a seventh art source: box art, backgrounds, logos and screenshots, with an iiSU account.
+- Game soundbites: rest on a game and a short clip of it plays. Settings › Sound & music, needs iiDB.
+- The game switcher (hold Select): one card per running game, and Close all in the header.
+- Console: the game's story in a card on the other screen.
+- The top bar no longer takes the focus on its own.

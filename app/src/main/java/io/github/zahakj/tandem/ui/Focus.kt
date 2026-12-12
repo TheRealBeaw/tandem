@@ -236,6 +236,20 @@ object PageFocus {
 val LocalTopBar = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /**
+ * Who may put the focus in the top bar (pure, TopBarGateTest). When the highlighted item goes away (a system's world
+ * replacing the Console, Find landing on a game in Stage), Compose clears the window's focus once the change is
+ * applied; Android at once asks the window's root for the focus again, and Compose enters it at its first, topmost
+ * focusable thing: the top bar's (the system bar's first button, or the running-games chip). That button then held
+ * the focus on the screen's route in the same tick, so the screen's own item gave up taking it
+ * ([FocusMemory.movedOn]) and the highlight stayed in the bar. So a
+ * top-bar button may take the focus only from inside the bar ([held], Left and Right), on an Up press ([up]: Up
+ * from the top of a page is the way in), or when asked for on purpose ([asked]); never on its own.
+ */
+object TopBarGate {
+    fun mayFocus(held: Boolean, up: Boolean, asked: Boolean): Boolean = held || up || asked
+}
+
+/**
  * The way back down from the top bar, on every screen and layout. Each layout hands focus back its own way (some
  * remember their item, some lie below the bar, some fill the screen beside it), and relying on any one of those
  * left Down doing nothing on some of them. So Down tries, until the focus has left the bar: the item last
@@ -254,12 +268,30 @@ object TopBarFocus {
 
     fun chip(requester: FocusRequester, on: Boolean) { if (on) chips += requester else chips.remove(requester) }
 
+    /** True while an Up press is being handled (MainActivity): the one key that may move the focus up into the bar. */
+    private var upKey = false
+    /** Code asking a top-bar button for the focus on purpose ([ask]). */
+    private var asks = 0
+    /** The bar button whose app was opened from it: B back from that app lands on it again (SystemBar.kt). */
+    var returnTo: String? = null
+
+    /** Runs [handle], an Up press, with the way into the bar open. */
+    inline fun <T> byUp(handle: () -> T): T { up(true); try { return handle() } finally { up(false) } }
+    fun up(on: Boolean) { upKey = on }
+
+    /** Asks for the focus in the bar on purpose ([enter], a tap, B back from a bar app). */
+    inline fun <T> ask(request: () -> T): T { asked(1); try { return request() } finally { asked(-1) } }
+    fun asked(by: Int) { asks += by }
+
+    /** A top-bar button may take the focus now (asked when focus moves, see [TopBarGate]). */
+    fun mayFocus(): Boolean = TopBarGate.mayFocus(held, upKey, asks > 0)
+
     /**
      * Into the top bar from a screen whose own Up never leads there (Spotlight's rail moves on Up, so its top is the
      * way in): the rightmost button, Quick, nearest the corner. False when there is no top bar (it steps aside while
      * trying layouts, for the try-on pill).
      */
-    fun enter(): Boolean = if (LayoutSwitch.open) false else chips.lastOrNull()?.let { runCatching { it.requestFocus() }.isSuccess } ?: false
+    fun enter(): Boolean = if (LayoutSwitch.open) false else chips.lastOrNull()?.let { r -> ask { runCatching { r.requestFocus() }.isSuccess } } ?: false
 
     /** [requester]'s item on the screen (not in a popup or the top bar) took the focus. */
     fun noted(requester: FocusRequester) {
@@ -385,6 +417,9 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
             repeat(12) { i ->
                 if (i == 0) androidx.compose.runtime.withFrameNanos { } else delay(70)
                 if (focused[0] || FocusMemory.movedOn(routeKey, itemKey)) return@collectLatest
+                // B back from an app opened from the system bar: its button takes the highlight back (SystemBar.kt),
+                // so the page waits a moment for it rather than flash its own first.
+                if (onPage && i < 5 && TopBarFocus.returnTo != null) return@repeat
                 when (wanted()) {
                     Want.No -> return@collectLatest
                     Want.Yes -> runCatching { requester.requestFocus() }

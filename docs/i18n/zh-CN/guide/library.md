@@ -112,7 +112,7 @@ ROMs/downloaded_media/<system>/<kind>/<game file name>.png
 - **平台文件夹名** 来自 `platforms.json` 里每个平台的 `art` 列表；3DS 的是 `n3ds` 和 `3ds`。没有 `art` 列表的平台用它的 id，所以 Windows 游戏不管放在 `windows`、`pc` 还是 `steam` 里，都读取 `ROMs/downloaded_media/windows/`。
 - **哪张图片胜出。** 封面、主视觉图和标志，各自优先显示游戏资料所指向的那张图片（只要文件还在）：你选的（**从结果中选** 或 **挑一张图片**）、[导入](importing.md)时带来的路径，或刮削、Steam 商店图片（[见下文](#windows-and-steam-games)）保存的那张。否则就取上面这些文件夹里第一个匹配的；如果一个文件夹里有这款游戏的好几张图，最新的胜出。
 - **不透明的标志**（被当作标志保存的标题卡）会被跳过，改用文字显示标题。Android 游戏则退而使用应用图标。
-- **来源。** LaunchBox 和 libretro 缩略图不需要账号；ScreenScraper、IGDB 和 SteamGridDB 用你自己的密钥；HowLongToBeat 提供通关时长。在 **设置 › 游戏库与图片 › 配置来源** 里设置；查询顺序就是那里图块的排列顺序（<kbd>L1</kbd> / <kbd>R1</kbd> 可以挪动一个）。刮削到的图片存进上面那些文件夹。
+- **来源。** LaunchBox 和 libretro 缩略图不需要账号；ScreenScraper、IGDB 和 SteamGridDB 用你自己的密钥，iiDB 用你 iiSU 账号里的密钥；HowLongToBeat 提供通关时长。在 **设置 › 游戏库与图片 › 配置来源** 里设置；查询顺序就是那里图块的排列顺序（<kbd>L1</kbd> / <kbd>R1</kbd> 可以挪动一个）。刮削到的图片存进上面那些文件夹。
 - **自动补全资料。** 下载好 LaunchBox 数据库后（**设置 › 游戏库与图片 › 配置来源 › LaunchBox**），每次扫描游戏库后，Tandem 都会用本机上的这份数据补全缺失的简介、类型、年份、开发商和人数。这一步从不联网，也绝不改动你编辑过或锁定的字段。
 
 </details>

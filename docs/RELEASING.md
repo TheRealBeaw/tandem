@@ -172,7 +172,8 @@ gh api -X POST repos/REPO/environments/release/deployment-branch-policies -f nam
 5. For any new feature or UI/UX change, update `README.md`, the landing page (`site/index.html`), the guide
    (`docs/guide/`) and the screenshots and videos in `site/assets/screenshots/` (retake any that no longer match, on
    the handheld, in [the public look](#whats-new); see its `README.md`). Drop what was removed or renamed. Move
-   features that were marked "coming in" into the main list. Bump the version named in the guide's What's new lines
+   features that were marked "coming in" into the main list. Bump the version on the landing page's top line
+   (`<span class="kicker">` in `site/index.html`) and the one named in the guide's What's new lines
    (`getting-started.md`, `settings.md`).
 6. Run the checks: `./gradlew testDebugUnitTest assembleDebug lintDebug`.
 7. Write the release notes (see [The notes](#the-notes)) and take the `whatsnew-*.webp` pictures for the popup.

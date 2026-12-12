@@ -147,7 +147,7 @@ Dá para conseguir a maioria das capas, logos e descrições sem conta.
 >
 > É o mais próximo da busca sem configuração do Cocoon: sem conta, sem chave, e os jogos são procurados no próprio portátil.
 
-Isso dá à maioria dos sistemas capas, logos, arte principal, capturas de tela e descrições. Para ter mais, chaves gratuitas suas para SteamGridDB (melhor para PC e Switch), IGDB e ScreenScraper são opcionais. [Arte e busca de detalhes](scraping.md) tem todos os passos, um exemplo completo e o que fazer quando a busca não acha nada.
+Isso dá à maioria dos sistemas capas, logos, arte principal, capturas de tela e descrições. Para ter mais, chaves gratuitas suas para SteamGridDB (melhor para PC e Switch), IGDB e ScreenScraper são opcionais, assim como o iiDB, com uma conta do iiSU (é dele também que vem o som de **Trechos de áudio**). [Arte e busca de detalhes](scraping.md) tem todos os passos, um exemplo completo e o que fazer quando a busca não acha nada.
 
 <details>
 <summary>Por que o Tandem não vem com chaves embutidas</summary>
@@ -182,7 +182,7 @@ A tela inferior mostra detalhes do que estiver destacado. O básico:
 
 A [referência dos botões](controls.md) lista todos.
 
-No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **▶ 2 abertos** enquanto há jogos abertos (o seletor de jogos), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.) Na tela inicial, a **barra do sistema** fica no meio da barra superior, ou da faixa do título na grade de ícones: botões redondos para Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos, com uma prévia do destacado na outra tela (veja [A barra superior](controls.md#the-top-bar)).
+No alto da maioria das telas fica a **barra superior**: onde você está, um aviso **✦ Buscando…** enquanto uma busca roda, **● 2 abertos** enquanto há jogos abertos (o [seletor de jogos](controls.md#the-game-switcher)), o botão de visualização dentro de um sistema (e **★ Estatísticas** e **◐ Rápido**, se você ativar), a bateria e o relógio. Aperte <kbd>▲</kbd> para chegar até ela e <kbd>▼</kbd> para voltar à página. (A grade de ícones não tem barra superior: os ícones ficam com a tela inteira.) Na tela inicial, a **barra do sistema** fica no meio da barra superior, ou da faixa do título na grade de ícones: botões redondos para Plaza, Estatísticas, Troféus, Diário, Galeria e Próximos, com uma prévia do destacado na outra tela (veja [A barra superior](controls.md#the-top-bar)).
 
 ![O menu do Y em Mario Kart 7: Jogar, Favoritar, Status, Adicionar aos Próximos, Notas, Arte, Editar jogo e Opções de exibição.](../../site/assets/screenshots/guide/game-menu.webp "Y em um jogo")
 

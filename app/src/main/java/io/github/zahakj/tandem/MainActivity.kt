@@ -699,7 +699,12 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The rest of [dispatchKeyEvent], once [code] is the key [event] stands for (A to select, B to go back, the D-pad). */
-    private fun afterBindings(event: KeyEvent, code: Int): Boolean {
+    private fun afterBindings(event: KeyEvent, code: Int): Boolean =
+        // Up from the top of a page is the way into the top bar: the only key that may move the focus there (TopBarGate).
+        if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.TopBarFocus.byUp { handleCommand(event, code) }
+        else handleCommand(event, code)
+
+    private fun handleCommand(event: KeyEvent, code: Int): Boolean {
         // Trying layouts (Start › Layout): A keeps and B puts back, before any screen or Back handler sees them.
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Nothing highlighted (after touch, say): the first D-pad press brings the highlight back.
