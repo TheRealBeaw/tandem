@@ -225,9 +225,11 @@ object Nav {
     fun closeOverlays() { menuFor = null; groupMenu = false; search = false; focusTick++ }
 
     /** True while any popup is showing (game menu, view menu, search, keyboard, feature panels, a launch). */
-    val overlayOpen: Boolean
-        get() = menuFor != null || groupMenu || search || TextEntry.request != null || GameEditor.isOpen ||
-            Confirm.request != null || DeleteGame.request != null || Panels.anyOpen || openPanels > 0 || LaunchFx.busy || SettingsSearch.open || Welcome.open ||
+    val overlayOpen: Boolean get() = hasOverlay()
+
+    fun hasOverlay(ignoredPanels: Int = 0): Boolean =
+        menuFor != null || groupMenu || search || TextEntry.request != null || GameEditor.isOpen ||
+            Confirm.request != null || DeleteGame.request != null || Panels.anyOpen || openPanels > ignoredPanels || LaunchFx.busy || SettingsSearch.open || Welcome.open ||
             io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open
 }
 
@@ -278,6 +280,7 @@ object ShizukuWatch {
 
 @Composable
 fun TandemApp(activity: MainActivity) {
+    GameSoundbiteEffect(activity)
     DisposableEffect(Unit) {
         val bump = { ShizukuWatch.version++ }
         val onResult = Shizuku.OnRequestPermissionResultListener { _, _ -> bump() }

@@ -25,4 +25,11 @@ class IidbTest {
         assertTrue(result.getValue(MediaKind.Logo).isEmpty())
         assertEquals(1, result.values.flatten().size)
     }
+    @Test fun keepsSoundbitesSeparateFromPictures() {
+        val reply = Json.parseToJsonElement("""
+            {"match":{"status":"matched"},"artwork":{"soundbite":[{"url":"https://assets.iisu.network/song.mp3"}]}}
+        """).jsonObject
+        assertEquals(listOf("https://assets.iisu.network/song.mp3"), IidbClient.assetUrls(reply, "soundbite"))
+        assertTrue(IidbClient.parseArtwork(reply, IidbClient.supported).values.flatten().isEmpty())
+    }
 }

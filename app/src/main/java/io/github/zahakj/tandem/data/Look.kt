@@ -175,6 +175,9 @@ data class Look(
     val soundFiles: String = "none",
     val music: Boolean = true,
     val musicVolume: Float = 0.4f,
+    val gameSoundbites: Boolean = false,
+    val gameSoundbiteVolume: Float = 0.35f,
+    val gameSoundbiteDelayMs: Int = 600,
     /**
      * The music when the theme pack brings none (or its music is off, [PackParts.music]): the files in
      * ROMs/tandem/music when there are any (true), else Tandem's built-in soundtrack.

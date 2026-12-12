@@ -57,6 +57,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
@@ -2916,6 +2917,11 @@ fun FolderSheet(
     header: HeaderFocus? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    val layer = LocalLayer.current
+    DisposableEffect(layer) {
+        GameSoundbites.folderLayer = layer
+        onDispose { if (GameSoundbites.folderLayer === layer) GameSoundbites.folderLayer = null }
+    }
     Column(
         Modifier.fillMaxSize()
             .graphicsLayer { shape = RoundedCornerShape(30.dp); clip = true; shadowElevation = 24f * density }

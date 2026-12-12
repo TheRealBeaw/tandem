@@ -48,7 +48,7 @@ object Selection {
     const val SETTLE_MS = 150L
 
     /** True while a D-pad direction is held down (key repeats arriving). */
-    var held = false
+    var held by mutableStateOf(false)
         private set
     private var waiting: (() -> Unit)? = null
     private val main = android.os.Handler(android.os.Looper.getMainLooper())

@@ -105,4 +105,12 @@
     <string name="sound_mood_terrace">Fingerpicked guitar on a sunny morning</string>
     <!-- Passby: the short jingle for good news, shared by all three. -->
     <string name="sound_mood_passby">A bright little fanfare for good news</string>
+    <string name="sound_game_previews">Game soundbites</string>
+    <string name="sound_game_previews_help">Play an iiDB soundbite when you highlight a game. Enable this, then scrape to get soundbites.</string>
+    <string name="sound_game_preview_volume">Soundbite volume</string>
+    <string name="sound_game_preview_volume_help">How loud the game soundbite plays.</string>
+    <string name="sound_game_preview_delay">Soundbite delay</string>
+    <string name="sound_game_preview_delay_help">How long a game must stay highlighted before its soundbite plays.</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
+
 </resources>

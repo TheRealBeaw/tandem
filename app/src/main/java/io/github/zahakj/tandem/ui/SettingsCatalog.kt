@@ -197,7 +197,8 @@ object SettingsPlan {
         ),
         "sound" to listOf(
             Group("Sounds", R.string.settings_group_sounds, p("Sound & music", "UI sounds", "Custom sounds", "Sound volume", "Pip's voice")),
-            Group("Music", R.string.settings_group_music, p("Sound & music", "Music", "Music volume", "Shuffle my music", "Next song")),
+            Group("Music", R.string.settings_group_music, p("Sound & music", "Music", "Music volume", "Shuffle my music", "Next song",
+                "Game soundbites", "Soundbite volume", "Soundbite delay")),
         ),
         "controls" to listOf(
             Group(
@@ -350,6 +351,7 @@ object SettingsPlan {
         "Theme pack music" to Glyph.Cassette, "Theme pack sounds" to Glyph.Box,
         "UI sounds" to Glyph.Bell, "Custom sounds" to Glyph.Waveform, "Sound volume" to Glyph.Volume, "Pip's voice" to Glyph.Bubble,
         "Music" to Glyph.Music, "Music volume" to Glyph.Headphones, "Shuffle my music" to Glyph.Shuffle, "Next song" to Glyph.Skip,
+        "Game soundbites" to Glyph.Play, "Soundbite volume" to Glyph.Speaker, "Soundbite delay" to Glyph.Clock,
         // Controls
         "Button prompts" to Glyph.Buttons, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
         "Rebind buttons" to Glyph.Rebind, "Feel each move" to Glyph.Vibrate, "Corner hints" to Glyph.CornerHint,

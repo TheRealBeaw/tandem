@@ -92,6 +92,7 @@ object Launcher {
     /** Starts [p] without asking: the launch sound, then the animation (or straight away with motion off). */
     fun proceed(ctx: Context, p: Plan, quick: Boolean = false) {
         if (LaunchFx.busy) return
+        io.github.zahakj.tandem.ui.GameSoundbites.stop()
         io.github.zahakj.tandem.ui.Sounds.launch()
         if (LaunchFx.canAnimate()) LaunchFx.play(ctx, p, quick)
         // No animation: still keep the Shizuku checks off the main thread.
@@ -140,6 +141,7 @@ object Launcher {
      * thread. A hidden game in private mode may first take the handheld offline (Offline.kt).
      */
     fun start(ctx: Context, plan: Plan): LaunchProblem? {
+        onMain { io.github.zahakj.tandem.ui.GameSoundbites.stop() }
         val pkg = if (plan.game.platform.isApps) AndroidApps.packageOf(plan.game) else plan.spec.packageName
         if (!Offline.beforeLaunch(ctx, plan.game, pkg)) { Offline.launchFailed(ctx); return LaunchProblem.NotOffline(plan.game, plan) }
         // A Switch game in both Eden Duo and Peanuts Native carries on from whichever save is newer.
