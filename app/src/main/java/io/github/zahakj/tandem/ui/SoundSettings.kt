@@ -184,15 +184,6 @@ fun soundSettings(trackCount: Int): SettingSection {
                 look.musicVolume, 0.1f, 1f, 0.1f, ::pct, preview = nowCard,
                 en = "Music volume",
             ) { v -> updateLook { it.copy(musicVolume = v ?: 0.4f) } },
-            toggle(Tx.s(R.string.sound_game_previews), Glyph.Play, Palette.Peach, Tx.s(R.string.sound_game_previews_help), look.gameSoundbites,
-                en = "Game soundbites") { enabled -> updateLook { it.copy(gameSoundbites = enabled) } },
-            number(Tx.s(R.string.sound_game_preview_volume), Glyph.Speaker, Palette.Peach, Tx.s(R.string.sound_game_preview_volume_help),
-                look.gameSoundbiteVolume, 0f, 1f, 0.05f, ::pct, en = "Soundbite volume",
-            ) { value -> updateLook { it.copy(gameSoundbiteVolume = value ?: 0.35f) } },
-            number(Tx.s(R.string.sound_game_preview_delay), Glyph.Clock, Palette.Peach, Tx.s(R.string.sound_game_preview_delay_help),
-                look.gameSoundbiteDelayMs.toFloat(), 0f, 2000f, 100f,
-                { Tx.s(R.string.sound_game_preview_delay_value, it.toInt()) }, en = "Soundbite delay",
-            ) { value -> updateLook { it.copy(gameSoundbiteDelayMs = value?.toInt() ?: 600) } },
             SettingRow(
                 Tx.s(R.string.sound_next), Music.now?.title ?: Tx.s(R.string.sound_next_none), Palette.Peach, Glyph.Music,
                 Tx.s(R.string.sound_next_help, Music.source), preview = nowCard,
@@ -200,7 +191,18 @@ fun soundSettings(trackCount: Int): SettingSection {
             ) {
                 if (!look.music) Toasts.show(Tx.s(R.string.sound_music_off)) else Music.skip()
             },
-        ),
+            toggle(Tx.s(R.string.sound_game_previews), Glyph.Play, Palette.Peach, Tx.s(R.string.sound_game_previews_help), look.gameSoundbites,
+                en = "Game soundbites") { enabled -> updateLook { it.copy(gameSoundbites = enabled) } },
+        ) + (if (!look.gameSoundbites) emptyList() else listOf(
+            // Volume and delay only matter with soundbites on, like Custom sounds with UI sounds.
+            number(Tx.s(R.string.sound_game_preview_volume), Glyph.Speaker, Palette.Peach, Tx.s(R.string.sound_game_preview_volume_help),
+                look.gameSoundbiteVolume, 0.05f, 1f, 0.05f, ::pct, en = "Soundbite volume",
+            ) { value -> updateLook { it.copy(gameSoundbiteVolume = value ?: 0.35f) } },
+            number(Tx.s(R.string.sound_game_preview_delay), Glyph.Clock, Palette.Peach, Tx.s(R.string.sound_game_preview_delay_help),
+                look.gameSoundbiteDelayMs.toFloat(), 0f, 2000f, 100f,
+                { Tx.s(R.string.sound_game_preview_delay_value, it.toInt()) }, en = "Soundbite delay",
+            ) { value -> updateLook { it.copy(gameSoundbiteDelayMs = value?.toInt() ?: 600) } },
+        )),
         note = if (bottomScreenMuted(LocalContext.current)) Tx.s(R.string.sound_bottom_muted) else null,
     )
 }

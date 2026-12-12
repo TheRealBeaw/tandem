@@ -206,9 +206,9 @@ Clicks, chimes, Pip's voice and the music while you browse.
 | Music | Music volume | 40 % | How loud the music plays. |
 | Music | Shuffle my music | On | Plays your music folder in a random order. |
 | Music | Next song | | Skips to another song. |
-| Music | Game soundbites <!-- row: Game soundbites --> | Off | Downloads available iiDB clips on the next scrape and plays them when a game is highlighted. |
-| Music | Soundbite volume <!-- row: Soundbite volume --> | 35 % | Volume of the game soundbite. |
-| Music | Soundbite delay <!-- row: Soundbite delay --> | 600 ms | Time to rest on a game before its soundbite plays. |
+| Music | Game soundbites <!-- row: Game soundbites --> | Off | Rest on a game and it plays a short soundbite from iiDB. It needs iiDB with your key (Library & art › Set up sources): turn this on, then scrape to fetch the clips. The music steps back while one plays. |
+| Music | Soundbite volume <!-- row: Soundbite volume --> | 35 % | How loud the soundbites play. Shown with Game soundbites on. |
+| Music | Soundbite delay <!-- row: Soundbite delay --> | 600 ms | How long to rest on a game before its soundbite plays. Shown with Game soundbites on. |
 
 > [!TIP]
 > If the page says your handheld's bottom-screen volume is at zero, raise it in the handheld's own dual-screen settings: it mutes Tandem too.
