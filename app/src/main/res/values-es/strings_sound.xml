@@ -68,4 +68,11 @@
     <string name="sound_mood_lagoon">Una bossa de kalimba junto al agua al atardecer</string>
     <string name="sound_mood_terrace">Guitarra punteada en una mañana soleada</string>
     <string name="sound_mood_passby">Una pequeña fanfarria alegre para las buenas noticias</string>
+    <string name="sound_game_previews">Fragmentos de sonido</string>
+    <string name="sound_game_previews_help">Quédate en un juego y sonará un fragmento suyo. Los clips vienen de iiDB: añade tu clave de iiDB en Configurar fuentes, activa esto y escrapea.</string>
+    <string name="sound_game_preview_volume">Volumen de los fragmentos</string>
+    <string name="sound_game_preview_volume_help">Qué tan fuerte suenan los fragmentos. La música baja un poco mientras suena uno.</string>
+    <string name="sound_game_preview_delay">Espera del fragmento</string>
+    <string name="sound_game_preview_delay_help">Cuánto tiempo quedarte en un juego antes de que suene su fragmento.</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>

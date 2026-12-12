@@ -84,4 +84,11 @@
     <string name="sound_mood_lagoon">بوسا على الكاليمبا عند الماء وقت الغروب</string>
     <string name="sound_mood_terrace">غيتار بأطراف الأصابع في صباح مشمس</string>
     <string name="sound_mood_passby">نغمة قصيرة مبهجة للأخبار السعيدة</string>
+    <string name="sound_game_previews">مقاطع الألعاب الصوتية</string>
+    <string name="sound_game_previews_help">توقّف قليلًا عند لعبة فتُسمعك مقطعًا صوتيًا قصيرًا منها. المقاطع تأتي من iiDB: أضِف مفتاح iiDB في إعداد المصادر، وفعّل هذا الخيار، ثم اجلب بيانات ألعابك.</string>
+    <string name="sound_game_preview_volume">مستوى المقاطع الصوتية</string>
+    <string name="sound_game_preview_volume_help">مدى ارتفاع صوت المقاطع. تخفت الموسيقى قليلًا حتى ينتهي المقطع.</string>
+    <string name="sound_game_preview_delay">مهلة المقطع الصوتي</string>
+    <string name="sound_game_preview_delay_help">كم تبقى عند اللعبة قبل أن يبدأ مقطعها الصوتي.</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>

@@ -73,4 +73,11 @@
     <string name="sound_mood_lagoon">夕暮れの水辺で、カリンバのボサノバ</string>
     <string name="sound_mood_terrace">晴れた朝に、ぽろぽろ指弾きギター</string>
     <string name="sound_mood_passby">うれしい知らせに、明るいファンファーレ</string>
+    <string name="sound_game_previews">ゲームの試聴サウンド</string>
+    <string name="sound_game_previews_help">ゲームを選んだまま少し待つと、そのゲームのサウンドがちょこっと流れます。音源はiiDBから届くので、取得元の設定でiiDBのキーを入れ、これをオンにしてから情報を取得してください。</string>
+    <string name="sound_game_preview_volume">試聴サウンドの音量</string>
+    <string name="sound_game_preview_volume_help">試聴サウンドの大きさです。流れているあいだはBGMが控えめになります。</string>
+    <string name="sound_game_preview_delay">試聴サウンドの待ち時間</string>
+    <string name="sound_game_preview_delay_help">ゲームを選んでから試聴サウンドが流れるまでの時間です。</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>

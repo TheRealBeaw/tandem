@@ -68,4 +68,11 @@
     <string name="sound_mood_lagoon">Uma bossa de kalimba à beira da água no fim da tarde</string>
     <string name="sound_mood_terrace">Violão dedilhado numa manhã de sol</string>
     <string name="sound_mood_passby">Uma fanfarra animada para boas notícias</string>
+    <string name="sound_game_previews">Trechos de áudio</string>
+    <string name="sound_game_previews_help">Pare num jogo e ele toca um trechinho de áudio. Os trechos vêm do iiDB: adicione sua chave do iiDB em Configurar fontes, ative isto e faça uma busca.</string>
+    <string name="sound_game_preview_volume">Volume dos trechos</string>
+    <string name="sound_game_preview_volume_help">O quanto os trechos tocam alto. A música abaixa um pouco enquanto um toca.</string>
+    <string name="sound_game_preview_delay">Espera do trecho</string>
+    <string name="sound_game_preview_delay_help">Quanto tempo parar num jogo antes de o trecho tocar.</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>

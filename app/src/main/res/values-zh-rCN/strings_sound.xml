@@ -73,4 +73,11 @@
     <string name="sound_mood_lagoon">黄昏水边，卡林巴轻摇波萨</string>
     <string name="sound_mood_terrace">晴朗早晨，轻轻的指弹吉他</string>
     <string name="sound_mood_passby">好消息来啦，一小段欢快的旋律</string>
+    <string name="sound_game_previews">游戏试听片段</string>
+    <string name="sound_game_previews_help">在一款游戏上停一会儿，就会响起它的一小段声音。片段来自 iiDB：先在「配置来源」里填好 iiDB 密钥，打开这项，再刮削一次。</string>
+    <string name="sound_game_preview_volume">试听片段音量</string>
+    <string name="sound_game_preview_volume_help">试听片段播放的音量。片段响起时，背景音乐会自动让一让。</string>
+    <string name="sound_game_preview_delay">试听延迟</string>
+    <string name="sound_game_preview_delay_help">选中一款游戏后，要停留多久才开始播放它的试听片段。</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>

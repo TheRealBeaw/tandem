@@ -101,4 +101,11 @@
     <string name="sound_mood_lagoon">Bossa au kalimba au bord de l’eau, le soir</string>
     <string name="sound_mood_terrace">Guitare en arpèges sous le soleil du matin</string>
     <string name="sound_mood_passby">Une petite fanfare joyeuse pour les bonnes nouvelles</string>
+    <string name="sound_game_previews">Extraits sonores</string>
+    <string name="sound_game_previews_help">Attarde-toi sur un jeu et il te joue un petit extrait. Les extraits viennent d’iiDB : ajoute ta clé iiDB dans Configurer les sources, active ceci, puis scrape tes jeux.</string>
+    <string name="sound_game_preview_volume">Volume des extraits</string>
+    <string name="sound_game_preview_volume_help">Le volume des extraits sonores. La musique se fait discrète pendant qu’un extrait joue.</string>
+    <string name="sound_game_preview_delay">Délai des extraits</string>
+    <string name="sound_game_preview_delay_help">Combien de temps rester sur un jeu avant que son extrait démarre.</string>
+    <string name="sound_game_preview_delay_value">%1$d ms</string>
 </resources>
