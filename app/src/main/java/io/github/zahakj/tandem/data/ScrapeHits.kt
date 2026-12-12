@@ -47,7 +47,12 @@ data class Details(
 }
 
 /** What one source found for one game: its details, and picture/clip addresses per kind (best first). */
-class Hit(val details: Details, val soundbites: List<String> = emptyList(), val media: suspend (MediaKind) -> List<String>)
+class Hit(
+    val details: Details,
+    val soundbites: List<String> = emptyList(),
+    val soundbiteMissing: Boolean = false,
+    val media: suspend (MediaKind) -> List<String>,
+)
 
 fun SsGame.toDetails() = Details(name, description, genres, developer, publisher, year, players, rating)
 
@@ -127,7 +132,7 @@ internal class RunSources(
     }
 
     /** The name to search [game] by: the one typed for this run (Search by another name…), else its title. */
-    private fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.title
+    fun nameOf(game: Game): String = options.searchName?.takeIf { it.isNotBlank() } ?: game.title
 
     /**
      * True when [src] is really asked about [game] in this run: it is set up and covers the game's system. Libretro
@@ -151,14 +156,15 @@ internal class RunSources(
             ScrapeSource.Iidb -> {
                 val client = iidb ?: return null
                 val slots = IidbClient.supported.filterKeys { it in kinds }
-                val requested = slots.values + if (soundbite) listOf("soundbite") else emptyList()
+                val requested = slots.values + if (soundbite) listOf(IidbClient.SOUNDBITE_SLOT) else emptyList()
                 val result = guarded(src, iidbGate, 0) {
                     client.resolve(nameOf(game), game.platform.title, region, requested)
                 } ?: return null
                 val art = IidbClient.parseArtwork(result, slots)
-                val clips = if (soundbite) IidbClient.assetUrls(result, "soundbite") else emptyList()
-                if (art.values.none { it.isNotEmpty() } && clips.isEmpty()) return null
-                Hit(Details(), clips) { kind -> art[kind].orEmpty() }
+                val clips = if (soundbite) IidbClient.assetUrls(result, IidbClient.SOUNDBITE_SLOT) else emptyList()
+                val missingClip = soundbite && IidbClient.soundbiteMissing(result)
+                if (art.values.none { it.isNotEmpty() } && clips.isEmpty() && !missingClip) return null
+                Hit(Details(), clips, missingClip) { kind -> art[kind].orEmpty() }
             }
             ScrapeSource.ScreenScraper -> {
                 val s = ss ?: return null

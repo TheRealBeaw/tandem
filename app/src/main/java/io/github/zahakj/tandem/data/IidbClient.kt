@@ -51,6 +51,7 @@ internal class IidbClient(private val key: String) {
     }
 
     companion object {
+        const val SOUNDBITE_SLOT = "soundbite"
         @Volatile private var retryAt = 0L
         val supported = mapOf(
             MediaKind.Box to "boxart", MediaKind.Hero to "background",
@@ -66,6 +67,13 @@ internal class IidbClient(private val key: String) {
             val match = result["match"] as? JsonObject
             if ((match?.get("status") as? JsonPrimitive)?.contentOrNull != "matched") return null
             return result["artwork"] as? JsonObject
+        }
+
+        /** Only an explicit absence for a matched game is worth remembering between scrapes. */
+        fun soundbiteMissing(result: JsonObject): Boolean {
+            val candidates = artworkObject(result)?.get(SOUNDBITE_SLOT) as? JsonArray ?: return false
+            val reason = (result["missing_artwork"] as? JsonObject)?.get(SOUNDBITE_SLOT) as? JsonPrimitive
+            return candidates.isEmpty() && reason?.contentOrNull == "missing"
         }
 
         fun assetUrls(result: JsonObject, slot: String): List<String> =
