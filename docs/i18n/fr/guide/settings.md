@@ -206,6 +206,9 @@ Clics, carillons, la voix de Pip et la musique pendant que tu navigues.
 | Musique | Volume de la musique | 40 % | Le volume de la musique. |
 | Musique | Ma musique en aléatoire | Activé | Joue ton dossier de musique dans un ordre au hasard. |
 | Musique | Morceau suivant | | Passe à un autre morceau. |
+| Musique | Extraits audio des jeux <!-- row: Game soundbites --> | Désactivé | Télécharge les extraits disponibles sur iiDB lors du prochain scraping et les joue quand un jeu est surligné. |
+| Musique | Volume de l’extrait <!-- row: Soundbite volume --> | 35 % | Volume de l’extrait du jeu. |
+| Musique | Délai de l’extrait <!-- row: Soundbite delay --> | 600 ms | Temps avant la lecture de l’extrait du jeu surligné. |
 
 > [!TIP]
 > Si la page dit que le volume de l’écran du bas de ta console est à zéro, monte-le dans les réglages double écran de la console elle-même : il coupe aussi Tandem.

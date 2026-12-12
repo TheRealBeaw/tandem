@@ -206,6 +206,9 @@ Clics, campanitas, la voz de Pip y la música mientras navegas.
 | Música | Volumen de música | 40% | Qué tan fuerte suena la música. |
 | Música | Mi música en aleatorio | Activado | Reproduce tu carpeta de música en orden aleatorio. |
 | Música | Siguiente canción | | Salta a otra canción. |
+| Música | Fragmentos de juegos <!-- row: Game soundbites --> | Desactivado | Descarga los fragmentos disponibles en iiDB durante el siguiente escaneo y los reproduce al resaltar un juego. |
+| Música | Volumen del fragmento <!-- row: Soundbite volume --> | 35 % | Volumen del fragmento del juego. |
+| Música | Retardo del fragmento <!-- row: Soundbite delay --> | 600 ms | Tiempo que el juego debe permanecer resaltado antes de reproducir el fragmento. |
 
 > [!TIP]
 > Si la página dice que el volumen de la pantalla de abajo de tu consola está en cero, súbelo en los propios ajustes de doble pantalla de la consola: también silencia a Tandem.

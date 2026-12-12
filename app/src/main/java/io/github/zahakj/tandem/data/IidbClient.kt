@@ -34,16 +34,20 @@ internal class IidbClient(private val key: String) {
 
     fun artwork(title: String, console: String, region: Region, kinds: Collection<MediaKind>): Map<MediaKind, List<String>> {
         val slots = supported.filterKeys { it in kinds }
-        if (slots.isEmpty()) return emptyMap()
+        return parseArtwork(resolve(title, console, region, slots.values), slots)
+    }
+
+    fun resolve(title: String, console: String, region: Region, slots: Collection<String>): JsonObject {
+        if (slots.isEmpty()) return JsonObject(emptyMap())
         val body = buildJsonObject {
             put("title", title)
             if (console.isNotBlank()) put("preferred_console", console.take(64))
             put("preferred_region", region.tag)
             put("artwork", "recommended")
-            putJsonArray("slots") { slots.values.forEach { add(it) } }
+            putJsonArray("slots") { slots.forEach { add(it) } }
             put("candidates_per_slot", 2)
         }
-        return parseArtwork(request("resolve", body), slots)
+        return request("resolve", body)
     }
 
     companion object {
@@ -54,15 +58,21 @@ internal class IidbClient(private val key: String) {
         )
 
         internal fun parseArtwork(result: JsonObject, slots: Map<MediaKind, String>): Map<MediaKind, List<String>> {
-            if (result["match"]?.jsonObject?.get("status")?.jsonPrimitive?.content != "matched") return emptyMap()
-            val art = result["artwork"] as? JsonObject ?: return emptyMap()
-            return slots.mapValues { (_, slot) ->
-                (art[slot] as? JsonArray).orEmpty().mapNotNull { asset ->
-                    val url = (asset as? JsonObject)?.get("url")?.jsonPrimitive?.contentOrNull
-                    val uri = url?.let { runCatching { URI(it) }.getOrNull() }
-                    url?.takeIf { uri?.scheme == "https" && uri.host != null && uri.userInfo == null }
-                }
-            }
+            if (artworkObject(result) == null) return emptyMap()
+            return slots.mapValues { (_, slot) -> assetUrls(result, slot) }
         }
+
+        private fun artworkObject(result: JsonObject): JsonObject? {
+            val match = result["match"] as? JsonObject
+            if ((match?.get("status") as? JsonPrimitive)?.contentOrNull != "matched") return null
+            return result["artwork"] as? JsonObject
+        }
+
+        fun assetUrls(result: JsonObject, slot: String): List<String> =
+            (artworkObject(result)?.get(slot) as? JsonArray).orEmpty().mapNotNull { asset ->
+                val url = ((asset as? JsonObject)?.get("url") as? JsonPrimitive)?.contentOrNull
+                val uri = url?.let { runCatching { URI(it) }.getOrNull() }
+                url?.takeIf { uri?.scheme == "https" && uri.host != null && uri.userInfo == null }
+            }
     }
 }

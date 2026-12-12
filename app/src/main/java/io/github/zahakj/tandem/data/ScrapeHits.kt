@@ -47,7 +47,7 @@ data class Details(
 }
 
 /** What one source found for one game: its details, and picture/clip addresses per kind (best first). */
-class Hit(val details: Details, val media: suspend (MediaKind) -> List<String>)
+class Hit(val details: Details, val soundbites: List<String> = emptyList(), val media: suspend (MediaKind) -> List<String>)
 
 fun SsGame.toDetails() = Details(name, description, genres, developer, publisher, year, players, rating)
 
@@ -144,17 +144,21 @@ internal class RunSources(
     }
 
     /** Looks [game] up in [src]. Null when the source isn't there or doesn't know the game. */
-    suspend fun lookup(src: ScrapeSource, game: Game, kinds: List<MediaKind>): Hit? {
+    suspend fun lookup(src: ScrapeSource, game: Game, kinds: List<MediaKind>, soundbite: Boolean): Hit? {
         if (Privacy.isHidden(game)) return null
         val region = options.region
         return when (src) {
             ScrapeSource.Iidb -> {
                 val client = iidb ?: return null
-                val art = guarded(src, iidbGate, 0) {
-                    client.artwork(nameOf(game), game.platform.title, region, kinds)
+                val slots = IidbClient.supported.filterKeys { it in kinds }
+                val requested = slots.values + if (soundbite) listOf("soundbite") else emptyList()
+                val result = guarded(src, iidbGate, 0) {
+                    client.resolve(nameOf(game), game.platform.title, region, requested)
                 } ?: return null
-                if (art.values.none { it.isNotEmpty() }) return null
-                Hit(Details()) { kind -> art[kind].orEmpty() }
+                val art = IidbClient.parseArtwork(result, slots)
+                val clips = if (soundbite) IidbClient.assetUrls(result, "soundbite") else emptyList()
+                if (art.values.none { it.isNotEmpty() } && clips.isEmpty()) return null
+                Hit(Details(), clips) { kind -> art[kind].orEmpty() }
             }
             ScrapeSource.ScreenScraper -> {
                 val s = ss ?: return null

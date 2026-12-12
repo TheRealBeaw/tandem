@@ -206,6 +206,9 @@ Cliques, sinos, a voz do Pip e a música enquanto você navega.
 | Música | Volume da música | 40% | O volume em que a música toca. |
 | Música | Embaralhar minhas músicas | Ativado | Toca a sua pasta de músicas em ordem aleatória. |
 | Música | Próxima música | | Pula para outra música. |
+| Música | Trechos de áudio dos jogos <!-- row: Game soundbites --> | Desativado | Baixa os trechos disponíveis no iiDB na próxima busca e os reproduz ao destacar um jogo. |
+| Música | Volume do trecho <!-- row: Soundbite volume --> | 35 % | Volume do trecho do jogo. |
+| Música | Atraso do trecho <!-- row: Soundbite delay --> | 600 ms | Tempo que o jogo fica destacado antes de o trecho tocar. |
 
 > [!TIP]
 > Se a página disser que o volume da tela inferior do seu portátil está no zero, aumente-o nas configurações de duas telas do próprio portátil: ele silencia o Tandem também.

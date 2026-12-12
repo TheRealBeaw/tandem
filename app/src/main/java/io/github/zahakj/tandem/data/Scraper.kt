@@ -488,7 +488,10 @@ object Scraper {
             p.current = g.title
             val force = o.mode == ScrapeMode.Refresh
             val (kinds, types) = o.needs(m) { k -> Media.has(g, k) }
-            if (kinds.isEmpty() && types.isEmpty()) { p.upToDate.incrementAndGet(); return }
+            val clip = appContext?.takeIf { Store.settings.look.gameSoundbites && ScrapeSource.Iidb in sources.order &&
+                sources.covers(ScrapeSource.Iidb, g) }?.let { SoundbiteCache.file(it, g.key) }
+            val needClip = clip != null && (force || !clip.isFile)
+            if (kinds.isEmpty() && types.isEmpty() && !needClip) { p.upToDate.incrementAndGet(); return }
 
             val hits = HashMap<ScrapeSource, Hit?>()
             suspend fun hit(s: ScrapeSource): Hit? {
@@ -496,7 +499,7 @@ object Scraper {
                 waitWhileBackgrounded()
                 if (s != ScrapeSource.Hltb && sources.covers(s, g)) p.asked += s
                 p.source = s.label
-                return sources.lookup(s, g, kinds).also { hits[s] = it }
+                return sources.lookup(s, g, kinds, needClip).also { hits[s] = it }
             }
 
             // Details: each field from the first source that has it.
@@ -525,6 +528,23 @@ object Scraper {
                 }
             }
 
+            val savedClip = if (needClip && clip != null) {
+                val urls = hit(ScrapeSource.Iidb)?.soundbites.orEmpty()
+                if (urls.isNotEmpty()) offered = true
+                urls.take(2).any { url ->
+                    waitWhileBackgrounded()
+                    try {
+                        runInterruptible {
+                            p.bytes.addAndGet(SoundbiteCache.download(clip, url).toLong())
+                        }
+                        true
+                    } catch (e: Exception) {
+                        rethrowCancel(e)
+                        false
+                    }
+                }
+            } else false
+
             if (saved.isNotEmpty() || filled.isNotEmpty()) {
                 val paths = saved.mapValues { it.value.path }
                 val d = details
@@ -533,7 +553,7 @@ object Scraper {
                 val prev = p.pending[g.key]
                 p.pending[g.key] = { meta -> apply(prev?.invoke(meta) ?: meta, paths, d, types2, force, o.replaceLocked, cover) }
             }
-            if (saved.isNotEmpty()) {
+            if (saved.isNotEmpty() || savedClip) {
                 p.gotKinds.addAll(saved.keys)
                 p.withArt.incrementAndGet()
                 val shown = saved[MediaKind.Box] ?: saved.entries.firstOrNull { it.key != MediaKind.Video }?.value
@@ -541,7 +561,7 @@ object Scraper {
                 io.github.zahakj.tandem.ui.Sounds.found()
             }
             if (filled.isNotEmpty()) p.withDetails.incrementAndGet()
-            if (saved.isEmpty() && filled.isEmpty()) {
+            if (saved.isEmpty() && filled.isEmpty() && !savedClip) {
                 // A source had pictures but none would download: a failure (worth another try), not just a miss.
                 if (offered) p.failed.incrementAndGet()
                 p.miss(g.key)
