@@ -24,6 +24,19 @@ import io.github.zahakj.tandem.monitor.Pad
 import io.github.zahakj.tandem.ui.CompanionScreen
 import io.github.zahakj.tandem.ui.TandemTheme
 
+/**
+ * Whether the held-up panel's controller has gone to the game (plain, tested in CompanionPanelTest): it has it ([keys],
+ * no note being [typing]), its companion became the activity keys go to once it took it ([topSeen]) and no longer is
+ * ([topNow]: the top screen was touched), and the panel's own way in, which can pass the top through a trampoline,
+ * is over ([sinceTakeMs]).
+ */
+object PanelKeys {
+    const val GRACE_MS = 1_500L
+
+    fun leftForGame(keys: Boolean, typing: Boolean, topSeen: Boolean, topNow: Boolean, sinceTakeMs: Long): Boolean =
+        keys && !typing && topSeen && !topNow && sinceTakeMs >= GRACE_MS
+}
+
 /*
  * The companion held up: Tandem's one place on the bottom screen during play, over whatever is there.
  *
@@ -79,6 +92,9 @@ class CompanionPanel(private val a: CompanionActivity) {
     /** The controller reaches the panel through the accessibility service, not the window's focus. */
     private var routed = false
     private var touchedAt = 0L
+    /** When the panel last took the controller ([takeKeys]), and whether its companion has been the top one since. */
+    @Volatile private var takenAt = 0L
+    @Volatile private var topSeen = false
     private val wm get() = a.windowContext().getSystemService(WindowManager::class.java)
 
     /** Holds the companion up with the controller. False when Android refuses the window (no permission to draw over apps). */
@@ -145,18 +161,45 @@ class CompanionPanel(private val a: CompanionActivity) {
 
     private fun moving() = !io.github.zahakj.tandem.ui.Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
 
-    /** Keeps the panel up but gives the controller back to the game (the Monitor's Watch). */
-    fun release() {
+    /**
+     * Keeps the panel up but gives the controller back to the game (the Monitor's Watch). [handBack] false: the game
+     * has the keys already (the top screen was touched), nothing to move.
+     */
+    fun release(handBack: Boolean = true) {
         if (!keys) return
         keys = false
         relayout()
-        handBack()
+        if (handBack) handBack()
+    }
+
+    /**
+     * The companion underneath stopped being the activity keys go to (CompanionActivity.onTopResumedActivityChanged):
+     * the top screen was touched, and the game has the keys again. The panel lets go of the controller, or Tandem's
+     * accessibility service would go on taking every button for it ([onServiceKey]), the game getting none of them
+     * until the idle watch ran out (each button counted as use: seen 2026-12-13). Checked again a moment later, past
+     * the panel's own way in ([PanelKeys.GRACE_MS]): its focus moves can pass the top through another activity.
+     */
+    fun topLost() {
+        val f = frame ?: return
+        val wait = maxOf(LOST_CHECK_MS, takenAt + PanelKeys.GRACE_MS - SystemClock.uptimeMillis())
+        main.postDelayed({ if (frame === f) checkTop() }, wait)
+    }
+
+    /** The companion became the activity keys go to (the panel's focus move landed). */
+    fun topGained() { if (keys) topSeen = true }
+
+    private fun checkTop() {
+        if (!PanelKeys.leftForGame(keys, typing, topSeen, a.topResumedNow, SystemClock.uptimeMillis() - takenAt)) return
+        Log.i(TAG, "Companion panel: the top screen took the keys, the controller goes back to the game")
+        release(handBack = false)
     }
 
     /** Takes the controller again (the middle button pressed while it is up without it). */
     fun takeKeys() {
         val f = frame ?: return
         touched()
+        takenAt = SystemClock.uptimeMillis()
+        topSeen = a.topResumedNow
         // The accessibility service may have come (or gone) since the window opened.
         val route = ControllerHomeService.instance != null
         if (!keys || route != routed) { keys = true; routed = route; relayout() }
@@ -362,6 +405,9 @@ class CompanionPanel(private val a: CompanionActivity) {
         /** The main thread silent this long while the panel is up: wedged. */
         const val WEDGED_MS = 8_000L
         private const val BEAT_MS = 1_000L
+        /** The top lost: looked at again this much later, so a passing activity of Tandem's is not taken for a touch. */
+        private const val LOST_CHECK_MS = 300L
+        private val main by lazy { Handler(Looper.getMainLooper()) }
 
         /** The panel up now, if any (one at a time: one companion). */
         @Volatile private var active: CompanionPanel? = null
@@ -378,6 +424,11 @@ class CompanionPanel(private val a: CompanionActivity) {
         fun onServiceKey(e: KeyEvent): Boolean {
             val p = active ?: return false
             if (!p.keys || !p.routed || theirs(e.keyCode)) return false
+            // The top screen has the keys again (touched) and the callback hasn't let go yet: this one is the game's.
+            if (PanelKeys.leftForGame(p.keys, p.typing, p.topSeen, p.a.topResumedNow, SystemClock.uptimeMillis() - p.takenAt)) {
+                Handler(Looper.getMainLooper()).post { if (active === p) p.checkTop() }
+                return false
+            }
             if (Pad.of(e.keyCode) == null && !KeyEvent.isGamepadButton(e.keyCode)) return false
             // A key the panel leaves to its page (notes: the D-pad and A move its own focus) goes into the window.
             fun deliver(k: KeyEvent) { p.touched(); if (!p.a.panelKey(k)) p.frame?.passOn(k) }

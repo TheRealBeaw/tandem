@@ -4,6 +4,7 @@
     <string name="monitor_title">Tandem Monitor</string>
     <string name="monitor_chip">Monitor</string>
     <string name="monitor_game_fps">FPS del juego</string>
+    <string name="monitor_game_cap">Tope del juego</string>
     <string name="monitor_display_fps">FPS en pantalla</string>
     <string name="monitor_counted_game">Frames nuevos que hizo el juego, contados por el juego</string>
     <string name="monitor_counted_display">Frames que de verdad llegaron a la pantalla</string>

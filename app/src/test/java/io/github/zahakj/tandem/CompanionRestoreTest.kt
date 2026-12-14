@@ -137,4 +137,18 @@ class CompanionRestoreTest {
         assertFalse(back(home = false))
         assertFalse(back(looked = false, front = null))
     }
+
+    private val T = "io.github.zahakj.tandem"
+
+    @Test fun reclaimsHomeOnlyWhenAndroidLostIt() {
+        // Android dropped the default Home while the package was replaced: Home resolves to its chooser.
+        assertTrue(UpdateReturn.shouldReclaimHome(wasHome = true, homeNow = false, resolvesTo = UpdateReturn.RESOLVER_PKG, self = T))
+        assertTrue(UpdateReturn.shouldReclaimHome(wasHome = true, homeNow = false, resolvesTo = null, self = T))
+        // Only the role was dropped: Home still resolves to Tandem, but Tandem doesn't hold the role.
+        assertTrue(UpdateReturn.shouldReclaimHome(wasHome = true, homeNow = false, resolvesTo = T, self = T))
+        // Still the Home, never was, or the user picked another Home app.
+        assertFalse(UpdateReturn.shouldReclaimHome(wasHome = true, homeNow = true, resolvesTo = T, self = T))
+        assertFalse(UpdateReturn.shouldReclaimHome(wasHome = false, homeNow = false, resolvesTo = UpdateReturn.RESOLVER_PKG, self = T))
+        assertFalse(UpdateReturn.shouldReclaimHome(wasHome = true, homeNow = false, resolvesTo = "com.android.launcher3", self = T))
+    }
 }

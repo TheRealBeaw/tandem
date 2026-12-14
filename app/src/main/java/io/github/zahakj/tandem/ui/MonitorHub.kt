@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -160,7 +161,10 @@ private fun Home(hub: Hub, snap: Snapshot, readout: Readout?, playing: NowPlayin
             if (status) Status(snap, timing)
             Top(snap, game, warmth, face)
             Row(Modifier.fillMaxWidth().height(52.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
+                // A steady room for the rate, whatever its figures and words: the chips beside it never move.
+                Row(Modifier.widthIn(min = 150.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (readout != null) Rate(readout, snap.refreshHz) else Clock(snap)
+                }
                 Spacer(Modifier.weight(1f))
                 Chips(hub, snap.fanPct)
             }
@@ -207,8 +211,8 @@ private fun Rate(r: Readout, refreshHz: Float) {
     val target = r.target ?: refreshHz.takeIf { it > 0f }
     // A reading held over shows quieter, with "last seen", instead of vanishing.
     Text(
-        r.fps.roundToInt().toString(), style = MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp, lineHeight = 50.sp, fontWeight = FontWeight.Bold),
-        color = if (r.stale) Palette.Muted else Palette.Text, maxLines = 1,
+        r.fps.roundToInt().toString(), style = MaterialTheme.typography.displayLarge.copy(fontSize = 48.sp, lineHeight = 50.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"),
+        color = if (r.stale) Palette.Muted else Palette.Text, maxLines = 1, modifier = Modifier.widthIn(min = 56.dp),
     )
     Spacer(Modifier.width(10.dp))
     // Frame generation on: the big number is real frames only; the chip says so and the made-up ones show beneath.
@@ -223,6 +227,8 @@ private fun Rate(r: Readout, refreshHz: Float) {
             when {
                 r.stale -> Tx.s(R.string.monitor_hub_stale)
                 gen != null -> Tx.s(R.string.monitor_fg_generated, gen.roundToInt().toString())
+                // The game capped itself under the screen's rate (a cutscene at 30): "of 30", the game's own cap.
+                r.cap -> Tx.s(R.string.monitor_game_cap)
                 else -> Tx.s(if (r.game) R.string.monitor_game_fps else R.string.monitor_display_fps)
             },
             style = MaterialTheme.typography.labelMedium, color = if (gen != null && !r.stale) Palette.readable(Palette.Butter) else Palette.Muted, maxLines = 1,
@@ -270,7 +276,7 @@ private fun Chips(hub: Hub, fanPct: Int?) {
             ) {
                 Column {
                     Text(label, style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
-                    Text("\u2068$word\u2069", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
+                    Text("\u2068$word\u2069", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontFeatureSettings = "tnum"), maxLines = 1)
                 }
                 Spacer(Modifier.width(8.dp))
                 Box(Modifier.size(14.dp)) { GlyphIcon(Glyph.Refresh, Palette.Accent) }
@@ -457,7 +463,7 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
 private fun StatCard(s: Stat, modifier: Modifier) {
     Column(modifier.clip(RoundedCornerShape(14.dp)).background(Palette.Card).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("⁨${s.value ?: "–"}⁩", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = s.color ?: Palette.Text, maxLines = 1)
+            Text("⁨${s.value ?: "–"}⁩", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = s.color ?: Palette.Text, maxLines = 1)
             s.extra?.let {
                 Spacer(Modifier.width(5.dp))
                 Text("⁨$it⁩", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 2.dp))

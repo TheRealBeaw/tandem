@@ -31,6 +31,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import io.github.zahakj.tandem.BananaNative
+import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.NupFiles
@@ -72,8 +74,12 @@ object EmulatorPicker {
 
     /** What [o] does, in words. */
     fun describe(o: PlayerChoices.Option, g: Game): String = Tx.s(when (o.does) {
-        Does.Native -> if (NupFiles.isSwitch2(g)) R.string.menus_emu_does_switch2 else R.string.menus_emu_does_native
+        // "The only player" while no Banana-family app is there to play Switch 2 games too.
+        Does.Native -> if (NupFiles.isSwitch2(g) && BananaNative.PACKAGES.none(Emulators::isInstalled)) R.string.menus_emu_does_switch2
+            else R.string.menus_emu_does_native
         Does.NeedsPrepare -> R.string.menus_emu_does_prepare
+        Does.NativeOrPrepare -> R.string.menus_emu_does_native_app
+        Does.NativePort -> R.string.menus_emu_does_port
         Does.Resume -> R.string.menus_emu_does_resume
         Does.OwnMenu -> R.string.menus_emu_does_menu
         Does.OwnApp -> R.string.menus_emu_does_app

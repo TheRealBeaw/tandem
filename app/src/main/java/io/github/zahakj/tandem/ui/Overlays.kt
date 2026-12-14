@@ -87,7 +87,8 @@ import java.text.Normalizer
  */
 @Composable
 fun OverlayPanel(
-    visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, blursBehindMenus: Boolean = false, content: @Composable () -> Unit,
+    visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, blursBehindMenus: Boolean = false,
+    content: @Composable () -> Unit,
 ) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus) { progress ->
     PopupRoom { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
 }
@@ -267,8 +268,9 @@ fun hideAction(label: String, hidden: Boolean, undo: (() -> Unit)? = null, run: 
 
 /**
  * Y on a game: the game lifts out with a short list of what you do with it (play, favourite, status, Up next, its
- * notes, manual and achievements) and Edit…, which opens the game's edit screen (GameEdit.kt) where everything you
- * change about it lives: art, details, emulator and screens, folders, hiding, deleting. No More… page.
+ * notes, manual and achievements) and Edit game, which opens the game's edit screen (GameEdit.kt) where everything
+ * you change about it lives: art (Find art, what each screen shows), details, emulator and screens, folders, hiding,
+ * deleting. No More… page.
  */
 @Composable
 fun GameMenu() {
@@ -292,7 +294,7 @@ fun GameMenu() {
             val queued = UpNext.contains(g)
             add(StatusUi.action(g) { StatusUi.focusPage(routeKey, g); StatusUi.pageFor = g.key })
             add(MenuAction("upnext", Tx.s(if (queued) R.string.menus_game_upnext_remove else R.string.menus_game_upnext_add), icon = TIcon.UpNext, color = Palette.Sky, value = if (queued) "✓" else null) { UpNext.toggle(g) })
-            // On this week's board: another pick for its row, Not for me, Played it elsewhere (WeekBoardUi.kt).
+            // On this week's board: other picks for its row, and Don't suggest this (WeekBoardUi.kt).
             addAll(weekMenuActions(g) { Nav.closeMenus() })
             add(MenuAction("notes", Tx.s(R.string.menus_game_notes), icon = TIcon.Notes, color = Palette.Mint, help = Tx.s(R.string.menus_game_notes_help)) {
                 Nav.closeOverlays(); NotesUi.openFor(g)
@@ -319,12 +321,7 @@ fun GameMenu() {
                     Nav.closeOverlays(); RaUi.openFor(g)
                 })
             }
-            // Its pictures and the one each screen shows: Edit game's Art, on the screens.
-            add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Screens, Palette.Butter,
-                value = if (meta.topArt != null || meta.bottomArt != null) Tx.s(R.string.library_screenart_yours) else null,
-                help = Tx.s(R.string.menus_game_art_help)) {
-                Nav.closeOverlays(); ScreenArtUi.open(g)
-            })
+            // Everything you change about the game, art first: Find art and what each screen shows lead its Art section.
             add(MenuAction("edit", Tx.s(R.string.menus_game_edit), Glyph.Pencil, Palette.Butter,
                 value = if (noArt) Tx.s(R.string.menus_game_edit_no_art) else if (meta.lockedFields.isNotEmpty()) Tx.p(R.plurals.menus_game_edit_locked, meta.lockedFields.size) else null,
                 help = Tx.s(R.string.menus_game_edit_help)) {

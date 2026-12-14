@@ -24,13 +24,13 @@ class Switch2SystemTest {
             .getValue("platforms").jsonArray.map { it.jsonObject }.single { it.getValue("id").jsonPrimitive.content == "switch2" }
     }
 
-    @Test fun playsInBananaNativeByItsFilePathWithPeanutsNativePlusBeside() {
+    @Test fun playsInBananaNativeByItsFilePathWithAsterwakeAndPeanutsNativePlusBeside() {
         val players = switch2.getValue("players").jsonArray.map { it.jsonObject }
         val banana = players.first()
         assertEquals("dev.bananative.android/dev.bananative.android.Launch", banana.getValue("component").jsonPrimitive.content)
         assertEquals("extra-path:game", banana.getValue("game").jsonPrimitive.content)
         assertEquals(
-            listOf(PeanutsNative.PLUS),
+            listOf(BananaNative.ASTERWAKE, PeanutsNative.PLUS),
             players.drop(1).map { it.getValue("component").jsonPrimitive.content.substringBefore('/') },
         )
     }

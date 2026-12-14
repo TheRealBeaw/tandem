@@ -217,6 +217,9 @@ en arrière-plan, jamais un jeu, un émulateur, le clavier ou l’appli d’écr
 l’écran du haut et de l’écran du bas ; **Boutons vers** (l’écran touché en dernier, ou toujours celui du haut ou du
 bas), **Style de manette** (Standard, Xbox, désactivé) et **Forcer le paysage**.
 
+Les touches de volume font bouger les deux volumes à la fois : le jeu et l’écran du bas montent ou baissent ensemble. Les
+deux curseurs de volume ici règlent chaque écran à part, et les touches gardent l’écart.
+
 ![Les Réglages pendant une partie : des interrupteurs ronds pour Wi-Fi, Bluetooth, Vibration, Alim. directe, Lumières sticks et Vider la mémoire ; la luminosité de l’écran du haut et le volume des deux écrans ; Boutons vers (Écran touché), Style de manette (Standard) et Forcer le paysage.](../../site/assets/screenshots/guide/monitor-controls.webp "Les Réglages du panneau")
 
 Ces réglages sont ceux d’AYN, modifiés comme le fait le panneau d’AYN, donc les applis d’AYN voient les mêmes valeurs.

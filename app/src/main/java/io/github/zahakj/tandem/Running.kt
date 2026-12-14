@@ -174,6 +174,30 @@ object RunningGames {
     }
 
     /**
+     * [pkg]'s game has ended (its companion saw it go, GameExit): off [list] at once, so no home keeps showing it as
+     * playing until Tandem's next full look. Main thread.
+     */
+    fun ended(pkg: String) {
+        if (list.any { it.pkg == pkg }) list = list.filter { it.pkg != pkg }
+        Processes.forget()
+    }
+
+    /**
+     * Drops from [list] every game no longer open in Android's task list [tasks] (a `dumpsys activity activities`
+     * already made for something else, as the bottom-screen home's look at the top screen): a game force-stopped,
+     * crashed or killed while Tandem wasn't in front to look. Never adds one; null [tasks] (the dump didn't work)
+     * changes nothing. Main thread.
+     */
+    fun prune(tasks: Map<String, List<RunningTasks.Activity>>?) {
+        val kept = stillOpen(list, tasks)
+        if (kept.size != list.size) { list = kept; Processes.forget() }
+    }
+
+    /** The games of [running] still open in [tasks] (see [Processes.Snapshot.playing]); all of them when null. Plain, for tests. */
+    fun stillOpen(running: List<RunningGame>, tasks: Map<String, List<RunningTasks.Activity>>?): List<RunningGame> =
+        if (tasks == null) running else running.filter { RunningTasks.inGame(tasks, it.pkg) }
+
+    /**
      * The Tandem game last started in [pkg], if it is still in the library and its file still exists: a game since
      * deleted (or a library entry left behind for one) is never named or pictured.
      */
@@ -241,12 +265,21 @@ object RunningGames {
     /** Force-stops [pkg]. Blocking. True when Shizuku ran the command. */
     fun close(ctx: Context, pkg: String): Boolean {
         // Its tasks go too, so nothing of it is left in Recents or brought back as if it still ran.
-        val tasks = Processes.snapshot(maxAgeMs = 0)?.tasks?.get(pkg)?.map { it.task }?.filter { it >= 0 }?.distinct().orEmpty()
+        val tasks = closeTasks(Processes.snapshot(maxAgeMs = 0)?.tasks, pkg)
         val ok = forceStop(ctx, pkg)
         if (ok) ShellCalls.removeTasks(tasks)
         if (ok) list = list.filter { it.pkg != pkg }
         return ok
     }
+
+    /**
+     * Every task of [pkg] in [tasks], for Close to remove after the force-stop: its game's, its menu's and any of its own
+     * on the second screen (Peanuts' companion is a task of its own). By the package Android lists the activity under,
+     * which is the app's even when the activity's class lives in another package (Eden Duo's org.yuzu.yuzu_emu, the Vita
+     * port's com.gravityport.app). Plain, for tests.
+     */
+    fun closeTasks(tasks: Map<String, List<RunningTasks.Activity>>?, pkg: String): List<Int> =
+        tasks?.get(pkg)?.map { it.task }?.filter { it >= 0 }?.distinct().orEmpty()
 
     /** `am force-stop` through `su`, when root may be asked (io.github.zahakj.tandem.monitor.RootShell). Blocking. */
     private fun rootStop(pkg: String): Boolean = runCatching {

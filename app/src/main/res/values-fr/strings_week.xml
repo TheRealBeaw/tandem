@@ -104,14 +104,11 @@
     <string name="week_fact_genre_time">Ton temps en %1$s : %2$s</string>
     <string name="week_fact_played">%1$s de jeu</string>
 
-    <string name="week_menu_reroll">D’autres choix pour cette rangée</string>
+    <string name="week_menu_reroll">D’autres choix</string>
     <string name="week_menu_reroll_help">Relance le tirage de cette rangée de Cette semaine, un peu plus loin dans la liste. X le fait aussi.</string>
-    <string name="week_menu_not_for_me">Pas pour moi</string>
-    <string name="week_menu_not_for_me_help">Le retire de Cette semaine et ne le propose plus jamais. « Réinitialiser les suggestions » dans les Paramètres le fait revenir.</string>
+    <string name="week_menu_not_for_me">Ne plus le proposer</string>
+    <string name="week_menu_not_for_me_help">Le retire de Cette semaine pour de bon. Paramètres › Réinitialiser les suggestions le fait revenir.</string>
     <string name="week_menu_not_for_me_done">%1$s ne sera plus proposé</string>
-    <string name="week_menu_elsewhere">J’y ai joué ailleurs</string>
-    <string name="week_menu_elsewhere_help">Le marque Terminé sans session de jeu, pour que Cette semaine passe à autre chose. Tu peux changer son statut quand tu veux.</string>
-    <string name="week_menu_elsewhere_done">%1$s est marqué Terminé</string>
 
     <string name="week_settings_group">Cette semaine</string>
     <string name="week_settings_on">Choix de la semaine</string>

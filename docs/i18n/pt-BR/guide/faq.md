@@ -138,7 +138,7 @@ Siga na ordem; os primeiros resolvem a maioria dos casos.
 - **Nenhuma fonte pode responder.** Uma fonte sem chave é pulada, e o libretro não tem nada de Switch, Wii U ou PC. Baixe o índice do LaunchBox (**Configurar fontes › LaunchBox › Baixar**) ou adicione uma chave do SteamGridDB.
 - **O índice do LaunchBox não foi baixado,** ou foi pulado com **Pular o LaunchBox**: a busca anota "O LaunchBox precisa do banco de dados dele". Baixe e busque de novo. Um sistema adicionado depois precisa de **Baixar de novo**.
 - **A cota do ScreenScraper acabou** no dia: a busca avisa e segue com as outras fontes.
-- **Não faltava nada.** Nos modos que só preenchem o que falta, jogos que já têm o que você escolheu são pulados. Use **Forçar tudo**, ou <kbd>Y</kbd> › **Editar jogo** › **Buscar arte**.
+- **Não faltava nada.** Nos modos que só preenchem o que falta, jogos que já têm o que você escolheu são pulados. Use **Refazer tudo**, ou <kbd>Y</kbd> › **Editar jogo** › **Buscar arte**.
 - **O jogo está oculto.** Jogos ocultos nunca são enviados a lugar nenhum.
 - **Nenhuma fonte conhecia o jogo.** **Não achados**, no fim da busca, lista esses jogos; corrija o nome em <kbd>Y</kbd> › **Editar jogo** › **Detalhes**, ou use uma imagem sua: <kbd>Y</kbd> › **Editar jogo** › <kbd>A</kbd> no bloco da capa › **Escolher uma imagem**.
 

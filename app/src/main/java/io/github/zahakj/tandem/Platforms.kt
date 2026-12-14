@@ -86,6 +86,8 @@ data class Platform(
         PeanutsNative.playerFor(game, ps, chosen = null)?.let { return it }
         AppLibraries.playerFor(game, ps, chosen = null)?.let { return it }
         if (id == "switch") return PlayerChoices.switchDefault(ps, NupFiles.isSwitch2(game)) { PeanutsNative.plays(game, it.packageName) }
+        // A Vita game with a native port installed plays there (VitaPorts.kt).
+        if (id == VitaPorts.PLATFORM) return VitaPorts.default(ps)
         return ps.firstOrNull()
     }
 
@@ -101,12 +103,16 @@ data class Platform(
         // A multi-disc game also goes to players that take its discs but not playlists (they get disc 1, Discs.kt).
         val disc = game.discs.firstOrNull()?.let { playersFor(it.name, all) }.orEmpty()
         val both = if (disc.isEmpty()) byFile else all.filter { it in byFile || it in disc }
-        // Switch: a Switch 2 game (04…) plays in the custom Peanuts build alone; one kept unpacked or only as a Peanuts package
-        // only in Peanuts, the app it belongs to first; any other lists Peanuts beside the emulators.
+        // Switch: a Switch 2 game (04…) plays in the custom Peanuts build or Asterwake alone; one kept unpacked or only as a package
+        // only in the native apps, the Peanuts one it belongs to first; any other lists them beside the emulators (PlayerChoices.forSwitch).
         if (id == "switch") {
             val peanutsOnly = game.unpacked || game.nup
             val ps = PlayerChoices.forSwitch(if (peanutsOnly) all else both, NupFiles.isSwitch2(game), peanutsOnly, PeanutsNative.appFor(game))
             return if (peanutsOnly) ps else AppLibraries.playersFor(game, ps)
+        }
+        // Vita: a native port lists only for the games it plays, by the title ID in the shortcut (VitaPorts.kt).
+        if (id == VitaPorts.PLATFORM && both.any { VitaPorts.isPort(it.packageName) }) {
+            return VitaPorts.forTitle(both, VitaPorts.titleId(game.file))
         }
         return AppLibraries.playersFor(game, both)
     }
@@ -242,6 +248,8 @@ object Platforms {
                 p.copy(allPlayers = p.allPlayers.map { s -> if (s.component to s.name in ours) s else s.copy(origin = PlayerChoices.YOURS) })
             }
         }
+        // Native ports of Vita games join the Vita system's players, whichever platforms.json is in use (VitaPorts.kt).
+        parsed = parsed.map(VitaPorts::withPorts)
         builtIn = stamp to parsed
         return parsed
     }

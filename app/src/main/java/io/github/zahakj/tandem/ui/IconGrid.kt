@@ -1290,7 +1290,7 @@ private fun TileGrid(
         if (vertical) Box(Modifier.fillMaxSize()) {
             LazyVerticalGrid(
                 GridCells.Fixed(m.cols),
-                Modifier.fillMaxSize().then(moveKeys).then(dropArea).fadingEdges(state),
+                Modifier.fillMaxSize().then(moveKeys).then(dropArea).fadingEdges(state, dpad = false),
                 state = state,
                 contentPadding = PaddingValues(start = m.margin, end = m.margin, top = m.pad, bottom = m.pad + 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(m.gap),
@@ -1322,7 +1322,7 @@ private fun TileGrid(
                 LazyHorizontalGrid(
                     GridCells.Fixed(m.rows),
                     // Pages need no soft edges: nothing sits at an edge between slides.
-                    Modifier.fillMaxSize().then(moveKeys).then(dropArea).then(if (paged) Modifier else Modifier.fadingEdges(state, horizontal = true)),
+                    Modifier.fillMaxSize().then(moveKeys).then(dropArea).then(if (paged) Modifier else Modifier.fadingEdges(state, horizontal = true, dpad = false)),
                     state = state,
                     contentPadding = PaddingValues(start = if (paged) pageSide else m.margin, end = endPad, top = m.pad, bottom = m.pad),
                     horizontalArrangement = Arrangement.spacedBy(m.gap),
@@ -2321,7 +2321,7 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
         // A game still open can be closed from here too, as from its game menu: right under Resume.
         runningOf(item.game?.takeIf { item.kind == TileKind.Game || item.kind == TileKind.Now })?.let { r -> add(closeGameAction(ctx, r) { IconGrid.closeMenu() }) }
         // A game's quick options: what people change most without opening the whole edit screen.
-        item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g, t)) }
+        item.game?.takeIf { item.kind == TileKind.Game }?.let { g -> addAll(gameQuickActions(g)) }
         if (item.kind != TileKind.Now) add(MenuAction("edit", Tx.s(R.string.grid_lift_edit), Glyph.Pencil, Palette.Lavender) {
             IconGrid.closeMenu()
             TileEditor.open(t.key, t.folder)
@@ -2341,20 +2341,14 @@ internal fun liftSpec(t: TileMenuTarget, item: GridItem, ctx: Context): MenuSpec
 }
 
 /**
- * A game tile's quick options on Y, between Play and Edit: favourite it, the emulator it plays in (only when there is
- * a choice), and its pictures (the one each screen shows). Everything else is in Edit.
+ * A game tile's quick options on Y, between Play and Edit: favourite it, and the emulator it plays in (only when there
+ * is a choice). Everything else, its pictures too, is in Edit.
  */
-private fun gameQuickActions(g: io.github.zahakj.tandem.Game, t: TileMenuTarget): List<MenuAction> = buildList {
+private fun gameQuickActions(g: io.github.zahakj.tandem.Game): List<MenuAction> = buildList {
     val meta = Store.get(g.key)
     add(MenuAction("fav", Tx.s(if (meta.favorite) R.string.menus_game_unfavorite else R.string.menus_game_favorite), Glyph.Heart, Palette.Peach,
         value = if (meta.favorite) "♥" else null) { toggleFavorite(g) })
     emulatorAction(g, quick = true)?.let(::add)
-    val pins = listOfNotNull(meta.topArt, meta.bottomArt).size
-    add(MenuAction("art", Tx.s(R.string.menus_game_art), Glyph.Screens, Palette.Butter,
-        value = if (pins > 0) Tx.s(R.string.library_screenart_yours) else null, help = Tx.s(R.string.menus_game_art_help)) {
-        IconGrid.closeMenu()
-        ScreenArtUi.open(g, t)
-    })
 }
 
 /** Open (or Play, or Resume) for a tile. */
@@ -2838,7 +2832,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                 NoAutoScrolling {
                     LazyVerticalGrid(
                         GridCells.Fixed(cols),
-                        Modifier.fillMaxSize().onGloballyPositioned { zone.coords = it }.fadingEdges(state).onPreviewKeyEvent { e ->
+                        Modifier.fillMaxSize().onGloballyPositioned { zone.coords = it }.fadingEdges(state, dpad = false).onPreviewKeyEvent { e ->
                             moving != null && handleMoveKey(e, cols, vertical = true) || slotKey(e, nav, route, keys, IntArray(0), cols, vertical = true, state::places)
                         },
                         state = state,

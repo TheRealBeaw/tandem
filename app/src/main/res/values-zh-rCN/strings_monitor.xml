@@ -4,6 +4,7 @@
     <string name="monitor_chip">监控</string>
 
     <string name="monitor_game_fps">游戏帧率</string>
+    <string name="monitor_game_cap">游戏限帧</string>
     <string name="monitor_display_fps">屏幕帧率</string>
     <string name="monitor_counted_game">游戏新画出的帧，由游戏自己统计</string>
     <string name="monitor_counted_display">真正送到屏幕上的帧</string>

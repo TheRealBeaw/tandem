@@ -1,6 +1,6 @@
 # Switchのゲーム：Eden DuoとPeanuts Native
 
-Switchのゲームは、Tandemが知っている3つのアプリで遊べます。**Eden Duo**（2つめの画面にゲームごとのおとも画面が出るEden）、ふつうの**Eden**、そして持っているゲームをエミュレーターなしで動くように作りなおす**Peanuts Native**です。このページでは、Tandemがどうやってアプリを選ぶか、ゲームをネイティブ版にビルドする方法、そしてEden DuoとPeanuts Nativeで1つのセーブを共有するしくみを説明します。
+Switchのゲームは、Tandemが知っている4つのアプリで遊べます。**Eden Duo**（2つめの画面にゲームごとのおとも画面が出るEden）、ふつうの**Eden**、持っているゲームをエミュレーターなしで動くように作りなおす**Peanuts Native**、そして同じ系統のネイティブアプリ**Asterwake**です。このページでは、Tandemがどうやってアプリを選ぶか、ゲームをネイティブ版にビルドする方法、そしてEden DuoとPeanuts Nativeで1つのセーブを共有するしくみを説明します。
 
 > [!TIP]
 > ここにあるものは、どれも使わなくてかまいません。Edenだけを入れていれば、SwitchのゲームはそのままEdenで始まります。
@@ -15,22 +15,23 @@ Tandemはゲームごとに自動でアプリを選びます。ゲームごと�
 | Eden | Eden Duoがインストールされていないとき、またはゲームに選んだとき |
 | [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | 標準では、自分でビルドしたゲームだけ（[下](#peanuts-native)をご覧ください）。どのSwitchのゲームにも選べます |
 | Peanuts Native+ | ゲームのプロファイルが多い、Peanuts Nativeのもう1つのビルド。別のパッケージとして正式版のとなりにインストールします。Tandemは正式版と同じように扱います |
+| [Asterwake](https://github.com/Link-248/asterwake/releases) | ゲームに選んだとき、またはほかに遊べるアプリがないとき（[下](#asterwake)をご覧ください） |
 
 1本のゲームについて、Tandemは次のように決めます。
 
-1. **そのゲームに選んだエミュレーターで動きます**（<kbd>Y</kbd> › **ゲームを編集** › **プレイ** › **エミュレーター**。[エミュレーターを選ぶ](library.md#choosing-an-emulator)をご覧ください）。Peanuts NativeとPeanuts Native+は、どのSwitchのゲームでもこの一覧に並びます。Peanutsが準備済みだとTandemが知らないゲームでは、その項目に**先にPeanutsで「Prepare」が必要**と出ます。選ぶとPeanutsが開き、TandemがタイトルIDを知っていればそれも渡します。
+1. **そのゲームに選んだエミュレーターで動きます**（<kbd>Y</kbd> › **ゲームを編集** › **プレイ** › **エミュレーター**。[エミュレーターを選ぶ](library.md#choosing-an-emulator)をご覧ください）。Peanuts NativeとPeanuts Native+は、どのSwitchのゲームでもこの一覧に並びます。Peanutsが準備済みだとTandemが知らないゲームでは、その項目に**先にPeanutsで「Prepare」が必要**と出ます。選ぶとPeanutsが開き、TandemがタイトルIDを知っていればそれも渡します。Asterwakeも並び、その項目には**ネイティブで起動、未準備ならアプリで準備**と出ます。
 2. そうでなければ、**Peanuts Nativeがビルドしたゲームはそちらで動きます**。両方のPeanutsアプリでビルドしてあれば、こまめにアップデートしている正式版のPeanuts Nativeで動きます。Peanuts Native+だけでビルドしたゲームは、Peanuts Native+で動きます。
 3. それ以外は機種のエミュレーターです（Eden Duo、なければEden。機種のエミュレーターは**設定 › ライブラリとアート › 機種とエミュレーター**で変えられます）。Peanutsでビルドしていないゲームが、選んでもいないのにPeanutsで動くことはありません。
 
-**Switch 2のゲーム**（タイトルIDが`04`で始まるもの。Peanutsのライブラリ、Peanutsのパッケージ、ファイル名の`[04…]`でわかります）は、`switch`フォルダにある場合Peanuts Native+でしか動かず、それが標準になります。エミュレーターの一覧にもそう出ます。
+**Switch 2のゲーム**（タイトルIDが`04`で始まるもの。Peanutsのライブラリ、Peanutsのパッケージ、ファイル名の`[04…]`でわかります）は、`switch`フォルダにある場合Peanuts Native+かAsterwakeでしか動きません。Peanuts Native+がインストールされていればそれが標準で、なければAsterwakeです。エミュレーターの一覧にもそう出ます。
 
-**`switch2`フォルダ**は、Switchとは別の独立した機種です。ゲームは[Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases)で動きます。Banana Nativeは、準備済みのゲームならすぐに開き、まだなら準備のための自分の画面を開きます。Peanuts Native+がインストールされていれば横に並び、Peanuts Native+でビルド済みのゲームではそれが標準になります。このフォルダに置けるのは`.nup`パッケージと展開済みのダンプ（`switch2/Some Game/base/exefs/main`）で、`.nsp`や`.xci`は使えません。
+**`switch2`フォルダ**は、Switchとは別の独立した機種です。ゲームは[Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases)で動きます。Banana Nativeは、準備済みのゲームならすぐに開き、まだなら準備のための自分の画面を開きます。AsterwakeとPeanuts Native+がインストールされていれば横に並び、Peanuts Native+でビルド済みのゲームではPeanuts Native+が標準になります。このフォルダに置けるのは`.nup`パッケージと展開済みのダンプ（`switch2/Some Game/base/exefs/main`）で、`.nsp`や`.xci`は使えません。
 
 **アップデートや追加コンテンツはゲームではありません。** Switchのゲームのアップデートや追加コンテンツ（DLC）は、それぞれ別のダンプで、たいていゲームのフォルダに入っています。Tandemはこれらを並べません。名前にアップデートやDLCのタグ（`[UPD]`、`[UPD1.41]`、`[DLC …]`）があるファイル、本編のものではないタイトルID（アップデートは`800`、追加コンテンツは`1xxx`で終わります）のファイル、そしてアップデートやDLC用の名前のフォルダ（`updates/`、`dlcs/`）です。どちらとも書いていないファイルはゲームとして扱います。ゲームが1本だけ残ったフォルダはフォルダとしては出ず、ゲームがそのまま並びます。ゲームが何本もあるフォルダはフォルダのままです。アップデートやDLCしかないフォルダは、遊べるゲームがないので何も出ません。
 
-**展開済みのゲーム。** 1つの`.nsp`や`.xci`ではなく、ファイルの入ったフォルダとして置いてあるゲーム（`switch/Some Game/base/exefs/main`、`base/`のとなりに`updates/`）は、フォルダ名で1本のゲームとして出ます。中身がゲームやフォルダとして出ることはありません。遊べるのはPeanuts Nativeだけで、ビルドしたほうのPeanutsアプリで動きます。
+**展開済みのゲーム。** 1つの`.nsp`や`.xci`ではなく、ファイルの入ったフォルダとして置いてあるゲーム（`switch/Some Game/base/exefs/main`、`base/`のとなりに`updates/`）は、フォルダ名で1本のゲームとして出ます。中身がゲームやフォルダとして出ることはありません。遊べるのはPeanuts NativeとAsterwakeだけで、標準ではビルドしたほうのPeanutsアプリで動きます。
 
-**Peanutsのパッケージとしてだけ置いてあるゲーム。** Peanuts Nativeが自分の`.nup`パッケージとして持っていて、となりにダンプがないゲーム（`switch/Some Game/Some Game.nup`、そのとなりにビルド用の`<title ID>-work/`フォルダ）は、パッケージの名前で1本のゲームとして出ます。ビルド用のフォルダがゲームとして出ることはありません。ダンプもライブラリにあるときは、ダンプだけが出ます。これらはタイトルIDを使ってPeanutsでしか遊べず、Switch 2のゲーム（タイトルIDが`04`で始まるもの）はPeanuts Native+で動きます。
+**Peanutsのパッケージとしてだけ置いてあるゲーム。** Peanuts Nativeが自分の`.nup`パッケージとして持っていて、となりにダンプがないゲーム（`switch/Some Game/Some Game.nup`、そのとなりにビルド用の`<title ID>-work/`フォルダ）は、パッケージの名前で1本のゲームとして出ます。ビルド用のフォルダがゲームとして出ることはありません。ダンプもライブラリにあるときは、ダンプだけが出ます。これらはタイトルIDを使ってPeanutsで、またはパッケージのパスを使ってAsterwakeでしか遊べず、Switch 2のゲーム（タイトルIDが`04`で始まるもの）はPeanuts Native+で動きます。
 
 エミュレーターを選んだあとで自動の選択に戻すには、**エミュレーター**の上で<kbd>A</kbd>を押し、**標準**と書かれたもの（そのゲームの標準：ビルド済みならPeanuts Native、それ以外は機種のいちばん上のエミュレーター）を選びます。
 
@@ -44,6 +45,7 @@ Tandemはゲームごとに自動でアプリを選びます。ゲームごと�
 | Peanuts Native | `dev.nxnative.android.peanuts` |
 | Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |
 | Banana Native | `dev.bananative.android` |
+| Asterwake | `dev.asterwake.android` |
 
 </details>
 
@@ -83,6 +85,15 @@ Tandemは、前面に出たとき（多くても30秒に1回）と、**ネイテ
 ゲームとPeanutsのライブラリは、ファイル、Peanutsが取りこんだ先のフォルダ（`switch/Some Game.nsp`なら`switch/Some Game/Some Game.nup`）、展開済みのゲームならそのフォルダ、または名前で結びつけます。
 
 </details>
+
+## Asterwake
+
+[Asterwake](https://github.com/Link-248/asterwake)は、Switch 2のゲームと、少しずつ増えているSwitchのゲームをネイティブで動かします。Peanuts Nativeと同じ系統のアプリで、同じ`.nup`パッケージを読みます。先にAsterwakeでゲームを用意し（**Add game**、続いて**Prepare**）、**すべてのファイルへのアクセス**もオンにしておいてください。TandemにはAsterwakeがどのゲームを準備済みかわからないので、Asterwakeを自動で選ぶのは、ほかに遊べるアプリがないときだけです。それ以外のゲームでは、ゲームのエミュレーターの一覧で選んでください。
+
+- **ゲームの起動。** TandemはAsterwakeにゲームのパスを渡します。Peanutsがダンプから作った`.nup`（`switch/Some Game/Some Game.nup`）があればそれを、なければゲーム自身のファイルかフォルダです。Asterwakeで準備済みのゲームはすぐに始まります。それ以外は、追加や準備のためにそのゲームでAsterwakeが開くので、終わったらもう一度Tandemから起動してください。
+- **Shizukuはいりません。** **⚡ ネイティブ**のバッジも出ません。バッジはPeanutsのライブラリをもとにしているからです。
+- **下画面。** Thorでは、ゲーム中はAsterwakeが自分で下画面を使うので（統計情報、ゲームのパッケージ、おとも画面、または黒。Asterwakeの**Settings › Display › Lower screen**で選びます）、Tandemは下画面をまかせます（**エミュレーターまかせ**）。ほかの携帯機ではAsterwakeは下画面に手を出さず、Tandemがいつもどおりゲームのアートを出します。<kbd>Y</kbd> › **ゲームを編集** › **プレイ** › **プレイ中の下画面**で、ゲームごとに変えられます。
+- **セーブ**はAsterwakeの中にとどまり、Eden DuoやPeanutsには引き継がれません。
 
 ## Eden DuoとPeanuts Nativeで1つのセーブ
 

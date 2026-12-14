@@ -99,23 +99,20 @@
     </plurals>
     <string name="week_fact_genre_time">Seu tempo em %1$s: %2$s</string>
     <string name="week_fact_played">%1$s jogados</string>
-    <string name="week_menu_reroll">Outras sugestões para esta linha</string>
+    <string name="week_menu_reroll">Outras sugestões</string>
     <string name="week_menu_reroll_help">Sorteia de novo esta linha de Esta semana, um pouco mais adiante na lista. O X também faz isso.</string>
-    <string name="week_menu_not_for_me">Não é para mim</string>
-    <string name="week_menu_not_for_me_help">Tira de Esta semana e nunca mais sugere. “Redefinir sugestões” nas Configurações traz de volta.</string>
+    <string name="week_menu_not_for_me">Não sugerir este</string>
+    <string name="week_menu_not_for_me_help">Tira de Esta semana de vez. Configurações › Redefinir sugestões traz de volta.</string>
     <string name="week_menu_not_for_me_done">%1$s não será mais sugerido</string>
-    <string name="week_menu_elsewhere">Joguei em outro lugar</string>
-    <string name="week_menu_elsewhere_help">Marca como Zerado sem uma sessão de jogo, para Esta semana seguir em frente. Mude o status quando quiser.</string>
-    <string name="week_menu_elsewhere_done">%1$s está Zerado</string>
     <string name="week_settings_group">Esta semana</string>
     <string name="week_settings_on">Sugestões semanais</string>
     <string name="week_settings_on_help">Uma coleção Esta semana, onde quer que as coleções apareçam: jogos escolhidos para você a cada semana, cada um com o porquê. Calculada neste portátil a partir da sua biblioteca e do seu jeito de jogar; nada sai daqui.</string>
     <string name="week_settings_reset">Redefinir sugestões</string>
     <plurals name="week_settings_reset_value">
-        <item quantity="one">%1$d não é para mim</item>
-        <item quantity="other">%1$d não são para mim</item>
+        <item quantity="one">%1$d fora das sugestões</item>
+        <item quantity="other">%1$d fora das sugestões</item>
     </plurals>
-    <string name="week_settings_reset_help">Esquece os jogos que você disse não serem para você, o que o quadro mostrou recentemente e os novos sorteios desta semana.</string>
+    <string name="week_settings_reset_help">Traz de volta os jogos que você pediu para não sugerir e esquece o que o quadro mostrou recentemente e os novos sorteios desta semana.</string>
     <string name="week_settings_reset_action">Redefinir</string>
     <string name="week_settings_reset_done">Sugestões redefinidas</string>
 </resources>

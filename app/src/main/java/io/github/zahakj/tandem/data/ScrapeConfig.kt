@@ -107,10 +107,14 @@ enum class MetaType(@StringRes private val labelRes: Int, @StringRes private val
     }
 }
 
+/**
+ * What a scrape does with what a game already has. "Missing" and "Refresh" are the names scraping.json stores; an
+ * older file's "Basics" (box art and a description only) reads as [Missing], which fills in everything.
+ */
 enum class ScrapeMode(@StringRes private val labelRes: Int, @StringRes private val detailRes: Int) {
-    // "Missing" and "Refresh" are what older scraping.json files stored, so they keep their meaning.
-    Basics(R.string.scrape_mode_basics, R.string.scrape_mode_basics_detail),
+    /** Fill in what's missing: every game missing any of the art or details gets just those. */
     Missing(R.string.scrape_mode_missing, R.string.scrape_mode_missing_detail),
+    /** Redo everything: fetch it all again and replace it, except what the user picked or edited (locked fields). */
     Refresh(R.string.scrape_mode_refresh, R.string.scrape_mode_refresh_detail);
 
     val label: String get() = Tx.s(labelRes)
@@ -205,8 +209,6 @@ data class ScrapeSettings(
     val metadata: Boolean = true,
     val details: Set<MetaType> = MetaType.entries.toSet(),
     val mode: ScrapeMode = ScrapeMode.Missing,
-    /** Lets a scrape replace fields the user edited or chose by hand. Off unless the user turns it on. */
-    val replaceLocked: Boolean = false,
     /** Sources in the order they are asked. Sources missing here (added in a newer Tandem) go at the end. */
     val order: List<ScrapeSource> = ScrapeSource.defaultOrder,
     /** Sources the user turned off. HowLongToBeat starts off: it is an unofficial lookup of a website. */

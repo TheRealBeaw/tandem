@@ -114,6 +114,48 @@ object UpdateReturn {
 
     fun wasFront(ctx: Context): Boolean = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("front", false)
 
+    /** Remembers whether Tandem is the default Home, for [healHome] after the next update. */
+    fun markHome(ctx: Context, home: Boolean) {
+        val p = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (!p.contains("home") || p.getBoolean("home", false) != home) p.edit().putBoolean("home", home).apply()
+    }
+
+    private fun wasHome(ctx: Context): Boolean = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("home", false)
+
+    /** Android's chooser ("Select a Home app"), which a Home intent resolves to when no default Home is set. */
+    const val RESOLVER_PKG = "android"
+
+    /**
+     * Whether to make Tandem the default Home again after an update: it was ([wasHome]), it isn't now ([homeNow]), and
+     * no other app took its place: Home resolves to Android's chooser ([resolvesTo], the package Home resolves to;
+     * null when nothing does), or still to Tandem ([self]) with the Home role empty, as Android leaves it when the role
+     * alone is dropped. Android sometimes drops the default Home while the Home app's package is replaced; a Home app
+     * the user picked meanwhile is never overridden.
+     */
+    fun shouldReclaimHome(wasHome: Boolean, homeNow: Boolean, resolvesTo: String?, self: String): Boolean =
+        wasHome && !homeNow && (resolvesTo == null || resolvesTo == RESOLVER_PKG || resolvesTo == self)
+
+    /**
+     * After an update: if Android lost the default Home while Tandem's package was replaced ([shouldReclaimHome]),
+     * Tandem is set as the Home again through the shell (`pm set-home-activity`, which sets Android's Home role). Needs
+     * Shizuku (or root); without it the chooser shows at the next Home press, as Android left it. Blocking.
+     */
+    fun healHome(ctx: Context) {
+        val now = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(ctx) }.getOrDefault(false)
+        val resolves = runCatching {
+            ctx.packageManager.resolveActivity(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), android.content.pm.PackageManager.MATCH_DEFAULT_ONLY)
+                ?.activityInfo?.packageName
+        }.getOrNull()
+        val was = wasHome(ctx)
+        if (now) { markHome(ctx, true); return }
+        if (!shouldReclaimHome(was, now, resolves, ctx.packageName)) return
+        val component = "${ctx.packageName}/${MainActivity::class.java.name}"
+        val out = Shell.run("pm", "set-home-activity", component)
+        val ok = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(ctx) }.getOrDefault(false)
+        android.util.Log.i("Tandem", "After an update: Android had no default Home (it resolved to $resolves); " +
+            if (ok) "Tandem is the Home again" else "couldn't set Tandem as the Home again (${out?.trim() ?: "no shell"})")
+    }
+
     /**
      * Whether the library comes back by itself after an update, with no game's session open ([sessionOpen]): when it
      * was in front ([wasFront]), or when Tandem is the default Home ([defaultHome]) and the main display shows another
@@ -140,11 +182,16 @@ object UpdateReturn {
      * shell may start it from the background, even with the screen off, and the Home intent lands it in the Home task
      * (an explicit start would make an ordinary task, and the next Home press a second library). The display is named:
      * left to itself Android picks the focused one, which after an update is often the bottom screen, and refuses the
-     * library there ("Cannot launch home on display area"). Blocking.
+     * library there ("Cannot launch home on display area"). The Home intent names Tandem's package: left open it put
+     * up Android's "Select a Home app" whenever the default Home had been lost; when Tandem isn't the Home it is
+     * started by name, as an ordinary app ([MainActivity.frontIntent] does the same). Blocking.
      */
     fun bringBack(ctx: Context) {
         if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) {
-            Shell.run("am", "start", "--display", "0", "-a", Intent.ACTION_MAIN, "-c", Intent.CATEGORY_HOME, "-f", "0x10000000")
+            val home = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(ctx) }.getOrDefault(false)
+            val what = if (home) arrayOf("-a", Intent.ACTION_MAIN, "-c", Intent.CATEGORY_HOME, "-p", ctx.packageName)
+            else arrayOf("-n", "${ctx.packageName}/${MainActivity::class.java.name}")
+            Shell.run("am", "start", "--display", "0", *what, "-f", "0x10000000")
             return
         }
         val options = android.app.ActivityOptions.makeBasic().setLaunchDisplayId(android.view.Display.DEFAULT_DISPLAY).toBundle()
@@ -163,9 +210,12 @@ class PackageReplacedReceiver : BroadcastReceiver() {
         val pending = goAsync()
         val app = context.applicationContext
         GameCompanion.restore(context) {
-            if (Sessions.openKey(app) != null) { runCatching { pending.finish() }; return@restore }
+            val playing = Sessions.openKey(app) != null
             Thread({
                 try {
+                    // The default Home, if Android dropped it while the package was replaced (a game playing or not).
+                    if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) UpdateReturn.healHome(app)
+                    if (playing) return@Thread
                     val home = runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(app) }.getOrDefault(false)
                     val dump = if (Shell.waitReady(CompanionRestore.SHIZUKU_WAIT_MS)) Shell.run("dumpsys", "activity", "activities") else null
                     val front = dump?.let { CompanionRestore.frontPackage(it) }

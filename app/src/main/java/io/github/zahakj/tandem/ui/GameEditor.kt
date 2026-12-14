@@ -82,8 +82,6 @@ object GameEditor {
     var page by mutableStateOf<String?>(null)
     /** The highlighted row's id, for X (lock) and Pip's face. */
     internal var focusedRow by mutableStateOf<String?>(null)
-    /** The section last shown, where the next game's screen opens when it has its art (GameEditPlan.opening). */
-    internal var lastSection: GameEditSection? = null
 
     var artFor by mutableStateOf<Game?>(null)
         private set
@@ -100,8 +98,8 @@ object GameEditor {
     fun routeOf(g: Game, s: GameEditSection) = "gedit:${g.key}:${s.name}"
 
     /**
-     * Opens [g]'s edit screen: on Art with Find art highlighted while it lacks box art, a hero or a logo (a game
-     * just added), else where it was last. [from] is the home-grid tile it was opened from.
+     * Opens [g]'s edit screen, always on Art: Find art highlighted while it lacks box art, a hero or a logo (a game
+     * just added), else its box art. [from] is the home-grid tile it was opened from.
      */
     fun edit(g: Game, from: TileMenuTarget? = null) {
         artFor = null; page = null; focusedRow = null
@@ -109,7 +107,7 @@ object GameEditor {
         IconGrid.choosingFolder = false; IconGrid.folderPage = null
         tile = from
         val present = quickArt(g)
-        section = GameEditPlan.opening(present, lastSection)
+        section = GameEditSection.Art
         for (s in GameEditSection.entries) FocusMemory.forget(routeOf(g, s) + ":section")
         FocusMemory.remember(routeOf(g, GameEditSection.Art) + ":section", GameEditPlan.artFocus(present, searching(g)))
         editing = g
@@ -133,7 +131,6 @@ object GameEditor {
 
     fun close() {
         if (!isOpen) return
-        if (editing != null) lastSection = section
         editing = null; tile = null; page = null; artFor = null; clearing = null
         ActionMenu.choosing = null
         IconGrid.choosingFolder = false; IconGrid.folderPage = null
@@ -314,13 +311,15 @@ private fun ArtChooserPanel() {
                 }
                 if (locked) item(key = "auto:${kind.name}") {
                     // Tandem chooses again (Pip's mark, as wherever Tandem picks for you).
-                    ActionTile("", Tx.s(R.string.library_art_automatic), kind, Palette.Mint, Modifier, glyph = Glyph.Pip) {
+                    ActionTile("", Tx.s(R.string.library_art_automatic), kind, Palette.Mint, Modifier.remembersFocus(routeKey, "auto", false), glyph = Glyph.Pip) {
                         Scraper.resetArt(g, kind)
                         Toasts.show(Tx.s(R.string.library_art_automatic_again, kind.label))
                     }
                 }
                 items(candidates, key = { "${kind.name}:${it.url}" }) { c ->
-                    CandidateTile(c) {
+                    // Every tile is on the route, so the device tile scrolling back in leaves the focus where it is
+                    // (FocusMemory.movedOn).
+                    CandidateTile(c, Modifier.remembersFocus(routeKey, c.url, false)) {
                         if (saving) return@CandidateTile
                         saving = true
                         scope.launch {
@@ -371,8 +370,8 @@ private fun ActionTile(symbol: String, label: String, kind: MediaKind, color: an
 }
 
 @Composable
-private fun CandidateTile(c: Candidate, onClick: () -> Unit) {
-    FocusCard(Modifier.aspectRatio(aspect(c.kind)), glow = Palette.Sky, shape = RoundedCornerShape(16.dp), onClick = onClick) {
+private fun CandidateTile(c: Candidate, modifier: Modifier, onClick: () -> Unit) {
+    FocusCard(modifier.aspectRatio(aspect(c.kind)), glow = Palette.Sky, shape = RoundedCornerShape(16.dp), onClick = onClick) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep)) {
             AsyncImage(
                 c.thumb, null, Modifier.fillMaxSize().padding(if (c.kind == MediaKind.Logo) 8.dp else 0.dp),

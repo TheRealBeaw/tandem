@@ -1,0 +1,8 @@
+Tandem 0.14.6
+- Asterwake as a Switch emulator.
+- The volume keys move both screens, held keys too.
+- Scrape library fetches what Find art does: Fill in what's missing or Redo everything, with honest counts.
+- A tidier Y menu: Art lives in Edit game; Don't suggest this.
+- Console without the story card. Native ports of Vita games.
+- Popups open fresh, long lists don't jump, Home comes back after an update.
+- Monitor: a touch on the game takes the controller back; calmer numbers.

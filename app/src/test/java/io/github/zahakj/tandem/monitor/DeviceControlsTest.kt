@@ -64,9 +64,9 @@ class DeviceControlsTest {
         val (off, kept) = DevicePlan.screens(0, 1, focus = 0, keys = 0, saved = null)
         assertEquals(listOf("dual_screen_display_mode" to "1", "screen_focus_lock" to "1", "enable_system_key_focus_lock" to "1"), off)
         assertEquals(DevicePlan.SavedFocus(0, 0), kept)
-        // Top only → bottom only: what was kept stays kept.
+        // Top only → bottom only: what was kept stays kept; the keys' lock, already on, isn't written again.
         val (swap, still) = DevicePlan.screens(1, 2, focus = 1, keys = 1, saved = kept)
-        assertEquals(listOf("dual_screen_display_mode" to "2", "screen_focus_lock" to "2", "enable_system_key_focus_lock" to "1"), swap)
+        assertEquals(listOf("dual_screen_display_mode" to "2", "screen_focus_lock" to "2"), swap)
         assertEquals(kept, still)
         // Back to both: what was kept comes back.
         val (on, none) = DevicePlan.screens(2, 0, focus = 2, keys = 1, saved = DevicePlan.SavedFocus(1, 0))
@@ -74,6 +74,34 @@ class DeviceControlsTest {
         assertNull(none)
         // Nothing to do.
         assertTrue(DevicePlan.screens(1, 1, 1, 1, kept).first.isEmpty())
+    }
+
+    @Test fun focusLockLeftWhenTheScreenLeftOnHasTheKeys() {
+        // A game on top has the keys: only the screens are written, nothing kept, so AYN sends no Shift.
+        val (off, kept) = DevicePlan.screens(0, 1, focus = 0, keys = 0, saved = null, keysThere = true)
+        assertEquals(listOf("dual_screen_display_mode" to "1"), off)
+        assertNull(kept)
+        // Back to both: the screens only.
+        val (on, none) = DevicePlan.screens(1, 0, focus = 0, keys = 0, saved = null)
+        assertEquals(listOf("dual_screen_display_mode" to "0"), on)
+        assertNull(none)
+        // A lock the player set to the other screen still moves to the one left on.
+        val (moved, keptLock) = DevicePlan.screens(0, 1, focus = 2, keys = 1, saved = null, keysThere = true)
+        assertEquals(listOf("dual_screen_display_mode" to "1", "screen_focus_lock" to "1"), moved)
+        assertEquals(DevicePlan.SavedFocus(2, 1), keptLock)
+        // Top only, lock untouched, then bottom only: the lock moves, and what it was comes back after.
+        val (swap, keep) = DevicePlan.screens(1, 2, focus = 0, keys = 0, saved = null)
+        assertEquals(listOf("dual_screen_display_mode" to "2", "screen_focus_lock" to "2", "enable_system_key_focus_lock" to "1"), swap)
+        assertEquals(DevicePlan.SavedFocus(0, 0), keep)
+    }
+
+    @Test fun focusLockNeverRewrittenWithTheSameValue() {
+        // Already locked to the top screen: only what changes is written (each write is a Shift from AYN).
+        val (off, kept) = DevicePlan.screens(0, 1, focus = 1, keys = 1, saved = null)
+        assertEquals(listOf("dual_screen_display_mode" to "1"), off)
+        assertEquals(DevicePlan.SavedFocus(1, 1), kept)
+        val (on, _) = DevicePlan.screens(1, 0, focus = 1, keys = 1, saved = kept)
+        assertEquals(listOf("dual_screen_display_mode" to "0"), on)
     }
 
     @Test fun refreshRateGoesRound() {

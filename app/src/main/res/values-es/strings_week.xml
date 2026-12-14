@@ -99,23 +99,20 @@
     </plurals>
     <string name="week_fact_genre_time">Tu tiempo en %1$s: %2$s</string>
     <string name="week_fact_played">%1$s jugado</string>
-    <string name="week_menu_reroll">Otras elecciones para esta fila</string>
+    <string name="week_menu_reroll">Otras elecciones</string>
     <string name="week_menu_reroll_help">Vuelve a sortear esta fila de Esta semana, un poco más abajo en la lista. X también lo hace.</string>
-    <string name="week_menu_not_for_me">No es para mí</string>
-    <string name="week_menu_not_for_me_help">Lo quita de Esta semana y nunca lo vuelve a sugerir. Restablecer sugerencias en Ajustes lo trae de vuelta.</string>
+    <string name="week_menu_not_for_me">No sugerir este</string>
+    <string name="week_menu_not_for_me_help">Lo quita de Esta semana para siempre. Ajustes › Restablecer sugerencias lo trae de vuelta.</string>
     <string name="week_menu_not_for_me_done">No volveré a sugerir %1$s</string>
-    <string name="week_menu_elsewhere">Lo jugué en otro lado</string>
-    <string name="week_menu_elsewhere_help">Lo marca como Terminado sin sesión de juego, para que Esta semana siga adelante. Cambia su estado cuando quieras.</string>
-    <string name="week_menu_elsewhere_done">%1$s está Terminado</string>
     <string name="week_settings_group">Esta semana</string>
     <string name="week_settings_on">Elecciones semanales</string>
     <string name="week_settings_on_help">Una colección Esta semana, donde se muestren las colecciones: juegos elegidos para ti cada semana, cada uno con su porqué. Se calcula en esta consola con tu biblioteca y lo que juegas; nada sale de ella.</string>
     <string name="week_settings_reset">Restablecer sugerencias</string>
     <plurals name="week_settings_reset_value">
-        <item quantity="one">%1$d no es para mí</item>
-        <item quantity="other">%1$d no son para mí</item>
+        <item quantity="one">%1$d sin sugerir</item>
+        <item quantity="other">%1$d sin sugerir</item>
     </plurals>
-    <string name="week_settings_reset_help">Olvida los juegos que dijiste que no son para ti, lo que mostró el tablero últimamente y los sorteos de esta semana.</string>
+    <string name="week_settings_reset_help">Trae de vuelta los juegos que pediste no sugerir y olvida lo que mostró el tablero últimamente y los sorteos de esta semana.</string>
     <string name="week_settings_reset_action">Restablecer</string>
     <string name="week_settings_reset_done">Sugerencias restablecidas</string>
 </resources>

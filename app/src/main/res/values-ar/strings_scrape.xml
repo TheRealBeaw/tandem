@@ -28,12 +28,10 @@
     <string name="scrape_meta_time">مدة الإنهاء</string>
     <string name="scrape_meta_time_detail">القصة الرئيسية، والإضافات، و100% (HowLongToBeat)</string>
 
-    <string name="scrape_mode_basics">الأساسيات الناقصة</string>
-    <string name="scrape_mode_basics_detail">الألعاب التي ينقصها غلاف أو وصف فقط، ولا يُجلب سواهما</string>
-    <string name="scrape_mode_missing">الناقص المختار</string>
-    <string name="scrape_mode_missing_detail">أكمل ما اخترته مما لا تملكه اللعبة بعد</string>
-    <string name="scrape_mode_refresh">الكل من جديد</string>
-    <string name="scrape_mode_refresh_detail">اجلب كل ما اخترته من جديد واستبدله</string>
+    <string name="scrape_mode_missing">أكمِل الناقص</string>
+    <string name="scrape_mode_missing_detail">يجلب فقط ما ينقص كل لعبة</string>
+    <string name="scrape_mode_refresh">أعِد جلب الكل</string>
+    <string name="scrape_mode_refresh_detail">يجلب كل شيء من جديد ويستبدله، إلا ما اخترته أو عدّلته بنفسك</string>
     <string name="scrape_mode_line">%1$s: %2$s</string>
 
     <string name="scrape_source_libretro">مصغّرات libretro</string>
@@ -81,6 +79,8 @@
     <string name="scrape_tile_video_detail">مقطع قصير، 3 MB للعبة</string>
     <string name="scrape_tile_physical_detail">العلبة وكعبها، لعرض الرف</string>
     <string name="scrape_tile_video_size">نحو %1$s إجمالًا</string>
+    <string name="scrape_tile_always">تُجلب دائمًا</string>
+    <string name="scrape_tile_always_toast">تُجلب دائمًا: كل التخطيطات تستخدمها</string>
 
     <string name="scrape_where_box">الغلاف: الصورة على كل بطاقة لعبة، وعلى الرفوف، ومع تفاصيل اللعبة. الصورة الوحيدة التي تستخدمها كل التخطيطات.</string>
     <string name="scrape_where_hero">الصورة البارزة: صورة فنية عريضة. تملأ الشاشة السفلية خلف تفاصيل اللعبة، وخلفية «تحت الأضواء»، والصورة خلف اللعبة المحدّدة.</string>
@@ -98,10 +98,6 @@
     <string name="scrape_setup_folder">المجلد</string>
     <string name="scrape_setup_folder_detail">أحد مجلداتها فقط</string>
     <string name="scrape_setup_all_folders">كل المجلدات</string>
-    <string name="scrape_setup_mode">الطريقة</string>
-    <string name="scrape_setup_locked">استبدل الخانات المقفلة</string>
-    <string name="scrape_setup_locked_on">يستبدل أيضًا ما عدّلته أو اخترته بيدك</string>
-    <string name="scrape_setup_locked_off">ما عدّلته أو اخترته بيدك يبقى</string>
     <string name="scrape_setup_artwork">الصور</string>
     <string name="scrape_setup_details">التفاصيل</string>
     <string name="scrape_setup_game_details">تفاصيل الألعاب</string>
@@ -124,33 +120,24 @@
         <item quantity="many">%1$d لعبة للفحص</item>
         <item quantity="other">%1$d لعبة للفحص</item>
     </plurals>
-    <string name="scrape_setup_all_complete">كلها لها غلاف ووصف بالفعل</string>
-    <string name="scrape_setup_all_have_box">كلها لها غلاف · %1$s</string>
-    <plurals name="scrape_setup_no_box_yet">
-        <item quantity="zero">لا ألعاب بلا غلاف بعد</item>
-        <item quantity="one">لعبة واحدة بلا غلاف بعد</item>
-        <item quantity="two">لعبتان بلا غلاف بعد</item>
-        <item quantity="few">%1$d ألعاب بلا غلاف بعد</item>
-        <item quantity="many">%1$d لعبة بلا غلاف بعد</item>
-        <item quantity="other">%1$d لعبة بلا غلاف بعد</item>
+    <string name="scrape_setup_all_complete">كلها مكتملة: الصور والتفاصيل موجودة</string>
+    <string name="scrape_setup_redo_all">كلها ستأخذ صورًا وتفاصيل جديدة</string>
+    <plurals name="scrape_setup_need_art">
+        <item quantity="zero">لا ألعاب تنقصها صور</item>
+        <item quantity="one">لعبة واحدة تنقصها صور</item>
+        <item quantity="two">لعبتان تنقصهما صور</item>
+        <item quantity="few">%1$d ألعاب تنقصها صور</item>
+        <item quantity="many">%1$d لعبة تنقصها صور</item>
+        <item quantity="other">%1$d لعبة تنقصها صور</item>
     </plurals>
-    <plurals name="scrape_setup_no_box">
-        <item quantity="zero">لا ألعاب بلا غلاف</item>
-        <item quantity="one">لعبة واحدة بلا غلاف</item>
-        <item quantity="two">لعبتان بلا غلاف</item>
-        <item quantity="few">%1$d ألعاب بلا غلاف</item>
-        <item quantity="many">%1$d لعبة بلا غلاف</item>
-        <item quantity="other">%1$d لعبة بلا غلاف</item>
+    <plurals name="scrape_setup_need_details">
+        <item quantity="zero">لا ألعاب تنقصها تفاصيل</item>
+        <item quantity="one">لعبة واحدة تنقصها تفاصيل</item>
+        <item quantity="two">لعبتان تنقصهما تفاصيل</item>
+        <item quantity="few">%1$d ألعاب تنقصها تفاصيل</item>
+        <item quantity="many">%1$d لعبة تنقصها تفاصيل</item>
+        <item quantity="other">%1$d لعبة تنقصها تفاصيل</item>
     </plurals>
-    <plurals name="scrape_setup_no_text">
-        <item quantity="zero">لا ألعاب بلا وصف</item>
-        <item quantity="one">لعبة واحدة بلا وصف</item>
-        <item quantity="two">لعبتان بلا وصف</item>
-        <item quantity="few">%1$d ألعاب بلا وصف</item>
-        <item quantity="many">%1$d لعبة بلا وصف</item>
-        <item quantity="other">%1$d لعبة بلا وصف</item>
-    </plurals>
-    <string name="scrape_setup_no_both">%1$s · %2$s</string>
     <plurals name="scrape_setup_hidden_skipped">
         <item quantity="zero">لم تُتخطَّ أي لعبة مخفية</item>
         <item quantity="one">تُخطّيت لعبة مخفية واحدة، ولا تُرسل إلى أي مكان أبدًا</item>
@@ -159,7 +146,6 @@
         <item quantity="many">تُخطّيت %1$d لعبة مخفية، ولا تُرسل إلى أي مكان أبدًا</item>
         <item quantity="other">تُخطّيت %1$d لعبة مخفية، ولا تُرسل إلى أي مكان أبدًا</item>
     </plurals>
-    <string name="scrape_setup_want_something">فعّل نوعًا واحدًا على الأقل من الصور أو التفاصيل</string>
     <string name="scrape_setup_want_source">فعّل مصدرًا واحدًا على الأقل في «المصادر»</string>
     <string name="scrape_setup_start">ابدأ الجلب</string>
     <string name="scrape_setup_leave_card">سأعمل في الخلفية وأعرض سير العمل على الشاشة الأخرى، وأتوقف مؤقتًا وأنت تلعب.</string>
@@ -259,11 +245,11 @@
     </plurals>
     <plurals name="scrape_run_summary_art">
         <item quantity="zero">لا صور جديدة</item>
-        <item quantity="one">صور جديدة للعبة واحدة</item>
-        <item quantity="two">صور جديدة للعبتين</item>
-        <item quantity="few">صور جديدة لـ %1$d ألعاب</item>
-        <item quantity="many">صور جديدة لـ %1$d لعبة</item>
-        <item quantity="other">صور جديدة لـ %1$d لعبة</item>
+        <item quantity="one">صور للعبة واحدة</item>
+        <item quantity="two">صور للعبتين</item>
+        <item quantity="few">صور لـ %1$d ألعاب</item>
+        <item quantity="many">صور لـ %1$d لعبة</item>
+        <item quantity="other">صور لـ %1$d لعبة</item>
     </plurals>
     <plurals name="scrape_run_summary_details_too">
         <item quantity="zero">وبلا تفاصيل</item>
@@ -280,6 +266,14 @@
         <item quantity="few">تفاصيل جديدة لـ %1$d ألعاب</item>
         <item quantity="many">تفاصيل جديدة لـ %1$d لعبة</item>
         <item quantity="other">تفاصيل جديدة لـ %1$d لعبة</item>
+    </plurals>
+    <plurals name="scrape_run_summary_nothing">
+        <item quantity="zero">لم يفُتنا شيء</item>
+        <item quantity="one">لعبة واحدة بلا نتيجة</item>
+        <item quantity="two">لعبتان بلا نتيجة</item>
+        <item quantity="few">%1$d ألعاب بلا نتيجة</item>
+        <item quantity="many">%1$d لعبة بلا نتيجة</item>
+        <item quantity="other">%1$d لعبة بلا نتيجة</item>
     </plurals>
     <string name="scrape_pill_paused">⏸ الجلب متوقف مؤقتًا</string>
     <string name="scrape_pill_one">✦ جارٍ الجلب…</string>
@@ -300,14 +294,6 @@
         <item quantity="few">بتفاصيل: %1$d</item>
         <item quantity="many">بتفاصيل: %1$d</item>
         <item quantity="other">بتفاصيل: %1$d</item>
-    </plurals>
-    <plurals name="scrape_card_missing">
-        <item quantity="zero">مفقودة: %1$d</item>
-        <item quantity="one">مفقودة: %1$d</item>
-        <item quantity="two">مفقودة: %1$d</item>
-        <item quantity="few">مفقودة: %1$d</item>
-        <item quantity="many">مفقودة: %1$d</item>
-        <item quantity="other">مفقودة: %1$d</item>
     </plurals>
     <plurals name="scrape_card_failed">
         <item quantity="zero">فشلت: %1$d</item>
@@ -331,14 +317,7 @@
     <string name="scrape_one_art">صور جديدة لـ %1$s ✨</string>
     <string name="scrape_one_details">تفاصيل جديدة لـ %1$s ✨</string>
     <string name="scrape_one_nothing">لم أجد جديدًا لـ %1$s</string>
-    <plurals name="scrape_done_toast">
-        <item quantity="zero">انتهى الجلب: لا صور جديدة</item>
-        <item quantity="one">انتهى الجلب: صور جديدة للعبة واحدة ✨</item>
-        <item quantity="two">انتهى الجلب: صور جديدة للعبتين ✨</item>
-        <item quantity="few">انتهى الجلب: صور جديدة لـ %1$d ألعاب ✨</item>
-        <item quantity="many">انتهى الجلب: صور جديدة لـ %1$d لعبة ✨</item>
-        <item quantity="other">انتهى الجلب: صور جديدة لـ %1$d لعبة ✨</item>
-    </plurals>
+    <string name="scrape_done_summary">انتهى الجلب: %1$s ✨</string>
 
     <string name="scrape_settings_title">الصور والتفاصيل</string>
     <string name="scrape_settings_scrape">جلب صور المكتبة</string>

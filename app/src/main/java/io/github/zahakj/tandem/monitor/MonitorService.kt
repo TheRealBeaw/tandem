@@ -122,6 +122,9 @@ class MonitorService : Service(), HubHost {
         ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION) }, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
         runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.SCREENS), false, screensChanged) }
+        // The volume keys move both volumes (audio/VolumeKeys.kt): the panel's sliders follow while it's up.
+        runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.BOTTOM_VOLUME), false, levelsChanged) }
+        ContextCompat.registerReceiver(this, volumeChanged, IntentFilter(VOLUME_CHANGED), ContextCompat.RECEIVER_EXPORTED)
         applyScreens()
         arm()
         Log.i(MonitorPrefs.TAG, "Monitor process up, ${kind}, middle button ${middle()}, shortcut ${Shortcuts.resolve(settings, kind)}")
@@ -307,6 +310,16 @@ class MonitorService : Service(), HubHost {
     /** One screen went off or came back (the Screens chip, a held middle button). */
     private val screensChanged = object : android.database.ContentObserver(main) {
         override fun onChange(selfChange: Boolean) = applyScreens()
+    }
+
+    /** The bottom screen's volume changed (the volume keys, AYN's panel): the panel's sliders follow while it's up. */
+    private val levelsChanged = object : android.database.ContentObserver(main) {
+        override fun onChange(selfChange: Boolean) { if (overlay != null) hub.levels() }
+    }
+
+    /** Android's own volume changed (sent by the system for every stream): the same. */
+    private val volumeChanged = object : BroadcastReceiver() {
+        override fun onReceive(c: Context?, i: Intent?) { if (overlay != null) hub.levels() }
     }
 
     private fun foreground() {
@@ -575,6 +588,8 @@ class MonitorService : Service(), HubHost {
         runCatching { unregisterReceiver(middle) }
         runCatching { unregisterReceiver(screen) }
         runCatching { contentResolver.unregisterContentObserver(screensChanged) }
+        runCatching { contentResolver.unregisterContentObserver(levelsChanged) }
+        runCatching { unregisterReceiver(volumeChanged) }
         // Gone: the button is AYN's again until the panel comes back.
         Thread({ runCatching { AynPanel.set(this, true) } }, "tandem-ayn-back").apply { start(); join(2_000) }
         sampler?.shutdown()
@@ -589,6 +604,8 @@ class MonitorService : Service(), HubHost {
     companion object {
         /** AYN's middle-button broadcast (its framework sends it on the press and on the release). */
         const val MIDDLE_ACTION = "action.tcc.button.key.event"
+        /** Android's volume-changed broadcast (AudioManager.VOLUME_CHANGED_ACTION, hidden from the SDK). */
+        const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
 
         const val ACTION_SHOW = "io.github.zahakj.tandem.monitor.SHOW"
         const val ACTION_HIDE = "io.github.zahakj.tandem.monitor.HIDE"

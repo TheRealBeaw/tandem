@@ -204,6 +204,10 @@ object SecondaryHome {
         val app = ctx.applicationContext
         Thread({
             val dump = if (Shell.ready()) Shell.run("dumpsys", "activity", "activities") else null
+            // The same dump says which games are still open: one force-stopped, crashed or killed while Tandem was
+            // away loses its "Playing" here and on the library at once, not at Tandem's next look.
+            val tasks = RunningTasks.parse(dump)
+            if (tasks != null) main.post { RunningGames.prune(tasks) }
             val pkg = dump?.let { CompanionRestore.frontPackage(it, Display.DEFAULT_DISPLAY) } ?: return@Thread
             val seen = classify(pkg, app.packageName, isGame(app, pkg))
             main.post { front = seen }
@@ -402,8 +406,11 @@ class SecondaryHomeActivity : ComponentActivity() {
     // library as if pressed there. With an app in front, the library shown here takes it through the library
     // activity's own handling (A, B, buttons, swaps), which hands it back to [libraryKey]. Without the library, this
     // screen's own chips (Back to Tandem, Android apps) take it.
-    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean =
-        Dreaming.onKey(event) || (library() ?: guest())?.dispatchKeyEvent(event) ?: super.dispatchKeyEvent(event)
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        // Volume: the bottom screen's follows Android's on a handheld that has one (VolumeKeys); the key goes on.
+        io.github.zahakj.tandem.audio.VolumeKeys.onKey(this, event)
+        return Dreaming.onKey(event) || (library() ?: guest())?.dispatchKeyEvent(event) ?: super.dispatchKeyEvent(event)
+    }
 
     /** A key for the library shown here, already handled as the library activity would: delivered to this window. */
     fun libraryKey(event: android.view.KeyEvent): Boolean = super.dispatchKeyEvent(event)

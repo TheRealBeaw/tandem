@@ -68,7 +68,7 @@ Gatilhos analógicos que só informam o quanto foram puxados (sem eventos de bot
 
 ### Histórias longas
 
-A história de um jogo aparece em parte em muitos lugares: o destaque do Console, o Palco, o Destaque, o verso da caixa do Carrossel, o painel da Biblioteca, a lista de um sistema e os detalhes na outra tela. Nenhum deles a corta com “…”:
+A história de um jogo aparece em parte em muitos lugares: o Palco, o Destaque, o verso da caixa do Carrossel, o painel da Biblioteca, a lista de um sistema e os detalhes na outra tela. Nenhum deles a corta com “…”:
 
 - **Ela rola sozinha.** Pare em um jogo por alguns segundos e uma história maior que a caixa sobe devagar até o fim, espera ali e volta ao começo. Ela nunca se mexe enquanto você está navegando: qualquer botão, analógico ou toque a leva de volta ao começo para esperar de novo. Com **Reduzir animações** (ou Economia de bateria) ela fica parada.
 - **Ler mais.** Onde há mais texto, uma dica **Ler mais** fica no fim da caixa. <kbd>R3</kbd> (clique no analógico direito), a dica ou um toque na história abrem a história inteira em um leitor: <kbd>▲</kbd> / <kbd>▼</kbd> (ou o analógico esquerdo, ou o dedo) rolam, <kbd>B</kbd>, <kbd>A</kbd> ou <kbd>R3</kbd> fecham. <kbd>R3</kbd> está livre em todos os layouts, então lê a história onde você estiver; mude-o para outro botão em [Remapear botões](#rebinding-buttons) (**Ler a história**).
@@ -303,6 +303,8 @@ No Monitor (no companheiro, ou na janela própria fora de um jogo):
 
 A barra do Monitor: **Companheiro** (durante um jogo), **Telas** (cada aperto passa por ambas, só a inferior, só a superior) e **Controles**. **Configurações › Duas telas › Companheiro e capturas › O botão do meio abre** faz cair no Monitor em vez do companheiro; **Configurações › Duas telas › Tandem Monitor › Botão do meio** devolve o botão ao painel da AYN.
 
+**Botões de volume.** Eles aumentam ou diminuem as duas telas juntas: o jogo em cima e tudo o que toca na tela de baixo, o companheiro e o Monitor inclusive. Para deixar uma tela mais alta que a outra, ajuste os dois controles de volume em **Controles** no Monitor; os botões mantêm essa diferença. A tela de baixo acompanha pelo [Shizuku](resume.md) e, durante um jogo, pelo serviço de acessibilidade do Tandem.
+
 ## Um botão para o Monitor
 
 Portáteis sem botão do meio (um Retroid Pocket, por exemplo) podem abrir o mesmo painel com qualquer botão (em duas telas, o companheiro, como acima):
@@ -342,6 +344,7 @@ Muitos controles no modo X-input enviam o botão Home como `KEYCODE_BUTTON_MODE`
 
 - É um serviço de acessibilidade só para poder ver esse único botão. Ele não lê a tela e só retém o botão Home de controles externos (Bluetooth ou USB); todo o resto, inclusive os controles embutidos do Thor, passa direto.
 - Emuladores que mapeiam o botão guia por conta própria (para abrir o próprio menu, por exemplo) não vão vê-lo enquanto isto estiver ativado. Desative nas configurações de Acessibilidade se preferir que vejam.
+- No Thor, ele também nota os botões de volume, para o volume da tela de baixo acompanhar o de cima. Os botões continuam chegando ao Android.
 
 </details>
 
@@ -399,10 +402,9 @@ A vibração fica no portátil. Enquanto um controle joga como o embutido, o And
 **Em um jogo:** o que você faz com ele, e **Editar jogo** para tudo o que você muda nele. Sem página Mais.
 
 - Jogar (ou Retomar), Fechar jogo (enquanto ele roda), Favoritar, Status (Na fila, Jogando, Zerado, Completo, Na gaveta, Sem fim ou nenhum; veja [Status do jogo](library.md#game-status)), Adicionar aos Próximos.
-- Em um jogo do quadro de [Esta semana](library.md#this-week): Outras sugestões para esta linha, Não é para mim, Joguei em outro lugar.
+- Em um jogo do quadro [Esta semana](library.md#this-week): Outras opções para esta fileira e Não sugerir este (tira de Esta semana de vez; **Configurações › Redefinir sugestões** traz de volta). Jogou em outro lugar? Ponha o **Status** em **Zerado**: nenhum tempo de jogo inventado, e Esta semana segue em frente.
 - Notas, Manual (só quando o jogo tem um; veja [Manuais e guias](library.md#manuals-and-guides)), Conquistas (jogos da Steam e do RetroAchievements, depois de entrar na conta; veja [RetroAchievements](library.md#retroachievements)).
-- **Arte**: a arte dele e o que cada tela mostra, em **Editar jogo** › **Arte** (veja [As imagens nas telas](library.md#the-pictures-on-the-screens)). Diz **Sua escolha** quando você escolheu uma.
-- **Editar jogo**: a tela de edição do jogo, em cinco seções: **Arte** (Buscar arte e todas as imagens), **Detalhes**, **Jogar** (emulador, telas, app companheiro, desempenho), **Organizar** (favorito, status, pastas, fixar, ocultar, sessões) e **Redefinir e excluir**. Diz **Sem arte** em um jogo que ainda não tem nenhuma, e abre em **Buscar arte** para ele. Veja [Editar um jogo](library.md#editing-a-game).
+- **Editar jogo**: a tela de edição do jogo, em cinco seções: **Arte** (Buscar arte e todas as imagens), **Detalhes**, **Jogar** (emulador, telas, app companheiro, desempenho), **Organizar** (favorito, status, pastas, fixar, ocultar, sessões) e **Redefinir e excluir**. Diz **Sem arte** em um jogo que ainda não tem nenhuma, e abre em **Buscar arte** para ele. Veja [Editar um jogo](library.md#editing-a-game). O que cada tela mostra também fica em **Arte** (veja [As imagens nas telas](library.md#the-pictures-on-the-screens)).
 - Opções de exibição (ordem, títulos, jogos ocultos), como o <kbd>Y</kbd> no sistema as mostra.
 
 **Em um sistema, coleção ou gênero:** Abrir, Verificar jogos de novo, Buscar arte e detalhes, Ocultar este sistema (ou Ocultar esta pasta; Reexibir depois de oculto), Ordenar por, Títulos dos jogos, Mostrar jogos ocultos. <kbd>A</kbd> em um sistema em **Sistemas e emuladores** abre o emulador, a tela de início e a **Tela inferior ao jogar** dele (veja [Sistemas e emuladores](platforms.md#the-systems-and-emulators-screen)).
@@ -417,7 +419,7 @@ Na grade de ícones (e dentro das pastas dela) o <kbd>Y</kbd> não abre uma list
 
 | Em | O cartão |
 | --- | --- |
-| Um jogo | **Jogar** (ou **Retomar**, com **Fechar jogo** embaixo enquanto ele roda), **Favoritar**, **Emulador** (só quando há escolha, ou em um jogo de Switch 2: o nome e o que ele faz ali; <kbd>A</kbd> abre o [seletor de emulador](library.md#choosing-an-emulator)), **Arte** ([as imagens nas telas](library.md#the-pictures-on-the-screens)) e **Editar**. Embaixo, um lembrete: segure <kbd>Y</kbd> para movê-lo |
+| Um jogo | **Jogar** (ou **Retomar**, com **Fechar jogo** embaixo enquanto ele roda), **Favoritar**, **Emulador** (só quando há escolha, ou em um jogo de Switch 2: o nome e o que ele faz ali; <kbd>A</kbd> abre o [seletor de emulador](library.md#choosing-an-emulator)) e **Editar** (as imagens também). Embaixo, um lembrete: segure <kbd>Y</kbd> para movê-lo |
 | Um sistema, coleção, gênero ou pasta | Sem cartão: <kbd>Y</kbd> abre na hora a tela de edição (o cartão só ofereceria Abrir, que o <kbd>A</kbd> faz, e Editar) |
 | Um app ou o jogo em execução | **Abrir** (Jogar, Retomar) e **Editar**; **Fechar jogo** também enquanto o jogo roda |
 | Um widget | **Opções do widget…** e **Editar** |

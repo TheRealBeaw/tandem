@@ -4,6 +4,7 @@
     <string name="monitor_chip">Moniteur</string>
 
     <string name="monitor_game_fps">IPS du jeu</string>
+    <string name="monitor_game_cap">Plafond du jeu</string>
     <string name="monitor_display_fps">IPS à l’écran</string>
     <string name="monitor_counted_game">Les nouvelles images du jeu, comptées par le jeu lui-même</string>
     <string name="monitor_counted_display">Les images vraiment arrivées à l’écran</string>

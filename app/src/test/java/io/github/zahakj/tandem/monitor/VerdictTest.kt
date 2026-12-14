@@ -102,4 +102,36 @@ class VerdictTest {
         // On pace at a real 30 fps cap: smooth.
         assertEquals(VerdictKind.Smooth, judge(VerdictIn(true, onTarget, gameTarget = 30f, gpuBusy = 99)))
     }
+
+    @Test fun theShownVerdictHoldsUntilANewOneHasHeld() {
+        val h = VerdictHold(holdMs = 2_500, settleMs = 4_000)
+        val smooth = Verdict(VerdictKind.Smooth, fps = 60f)
+        val gpu = Verdict(VerdictKind.GpuBound, fps = 50f)
+        assertEquals(VerdictKind.Smooth, h.next(0, smooth, 60f).kind)
+        // A second of GPU bound is a flap, not a verdict.
+        assertEquals(VerdictKind.Smooth, h.next(1_000, gpu, 60f).kind)
+        assertEquals(VerdictKind.Smooth, h.next(2_000, smooth, 60f).kind)
+        // Held for the hold: it shows.
+        assertEquals(VerdictKind.Smooth, h.next(3_000, gpu, 60f).kind)
+        assertEquals(VerdictKind.GpuBound, h.next(5_500, gpu, 60f).kind)
+        // The same kind updates its figures at once.
+        assertEquals(45f, h.next(6_000, gpu.copy(fps = 45f), 60f).fps)
+    }
+
+    @Test fun aNewCapOfTheGamesSettlesBeforeAnyVerdict() {
+        val h = VerdictHold(holdMs = 2_500, settleMs = 4_000)
+        h.next(0, Verdict(VerdictKind.Smooth), 30f)
+        // The cutscene ends: 60 again, the rate still climbing reads behind for a few seconds.
+        val waits = Verdict(VerdictKind.Waits)
+        for (t in 1_000L..4_500L step 500) assertEquals(VerdictKind.Smooth, h.next(t, waits, 60f).kind)
+        // Still behind well after: then it is so.
+        assertEquals(VerdictKind.Smooth, h.next(5_000, waits, 60f).kind)
+        assertEquals(VerdictKind.Waits, h.next(7_600, waits, 60f).kind)
+    }
+
+    @Test fun theFirstVerdictShowsAtOnce() {
+        val h = VerdictHold()
+        assertEquals(VerdictKind.Waiting, h.next(0, Verdict(VerdictKind.Waiting), null).kind)
+        assertEquals(VerdictKind.Uneven, h.next(500, Verdict(VerdictKind.Uneven), 60f).kind)
+    }
 }

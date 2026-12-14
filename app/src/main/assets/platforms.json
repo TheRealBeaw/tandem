@@ -168,6 +168,14 @@
      "component": "dev.nxnative.android.peanuts.plus/dev.peanuts.launch.LaunchActivity",
      "game": "none",
      "note": "A build of Peanuts Native with more game profiles, beside the release (PeanutsNative.kt)"
+    },
+    {
+     "name": "Asterwake",
+     "component": "dev.asterwake.android/dev.asterwake.android.Launch",
+     "action": "",
+     "game": "extra-path:game",
+     "store": "https://github.com/Link-248/asterwake/releases",
+     "note": "A fork of Banana Native for Switch and Switch 2 games; gets the game's .nup by path, starts it when prepared, else opens Asterwake to prepare it (BananaNative.kt)"
     }
    ]
   },
@@ -191,6 +199,14 @@
      "game": "extra-path:game",
      "store": "https://git.eden-emu.dev/moceure/BananaNative/releases",
      "note": "Switch 2 games run natively from a .nup package or an unpacked dump; starts at once when the game is prepared, else opens Banana Native to prepare it"
+    },
+    {
+     "name": "Asterwake",
+     "component": "dev.asterwake.android/dev.asterwake.android.Launch",
+     "action": "",
+     "game": "extra-path:game",
+     "store": "https://github.com/Link-248/asterwake/releases",
+     "note": "A fork of Banana Native; same launch as Banana Native (BananaNative.kt)"
     },
     {
      "name": "Peanuts Native+",

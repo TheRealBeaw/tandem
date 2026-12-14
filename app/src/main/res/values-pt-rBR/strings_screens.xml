@@ -110,7 +110,7 @@
     <string name="screens_status_set">%1$s: %2$s</string>
     <string name="screens_status">Status</string>
     <string name="screens_status_none">Nenhum</string>
-    <string name="screens_status_help">Na fila, Jogando, Zerado… Um jogo na fila passa a Jogando sozinho depois que você joga por um tempo.</string>
+    <string name="screens_status_help">Escolha Zerado para um jogo que você jogou em outro lugar. Um jogo na fila passa a Jogando sozinho depois que você joga por um tempo.</string>
     <string name="screens_status_no_status">Sem status</string>
     <string name="screens_status_progress">%1$s de ~%2$s</string>
     <string name="screens_switch_zoom">Zoom</string>

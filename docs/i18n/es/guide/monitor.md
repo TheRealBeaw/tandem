@@ -219,6 +219,9 @@ juego, un emulador, el teclado ni la app de inicio); brillo y volumen de la pant
 botones van a** (la pantalla que tocaste por última vez, o siempre la de arriba o la de abajo), **Estilo de mando**
 (Estándar, Xbox, desactivado) y **Forzar horizontal**.
 
+Los botones de volumen mueven los dos volúmenes a la vez, así que el juego y la pantalla de abajo suben o bajan juntos. Los
+dos controles de volumen de aquí separan las pantallas, y los botones mantienen esa diferencia.
+
 ![Controles durante un juego: interruptores redondos para Wi-Fi, Bluetooth, Vibración, Energía directa, Luces de los sticks y Liberar memoria; el brillo de la pantalla de arriba y el volumen de ambas pantallas; Los botones van a (Pantalla tocada), Estilo de mando (Estándar) y Forzar horizontal.](../../site/assets/screenshots/guide/monitor-controls.webp "Los Controles del panel")
 
 Los interruptores son los de AYN, puestos tal como los pone el panel de AYN, así que las apps de AYN ven los mismos

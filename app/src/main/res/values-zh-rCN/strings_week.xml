@@ -95,23 +95,20 @@
     <string name="week_fact_genre_time">你的 %1$s 时长：%2$s</string>
     <string name="week_fact_played">已玩 %1$s</string>
 
-    <string name="week_menu_reroll">这一行换一批</string>
+    <string name="week_menu_reroll">换一批</string>
     <string name="week_menu_reroll_help">从稍靠后的候选里，重新抽取“本周推荐”的这一行。按 X 也可以。</string>
-    <string name="week_menu_not_for_me">不感兴趣</string>
-    <string name="week_menu_not_for_me_help">从“本周推荐”里拿掉，以后不再推荐。在设置里“重置推荐”可以恢复。</string>
+    <string name="week_menu_not_for_me">别再推荐</string>
+    <string name="week_menu_not_for_me_help">从“本周推荐”里永久拿掉。设置 › 重置推荐 可以恢复。</string>
     <string name="week_menu_not_for_me_done">不会再推荐 %1$s</string>
-    <string name="week_menu_elsewhere">在别处玩过了</string>
-    <string name="week_menu_elsewhere_help">不记录游玩，直接标为“已通关”，本周推荐就会换下一款。状态随时可以改。</string>
-    <string name="week_menu_elsewhere_done">已把 %1$s 标为已通关</string>
 
     <string name="week_settings_group">本周推荐</string>
     <string name="week_settings_on">每周推荐</string>
     <string name="week_settings_on_help">在所有显示合集的地方加入“本周推荐”合集：每周为你挑的游戏，各附理由。只在这台掌机上根据你的游戏库和游玩记录算出，什么都不会离开它。</string>
     <string name="week_settings_reset">重置推荐</string>
     <plurals name="week_settings_reset_value">
-        <item quantity="other">%1$d 款不感兴趣</item>
+        <item quantity="other">%1$d 款不再推荐</item>
     </plurals>
-    <string name="week_settings_reset_help">忘掉你标为不感兴趣的游戏、最近推荐过的内容和本周的重抽记录。</string>
+    <string name="week_settings_reset_help">找回你设为“别再推荐”的游戏，并忘掉最近推荐过的内容和本周的重抽记录。</string>
     <string name="week_settings_reset_action">重置</string>
     <string name="week_settings_reset_done">推荐已重置</string>
 </resources>

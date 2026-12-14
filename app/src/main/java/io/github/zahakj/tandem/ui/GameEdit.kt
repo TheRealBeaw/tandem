@@ -132,13 +132,7 @@ internal fun gameArtFiles(g: Game): GameArtFiles {
     FileChecks.file(m.video)?.let { files[MediaKind.Video] = it }
     val fromMeta = GameEditPlan.SLOTS.filter { FileChecks.file(it.get(m)) != null }.toSet()
     val locked = GameEditPlan.SLOTS.filter { it.field in m.lockedFields }.toSet()
-    // Only the header is read, for its size.
-    val shrunk = (fromMeta - locked).filter { k ->
-        val f = files[k] ?: return@filter false
-        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        runCatching { android.graphics.BitmapFactory.decodeFile(f.path, o) }
-        k.shrunkBefore(o.outWidth, o.outHeight)
-    }.toSet()
+    val shrunk = (fromMeta - locked).filter { io.github.zahakj.tandem.data.Media.shrunk(g, it) }.toSet()
     return GameArtFiles(files, fromMeta, locked, shrunk, showingOf(g))
 }
 

@@ -62,4 +62,25 @@ class ReadoutTest {
         val r3 = ReadoutHold().next(snap.copy(peanuts = p.copy(generatedFps = null)), live = true)!!
         assertFalse(r3.fg); assertNull(r3.generated); assertEquals(30f, r3.fps)
     }
+
+    @Test fun aSmallWobbleKeepsTheFigure() {
+        val h = ReadoutHold()
+        assertEquals(59.6f, h.next(live = true, 59.6f, null, 60f, game, 0)!!.fps, 0.01f)
+        // 59.4 would read 59 and flip back: the figure stays.
+        assertEquals(59.6f, h.next(live = true, 59.4f, null, 60f, game, 1_000)!!.fps, 0.01f)
+        // A real change goes through.
+        assertEquals(52f, h.next(live = true, 52f, null, 60f, game, 2_000)!!.fps, 0.01f)
+    }
+
+    @Test fun underTheGamesOwnCapItSaysSoAndNeverReadsAbove() {
+        val h = ReadoutHold()
+        // Bayonetta caps itself at 30 for a cutscene; the count over the last seconds is still coming down.
+        val r = h.next(live = true, 45f, null, 30f, game, 0, cap = 30f)!!
+        assertTrue(r.cap)
+        assertEquals(30f, r.fps, 0.01f)
+        // Back to play at 60: no cap under the screen's rate.
+        val p = h.next(live = true, 40f, null, 60f, game, 1_000)!!
+        assertFalse(p.cap)
+        assertEquals(40f, p.fps, 0.01f)
+    }
 }

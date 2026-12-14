@@ -43,13 +43,6 @@ object GameEditPlan {
     fun needsArt(present: Set<MediaKind>) = CORE.any { it !in present }
 
     /**
-     * The section the screen opens on: Art while the game has none of box art, hero or logo (a new game: Splatoon
-     * Raiders on its first day), otherwise the one used last in this session, Art the first time.
-     */
-    fun opening(present: Set<MediaKind>, last: GameEditSection?): GameEditSection =
-        if (CORE.none { it in present }) GameEditSection.Art else last ?: GameEditSection.Art
-
-    /**
      * Where the Art section's highlight starts: on Find art while a picture is missing or a search for this game
      * is under way, otherwise on the box art tile.
      */
@@ -58,8 +51,8 @@ object GameEditPlan {
 
     /** Stays on the game's Y menu (Overlays.kt GameMenu): what you do to a game, not what you change about it. */
     val MENU: Set<String> = setOf(
-        "play", "closegame", "fav", "status", "upnext", "week-reroll", "week-not", "week-elsewhere",
-        "notes", "manual", "steam", "ra", "art", "edit", "view",
+        "play", "closegame", "fav", "status", "upnext", "week-reroll", "week-not",
+        "notes", "manual", "steam", "ra", "edit", "view",
     )
 
     private val ART = setOf("results", "logofit", "shape", "corners", "resetlook")

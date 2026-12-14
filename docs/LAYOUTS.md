@@ -59,10 +59,8 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   emulator, the plain page). B goes back to Systems on the same system. A second Home press leaves the world too.
 - **Sizes:** every tile 116 dp; only the highlighted one grows (FocusCard). No lift of its own: a tile standing
   higher than its neighbours made them count as "below" it, and Down slid sideways instead of reaching the dock.
-- **The story:** on a dual-screen device the details on the other screen tell it (a card under the facts, a third
-  of that screen), so the top keeps to the logo, a line of facts and the art. With nothing below (one screen, Tandem's
-  bottom screen not up, or showing art or the clock) it sits beside the words in a card as tall as their room
-  (`StoryCard`, `storyBelow`). Stage does the same.
+- **No story:** Console keeps to the logo or name, a line of facts, the row and the dock, on one screen or two. The
+  details on the other screen or Read the story (R3) tell it.
 - **Motion and sound:** tabs slide the way the shoulder went (cross-fade with Reduce motion); `page` on L1 / R1,
   `select` entering a world, `back` leaving.
 - **Bottom screen:** the highlighted game's or system's details.
@@ -86,7 +84,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   publisher, players), the play stats, the buttons. The buttons and play stats keep their room first; the story and
   details give up lines. No L1 R1 hint among the buttons: the strip over the rail shows the groups.
 - **Interaction:** ▲▼ the rail, L1 / R1 the group, X the whole story (scrolling), ▶ away from the rail: only the art.
-- **States:** no story: the words say how to get one (Y › Scrape this game); no logo: the name in display type;
+- **States:** no story: the words say how to get one (Y › Edit game › Find art); no logo: the name in display type;
   players stay left to right in Arabic.
 
 ### Carousel
@@ -117,6 +115,9 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
 - **Interaction:** ◀▶ the row, L1 / R1 the page, L2 / R2 a letter, **X Find** on the page (search's keyboard and
   filters over the page's games; A lands on the result in the row). X swaps screens only with X button on Swap
   everywhere.
+- **The story:** on a dual-screen device the details on the other screen tell it, so the top keeps to the logo, a
+  line of facts and the art. With nothing below (one screen, Tandem's bottom screen not up, or showing art or the
+  clock) it sits beside the words in a card as tall as their room (`StoryCard`, `storyBelow`).
 
 ### Shelves, Icon grid, Orbit
 
@@ -167,7 +168,7 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
 
 ### Long stories
 
-- A game's story is never cut with "…". Wherever it shows in part (Console's and Stage's card, Spotlight, Carousel's box
+- A game's story is never cut with "…". Wherever it shows in part (Stage's card, Spotlight, Carousel's box
   back, Library's pane, a system's list, the details on the other screen) it is a `ClippedStory` (ui/StoryBox.kt):
   whole lines up to the box's line count and height, a fade where more is hidden, and a **Read more** hint (the Read
   the story command, R3 by default) in the box's end corner when something is.

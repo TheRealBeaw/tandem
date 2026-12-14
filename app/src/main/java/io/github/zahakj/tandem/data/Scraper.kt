@@ -60,8 +60,6 @@ data class ScrapeOptions(
     val region: Region,
     val languages: List<String>,
     val details: Set<MetaType> = MetaType.entries.toSet(),
-    /** Lets this run replace (and unlock) fields the user set by hand. */
-    val replaceLocked: Boolean = false,
     /** Sources to ask, in order. */
     val sources: List<ScrapeSource> = ScrapeSource.defaultOrder,
     /** The user agreed to download (or refresh) the LaunchBox database first. */
@@ -70,36 +68,44 @@ data class ScrapeOptions(
     val searchName: String? = null,
 ) {
     /** The details this run looks for. */
-    val types: Set<MetaType> get() = when {
-        mode == ScrapeMode.Basics -> BASIC_TYPES
-        metadata -> details
-        else -> emptySet()
-    }
+    val types: Set<MetaType> get() = if (metadata) details else emptySet()
 
     /**
      * What this run fetches for a game with details [m], [has] telling which art it already has (from any frontend,
-     * or put there by hand). Art and details are judged separately: a game with every picture but no description
-     * still gets its details in "Missing basics" and "Missing selected". Locked fields are left out unless
-     * [replaceLocked].
+     * or put there by hand; a picture an older Tandem kept smaller counts as not had, so it comes back sharper). Art
+     * and details are judged separately: a game with every picture but no description still gets its details. Locked
+     * fields (what the user picked or edited) are left out. [missed]: kinds no source had for it lately
+     * ([ScrapeMarks]), left out too unless this run redoes everything.
      */
-    fun needs(m: GameMeta, has: (MediaKind) -> Boolean): Pair<List<MediaKind>, List<MetaType>> {
-        val locked = if (replaceLocked) emptySet() else m.lockedFields
+    fun needs(m: GameMeta, has: (MediaKind) -> Boolean): Pair<List<MediaKind>, List<MetaType>> = needs(m, { false }, has)
+
+    fun needs(m: GameMeta, missed: (MediaKind) -> Boolean, has: (MediaKind) -> Boolean): Pair<List<MediaKind>, List<MetaType>> {
+        val locked = m.lockedFields
         val force = mode == ScrapeMode.Refresh
-        return if (mode == ScrapeMode.Basics) {
-            // Missing basics: only games without box art or a description, and only those.
-            val needBox = MediaKind.Box.field !in locked && !has(MediaKind.Box)
-            val needText = MetaType.Description.missing(m) && MetaField.DESCRIPTION !in locked
-            listOfNotNull(MediaKind.Box.takeIf { needBox }) to
-                (if (needText) BASIC_TYPES.filter { t -> t.missing(m) && t.fields.any { it !in locked } } else emptyList())
-        } else {
-            kinds.filter { k -> k.field !in locked && (force || !has(k)) } to
-                types.filter { t -> t.fields.any { it !in locked } && (force || t.missing(m)) }
-        }
+        return kinds.filter { k -> k.field !in locked && (force || (!has(k) && !missed(k))) } to
+            types.filter { t -> t.fields.any { it !in locked } && (force || t.missing(m)) }
     }
 
     companion object {
-        /** What "Missing basics" fills: box art and the main details. */
-        val BASIC_TYPES = setOf(MetaType.Name, MetaType.Description, MetaType.Genres, MetaType.Year, MetaType.Credits)
+        /**
+         * The art every scrape fetches, whatever else is picked: what the library's layouts and a game's own screen
+         * show. Find art and Scrape library both ask for these ([from]), so they get the same.
+         */
+        val CORE_KINDS = setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo, MediaKind.Gameplay)
+
+        /**
+         * The options for a scrape from settings [s], shared by Scrape library and a game's Find art so both fetch
+         * the same things: the core art plus any extras picked, and the details picked. [mode] is the setting's unless
+         * given (Find art redoes its one game); [also] adds kinds (pictures an older Tandem kept smaller). What the
+         * user picked or edited by hand (locked fields) is never replaced.
+         */
+        fun from(s: ScrapeSettings, mode: ScrapeMode? = null, also: Set<MediaKind> = emptySet(), sources: List<ScrapeSource> = s.active) =
+            ScrapeOptions(
+                s.kinds + CORE_KINDS + also, s.metadata, mode ?: s.mode, s.regionPref, s.languageChain,
+                // Only the details a source being asked can give: the rest would count as missing on every run.
+                s.details.filter { t -> sources.any { t in it.details } }.toSet(),
+                sources = sources,
+            )
     }
 }
 
@@ -181,7 +187,7 @@ object Scraper {
 
     val running get() = run?.finished == false
 
-    fun init(ctx: Context) { appContext = ctx.applicationContext }
+    fun init(ctx: Context) { appContext = ctx.applicationContext; ScrapeMarks.init(ctx.filesDir) }
 
     /** True on a metered connection (mobile data, a hotspot). */
     fun metered(): Boolean = appContext?.let { LaunchBoxDb.metered(it) } == true
@@ -198,9 +204,16 @@ object Scraper {
         return picked.filter { !Privacy.isHidden(it) }
     }
 
-    fun optionsFromSettings(): ScrapeOptions = ScrapeConfig.settings.let {
-        ScrapeOptions(it.kinds, it.metadata, it.mode, it.regionPref, it.languageChain, it.details, it.replaceLocked, it.active)
-    }
+    /** Options for a scrape from the user's settings: see [ScrapeOptions.from]. */
+    fun options(mode: ScrapeMode? = null, also: Set<MediaKind> = emptySet()): ScrapeOptions =
+        ScrapeOptions.from(ScrapeConfig.settings, mode, also)
+
+    /**
+     * What [g] would get from a run with [o]: the art kinds and details it lacks (Media.has, sharper art too), less
+     * the kinds no source had for it lately.
+     */
+    fun needsOf(g: Game, o: ScrapeOptions): Pair<List<MediaKind>, List<MetaType>> =
+        o.needs(g.meta, { k -> ScrapeMarks.missed(g.key, k) }) { k -> Media.has(g, k) && !Media.shrunk(g, k) }
 
     /**
      * Why LaunchBox can't be used for [scope] yet: null when it's ready (or off), else what's missing. The scrape
@@ -487,7 +500,9 @@ object Scraper {
             if (m.hidden || Privacy.isHidden(g)) return
             p.current = g.title
             val force = o.mode == ScrapeMode.Refresh
-            val (kinds, types) = o.needs(m) { k -> Media.has(g, k) }
+            val (kinds, types) = needsOf(g, o)
+            // Pictures fetched again only to be sharper: marked as checked afterwards, however it went.
+            val resharpen = kinds.filter { Media.shrunk(g, it) }
             val clip = appContext?.takeIf { Store.settings.look.gameSoundbites && ScrapeSource.Iidb in sources.order &&
                 sources.covers(ScrapeSource.Iidb, g) }?.let { SoundbiteCache.file(it, g.key) }
             val miss = clip?.let { SoundbiteCache.missFile(it, sources.nameOf(g), g.platform.title, o.region) }
@@ -518,16 +533,22 @@ object Scraper {
             val saved = HashMap<MediaKind, File>()
             var boxUrl: String? = null
             var offered = false
+            val offeredKinds = HashSet<MediaKind>()
             for (k in kinds) {
                 for (s in sources.orderFor(k, g)) {
                     val h = hit(s) ?: continue
                     val urls = h.media(k)
-                    if (urls.isNotEmpty()) offered = true
+                    if (urls.isNotEmpty()) { offered = true; offeredKinds += k }
                     p.source = s.label
                     val file = urls.take(2).firstNotNullOfOrNull { url -> download(g, k, url, s.name)?.also { if (k == MediaKind.Box) boxUrl = url } }
                     if (file != null) { saved[k] = file; break }
                 }
+                when {
+                    k in saved -> ScrapeMarks.found(g.key, k)
+                    k !in offeredKinds -> ScrapeMarks.miss(g.key, k)
+                }
             }
+            resharpen.forEach { ScrapeMarks.check(g.key, it) }
 
             val savedClip = if (needClip) {
                 val result = hit(ScrapeSource.Iidb)
@@ -558,7 +579,7 @@ object Scraper {
                 val types2 = filled.toSet()
                 val cover = boxUrl
                 val prev = p.pending[g.key]
-                p.pending[g.key] = { meta -> apply(prev?.invoke(meta) ?: meta, paths, d, types2, force, o.replaceLocked, cover) }
+                p.pending[g.key] = { meta -> apply(prev?.invoke(meta) ?: meta, paths, d, types2, force, cover) }
             }
             if (saved.isNotEmpty() || savedClip) {
                 p.gotKinds.addAll(saved.keys)
@@ -589,25 +610,22 @@ object Scraper {
     }
 
     /**
-     * Merges scraped results into a game's data. Locked fields are kept, unless [replaceLocked], in which case
-     * what gets replaced is unlocked (it's no longer the user's own). Without [force] only empty fields are filled.
+     * Merges scraped results into a game's data. Locked fields are kept. Without [force] only empty fields are filled.
      * [boxUrl] is where a new box picture came from; only a credential-free address is kept ([CoverUrl.safe]).
      */
     fun apply(
         m: GameMeta, media: Map<MediaKind, String>, d: Details?, types: Set<MetaType>,
-        force: Boolean, replaceLocked: Boolean = false, boxUrl: String? = null,
+        force: Boolean, boxUrl: String? = null,
     ): GameMeta {
-        val locked = if (replaceLocked) emptySet() else m.lockedFields
-        val replaced = HashSet<String>()
+        val locked = m.lockedFields
         var out = m
         for ((k, path) in media) if (k.field !in locked) {
             out = k.set(out, path)
             if (k == MediaKind.Box) out = out.copy(coverUrl = CoverUrl.safe(boxUrl))
-            replaced += k.field
         }
         if (d != null) {
             fun <T> pick(field: String, current: T?, new: T?): T? =
-                if (field in locked || new == null || (!force && current != null)) current else new.also { replaced += field }
+                if (field in locked || new == null || (!force && current != null)) current else new
             for (t in types) out = when (t) {
                 MetaType.Name -> out.copy(title = pick(MetaField.TITLE, out.title, d.name))
                 MetaType.Description -> out.copy(description = pick(MetaField.DESCRIPTION, out.description, d.description))
@@ -622,7 +640,6 @@ object Scraper {
                 MetaType.TimeToBeat -> out.copy(timeToBeat = pick(MetaField.TIME, out.timeToBeat, d.time?.takeIf { it.any }))
             }
         }
-        if (replaceLocked && replaced.isNotEmpty()) out = out.copy(lockedFields = out.lockedFields - replaced)
         return out
     }
 

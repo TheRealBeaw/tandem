@@ -95,23 +95,20 @@
     <string name="week_fact_genre_time">%1$sのプレイ時間：%2$s</string>
     <string name="week_fact_played">%1$sプレイ</string>
 
-    <string name="week_menu_reroll">この列を引き直す</string>
+    <string name="week_menu_reroll">引き直す</string>
     <string name="week_menu_reroll_help">「今週のおすすめ」のこの列を、少し下の候補から選び直します。Xボタンでもできます。</string>
-    <string name="week_menu_not_for_me">興味なし</string>
-    <string name="week_menu_not_for_me_help">「今週のおすすめ」から外して、二度とおすすめしません。設定の「おすすめをリセット」で元に戻せます。</string>
+    <string name="week_menu_not_for_me">おすすめしない</string>
+    <string name="week_menu_not_for_me_help">「今週のおすすめ」からずっと外します。設定 › おすすめをリセット で元に戻せます。</string>
     <string name="week_menu_not_for_me_done">「%1$s」はもうおすすめしません</string>
-    <string name="week_menu_elsewhere">ほかで遊んだ</string>
-    <string name="week_menu_elsewhere_help">プレイ記録をつけずに「クリア済み」にして、次のおすすめに進みます。ステータスはいつでも変えられます。</string>
-    <string name="week_menu_elsewhere_done">「%1$s」をクリア済みにしました</string>
 
     <string name="week_settings_group">今週のおすすめ</string>
     <string name="week_settings_on">毎週のおすすめ</string>
     <string name="week_settings_on_help">コレクションが出るところすべてに「今週のおすすめ」を表示します。毎週選んだゲームと、その理由つき。ライブラリとプレイ記録からこの本体の中だけで計算し、外には何も送りません。</string>
     <string name="week_settings_reset">おすすめをリセット</string>
     <plurals name="week_settings_reset_value">
-        <item quantity="other">興味なし %1$d本</item>
+        <item quantity="other">おすすめしない %1$d本</item>
     </plurals>
-    <string name="week_settings_reset_help">「興味なし」にしたゲーム、最近表示したおすすめ、今週の引き直しを忘れます。</string>
+    <string name="week_settings_reset_help">「おすすめしない」にしたゲームを戻し、最近表示したおすすめと今週の引き直しを忘れます。</string>
     <string name="week_settings_reset_action">リセット</string>
     <string name="week_settings_reset_done">おすすめをリセットしました</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="menus_game_native_help">يعيد Peanuts Native بناءها لتعمل بلا محاكي، مرة واحدة فقط (من 5 إلى 40 دقيقة). بعدها يشغّلها «العب» تشغيلًا مُحسَّنًا.</string>
     <string name="menus_game_native_building">جارٍ بناء النسخة المُحسَّنة</string>
     <string name="menus_game_notes">الملاحظات</string>
-    <string name="menus_game_notes_help">ملاحظات هذه اللعبة، في ROMs/notes.</string>
+    <string name="menus_game_notes_help">ملاحظاتك أنت عنها، محفوظة في ROMs/notes.</string>
     <string name="menus_game_manual">الكتيّب</string>
     <string name="menus_game_manual_pictures">صور</string>
     <string name="menus_game_manual_help">كتيّب اللعبة أو دليلها، صفحة صفحة: %1$s</string>
@@ -38,7 +38,7 @@
         <item quantity="many">%1$d خانة مقفلة</item>
         <item quantity="other">%1$d خانة مقفلة</item>
     </plurals>
-    <string name="menus_game_edit_help">صورها وتفاصيلها ومحاكيها ومجلداتها وغيرها، في مكان واحد. التفاصيل المقفلة تبقى كما ضبطتها.</string>
+    <string name="menus_game_edit_help">البحث عن الصور، وما تعرضه كل شاشة، والتفاصيل، والمحاكي، والمجلدات وغيرها، في مكان واحد. ما ضبطته بيدك يبقى.</string>
     <string name="menus_game_emulator">المحاكي</string>
     <string name="menus_game_emulator_none">غير مثبّت</string>
     <string name="menus_game_emulator_help">المحاكي الذي تبدأ فيه هذه اللعبة. الزر A يعرض كل محاكٍ يقدر على تشغيلها، وما يفعله كلٌّ منها.</string>
@@ -48,13 +48,16 @@
     <string name="menus_emu_does_native">يشغّل النسخة المجهّزة في Peanuts</string>
     <string name="menus_emu_does_prepare">جهّزها أولًا بزر «Prepare» في Peanuts</string>
     <string name="menus_emu_does_switch2">لا يشغّل ألعاب Switch 2 أحدٌ سواه</string>
+    <string name="menus_emu_does_native_app">يشغّلها بلا محاكي، أو يفتح التطبيق لتجهيزها</string>
+    <string name="menus_emu_native_port">نسخة أندرويد أصلية</string>
+    <string name="menus_emu_does_port">تعمل بلا محاكي، وتظهر شاشتها الخاصة أولًا</string>
     <string name="menus_emu_src_builtin">مدمج</string>
     <string name="menus_emu_src_cocoon">من Cocoon</string>
     <string name="menus_emu_src_yours">من ملفك platforms.json</string>
     <string name="menus_emu_default">الافتراضي</string>
     <string name="menus_emu_chosen">لهذه اللعبة</string>
     <string name="menus_emu_note_default">افتراضيّ %1$s تختاره من «المنصّات»</string>
-    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في نسخة مخصّصة من Peanuts Native</string>
+    <string name="menus_emu_note_switch2">ألعاب Switch 2 لا تعمل إلا في Asterwake أو في نسخة مخصّصة من Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (نسخة مخصّصة)</string>
     <string name="menus_emu_now">ستبدأ %1$s في %2$s</string>
     <string name="menus_emu_other">تطبيق آخر…</string>
@@ -72,8 +75,6 @@
     <string name="menus_game_companion_help">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية.</string>
     <string name="menus_game_companion_help_deck">ما تعرضه الشاشة السفلية بينما تُلعب هذه اللعبة على العلوية. «لوحة اللمس» لوحة مفاتيح ولوحة تتبّع للعبة.</string>
     <string name="menus_game_companion_system">اختيار المنصّة</string>
-    <string name="menus_game_art">الصور</string>
-    <string name="menus_game_art_help">صورها، والصورة التي تعرضها كل شاشة: اختر بنفسك أو دع Tandem يختار.</string>
     <string name="menus_game_scrape">اجلب صور هذه اللعبة</string>
     <string name="menus_game_unhide">أظهر هذه اللعبة</string>
     <string name="menus_game_hide">أخفِ هذه اللعبة</string>

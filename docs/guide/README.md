@@ -20,7 +20,7 @@ they are in Tandem's [Handbook](handbook.md).
 | --- | --- |
 | [Controller reference](controls.md) | Every button on every screen, the Start panel, the top bar, Y menus, rebinding, controllers, touch |
 | [Resume and Shizuku](resume.md) | Bringing a running game back, closing games, and everything else Shizuku is used for |
-| [Switch games](switch.md) | Eden Duo, Peanuts Native (⚡ Native, Build native version) and one save across both |
+| [Switch games](switch.md) | Eden Duo, Peanuts Native (⚡ Native, Build native version), Asterwake, and one save across Eden Duo and Peanuts |
 | [Streaming from a home PC](streaming.md) | Sunshine on the PC, Moonlight on the handheld, a tile per streamed game |
 | [Bump and the Plaza](plaza.md) | Make your character (Me), meet other Tandems by bumping into them over Bluetooth, the Plaza, privacy and battery |
 

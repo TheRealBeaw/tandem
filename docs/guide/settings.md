@@ -211,7 +211,7 @@ Clicks, chimes, Pip's voice and the music while you browse.
 | Music | Soundbite delay <!-- row: Soundbite delay --> | 600 ms | How long to rest on a game before its soundbite plays. Shown with Game soundbites on. |
 
 > [!TIP]
-> If the page says your handheld's bottom-screen volume is at zero, raise it in the handheld's own dual-screen settings: it mutes Tandem too.
+> If the page says your handheld's bottom-screen volume is at zero, turn it up with the volume keys, in the Monitor's **Controls** or in the handheld's own dual-screen settings: it mutes Tandem too. The keys move both screens; **Sound volume** and **Music volume** set Tandem's own level on either screen.
 
 ## Controls
 

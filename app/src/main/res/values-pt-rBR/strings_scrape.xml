@@ -25,12 +25,10 @@
     <string name="scrape_meta_rating_detail">Nota da comunidade, em estrelas</string>
     <string name="scrape_meta_time">Tempo para zerar</string>
     <string name="scrape_meta_time_detail">História principal, extras e 100% (HowLongToBeat)</string>
-    <string name="scrape_mode_basics">O básico que falta</string>
-    <string name="scrape_mode_basics_detail">Só jogos sem capa ou sem descrição, e só essas duas coisas</string>
-    <string name="scrape_mode_missing">O que falta</string>
-    <string name="scrape_mode_missing_detail">Preenche o que você escolheu e o jogo ainda não tem</string>
-    <string name="scrape_mode_refresh">Forçar tudo</string>
-    <string name="scrape_mode_refresh_detail">Busca de novo tudo o que você escolheu e substitui</string>
+    <string name="scrape_mode_missing">Completar o que falta</string>
+    <string name="scrape_mode_missing_detail">Busca só o que falta em cada jogo</string>
+    <string name="scrape_mode_refresh">Refazer tudo</string>
+    <string name="scrape_mode_refresh_detail">Busca tudo de novo e troca, menos o que você escolheu ou editou</string>
     <string name="scrape_mode_line">%1$s: %2$s</string>
     <string name="scrape_source_libretro">libretro thumbnails</string>
     <string name="scrape_source_ss_gives">Reconhece o próprio arquivo: capas, logos, fanart, capturas de tela, vídeos e detalhes</string>
@@ -72,6 +70,8 @@
     <string name="scrape_tile_video_detail">Um clipe curto, 3 MB por jogo</string>
     <string name="scrape_tile_physical_detail">Caixa e lombada, para a Estante</string>
     <string name="scrape_tile_video_size">~%1$s no total</string>
+    <string name="scrape_tile_always">Sempre buscado</string>
+    <string name="scrape_tile_always_toast">Sempre buscado: todo layout usa isso</string>
     <string name="scrape_where_box">Capa: a capa em cada cartão de jogo, nas estantes e com os detalhes do jogo. A única imagem que todos os layouts usam.</string>
     <string name="scrape_where_hero">Banner: arte larga principal. Preenche a tela inferior atrás dos detalhes de um jogo, o fundo do Destaque e a arte atrás de um jogo selecionado.</string>
     <string name="scrape_where_logo">Logo: o nome do jogo desenhado como arte, sobre o banner na tela inferior e no Destaque, no lugar do texto simples.</string>
@@ -87,10 +87,6 @@
     <string name="scrape_setup_folder">Pasta</string>
     <string name="scrape_setup_folder_detail">Só uma das pastas dele</string>
     <string name="scrape_setup_all_folders">Todas as pastas</string>
-    <string name="scrape_setup_mode">Modo</string>
-    <string name="scrape_setup_locked">Substituir campos travados</string>
-    <string name="scrape_setup_locked_on">Também substitui o que você editou ou escolheu à mão</string>
-    <string name="scrape_setup_locked_off">O que você editou ou escolheu à mão fica</string>
     <string name="scrape_setup_artwork">Arte</string>
     <string name="scrape_setup_details">Detalhes</string>
     <string name="scrape_setup_game_details">Detalhes do jogo</string>
@@ -109,26 +105,20 @@
         <item quantity="one">%1$d jogo para verificar</item>
         <item quantity="other">%1$d jogos para verificar</item>
     </plurals>
-    <string name="scrape_setup_all_complete">Todos já têm capa e descrição</string>
-    <string name="scrape_setup_all_have_box">Todos têm capa · %1$s</string>
-    <plurals name="scrape_setup_no_box_yet">
-        <item quantity="one">%1$d ainda sem capa</item>
-        <item quantity="other">%1$d ainda sem capa</item>
+    <string name="scrape_setup_all_complete">Todos já têm sua arte e seus detalhes</string>
+    <string name="scrape_setup_redo_all">Todos ganham arte e detalhes novos</string>
+    <plurals name="scrape_setup_need_art">
+        <item quantity="one">%1$d jogo precisa de arte</item>
+        <item quantity="other">%1$d jogos precisam de arte</item>
     </plurals>
-    <plurals name="scrape_setup_no_box">
-        <item quantity="one">%1$d sem capa</item>
-        <item quantity="other">%1$d sem capa</item>
+    <plurals name="scrape_setup_need_details">
+        <item quantity="one">%1$d jogo precisa de detalhes</item>
+        <item quantity="other">%1$d jogos precisam de detalhes</item>
     </plurals>
-    <plurals name="scrape_setup_no_text">
-        <item quantity="one">%1$d sem descrição</item>
-        <item quantity="other">%1$d sem descrição</item>
-    </plurals>
-    <string name="scrape_setup_no_both">%1$s · %2$s</string>
     <plurals name="scrape_setup_hidden_skipped">
         <item quantity="one">%1$d jogo oculto pulado, nunca enviado a lugar nenhum</item>
         <item quantity="other">%1$d jogos ocultos pulados, nunca enviados a lugar nenhum</item>
     </plurals>
-    <string name="scrape_setup_want_something">Ative pelo menos um tipo de arte ou detalhe</string>
     <string name="scrape_setup_want_source">Ative pelo menos uma fonte em Fontes</string>
     <string name="scrape_setup_start">Iniciar a busca</string>
     <string name="scrape_setup_leave_card">Eu trabalho em segundo plano e mostro como está indo na outra tela, pausando enquanto você joga.</string>
@@ -194,8 +184,8 @@
         <item quantity="other">faltam cerca de %1$d min</item>
     </plurals>
     <plurals name="scrape_run_summary_art">
-        <item quantity="one">arte nova para %1$d jogo</item>
-        <item quantity="other">arte nova para %1$d jogos</item>
+        <item quantity="one">arte para %1$d jogo</item>
+        <item quantity="other">arte para %1$d jogos</item>
     </plurals>
     <plurals name="scrape_run_summary_details_too">
         <item quantity="one">detalhes para %1$d</item>
@@ -204,6 +194,10 @@
     <plurals name="scrape_run_summary_details">
         <item quantity="one">detalhes novos para %1$d jogo</item>
         <item quantity="other">detalhes novos para %1$d jogos</item>
+    </plurals>
+    <plurals name="scrape_run_summary_nothing">
+        <item quantity="one">%1$d sem resultado</item>
+        <item quantity="other">%1$d sem resultado</item>
     </plurals>
     <string name="scrape_pill_paused">⏸ Busca pausada</string>
     <string name="scrape_pill_one">✦ Buscando…</string>
@@ -216,10 +210,6 @@
     <plurals name="scrape_card_details">
         <item quantity="one">%1$d com detalhes</item>
         <item quantity="other">%1$d com detalhes</item>
-    </plurals>
-    <plurals name="scrape_card_missing">
-        <item quantity="one">%1$d faltando</item>
-        <item quantity="other">%1$d faltando</item>
     </plurals>
     <plurals name="scrape_card_failed">
         <item quantity="one">%1$d falhou</item>
@@ -235,10 +225,7 @@
     <string name="scrape_one_art">Arte nova para %1$s ✨</string>
     <string name="scrape_one_details">Detalhes novos para %1$s ✨</string>
     <string name="scrape_one_nothing">Não foi possível encontrar nada de novo para %1$s</string>
-    <plurals name="scrape_done_toast">
-        <item quantity="one">Busca concluída: arte nova para %1$d jogo ✨</item>
-        <item quantity="other">Busca concluída: arte nova para %1$d jogos ✨</item>
-    </plurals>
+    <string name="scrape_done_summary">Busca concluída: %1$s ✨</string>
     <string name="scrape_settings_title">Arte e detalhes</string>
     <string name="scrape_settings_scrape">Buscar arte e detalhes</string>
     <string name="scrape_settings_scrape_value">Arte e detalhes</string>

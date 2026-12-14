@@ -44,9 +44,9 @@ object OtherAppPicker {
     var open by mutableStateOf<For?>(null)
         private set
 
-    fun open(g: Game) { FocusMemory.forget(ROUTE); open = For.OneGame(g) }
+    fun open(g: Game) { open = For.OneGame(g) }
 
-    fun open(p: Platform) { FocusMemory.forget(ROUTE); open = For.System(p) }
+    fun open(p: Platform) { open = For.System(p) }
 
     fun close() { open = null; Nav.focusTick++ }
 

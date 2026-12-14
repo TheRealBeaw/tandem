@@ -162,6 +162,16 @@ class Hub(ctx: Context, private val host: HubHost) {
         main.post { device = d; spot = grid().clamp(spot) }
     }
 
+    /** A volume moved somewhere else (the volume keys, AYN's panel): the two sliders follow, nothing else is read. */
+    fun levels() = worker.execute {
+        val top = runCatching { SystemControls.volume(app) }.getOrNull() ?: return@execute
+        val bottom = runCatching { android.provider.Settings.System.getInt(app.contentResolver, AynKeys.BOTTOM_VOLUME) }.getOrNull()
+        main.post {
+            val d = device
+            device = d.copy(volume = top, bottomVolume = d.bottomVolume?.let { bottom ?: it })
+        }
+    }
+
     fun open(s: HubSection) {
         val from = section
         section = s

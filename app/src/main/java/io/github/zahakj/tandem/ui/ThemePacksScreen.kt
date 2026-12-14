@@ -152,7 +152,7 @@ fun ThemePacksScreen() {
                 PackCard(p, look, Modifier.takesFocus(route, p.id, p.id == target), onFocus = {
                     FocusMemory.remember(route, p.id); focused = p.id
                     Selection.current = Selected.Setting(p.name, p.format.label, p.description.ifBlank { p.contents }, p.spec.accent)
-                }) { FocusMemory.forget("packmenu"); open = p.id }
+                }) { open = p.id }
             }
         }
         Spacer(Modifier.width(8.dp))

@@ -4,6 +4,7 @@
     <string name="monitor_chip">モニター</string>
 
     <string name="monitor_game_fps">ゲームの fps</string>
+    <string name="monitor_game_cap">ゲームの上限</string>
     <string name="monitor_display_fps">画面の fps</string>
     <string name="monitor_counted_game">ゲームが作った新しいフレーム（ゲーム自身が数えた数）</string>
     <string name="monitor_counted_display">実際に画面に届いたフレーム</string>

@@ -10,8 +10,8 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | --- | --- | --- | --- |
 | Nintendo 3DS | `n3ds`, `3ds` | `.3ds` `.cia` `.cci` `.cxi` `.3dsx` `.zcci` | Azahar, RetroArch (Citra) |
 | Nintendo DS | `nds` | `.nds` `.dsi` `.zip` `.7z` | melonDS Dual, melonDS, DraStic, RetroArch |
-| Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built; see [Switch games](switch.md)) |
-| Nintendo Switch 2 | `switch2` | Banana Native `.nup` packages and unpacked dumps | Banana Native (see [Switch games](switch.md)) |
+| Nintendo Switch | `switch` | `.nsp` `.xci` `.nca` `.nro`, and Peanuts `.nup` packages with no dump beside them | Eden Duo, Eden, Peanuts Native (games it has built), Asterwake (see [Switch games](switch.md)) |
+| Nintendo Switch 2 | `switch2` | Banana Native `.nup` packages and unpacked dumps | Banana Native, Asterwake (see [Switch games](switch.md)) |
 | Nintendo Wii U | `wiiu` | `.wux` `.wud` `.wua` `.rpx` `.wuhb` | Cemu |
 | Wii, GameCube | `wii`, `gc` | `.iso` `.rvz` `.wbfs` `.gcz` | Dolphin, RetroArch |
 | Nintendo 64 | `n64` | `.n64` `.z64` `.v64` `.zip` | RetroArch (Mupen64Plus-Next, ParaLLEl), Mupen64Plus FZ |
@@ -20,7 +20,7 @@ Tandem knows 104 systems out of the box, and offers each installed emulator that
 | PlayStation | `psx`, `ps1` | `.cue` `.chd` `.pbp` `.m3u` `.iso` | DuckStation, RetroArch, ARMSX1 |
 | PlayStation 2 | `ps2` | `.iso` `.chd` `.cso` | ARMSX2, NetherSX2 |
 | PSP | `psp` | `.iso` `.cso` `.chd` `.pbp` | PPSSPP |
-| PS Vita | `psvita`, `vita` | `.dpt` `.psvita` | Vita3K |
+| PS Vita | `psvita`, `vita` | `.dpt` `.psvita` | Vita3K, and native ports of Vita games for the games they play |
 | PlayStation 4 | `ps4` | `.ps4` one-line shortcut files, see [PS4 games](#ps4-games) | Bachata S4 |
 | Genesis, Master System, Game Gear | `genesis`, `megadrive`, `mastersystem`, `gamegear` | `.md` `.gen` `.sms` `.gg` `.zip` | RetroArch (Genesis Plus GX, PicoDrive) |
 | Saturn, Dreamcast | `saturn`, `dreamcast` | `.chd` `.cue` `.gdi` `.cdi` | Yaba Sanshiro, Flycast, Redream, RetroArch |

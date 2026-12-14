@@ -20,7 +20,7 @@ elas ficam no [Guia](handbook.md) do Tandem.
 | --- | --- |
 | [Referência dos botões](controls.md) | Cada botão em cada tela, o painel do Start, a barra superior, menus do Y, remapeamento, controles, toque |
 | [Retomar e Shizuku](resume.md) | Trazer de volta um jogo aberto, fechar jogos e tudo o mais para que o Shizuku é usado |
-| [Jogos de Switch](switch.md) | Eden Duo, Peanuts Native e um só save entre os dois |
+| [Jogos de Switch](switch.md) | Eden Duo, Peanuts Native, Asterwake e um só save entre o Eden Duo e o Peanuts |
 | [Streaming de um PC de casa](streaming.md) | Sunshine no PC, Moonlight no portátil, um bloco por jogo transmitido |
 | [Esbarrão e a Plaza](plaza.md) | Crie o seu personagem (Eu), encontre outros Tandems esbarrando neles por Bluetooth, a Plaza, privacidade e bateria |
 

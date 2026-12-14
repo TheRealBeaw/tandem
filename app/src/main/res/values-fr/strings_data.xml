@@ -16,7 +16,7 @@
     <string name="data_status_playing">En cours</string>
     <string name="data_status_playing_blurb">En pleine partie</string>
     <string name="data_status_finished">Terminé</string>
-    <string name="data_status_finished_blurb">Jusqu’au générique</string>
+    <string name="data_status_finished_blurb">Jusqu’au générique, ici ou ailleurs</string>
     <string name="data_status_completed">Complété</string>
     <string name="data_status_completed_blurb">Tout fait, 100 %</string>
     <string name="data_status_shelved">En pause</string>

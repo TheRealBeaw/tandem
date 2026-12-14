@@ -32,7 +32,7 @@ L’index de LaunchBox se met à jour tout seul quand il a un mois et que tu lan
 </details>
 
 > [!NOTE]
-> **Tu as déjà des visuels ?** Tandem se sert de ce qui est déjà dans `ROMs/downloaded_media/` (les dossiers qu’écrivent ES-DE et les frontends du genre), et la première analyse récupère les visuels et infos de tes gamelists ES-DE et de ta sauvegarde Cocoon la plus récente : voir [Importer](importing.md). Un scraping en mode **Ce qui manque** (par défaut) compte ces visuels et ne va chercher que ce qui manque encore.
+> **Tu as déjà des visuels ?** Tandem se sert de ce qui est déjà dans `ROMs/downloaded_media/` (les dossiers qu’écrivent ES-DE et les frontends du genre), et la première analyse récupère les visuels et infos de tes gamelists ES-DE et de ta sauvegarde Cocoon la plus récente : voir [Importer](importing.md). Un scraping en mode **Compléter ce qui manque** (par défaut) compte ces visuels et ne va chercher que ce qui manque encore.
 
 ### Exemple : des jaquettes pour une bibliothèque Switch, sans compte
 
@@ -41,7 +41,7 @@ Voici une session complète, du début à la fin. Tu as 40 jeux Switch, certains
 1. **Paramètres › Bibliothèque et visuels › Configurer les sources**, <kbd>A</kbd> sur **LaunchBox**, <kbd>A</kbd> sur **Télécharger (105 Mo)**, **Télécharger**. Attends « LaunchBox est prêt ».
 2. **OK**, <kbd>B</kbd>, puis <kbd>A</kbd> sur **Scraper la bibliothèque**.
 3. Sur l’écran de scraping, **Jeux** indique **Tous les systèmes** : appuie sur <kbd>◀</kbd> / <kbd>▶</kbd> jusqu’à **Nintendo Switch**. La partie droite affiche quelque chose comme « 40 jeux à vérifier · 12 encore sans jaquette », et en dessous les sources qui seront interrogées (sans clé, `LaunchBox › libretro`).
-4. Laisse **Mode** sur **Ce qui manque** et appuie sur <kbd>A</kbd> sur **Lancer le scraping**. Avec deux écrans, Tandem revient à la bibliothèque et la carte de progression s’affiche sur l’écran du bas (« Scraping en arrière-plan ») ; la barre du haut indique **✦ Scraping 5/40**. Tu peux continuer à naviguer ; le scraping se met en pause pendant que tu joues. La carte compte les jeux **trouvés**, ceux **avec infos**, les **manquants** et ceux déjà **complets**, avec **Pause**, **Annuler** et **Fermer** à toucher.
+4. Laisse **Mode** sur **Compléter ce qui manque** et appuie sur <kbd>A</kbd> sur **Lancer le scraping**. Avec deux écrans, Tandem revient à la bibliothèque et la carte de progression s’affiche sur l’écran du bas (« Scraping en arrière-plan ») ; la barre du haut indique **✦ Scraping 5/40**. Tu peux continuer à naviguer ; le scraping se met en pause pendant que tu joues. La carte compte les jeux **trouvés**, ceux **avec infos**, les **manquants** et ceux déjà **complets**, avec **Pause**, **Annuler** et **Fermer** à toucher.
 5. Une fois fini, la carte fait le bilan (« Nouveaux visuels pour 12 jeux · infos pour 30 ») pendant une demi-minute. **Scraper la bibliothèque** montre ensuite la session terminée : **Et voilà, c’est fini !**, les nouvelles jaquettes, et **Ratés**, les jeux qu’aucune source ne connaissait, pour leur choisir des visuels à la main (<kbd>Y</kbd> › **Modifier le jeu** › **Visuels**).
 
 ![La carte de scraping sur l’écran du bas pendant un scraping : Je cherche des visuels…, 196 sur 198, la source interrogée et le temps restant, avec Pause et Annuler.](../../site/assets/screenshots/guide/scrape-running.webp "Un scraping en cours")
@@ -144,16 +144,15 @@ Tu peux scraper toute la bibliothèque, un système ou un dossier, ou un seul je
 
 **Sur l’écran du bas**, une grande bannière passe en premier (recadrée sur sa partie la plus chargée), puis ce qui remplit l’écran avec netteté : une capture ou un écran titre en 16:9 l’emporte sur un petit bandeau de 1920 × 620, qui s’afficherait en fine bande, et entre images d’un même type, la plus grande gagne. Quand la meilleure reste trop petite pour remplir l’écran sans devenir floue, elle s’affiche en entier sur une copie floutée d’elle-même au lieu d’être agrandie. Pour choisir toi-même, prends une image pour chaque écran dans [Modifier le jeu › Visuels](library.md#the-pictures-on-the-screens).
 
-![L’écran de scraping : les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo, Gameplay), avec Écran titre, Vidéo et Boîte désactivés ; à droite, combien de jeux seront vérifiés, une note sur le mode et Lancer le scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
+![L’écran de scraping : Jeux sur Tous les systèmes, Compléter ce qui manque ou Tout refaire, puis les types de visuels en vignettes avec une vraie image tirée de tes jeux, cochées quand elles sont actives (Jaquette, Bannière, Logo), avec Écran titre désactivé ; à droite, 172 jeux à vérifier, dont 1 qui a besoin de visuels et 34 d’infos, une note sur le mode et Lancer le scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Paramètres › Bibliothèque et visuels › Scraper la bibliothèque")
 
 Les options de l’écran de scraping :
 
 | Option | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | Jeux, Dossier | Tous les systèmes | Quels jeux : <kbd>A</kbd> ouvre une grille de tes systèmes avec leurs icônes, puis des dossiers de ce système |
-| Mode | Ce qui manque | Les trois côte à côte ; <kbd>◀</kbd> / <kbd>▶</kbd> passent de l’un à l’autre. **L’essentiel** : seulement les jeux sans jaquette ou sans description, et seulement ces deux-là. **Ce qui manque** : ce que tu as choisi et qu’un jeu n’a pas encore. **Tout refaire** : récupère à nouveau tout ce que tu as choisi et le remplace |
-| Ignorer les verrous | Désactivé | Tout ce que tu as modifié ou choisi à la main est verrouillé ; activé, un scraping peut aussi le remplacer |
-| Visuels | Jaquette, Bannière, Logo, Capture de jeu | Une vignette par type, qui le montre sur un de tes jeux ; <kbd>A</kbd> l’active ou le désactive : Jaquette, Bannière / fanart, Logo, Écran titre, Capture de jeu, Aperçu vidéo (environ 3 Mo par jeu), et **Boîte** (de vrais scans de la boîte et de la tranche pour la vue Étagère, gardés à part de ta jaquette) |
+| Mode | Compléter ce qui manque | Les deux côte à côte ; <kbd>◀</kbd> / <kbd>▶</kbd> passent de l’un à l’autre. **Compléter ce qui manque** : chaque jeu à qui il manque des visuels ou des infos reçoit juste ça. **Tout refaire** : récupère tout à nouveau et remplace. Dans les deux cas, ce que tu as choisi ou modifié à la main reste. À droite, le nombre de jeux qui ont besoin de visuels et d’infos |
+| Visuels | Jaquette, Bannière, Logo, Capture de jeu | Une vignette par type, qui le montre sur un de tes jeux. Jaquette, Bannière, Logo et Capture de jeu sont toujours récupérés (leur vignette dit **Toujours récupéré**), comme avec **Trouver des visuels** ; <kbd>A</kbd> active ou désactive les extras : Écran titre, Vidéo (environ 3 Mo par jeu) et **Boîte physique** (scans de la vraie boîte et de sa tranche pour la vue Étagère, à part de ta jaquette) |
 | Infos du jeu | Activé | Un interrupteur, puis une pastille pour chacune : Nom, Description, Genres, Développeur et éditeur, Année de sortie, Joueurs, Note et Durée de vie (HowLongToBeat) |
 | Région et langue | celles de ton appareil | Quelles jaquette et description privilégier : les quatre régions côte à côte, les langues en grille |
 | Sources | | Les sources dans l’ordre où elles sont interrogées, avec l’état de chacune. <kbd>A</kbd> ouvre **Configurer les sources**, le seul endroit pour les configurer et changer leur ordre |
@@ -244,7 +243,7 @@ Trouve ce que tu vois dans la colonne de gauche ; celle de droite dit pourquoi 
 | « Le quota quotidien de ton compte ScreenScraper est épuisé » ou « ScreenScraper a mis les recherches en pause » | Le quota de ScreenScraper. Le scraping continue avec les autres sources ; réessaie ScreenScraper demain, ou ajoute ton propre identifiant pour un plus gros quota |
 | « … injoignable, je passe aux autres sources », « Pas de connexion Internet » | Pas de réseau, ou le service est en panne. Vérifie le Wi-Fi et relance |
 | « Pour les infos, active LaunchBox, ScreenScraper ou IGDB » | libretro, SteamGridDB et HowLongToBeat ne donnent pas de descriptions |
-| « Rien de neuf cette fois » | Dans les modes L’essentiel et Ce qui manque, un jeu qui a déjà ce que tu as choisi est sauté. Utilise **Tout refaire**, ou **Trouver des visuels** pour un seul jeu |
-| Un jeu que tu as modifié garde ses anciens visuels ou son ancien nom | Tu l’as verrouillé en le modifiant. **Ignorer les verrous**, ou <kbd>X</kbd> sur le champ dans **Modifier le jeu › Infos** pour le déverrouiller |
+| « Rien de neuf cette fois » | Avec **Compléter ce qui manque**, un jeu qui a déjà ses visuels et ses infos est sauté. Utilise **Tout refaire**, ou **Trouver des visuels** pour un seul jeu |
+| Un jeu que tu as modifié garde ses anciens visuels ou son ancien nom | Tu l’as verrouillé en le modifiant, et un scraping ne remplace jamais ce que tu as choisi. Utilise <kbd>X</kbd> sur le champ dans **Modifier le jeu › Infos** pour le déverrouiller |
 | Des jeux sont sautés | Les jeux masqués ne sont jamais envoyés nulle part. Réaffiche le jeu pour le scraper |
 | **Introuvable** pour un jeu | Aucune source ne connaissait le titre. Renomme-le dans **Modifier le jeu › Infos** avec son vrai nom et **Trouver des visuels**, ou **Choisir une image** sur sa vignette de jaquette |

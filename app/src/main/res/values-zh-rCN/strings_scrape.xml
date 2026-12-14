@@ -27,12 +27,10 @@
     <string name="scrape_meta_time">通关时长</string>
     <string name="scrape_meta_time_detail">主线、主线 + 支线和 100%（HowLongToBeat）</string>
 
-    <string name="scrape_mode_basics">只补基础</string>
-    <string name="scrape_mode_basics_detail">只处理缺封面或简介的游戏，也只补这两样</string>
-    <string name="scrape_mode_missing">补全所选</string>
-    <string name="scrape_mode_missing_detail">补上你选的项目中游戏还没有的部分</string>
-    <string name="scrape_mode_refresh">全部重刮</string>
-    <string name="scrape_mode_refresh_detail">把你选的项目全部重新获取并替换</string>
+    <string name="scrape_mode_missing">缺啥补啥</string>
+    <string name="scrape_mode_missing_detail">只补每款游戏缺的部分</string>
+    <string name="scrape_mode_refresh">全部重来</string>
+    <string name="scrape_mode_refresh_detail">全部重新获取并替换，你亲自选过或改过的除外</string>
     <string name="scrape_mode_line">%1$s：%2$s</string>
 
     <string name="scrape_source_libretro">libretro 缩略图</string>
@@ -80,6 +78,8 @@
     <string name="scrape_tile_video_detail">一段短片，每款约 3 MB</string>
     <string name="scrape_tile_physical_detail">包装和侧脊，给书架用</string>
     <string name="scrape_tile_video_size">共约 %1$s</string>
+    <string name="scrape_tile_always">总会获取</string>
+    <string name="scrape_tile_always_toast">总会获取：每种布局都用得上</string>
 
     <string name="scrape_where_box">封面：每张游戏卡片、陈列架和游戏资料里的封面。所有布局都会用到的那张图。</string>
     <string name="scrape_where_hero">主视觉：宽幅的主视觉图。它铺在下屏游戏资料的背后，也用作聚光灯背景和选中游戏背后的图片。</string>
@@ -97,10 +97,6 @@
     <string name="scrape_setup_folder">文件夹</string>
     <string name="scrape_setup_folder_detail">只刮它的一个文件夹</string>
     <string name="scrape_setup_all_folders">所有文件夹</string>
-    <string name="scrape_setup_mode">模式</string>
-    <string name="scrape_setup_locked">替换已锁定的项</string>
-    <string name="scrape_setup_locked_on">你手动编辑或挑选的内容也会被替换</string>
-    <string name="scrape_setup_locked_off">你手动编辑或挑选的内容保持不变</string>
     <string name="scrape_setup_artwork">图片</string>
     <string name="scrape_setup_details">资料</string>
     <string name="scrape_setup_game_details">游戏资料</string>
@@ -118,22 +114,17 @@
     <plurals name="scrape_setup_to_check">
         <item quantity="other">%1$d 款游戏待检查</item>
     </plurals>
-    <string name="scrape_setup_all_complete">每一款都已经有封面和简介了</string>
-    <string name="scrape_setup_all_have_box">都有封面 · %1$s</string>
-    <plurals name="scrape_setup_no_box_yet">
-        <item quantity="other">%1$d 款还没有封面</item>
+    <string name="scrape_setup_all_complete">每一款的图片和资料都齐了</string>
+    <string name="scrape_setup_redo_all">每一款都换上新的图片和资料</string>
+    <plurals name="scrape_setup_need_art">
+        <item quantity="other">%1$d 款游戏缺图片</item>
     </plurals>
-    <plurals name="scrape_setup_no_box">
-        <item quantity="other">%1$d 款没有封面</item>
+    <plurals name="scrape_setup_need_details">
+        <item quantity="other">%1$d 款游戏缺资料</item>
     </plurals>
-    <plurals name="scrape_setup_no_text">
-        <item quantity="other">%1$d 款没有简介</item>
-    </plurals>
-    <string name="scrape_setup_no_both">%1$s · %2$s</string>
     <plurals name="scrape_setup_hidden_skipped">
         <item quantity="other">已跳过 %1$d 款隐藏的游戏，绝不外传</item>
     </plurals>
-    <string name="scrape_setup_want_something">至少开启一种图片或资料</string>
     <string name="scrape_setup_want_source">请在“来源”里至少开启一个来源</string>
     <string name="scrape_setup_start">开始刮削</string>
     <string name="scrape_setup_leave_card">我会在后台干活，在另一块屏幕上显示进度，你玩游戏时我就先停一停。</string>
@@ -192,13 +183,16 @@
         <item quantity="other">还剩约 %1$d 分钟</item>
     </plurals>
     <plurals name="scrape_run_summary_art">
-        <item quantity="other">%1$d 款游戏有了新图片</item>
+        <item quantity="other">%1$d 款游戏有了图片</item>
     </plurals>
     <plurals name="scrape_run_summary_details_too">
         <item quantity="other">%1$d 款有了资料</item>
     </plurals>
     <plurals name="scrape_run_summary_details">
         <item quantity="other">%1$d 款游戏有了新资料</item>
+    </plurals>
+    <plurals name="scrape_run_summary_nothing">
+        <item quantity="other">%1$d 款没找到</item>
     </plurals>
     <string name="scrape_pill_paused">⏸ 刮削已暂停</string>
     <string name="scrape_pill_one">✦ 正在刮削…</string>
@@ -209,9 +203,6 @@
     </plurals>
     <plurals name="scrape_card_details">
         <item quantity="other">资料 %1$d</item>
-    </plurals>
-    <plurals name="scrape_card_missing">
-        <item quantity="other">缺失 %1$d</item>
     </plurals>
     <plurals name="scrape_card_failed">
         <item quantity="other">失败 %1$d</item>
@@ -225,9 +216,7 @@
     <string name="scrape_one_art">%1$s 有了新图片 ✨</string>
     <string name="scrape_one_details">%1$s 有了新资料 ✨</string>
     <string name="scrape_one_nothing">没能为 %1$s 找到新东西</string>
-    <plurals name="scrape_done_toast">
-        <item quantity="other">刮削完成：%1$d 款游戏有了新图片 ✨</item>
-    </plurals>
+    <string name="scrape_done_summary">刮削完成：%1$s ✨</string>
 
     <string name="scrape_settings_title">图片与资料</string>
     <string name="scrape_settings_scrape">刮削游戏库</string>

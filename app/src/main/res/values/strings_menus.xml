@@ -32,7 +32,7 @@
     <string name="menus_game_native_building">Building natively</string>
     <string name="menus_game_notes">Notes</string>
     <!-- ROMs/notes is a folder name. -->
-    <string name="menus_game_notes_help">This game\'s notes, in ROMs/notes.</string>
+    <string name="menus_game_notes_help">Your own notes on it, kept in ROMs/notes.</string>
     <string name="menus_game_manual">Manual</string>
     <!-- The kind of manual, when it's a folder of pictures rather than a PDF. -->
     <string name="menus_game_manual_pictures">Pictures</string>
@@ -49,7 +49,7 @@
         <item quantity="one">%1$d locked</item>
         <item quantity="other">%1$d locked</item>
     </plurals>
-    <string name="menus_game_edit_help">Its art, details, emulator, folders and the rest, in one place. Locked details stay as you set them.</string>
+    <string name="menus_game_edit_help">Find art, what each screen shows, details, emulator, folders and the rest, in one place. What you set by hand stays.</string>
     <string name="menus_game_emulator">Emulator</string>
     <string name="menus_game_emulator_none">Not installed</string>
     <string name="menus_game_emulator_help">The emulator this game starts in. A lists every one that can run it, and what each does.</string>
@@ -65,6 +65,11 @@
     <!-- Peanuts Native, for a Switch game it may not have prepared. "Prepare" is the button's name in Peanuts (English). -->
     <string name="menus_emu_does_prepare">Needs Prepare in Peanuts first</string>
     <string name="menus_emu_does_switch2">The only player for Switch 2 games</string>
+    <!-- Asterwake or Banana Native (apps' names): a game it has prepared starts at once, else the app opens to prepare it. -->
+    <string name="menus_emu_does_native_app">Starts natively, or opens the app to prepare it</string>
+    <!-- A native Android port of one game (a whole game rebuilt to run without an emulator), offered for that game only; and what choosing it does: it opens the port's own screen, where the game is started. -->
+    <string name="menus_emu_native_port">Native port</string>
+    <string name="menus_emu_does_port">Runs natively; opens the port\'s own screen first</string>
     <!-- Small tags: where a player came from. -->
     <string name="menus_emu_src_builtin">Built in</string>
     <string name="menus_emu_src_cocoon">From Cocoon</string>
@@ -75,7 +80,7 @@
     <string name="menus_emu_chosen">This game</string>
     <!-- %1$s is a system's name; Systems is a page. -->
     <string name="menus_emu_note_default">The default for %1$s is set in Systems</string>
-    <string name="menus_emu_note_switch2">Switch 2 games play only in a custom build of Peanuts Native</string>
+    <string name="menus_emu_note_switch2">Switch 2 games play only in Asterwake or a custom build of Peanuts Native</string>
     <!-- The custom build of Peanuts Native, installed beside the official app under its own package. Peanuts Native is a name. -->
     <string name="menus_emu_peanuts_custom">Peanuts Native (custom build)</string>
     <!-- %1$s is a game, %2$s an emulator. -->
@@ -99,9 +104,6 @@
     <string name="menus_game_companion_help_deck">What the bottom screen shows while this game plays on the top one. The Deck is a keyboard and trackpad for the game.</string>
     <!-- Under the choice the game's system would make itself. -->
     <string name="menus_game_companion_system">The system\'s choice</string>
-    <!-- Opens the art picker: the picture behind the game on each screen. -->
-    <string name="menus_game_art">Art</string>
-    <string name="menus_game_art_help">Its art, and what each screen shows: pick it yourself, or let Tandem choose.</string>
     <string name="menus_game_scrape">Scrape this game</string>
     <string name="menus_game_unhide">Unhide this game</string>
     <string name="menus_game_hide">Hide this game</string>

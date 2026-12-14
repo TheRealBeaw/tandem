@@ -20,7 +20,7 @@
     <string name="menus_game_native_help">Peanuts Native 会把它重新构建成不需要模拟器的版本，只需一次（5 到 40 分钟）。之后“开玩”会以原生方式启动它。</string>
     <string name="menus_game_native_building">正在原生构建</string>
     <string name="menus_game_notes">笔记</string>
-    <string name="menus_game_notes_help">这款游戏的笔记，保存在 ROMs/notes。</string>
+    <string name="menus_game_notes_help">你自己写的这款游戏笔记，保存在 ROMs/notes。</string>
     <string name="menus_game_manual">说明书</string>
     <string name="menus_game_manual_pictures">图片</string>
     <string name="menus_game_manual_help">游戏的说明书或攻略，一页一页翻：%1$s</string>
@@ -32,7 +32,7 @@
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d 项已锁定</item>
     </plurals>
-    <string name="menus_game_edit_help">图片、资料、模拟器、文件夹等都在一处。锁定的资料会保持你设定的样子。</string>
+    <string name="menus_game_edit_help">找图片、每块屏幕显示什么、资料、模拟器、文件夹等都在一处。你亲手设定的会保留。</string>
     <string name="menus_game_emulator">模拟器</string>
     <string name="menus_game_emulator_none">未安装</string>
     <string name="menus_game_emulator_help">这款游戏用哪个模拟器启动。按 A 列出所有能运行它的模拟器，以及各自的作用。</string>
@@ -42,13 +42,16 @@
     <string name="menus_emu_does_native">运行在 Peanuts 里准备好的版本</string>
     <string name="menus_emu_does_prepare">需先在 Peanuts 里点“Prepare”</string>
     <string name="menus_emu_does_switch2">Switch 2 游戏只能用它</string>
+    <string name="menus_emu_does_native_app">以原生方式启动，未准备好则打开应用准备</string>
+    <string name="menus_emu_native_port">原生移植版</string>
+    <string name="menus_emu_does_port">原生运行，会先打开移植版自己的界面</string>
     <string name="menus_emu_src_builtin">内置</string>
     <string name="menus_emu_src_cocoon">来自 Cocoon</string>
     <string name="menus_emu_src_yours">你的 platforms.json</string>
     <string name="menus_emu_default">默认</string>
     <string name="menus_emu_chosen">本游戏专用</string>
     <string name="menus_emu_note_default">%1$s 的默认模拟器在“平台”里设置</string>
-    <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Peanuts Native 定制版里运行</string>
+    <string name="menus_emu_note_switch2">Switch 2 游戏只能在 Asterwake 或 Peanuts Native 定制版里运行</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native（定制版）</string>
     <string name="menus_emu_now">%1$s 将用 %2$s 启动</string>
     <string name="menus_emu_other">其他应用…</string>
@@ -66,8 +69,6 @@
     <string name="menus_game_companion_help">这款游戏在上屏运行时，下屏显示什么。</string>
     <string name="menus_game_companion_help_deck">这款游戏在上屏运行时，下屏显示什么。Deck 是给这款游戏用的键盘和触控板。</string>
     <string name="menus_game_companion_system">平台默认</string>
-    <string name="menus_game_art">图片</string>
-    <string name="menus_game_art_help">它的图片，以及每块屏显示哪一张：自己挑，或交给 Tandem。</string>
     <string name="menus_game_scrape">刮削这款游戏</string>
     <string name="menus_game_unhide">取消隐藏这款游戏</string>
     <string name="menus_game_hide">隐藏这款游戏</string>

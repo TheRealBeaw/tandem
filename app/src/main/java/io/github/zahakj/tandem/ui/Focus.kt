@@ -89,6 +89,26 @@ object FocusMemory {
     /** Forget a popup's last item, so it opens on its first row again. */
     fun forget(route: String) { keys.remove(route) }
 
+    /**
+     * What each open popup's items recorded as they took focus (popup layer to route to item). A popup opened afresh
+     * starts on its first row, or on what its opener put in memory just before (a picker's current value): only
+     * what the popup itself recorded is forgotten as it closes ([closed]). While it stays open, going deeper and
+     * coming back (a page of a Y menu, Back) still lands on the row you came from. Screens (no popup layer) and
+     * kept screens remember as before: the library grid, Settings pages.
+     */
+    private val claims = java.util.IdentityHashMap<Any, HashMap<String, String>>()
+
+    /** [item] on [route] took focus inside the popup [layer]. */
+    fun claim(layer: Any, route: String, item: String) {
+        claims.getOrPut(layer) { HashMap() }[route] = item
+    }
+
+    /** The popup [layer] closed: forget where its items were, unless something set it since. */
+    fun closed(layer: Any) {
+        val mine = claims.remove(layer) ?: return
+        for ((route, item) in mine) if (keys[route] == item) { keys.remove(route); steady.remove(route) }
+    }
+
     /** The item holding focus on each route, with the [Nav.focusTick] it took it on (see [movedOn]). */
     private val holders = HashMap<String, Pair<String, Int>>()
 
@@ -159,6 +179,9 @@ object Layers {
     val count: Int get() = open.size
     fun push(id: Any, window: android.view.View? = null) { windows[id] = window; open.remove(id); open.add(id) }
     fun pop(id: Any) { open.remove(id); holding.remove(id); windows.remove(id) }
+
+    /** The popup [id] is open (not closed, nor fading away). */
+    fun isOpen(id: Any): Boolean = id in open
 
     /**
      * A popup is open over the screen drawn in [window] (one whose window isn't known covers every window). Reads
@@ -324,9 +347,10 @@ object TopBarFocus {
 fun rememberLayer(visible: Boolean): Any {
     val id = remember { Any() }
     val view = androidx.compose.ui.platform.LocalView.current
+    // Closing forgets where its rows were, so it opens afresh next time; its items record nothing while it fades.
     DisposableEffect(visible) {
         if (visible) Layers.push(id, view.rootView)
-        onDispose { Layers.pop(id) }
+        onDispose { Layers.pop(id); if (visible) FocusMemory.closed(id) }
     }
     return id
 }
@@ -439,7 +463,10 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
         if (focused[0] != it.isFocused) FocusCards.held(view.rootView, focused, it.isFocused)
         focused[0] = it.isFocused
         FocusMemory.hold(routeKey, itemKey, it.isFocused)
-        if (it.isFocused) FocusMemory.remember(routeKey, itemKey)
+        // A popup fading away records nothing: what it holds was forgotten as it closed.
+        val live = onPage || Layers.isOpen(layer!!)
+        if (it.isFocused && live) FocusMemory.remember(routeKey, itemKey)
+        if (it.isFocused && !onPage && live) FocusMemory.claim(layer!!, routeKey, itemKey)
         if (it.isFocused && (layer == null || layer is KeptLayer)) TopBarFocus.noted(requester)
     }
 }

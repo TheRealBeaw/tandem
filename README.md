@@ -2,6 +2,20 @@
   <img src="site/assets/brand/banner.png" alt="Tandem: games up top, Pip down below. A free, open-source game frontend for dual-screen Android handhelds." width="820">
 </p>
 
+<h3 align="center">The game frontend made for two screens.<br>Pick on top, see it below, play in the right emulator.</h3>
+
+<p align="center">
+  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel turning through its boxes, Library changing its order, and Spotlight's rail." width="820">
+</p>
+
+<p align="center">
+  <a href="https://github.com/ZahakJ/tandem/releases/latest"><img src="https://img.shields.io/badge/Download-APK-8EECC8?style=for-the-badge&logo=android&logoColor=1b1a26&labelColor=8EECC8" alt="Download the APK" height="40"></a>
+  &nbsp;
+  <a href="https://obtainium.imranr.dev/"><img src="https://img.shields.io/badge/Get_it_on-Obtainium-B8A8FF?style=for-the-badge&labelColor=B8A8FF" alt="Get it on Obtainium" height="40"></a>
+  &nbsp;
+  <a href="https://zahakj.github.io/tandem/docs/"><img src="https://img.shields.io/badge/Read-the_guide-FFB4A2?style=for-the-badge&labelColor=FFB4A2" alt="Read the guide" height="40"></a>
+</p>
+
 <p align="center">
   <a href="https://github.com/ZahakJ/tandem/actions/workflows/ci.yml"><img src="https://github.com/ZahakJ/tandem/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://github.com/ZahakJ/tandem/releases/latest"><img src="https://img.shields.io/github/v/release/ZahakJ/tandem?color=8EECC8&label=release" alt="Latest release"></a>
@@ -10,65 +24,69 @@
 </p>
 
 <p align="center">
-  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem's home layouts on the AYN Thor's top screen: Console's tabs and the Nintendo 3DS's own world, Carousel turning a box round, Library changing its order, Spotlight's rail and Stage's pages." width="820">
+  <a href="https://zahakj.github.io/tandem/">Website</a> ·
+  <a href="https://zahakj.github.io/tandem/docs/">Guide</a> ·
+  <a href="https://github.com/ZahakJ/tandem/discussions">Discussions</a> ·
+  <a href="ROADMAP.md">Roadmap</a>
 </p>
-
-**Tandem is a game frontend for Android handhelds with two screens, like the AYN Thor.** You pick a game on the top
-screen and the bottom screen shows its art, details and play time. Press A and it opens in the right emulator. Press
-Home mid-game, pick it again, and you're back where you were, not at the title screen. Free and open source.
-
-**[Download](https://github.com/ZahakJ/tandem/releases/latest)** ·
-**[Website](https://zahakj.github.io/tandem/)** ·
-**[Docs](https://zahakj.github.io/tandem/docs/)** ·
-**[Discussions](https://github.com/ZahakJ/tandem/discussions)** ·
-**[Roadmap](ROADMAP.md)**
-
-## What it does
-
-- **Uses both screens.** Browse on top, details below. X swaps them. One screen works too.
-- **D-pad first.** A opens, B goes back, Y has options for anything, Start opens the side panel. Touch works too.
-- **Finds your emulators.** It knows 104 systems and offers the emulators you have installed for each. Add more in a
-  JSON file, no rebuild. With Shizuku, a running game resumes instead of restarting.
-- **Plays Switch ports natively.** Games that [Peanuts Native](docs/guide/switch.md) has rebuilt run as native apps
-  (with Shizuku), and on a rooted handheld they share one save with Eden Duo.
-- **Looks the way you like.** Eight home layouts you try on live, themes and theme packs, drawn system art or real
-  console photos, nine sound packs and three original background grooves (Plaza, Lagoon, Terrace).
-- **Tells you how a game really runs.** [Tandem Monitor](docs/guide/monitor.md) on the bottom screen counts the
-  frames that reach the screen and says what holds a game back. During a game it is a view of the bottom
-  screen's companion, beside the game's art, notes, captures and your few apps. On the Thor the middle button holds
-  the companion up over the game, with the Monitor and the handheld's own switches (performance, fan, refresh rate,
-  controller style…) a step inside, in place of AYN's. On any other handheld, a button you pick opens it over a game,
-  with a press, a double press or a hold.
-- **Meets other Tandems.** Make a character, turn on Bump, and swap a small card over Bluetooth with any Tandem you
-  pass. Everyone you meet walks around your [Plaza](docs/guide/plaza.md). Off until you turn it on.
-- **Private.** No ads, no account, no analytics. It goes online only for things you start ([details](#privacy)).
 
 <table>
   <tr>
-    <td width="61%"><img src="site/assets/screenshots/spotlight.webp" alt="The Spotlight home on the AYN Thor's top screen: Donkey Kong Bananza's art fills the screen, a rail of covers on the left, its logo, chips, story, details and play time on the art."></td>
-    <td><img src="site/assets/screenshots/spotlight-bottom.webp" alt="The bottom screen at the same moment: the game's art and logo, with its chips, play time and description."></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console.webp" alt="Console on Continue: Captain Toad: Treasure Tracker's logo over its art, a row of recent games from the 3DS, Wii U and Switch, and the dock."><br><b>Console, your games up front</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console-world.webp" alt="The Nintendo 3DS's own world on the Console: its tabs, Kirby: Planet Robobot over its art, and a row of 3DS covers."><br><b>Every system, its own world</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/carousel.webp" alt="Carousel on the Recent reel: Mario Kart 8's box in the middle, the boxes either side turning away, its art behind."><br><b>Carousel turns the box</b></td>
   </tr>
   <tr>
-    <td><img src="site/assets/screenshots/guide/system-bar.webp" alt="The system bar on Spotlight: six round coloured buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats."></td>
-    <td><img src="site/assets/screenshots/guide/system-bar-bottom.webp" alt="The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total."></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/spotlight.webp" alt="Spotlight on the Wii U group: The Wind Waker HD's art fills the screen, a rail of covers on the left, its logo, story and play time."><br><b>Spotlight on the art</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/library.webp" alt="Library in Recently played order: the filter chips, a list of games with when each was last played, and Mario Kart 8's art and story beside it."><br><b>Library, every game, one list</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/stage.webp" alt="Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad's logo over its art and a row of 3DS covers."><br><b>Stage, a page per system</b></td>
   </tr>
   <tr>
-    <td><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with its games fanned out above."></td>
-    <td><img src="site/assets/screenshots/ingame-art.webp" alt="The bottom screen while a game runs: its art and logo, session time, and the Game and Companion tabs."></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/companion.webp" alt="The companion on the bottom screen while Captain Toad runs: Monitor, Screenshot, Clip and Notes, All apps, brightness, volume and Wi-Fi."><br><b>The bottom screen, mid-game</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/monitor.webp" alt="Tandem Monitor on the bottom screen during Captain Toad: 49 of 60 frames reaching the screen, a frame-time graph, judder, a one-line verdict, heat, GPU and CPU."><br><b>The real frame rate</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/scrape-library.webp" alt="The scrape screen: Fill in what's missing or Redo everything, the art kinds as tiles, and Start scraping."><br><b>All your art in one go</b></td>
   </tr>
   <tr>
-    <td><img src="site/assets/screenshots/shelf.webp" alt="A Nintendo DS folder in Shelf view: Pokémon Platinum turned out to show its cover, the other games as spines on a wooden shelf."></td>
-    <td><img src="site/assets/screenshots/game-bottom.webp" alt="The bottom screen while a game still runs in the background: its art, Playing and the time, A Resume and Y Close."></td>
-  </tr>
-  <tr>
-    <td><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: a pastel town square with a fountain, benches and lamps, and your character by the fountain."></td>
-    <td><img src="site/assets/screenshots/plaza-bottom.webp" alt="Your card in the Plaza on the bottom screen: your character, name, how many Tandems you have bumped into, and Bumping."></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="Super Mario 3D Land's edit screen on Art: Find art, and the picture each screen shows, Tandem's pick."><br><b>Pick what each screen shows</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with Captain Toad and its other games fanned out above."><br><b>Orbit, a ring of systems</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: a pastel town square with a fountain, benches and lamps, and your character by the fountain."><br><b>Bump into other Tandems</b></td>
   </tr>
 </table>
 
-<sub>Real screenshots from an AYN Thor: top screen on the left, bottom screen on the right.</sub>
+<sub>Real screenshots from an AYN Thor.</sub>
 
-## Coming from another frontend
+## Why Tandem
+
+- **Two screens, one job each.** Browse on top, art and details below. One screen works too.
+- **Resume, not restart.** Leave a game, pick it again, carry on (with Shizuku).
+- **Finds your emulators.** 104 systems; the emulators you have, offered for each.
+- **Eight layouts.** Tried on live, plus themes, art sets, sound packs and original music.
+- **Honest numbers.** [Tandem Monitor](docs/guide/monitor.md) shows the frame rate that really reached the screen.
+- **Private.** No ads, no account, no tracking. Free and open source.
+
+## Install
+
+Grab `tandem-<version>.apk` from **[Releases](https://github.com/ZahakJ/tandem/releases/latest)**, or add
+`https://github.com/ZahakJ/tandem` to **[Obtainium](https://obtainium.imranr.dev/)**. Android 11 or newer.
+Tandem updates itself after that. Bring your own games: no games, BIOS files or emulators included.
+
+<details>
+<summary><b>Quick start</b></summary>
+
+1. Put your games in any folder, one subfolder per system. `ROMs/` in internal storage is the default.
+2. Open Tandem and allow **All files access**.
+3. Pick your games folder when asked, so emulators that need it can open your games.
+4. Optional: allow Tandem in Shizuku for resume.
+5. Art with no account: **Settings › Library & art › Set up sources › LaunchBox › Download**, then **Scrape library**.
+
+More in [Getting started](docs/guide/getting-started.md), and [Setting up on the AYN Thor](docs/guide/ayn-thor.md).
+The same guide ships inside Tandem as the **Handbook**: it sits in the dock of a new install, and every setting has
+**Y › Learn more**.
+
+</details>
+
+<details>
+<summary><b>Coming from another frontend</b></summary>
 
 Setup takes a few minutes: install, allow file access, pick your games folder, answer or skip a short welcome.
 Tandem never changes another frontend's files, so your old one keeps working.
@@ -91,7 +109,10 @@ What Tandem picks up by itself:
 No art yet? LaunchBox needs no account: one download and you can scrape. [Getting started](docs/guide/getting-started.md)
 walks through it, and [Importing](docs/guide/importing.md) has the details.
 
-## Features
+</details>
+
+<details>
+<summary><b>Every feature</b></summary>
 
 **Playing**
 
@@ -101,7 +122,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - While you play, the bottom screen shows the game's art and session time, a companion with Pip, quick controls
   and the few apps you choose (Discord, a browser, on the bottom screen), the manual, notes, or stays free for
   emulators that use it.
-- Switch games in Eden Duo or natively in Peanuts Native, with one save across them (needs root). A game built in
+- Switch games in Eden Duo, or natively in Peanuts Native or Asterwake, with one save across Eden Duo and Peanuts (needs root). A game built in
   both Peanuts apps plays in the official one, and with root its save comes along. Unpacked game folders and games
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
 - **Other app…** plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
@@ -119,6 +140,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Art and details from LaunchBox and libretro (no account), ScreenScraper, IGDB, SteamGridDB (your keys),
   [iiDB](https://iidb.iisu.network) by iiSU (your iiSU account) and HowLongToBeat, scraped in the background.
   **Get a key** opens the source's key page in the browser, and a key you copied there goes in with one press. Pictures come big enough to stay sharp on both screens.
+  A library scrape fills in what's missing or redoes everything, says what it got, and never replaces what you picked.
 - One edit screen per game: art, details, how it plays, where it lives. Its **Art** shows the top and bottom screens as they
   will look, each with its picture and who chose it: Tandem's pick, or yours from every picture the game has.
   **Find art** says what it found, and what to
@@ -162,7 +184,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - **Tandem Monitor** on the bottom screen: the frame rate that really reached the screen, judder, 1% lows and a
   one-line verdict (GPU-bound, thermal throttling, uneven pacing…), with Pip in the corner. On the Thor the middle
   button opens it over any game, with refresh rate, performance and fan on the page and AYN's other switches,
-  brightness and volume one press away. In a game a press swaps the game's bottom screen and the companion, and a
+  brightness and volume one press away. The volume keys move both screens together. In a game a press swaps the game's bottom screen and the companion, and a
   hold darkens the bottom screen. It reads every emulator, GameNative included. The frame rate can also show as a tag beside the play time on the
   game's bottom screen ([Tandem Monitor](docs/guide/monitor.md)).
 - **The Handbook:** this whole guide, built into the app and read with the pad. Search, contents on the bottom screen,
@@ -181,50 +203,38 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   block anyone.
 - Off until you turn it on; no internet, no account. Android 12 or newer. ([How it works](docs/guide/plaza.md))
 
-## Privacy
+</details>
 
-No ads, no accounts, no analytics. Tandem goes online only for things you start: scraping art, fetching system art,
-RetroAchievements or Steam if you sign in, the Discord status if you connect it, and the look gallery. Two exceptions
-run by themselves: a daily check on GitHub for a new Tandem (you can turn it off), and Steam store pictures for Steam
-shortcuts that have no art. Private mode keeps all of it offline. [What each service receives](docs/guide/privacy.md).
-
-## Supported systems
+<details>
+<summary><b>Supported systems</b></summary>
 
 Tandem detects the emulators you have installed and offers every one that fits. A few of the 104 systems it knows:
 
 | System | Emulators |
 | --- | --- |
 | Nintendo 3DS · DS | Azahar · melonDS, DraStic, RetroArch |
-| Switch · Wii U · Wii and GameCube | Eden Duo, Eden, Peanuts Native · Cemu · Dolphin |
+| Switch · Wii U · Wii and GameCube | Eden Duo, Eden, Peanuts Native, Asterwake · Cemu · Dolphin |
 | Game Boy, Color, Advance · NES · SNES · N64 | RetroArch cores (mGBA, Gambatte, Mesen, Snes9x, Mupen64Plus…) |
-| PlayStation · PS2 · PSP · Vita · PS4 | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K · Bachata S4 |
+| PlayStation · PS2 · PSP · Vita · PS4 | DuckStation · NetherSX2, ARMSX2 · PPSSPP · Vita3K, native ports · Bachata S4 |
 | Dreamcast · Saturn · Genesis, Master System, Game Gear | Flycast, Redream · Yaba Sanshiro · RetroArch |
 | Arcade · Windows · DOS · ScummVM | FinalBurn Neo, MAME · GameNative, Winlator · DOSBox Pure · ScummVM |
 
 Missing one? Add it to `platforms.json`, no rebuild needed: see [Systems and emulators](docs/guide/platforms.md).
 
-## Install
+</details>
 
-- **[GitHub Releases](https://github.com/ZahakJ/tandem/releases/latest):** open `tandem-<version>.apk` on your
-  handheld. Tandem then tells you about new versions and installs them when you press Update.
-- **[Obtainium](https://obtainium.imranr.dev/):** add `https://github.com/ZahakJ/tandem`.
+<details>
+<summary><b>Privacy</b></summary>
 
-Android 11 or newer. Bring your own games: Tandem doesn't include games, BIOS files or emulators, and never downloads
-them.
+No ads, no accounts, no analytics. Tandem goes online only for things you start: scraping art, fetching system art,
+RetroAchievements or Steam if you sign in, the Discord status if you connect it, and the look gallery. Two exceptions
+run by themselves: a daily check on GitHub for a new Tandem (you can turn it off), and Steam store pictures for Steam
+shortcuts that have no art. Private mode keeps all of it offline. [What each service receives](docs/guide/privacy.md).
 
-## Quick start
+</details>
 
-1. Put your games in any folder, one subfolder per system. `ROMs/` in internal storage is the default.
-2. Open Tandem and allow **All files access**.
-3. Pick your games folder when asked, so emulators that need it can open your games.
-4. Optional: allow Tandem in Shizuku for resume.
-5. Art with no account: **Settings › Library & art › Set up sources › LaunchBox › Download**, then **Scrape library**.
-
-More in [Getting started](docs/guide/getting-started.md), and [Setting up on the AYN Thor](docs/guide/ayn-thor.md).
-The same guide ships inside Tandem as the **Handbook**: it sits in the dock of a new install, and every setting has
-**Y › Learn more**.
-
-## Documentation
+<details>
+<summary><b>Documentation</b></summary>
 
 All of it is at **[zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/)**, built from [`docs/`](docs/).
 On the handheld, the same pages are in Tandem's **Handbook** (no internet needed).
@@ -244,7 +254,10 @@ The [guide index](docs/guide/README.md) lists every page. Good places to start:
 | [Tandem Monitor](docs/guide/monitor.md) | The real frame rate, judder and what holds a game back |
 | [Privacy](docs/guide/privacy.md) · [FAQ](docs/guide/faq.md) | What goes where; common fixes |
 
-## Building
+</details>
+
+<details>
+<summary><b>Building from source</b></summary>
 
 Android Studio, or the Gradle wrapper on Linux, macOS or Windows, with JDK 17 and the Android SDK (platform 34,
 build-tools 34.0.0):
@@ -262,15 +275,16 @@ In Android Studio, open the folder and press Run. Every pull request also gets a
 node scripts/build-docs.mjs && python3 -m http.server -d site 8000
 ```
 
+</details>
+
 ## Contributing
 
-Bug reports, ideas, emulator entries, translations, themes and code all help. Small pull requests are easiest to
-review. See [CONTRIBUTING.md](CONTRIBUTING.md). Questions, ideas and setups to show off go to
-[Discussions](https://github.com/ZahakJ/tandem/discussions); bugs go to [Issues](https://github.com/ZahakJ/tandem/issues). Security problems go privately, as in [SECURITY.md](SECURITY.md).
+Bugs to [Issues](https://github.com/ZahakJ/tandem/issues), ideas and setups to
+[Discussions](https://github.com/ZahakJ/tandem/discussions), code and translations as small pull requests
+([CONTRIBUTING.md](CONTRIBUTING.md)). Security problems privately ([SECURITY.md](SECURITY.md)).
 
 ## License
 
-GPL-3.0-or-later. See [LICENSE](LICENSE), with an additional permission to ship Discord's Social SDK for Discord
-status in [LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md). Tandem uses the Nunito typeface (SIL Open Font License). It is an
-independent project, not affiliated with AYN or any emulator project. Game titles and artwork in the screenshots
-belong to their owners.
+GPL-3.0-or-later ([LICENSE](LICENSE)), with a permission to ship Discord's Social SDK
+([LICENSE-EXCEPTION.md](LICENSE-EXCEPTION.md)). Nunito typeface under the SIL Open Font License. Not affiliated
+with AYN or any emulator project. Game titles and artwork in the screenshots belong to their owners.

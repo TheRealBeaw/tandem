@@ -1,6 +1,6 @@
 # Switch 游戏：Eden Duo 和 Peanuts Native
 
-Tandem 认识三个能玩 Switch 游戏的应用：**Eden Duo**（在第二块屏幕上加了游戏伴侣画面的 Eden）、普通的 **Eden**，以及 **Peanuts Native**，它能把你拥有的游戏重新构建成不需要模拟器就能运行的版本。这一页讲 Tandem 怎么在它们之间选择、怎么原生构建游戏，以及怎么让一款游戏在 Eden Duo 和 Peanuts Native 之间共用一份存档。
+Tandem 认识四个能玩 Switch 游戏的应用：**Eden Duo**（在第二块屏幕上加了游戏伴侣画面的 Eden）、普通的 **Eden**、**Peanuts Native**（它能把你拥有的游戏重新构建成不需要模拟器就能运行的版本），以及同一家族的原生应用 **Asterwake**。这一页讲 Tandem 怎么在它们之间选择、怎么原生构建游戏，以及怎么让一款游戏在 Eden Duo 和 Peanuts Native 之间共用一份存档。
 
 > [!TIP]
 > 这里的一切都是可选的。只装了 Eden 的话，Switch 游戏就直接在 Eden 里启动。
@@ -15,22 +15,23 @@ Tandem 会自己为每款游戏挑选应用；你也可以按游戏单独指定�
 | Eden | 没装 Eden Duo 时，或者你为某款游戏指定了它 |
 | [Peanuts Native](https://github.com/igawa6/peanuts-native/releases) | 默认只用于它已经构建好的游戏（[见下文](#peanuts-native)）；你也可以为任何 Switch 游戏指定它 |
 | Peanuts Native+ | Peanuts Native 的另一个版本，游戏配置更多，以独立的包名和正式版并存安装。Tandem 把它和正式版一视同仁 |
+| [Asterwake](https://github.com/Link-248/asterwake/releases) | 你为某款游戏指定了它，或者没有别的应用能玩这款游戏时（[见下文](#asterwake)） |
 
 对于单款游戏，Tandem 是这样决定的：
 
-1. **你为它指定的模拟器优先**（<kbd>Y</kbd> › **编辑游戏** › **游玩** › **模拟器**；见[选择模拟器](library.md#choosing-an-emulator)）。每款 Switch 游戏的列表里都有 Peanuts Native 和 Peanuts Native+；如果 Tandem 不知道 Peanuts 已经为某款游戏做好准备，那一行会显示**需先在 Peanuts 里点“Prepare”**，选它会打开 Peanuts，Tandem 知道游戏的 Title ID 时还会一并带过去。
+1. **你为它指定的模拟器优先**（<kbd>Y</kbd> › **编辑游戏** › **游玩** › **模拟器**；见[选择模拟器](library.md#choosing-an-emulator)）。每款 Switch 游戏的列表里都有 Peanuts Native 和 Peanuts Native+；如果 Tandem 不知道 Peanuts 已经为某款游戏做好准备，那一行会显示**需先在 Peanuts 里点“Prepare”**，选它会打开 Peanuts，Tandem 知道游戏的 Title ID 时还会一并带过去。Asterwake 也在列表里，那一行显示**以原生方式启动，未准备好则打开应用准备**。
 2. 否则，**Peanuts Native 已经构建好的游戏就在那里运行**。如果两个 Peanuts 应用都构建了，就在官方的 Peanuts Native 里运行，也就是一直保持更新的那个；只有 Peanuts Native+ 构建过的游戏就在 Peanuts Native+ 里运行。
 3. 否则用平台的模拟器（先 Eden Duo，再 Eden；在**设置 › 游戏库与图片 › 平台和模拟器**里可以改平台的模拟器）。Peanuts 没构建过的游戏，除非你指定，否则永远不会交给它。
 
-**Switch 2 游戏**（Title ID 以 `04` 开头，来自 Peanuts 的游戏库、Peanuts 包，或者文件名里的 `[04…]`）如果放在 `switch` 文件夹里，就只能在 Peanuts Native+ 里运行，它们默认就用它；模拟器列表里也会注明。
+**Switch 2 游戏**（Title ID 以 `04` 开头，来自 Peanuts 的游戏库、Peanuts 包，或者文件名里的 `[04…]`）如果放在 `switch` 文件夹里，就只能在 Peanuts Native+ 或 Asterwake 里运行。装了 Peanuts Native+ 时默认用它，否则用 Asterwake；模拟器列表里也会注明。
 
-**`switch2` 文件夹** 是一个独立的平台，和 Switch 分开。它的游戏在 [Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases) 里运行：已经准备好的游戏会直接打开，还没准备的则打开它自己的准备界面。装了 Peanuts Native+ 的话，它也会列在旁边，并且是它已构建好的游戏的默认选项。这个文件夹只认 `.nup` 包和解包后的转储（`switch2/Some Game/base/exefs/main`），不认 `.nsp` 或 `.xci`。
+**`switch2` 文件夹** 是一个独立的平台，和 Switch 分开。它的游戏在 [Banana Native](https://git.eden-emu.dev/moceure/BananaNative/releases) 里运行：已经准备好的游戏会直接打开，还没准备的则打开它自己的准备界面。装了 Asterwake 和 Peanuts Native+ 的话，它们也会列在旁边；Peanuts Native+ 是它已构建好的游戏的默认选项。这个文件夹只认 `.nup` 包和解包后的转储（`switch2/Some Game/base/exefs/main`），不认 `.nsp` 或 `.xci`。
 
 **更新和追加内容不算游戏**。Switch 游戏的更新和 DLC 是单独的转储文件，通常放在游戏的文件夹里。Tandem 会把它们排除：文件名里带更新或 DLC 标记（`[UPD]`、`[UPD1.41]`、`[DLC …]`）的文件、Title ID 不属于本体游戏的文件（更新以 `800` 结尾，追加内容以 `1xxx` 结尾），以及以更新或 DLC 命名的文件夹（`updates/`、`dlcs/`）。文件名两样都没写的就算游戏。游戏文件夹里只剩一款游戏时不会显示成文件夹，而是直接列出这款游戏；有好几款游戏的文件夹仍然是文件夹。只装着更新或 DLC 的文件夹什么都不显示，因为里面没有能玩的游戏。
 
-**解包的游戏**。以一整个文件夹的文件、而不是单个 `.nsp` 或 `.xci` 保存的游戏（`switch/Some Game/base/exefs/main`，`base/` 旁边是 `updates/`）会显示为一款游戏，以文件夹命名。里面的东西都不会显示为游戏或文件夹。这种游戏只能用 Peanuts Native 玩，在哪个 Peanuts 应用里构建的就在哪个里运行。
+**解包的游戏**。以一整个文件夹的文件、而不是单个 `.nsp` 或 `.xci` 保存的游戏（`switch/Some Game/base/exefs/main`，`base/` 旁边是 `updates/`）会显示为一款游戏，以文件夹命名。里面的东西都不会显示为游戏或文件夹。这种游戏只能用 Peanuts Native 和 Asterwake 玩，默认在构建过它的那个 Peanuts 应用里运行。
 
-**只以 Peanuts 包形式保存的游戏**。Peanuts Native 以自己的 `.nup` 包保存、旁边没有转储文件的游戏（`switch/Some Game/Some Game.nup`，旁边是它的 `<title ID>-work/` 构建文件夹）会显示为一款游戏，以包命名。它的构建文件夹永远不会显示为游戏。如果游戏库里也有转储文件，就只显示转储文件。这类游戏只能在 Peanuts 里按 Title ID 运行；Switch 2 游戏（Title ID 以 `04` 开头）在 Peanuts Native+ 里运行。
+**只以 Peanuts 包形式保存的游戏**。Peanuts Native 以自己的 `.nup` 包保存、旁边没有转储文件的游戏（`switch/Some Game/Some Game.nup`，旁边是它的 `<title ID>-work/` 构建文件夹）会显示为一款游戏，以包命名。它的构建文件夹永远不会显示为游戏。如果游戏库里也有转储文件，就只显示转储文件。这类游戏只能在 Peanuts 里按 Title ID 运行，或者在 Asterwake 里按包的路径运行；Switch 2 游戏（Title ID 以 `04` 开头）在 Peanuts Native+ 里运行。
 
 指定模拟器后想回到自动选择，就在**模拟器**上按 <kbd>A</kbd>，选标着**默认**的那个，也就是这款游戏的默认模拟器（构建好的游戏是 Peanuts Native，否则是平台的首选模拟器）。
 
@@ -44,6 +45,7 @@ Tandem 会自己为每款游戏挑选应用；你也可以按游戏单独指定�
 | Peanuts Native | `dev.nxnative.android.peanuts` |
 | Peanuts Native+ | `dev.nxnative.android.peanuts.plus` |
 | Banana Native | `dev.bananative.android` |
+| Asterwake | `dev.asterwake.android` |
 
 </details>
 
@@ -83,6 +85,15 @@ Tandem 回到前台时（最多每 30 秒一次）会问 Peanuts 构建好了哪
 游戏和 Peanuts 游戏库的对应，靠的是它的文件、Peanuts 把它导入进去的文件夹（`switch/Some Game.nsp` 会变成 `switch/Some Game/Some Game.nup`）、解包游戏自己的文件夹，或者它的名字。
 
 </details>
+
+## Asterwake
+
+[Asterwake](https://github.com/Link-248/asterwake) 能原生运行 Switch 2 游戏，以及越来越多的 Switch 游戏。它和 Peanuts Native 同属一个家族，读的也是同样的 `.nup` 包。先在 Asterwake 里把游戏设置好（**Add game**，然后 **Prepare**），并打开**所有文件访问权限**。Tandem 看不到 Asterwake 准备好了哪些游戏，所以只有在没有别的应用能玩某款游戏时，才会自己选 Asterwake；其他游戏请在它的模拟器列表里指定。
+
+- **启动游戏。** Tandem 把游戏的路径交给 Asterwake：有 Peanuts 用转储做好的 `.nup`（`switch/Some Game/Some Game.nup`）就用它，否则用游戏自己的文件或文件夹。Asterwake 已经准备好的游戏会立刻启动；其他游戏会带着这款游戏打开 Asterwake，让你添加或准备，之后再从 Tandem 启动一次。
+- **不需要 Shizuku**，也没有 **⚡ 原生**徽章：徽章来自 Peanuts 的游戏库。
+- **下屏**。在 Thor 上，游戏运行时 Asterwake 会自己占用下屏（性能数据、游戏封面、伴侣画面或黑屏，在 Asterwake 的 **Settings › Display › Lower screen** 里选），所以 Tandem 把下屏让给它（**交给模拟器**）。在其他掌机上 Asterwake 不碰这块屏幕，Tandem 照常显示游戏图片。<kbd>Y</kbd> › **编辑游戏** › **游玩** › **游戏时的下屏**可以按游戏修改。
+- **存档**留在 Asterwake 里，不会跟着游戏去 Eden Duo 或 Peanuts。
 
 ## Eden Duo 和 Peanuts Native 共用一份存档
 

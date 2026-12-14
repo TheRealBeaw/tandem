@@ -117,7 +117,8 @@ object Launcher {
         // A shortcut of the user's for a DroidDeck or GameNative game starts from Tandem's file, which has every app's id.
         // A multi-disc game's playlist, or disc 1 for an emulator that can't open one (Discs.kt).
         val disc = Discs.launchFile(game, chosen)?.takeIf { it.exists() }
-        val file = AppLibraries.launchFile(game, chosen) ?: disc ?: game.file
+        // Asterwake and Banana Native read the .nup Peanuts made of a dump: they get that, not the dump.
+        val file = AppLibraries.launchFile(game, chosen) ?: BananaNative.launchFile(game, chosen) ?: disc ?: game.file
         val spec = chosen.forFile(file)
         val shared = disc ?: game.file
         val uri = documentUri(ctx, shared) ?: Uri.fromFile(shared)

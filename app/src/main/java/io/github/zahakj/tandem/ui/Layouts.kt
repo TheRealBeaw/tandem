@@ -151,6 +151,7 @@ fun FolderPopupHost() {
         val item = key?.let { IconGrid.menuData?.first?.item(it) }
         item?.let { tileMorph(key, it.art, it.color) }
     }
+    // A folder of games you come back to, like the same folder opened as a page: it keeps its highlight.
     OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph, blursBehindMenus = true) {
         val r = shown ?: return@OverlayPanel
         val (title, color) = when (r) {
@@ -737,21 +738,18 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
 }
 
 /**
- * The focal words: the logo or the name and a line of facts (the game's own line rides on the tabs). The story is the
- * bottom screen's to tell while it shows the game's details ([storyBelow]); with nothing below, it sits beside the
- * words in its own card (StoryCard), as tall as the room, a paragraph and not a line at a time.
+ * The focal words: the logo or the name and a line of facts (the game's own line rides on the tabs). No story: Console
+ * stays clean, the games, the dock and the name, and the details screen or the Read button tells it.
  */
 @Composable
 internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
     // The facts line and the gaps take about 32 dp; the logo gets the rest (36 to 120 dp).
     val logoMax = (room.value - 32f).toInt().coerceIn(36, 120)
-    val below = storyBelow
     AnimatedContent(e, modifier, contentKey = { it.key }, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "console-words") { entry ->
         val g = entry.game
         val live = runningOf(g)
-        val story = if (g != null && live == null && !below) storyLine(g.meta.description) else null
         Row(verticalAlignment = Alignment.Bottom) {
-            Column(Modifier.fillMaxWidth(if (story != null) 0.48f else 0.62f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.fillMaxWidth(0.62f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (g != null && live != null) {
                     // A game running now: its live line and what A and Y do take the facts' and the story's room.
                     HeroLogo(g, Modifier.riseIn(entry.key, 1, 14.dp).widthIn(max = 440.dp), maxHeight = (room.value - 92f).toInt().coerceIn(36, 120), textColor = Palette.Text, start = true)
@@ -770,9 +768,6 @@ internal fun ConsoleWords(e: HomeEntry, modifier: Modifier, room: Dp) {
                 }
                 Spacer(Modifier.height(6.dp))
             }
-            // The story in whole lines, as many as the room holds; more drifts through once the highlight rests, and
-            // the Read button or a tap reads it all.
-            if (g != null && story != null) StoryCard(story, g, Modifier.weight(1f).padding(start = 24.dp, bottom = 6.dp).riseIn(entry.key, 3, 12.dp))
         }
     }
 }

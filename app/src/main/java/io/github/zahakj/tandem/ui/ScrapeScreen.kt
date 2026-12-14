@@ -105,9 +105,10 @@ object ScrapeUi {
 
     /**
      * Find art on a game's edit screen: scrapes that game straight away, with toasts instead of the scrape screen
-     * (the edit screen's card shows how it goes). Box art, hero and logo are always wanted, whatever the scrape
-     * settings pick, and so are the kinds in [also] (pictures an older Tandem kept smaller, to fetch again at today's
-     * sizes); [name] searches by another name than the game's title. False when it couldn't start.
+     * (the edit screen's card shows how it goes). It asks for what Scrape library asks for ([Scraper.options]), but
+     * fetches all of it again (what the user picked stays), plus the kinds in [also] (pictures an older Tandem kept
+     * smaller, to fetch again at today's sizes); [name] searches by another name than the game's title. False when it
+     * couldn't start.
      */
     fun scrapeOne(game: Game, name: String? = null, also: Set<MediaKind> = emptySet()): Boolean {
         when {
@@ -115,12 +116,8 @@ object ScrapeUi {
             io.github.zahakj.tandem.NetGate.closed -> Toasts.show(io.github.zahakj.tandem.data.OFFLINE_NOTE)
             Scraper.running -> Toasts.show(Tx.s(R.string.scrape_busy))
             else -> {
-                val o = Scraper.optionsFromSettings()
-                // The user asked for this game specifically, so refresh what's there (locked fields still stay).
-                val opts = o.copy(
-                    mode = ScrapeMode.Refresh, kinds = o.kinds + setOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo) + also, replaceLocked = false,
-                    searchName = name?.takeIf { it.isNotBlank() },
-                )
+                // Redo for this one game; locked fields stay.
+                val opts = Scraper.options(ScrapeMode.Refresh, also).copy(searchName = name?.takeIf { it.isNotBlank() })
                 start(ScrapeScope.One(game.key), opts) { Toasts.show(Tx.s(R.string.scrape_looking_for, name ?: game.title)) }
                 return true
             }
@@ -215,7 +212,7 @@ private fun SwitchRow(key: String, label: String, detail: String, on: Boolean, c
 }
 
 /** What the setup view says about the games in scope before a run. */
-private data class ScrapePreview(val games: Int, val noBox: Int, val noText: Int, val hidden: Int)
+private data class ScrapePreview(val games: Int, val needArt: Int, val needDetails: Int, val hidden: Int)
 
 /** Which grid of options is open over the setup view. */
 private enum class ScrapePick { Scope, Folder, Language }
@@ -352,7 +349,8 @@ private fun ScrapeSetup() {
     val kinds = cfg.kinds
     val route = ScrapeRoute
     var picking by remember { mutableStateOf<ScrapePick?>(null) }
-    val preview by produceState<ScrapePreview?>(null, scope, Store.meta.size) {
+    // Counted with the run's own rule (Scraper.needsOf), so the numbers are what a run will really go after.
+    val preview by produceState<ScrapePreview?>(null, scope, Store.meta.size, cfg.kinds, cfg.metadata, cfg.details, cfg.active) {
         value = withContext(Dispatchers.IO) {
             val games = Scraper.gamesIn(scope)
             val hidden = when (scope) {
@@ -361,7 +359,9 @@ private fun ScrapeSetup() {
                 is ScrapeScope.Folder -> Libraries.games.filter { it.platform.id == scope.platformId && it.group == scope.folder }
                 is ScrapeScope.One -> Libraries.games.filter { it.key == scope.key }
             }.count { Privacy.isHidden(it) }
-            ScrapePreview(games.size, games.count { !Media.has(it, MediaKind.Box) }, games.count { MetaType.Description.missing(it.meta) }, hidden)
+            val o = Scraper.options(ScrapeMode.Missing)
+            val needs = games.map { Scraper.needsOf(it, o) }
+            ScrapePreview(games.size, needs.count { it.first.isNotEmpty() }, needs.count { it.second.isNotEmpty() }, hidden)
         }
     }
     // A picture of each kind of artwork from your own games, the ones in scope first.
@@ -402,21 +402,15 @@ private fun ScrapeSetup() {
                     ) { picking = ScrapePick.Folder }
                 }
                 item("mode") {
+                    // The two modes across the row; what the chosen one does is said beside the Start button.
                     SegmentRow(
-                        // What the mode does is said beside the Start button, where the track can't crowd it out.
-                        Tx.s(R.string.scrape_setup_mode), null, ScrapeMode.entries.map { it.label }, cfg.mode.ordinal, Palette.Lavender,
-                        Modifier.remembersFocus(route, "mode", false), trackWidth = 360.dp,
+                        "", null, ScrapeMode.entries.map { it.label }, cfg.mode.ordinal, Palette.Lavender,
+                        Modifier.remembersFocus(route, "mode", false), trackWidth = null,
                     ) { i -> ScrapeConfig.update { it.copy(mode = ScrapeMode.entries[i]) } }
                 }
-                item("locked") {
-                    SwitchRow(
-                        "locked", Tx.s(R.string.scrape_setup_locked),
-                        Tx.s(if (cfg.replaceLocked) R.string.scrape_setup_locked_on else R.string.scrape_setup_locked_off),
-                        cfg.replaceLocked, Palette.Peach,
-                    ) { ScrapeConfig.update { it.copy(replaceLocked = !it.replaceLocked) } }
-                }
                 item("h:art") { SectionTitle(Tx.s(R.string.scrape_setup_artwork), Palette.Mint, Modifier.padding(top = 6.dp)) }
-                // The physical box front and spine are one choice: the Shelf view wants both.
+                // The core kinds are always fetched (as Find art does): their tiles show on and say so. The physical
+                // box front and spine are one choice: the Shelf view wants both.
                 item("art") {
                     val shown = MediaKind.entries.filter { it != MediaKind.Spine }
                     androidx.compose.foundation.layout.FlowRow(
@@ -424,16 +418,24 @@ private fun ScrapeSetup() {
                         verticalArrangement = Arrangement.spacedBy(10.dp), maxItemsInEachRow = 4,
                     ) {
                         shown.forEach { k ->
-                            val on = k in kinds
+                            val core = k in ScrapeOptions.CORE_KINDS
+                            val on = core || k in kinds
                             val pair = if (k == MediaKind.Front) setOf(MediaKind.Front, MediaKind.Spine) else setOf(k)
-                            val detail = if (k == MediaKind.Video && on && (preview?.games ?: 0) > 0) Tx.s(R.string.scrape_tile_video_size, formatBytes(VIDEO_BYTES * (preview?.games ?: 0))) else kindDetail(k)
+                            val detail = when {
+                                core -> Tx.s(R.string.scrape_tile_always)
+                                k == MediaKind.Video && on && (preview?.games ?: 0) > 0 -> Tx.s(R.string.scrape_tile_video_size, formatBytes(VIDEO_BYTES * (preview?.games ?: 0)))
+                                else -> kindDetail(k)
+                            }
                             val sample = samples[k]
                             ArtTile(
                                 kindLabel(k), detail, on, Palette.Mint, kindGlyph(k),
                                 Modifier.weight(1f).height(140.dp).remembersFocus(route, "k:${k.name}", false)
                                     .onFocusChanged { if (it.isFocused) focusedKind = k else if (focusedKind == k) focusedKind = null },
                                 art = sample?.let { file -> { AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = kindFit(k)) } },
-                            ) { ScrapeConfig.update { it.copy(kinds = if (k in it.kinds) it.kinds - pair else it.kinds + pair) } }
+                            ) {
+                                if (core) Toasts.show(Tx.s(R.string.scrape_tile_always_toast))
+                                else ScrapeConfig.update { it.copy(kinds = if (k in it.kinds) it.kinds - pair else it.kinds + pair) }
+                            }
                         }
                         // Keeps the last line's tiles the same width as the others.
                         repeat((4 - shown.size % 4) % 4) { Spacer(Modifier.weight(1f)) }
@@ -506,36 +508,40 @@ private fun ScrapeSetup() {
                     p.games == 0 -> Tx.s(R.string.scrape_setup_none)
                     else -> Tx.p(R.plurals.scrape_setup_to_check, p.games)
                 },
-                style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleLarge.overArt(), textAlign = TextAlign.Center,
             )
             if (p != null && p.games > 0) {
                 Text(
                     // Missing details count too: a game with all its art can still lack a description.
                     when {
-                        p.noBox == 0 && p.noText == 0 -> Tx.s(R.string.scrape_setup_all_complete)
-                        p.noBox == 0 -> Tx.s(R.string.scrape_setup_all_have_box, Tx.p(R.plurals.scrape_setup_no_text, p.noText))
-                        p.noText == 0 -> Tx.p(R.plurals.scrape_setup_no_box_yet, p.noBox)
-                        else -> Tx.s(R.string.scrape_setup_no_both, Tx.p(R.plurals.scrape_setup_no_box, p.noBox), Tx.p(R.plurals.scrape_setup_no_text, p.noText))
+                        cfg.mode == ScrapeMode.Refresh -> Tx.s(R.string.scrape_setup_redo_all)
+                        p.needArt == 0 && p.needDetails == 0 -> Tx.s(R.string.scrape_setup_all_complete)
+                        else -> listOfNotNull(
+                            p.needArt.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_setup_need_art, it) },
+                            p.needDetails.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_setup_need_details, it) },
+                        ).joinParts()
                     },
-                    style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyMedium.overArt(), color = Palette.Muted, textAlign = TextAlign.Center,
                 )
             }
             // In private mode even the number of hidden games stays private.
             if ((p?.hidden ?: 0) > 0 && !io.github.zahakj.tandem.Privacy.enabled) {
-                Text(Tx.p(R.plurals.scrape_setup_hidden_skipped, p!!.hidden), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center)
+                Text(Tx.p(R.plurals.scrape_setup_hidden_skipped, p!!.hidden), style = MaterialTheme.typography.bodyMedium.overArt(), color = Palette.Muted, textAlign = TextAlign.Center)
             }
             // What the highlighted kind of art is and where it shows; otherwise what the chosen mode will do (the Mode
             // row has room only for its three choices).
             Spacer(Modifier.height(8.dp))
+            // This line and the one under the button sit over the hero art: both go on the theme's legible surface
+            // (UI-RULES.md "Text on wallpaper").
             val where = focusedKind
+            val l = legible()
             Text(
                 if (where != null) kindWhere(where) else Tx.s(R.string.scrape_mode_line, cfg.mode.label, cfg.mode.detail.replaceFirstChar { it.lowercase(Lang.locale) }),
-                Modifier.clip(RoundedCornerShape(14.dp)).background((if (where != null) Palette.Mint else Palette.Lavender).copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.bodySmall, color = if (where != null) Palette.Mint else Palette.Lavender, textAlign = TextAlign.Center,
+                Modifier.background(l.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodySmall, color = l.accent(if (where != null) Palette.Mint else Palette.Lavender), textAlign = TextAlign.Center,
             )
             Spacer(Modifier.height(16.dp))
-            val wantsSomething = cfg.mode == ScrapeMode.Basics || kinds.isNotEmpty() || (cfg.metadata && cfg.details.isNotEmpty())
-            val canStart = (p?.games ?: 0) > 0 && wantsSomething && cfg.active.isNotEmpty()
+            val canStart = (p?.games ?: 0) > 0 && cfg.active.isNotEmpty()
             FocusCard(
                 Modifier.width(210.dp).height(54.dp).remembersFocus(route, "start", true),
                 glow = Palette.Mint, shape = RoundedCornerShape(27.dp),
@@ -543,9 +549,8 @@ private fun ScrapeSetup() {
                     when {
                         p == null -> Unit
                         p.games == 0 -> Toasts.show(Tx.s(R.string.scrape_setup_none))
-                        !wantsSomething -> Toasts.show(Tx.s(R.string.scrape_setup_want_something))
                         cfg.active.isEmpty() -> Toasts.show(Tx.s(R.string.scrape_setup_want_source))
-                        else -> ScrapeUi.start(scope, Scraper.optionsFromSettings()) { ScrapeUi.toBackground() }
+                        else -> ScrapeUi.start(scope, Scraper.options()) { ScrapeUi.toBackground() }
                     }
                 },
             ) {
@@ -561,7 +566,8 @@ private fun ScrapeSetup() {
             Spacer(Modifier.height(10.dp))
             Text(
                 Tx.s(if (ScrapeUi.hasCard) R.string.scrape_setup_leave_card else R.string.scrape_setup_leave),
-                style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, textAlign = TextAlign.Center)
+                Modifier.background(l.surface, RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.bodyMedium, color = l.muted, textAlign = TextAlign.Center)
         }
     }
 
@@ -780,11 +786,13 @@ private fun runFooter(run: ScrapeRun): String? {
     return listOfNotNull(run.source.ifEmpty { null }, eta, run.bytes.takeIf { it > 0 }?.let(::formatBytes)).joinParts().ifEmpty { null }
 }
 
-/** "New art for 12 games · details for 30 · 8.1 MB", or that nothing changed. */
-private fun runSummary(run: ScrapeRun): String = listOfNotNull(
+/** "Art for 12 games · details for 30 · 2 found nothing · 1 failed · 8.1 MB", or that nothing changed. */
+internal fun runSummary(run: ScrapeRun, size: Boolean = true): String = listOfNotNull(
     run.withArt.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_run_summary_art, it) },
     run.withDetails.takeIf { it > 0 }?.let { Tx.p(if (run.withArt > 0) R.plurals.scrape_run_summary_details_too else R.plurals.scrape_run_summary_details, it) },
-    run.bytes.takeIf { it > 0 }?.let(::formatBytes),
+    run.notFound.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_run_summary_nothing, it) },
+    run.failed.takeIf { it > 0 }?.let { Tx.p(R.plurals.scrape_card_failed, it) },
+    run.bytes.takeIf { it > 0 && size }?.let(::formatBytes),
 ).joinParts().replaceFirstChar { it.uppercase(Lang.locale) }.ifEmpty { Tx.s(R.string.scrape_run_nothing_new) }
 
 /**
@@ -961,7 +969,7 @@ private fun ScrapeCardBody(run: ScrapeRun, modifier: Modifier = Modifier) {
             ) {
                 Count(Palette.Mint, Tx.p(R.plurals.scrape_card_found, run.withArt))
                 if (run.options.types.isNotEmpty()) Count(Palette.Sky, Tx.p(R.plurals.scrape_card_details, run.withDetails))
-                Count(Palette.Peach, Tx.p(R.plurals.scrape_card_missing, run.notFound))
+                Count(Palette.Peach, Tx.p(R.plurals.scrape_run_not_found, run.notFound))
                 if (run.failed > 0) Count(Palette.Butter, Tx.p(R.plurals.scrape_card_failed, run.failed))
                 Count(Palette.Lavender, Tx.p(R.plurals.scrape_card_complete, run.upToDate))
             }
@@ -1035,7 +1043,7 @@ fun ScrapeHost() {
             if (Nav.route != Route.Scrape) Scraper.dismiss()
         } else if (Nav.route != Route.Scrape && !ScrapeUi.hasCard) {
             // With a second screen, the card there shows the summary instead.
-            Toasts.show(Tx.p(R.plurals.scrape_done_toast, r.withArt))
+            Toasts.show(Tx.s(R.string.scrape_done_summary, runSummary(r, size = false)))
         }
     }
 }

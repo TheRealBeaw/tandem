@@ -134,7 +134,7 @@ data class WeekState(
     val on: Boolean = true,
     /** Mixed into every draw; made once on the device. 0 until then. */
     val salt: Long = 0,
-    /** Never suggested again (Y › Not for me), until Reset suggestions. */
+    /** Never suggested again (Y › Don't suggest this), until Reset suggestions. */
     val notForMe: Set<String> = emptySet(),
     /** What the board showed, this week and the last few. */
     val shown: List<WeekShown> = emptyList(),

@@ -138,7 +138,7 @@ Es lo normal sin [Shizuku](resume.md). Si ya configuraste Shizuku, mira [la solu
 - **Ninguna fuente puede responder.** Una fuente sin su clave se salta, y libretro no tiene nada para juegos de Switch, Wii U o PC. Descarga el índice de LaunchBox (**Configurar fuentes › LaunchBox › Descargar**) o agrega una clave de SteamGridDB.
 - **El índice de LaunchBox no está descargado,** o lo saltaste con **Omitir LaunchBox**: el escrapeo avisa “LaunchBox necesita su base de datos”. Descárgalo y vuelve a escrapear. Un sistema que agregaste después necesita **Descargar de nuevo**.
 - **Se acabó la cuota de ScreenScraper** del día: el escrapeo lo dice y sigue con las otras fuentes.
-- **No faltaba nada.** En los modos de lo que falta, los juegos que ya tienen lo que elegiste se saltan. Usa **Forzar todo**, o <kbd>Y</kbd> › **Editar juego** › **Buscar arte**.
+- **No faltaba nada.** En los modos de lo que falta, los juegos que ya tienen lo que elegiste se saltan. Usa **Rehacer todo**, o <kbd>Y</kbd> › **Editar juego** › **Buscar arte**.
 - **El juego está oculto.** Los juegos ocultos nunca se envían a ningún lado.
 - **Ninguna fuente conocía el juego.** **Sin encontrar**, al terminar el escrapeo, los lista; corrige el nombre en <kbd>Y</kbd> › **Editar juego** › **Detalles**, o usa una imagen tuya: <kbd>Y</kbd> › **Editar juego** › <kbd>A</kbd> sobre el ícono de la portada › **Elegir una imagen**.
 

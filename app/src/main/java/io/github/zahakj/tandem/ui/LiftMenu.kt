@@ -210,8 +210,6 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
         else -> "main"
     }
     var focusedAction by remember { mutableStateOf<MenuAction?>(null) }
-    // Each lift starts on its first row (Open), as the highlight's circle first appears there.
-    remember(s.routeKey) { FocusMemory.forget(s.routeKey + ":main"); true }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     Column {
         if (s.pip != PipPeek.None) {

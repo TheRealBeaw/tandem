@@ -179,7 +179,7 @@ Stage is horizontal both ways: each group is a page of its own, and each page is
 - **The strip** of short names along the top shows where you are among the pages; the group's name and size sit bottom left, what <kbd>A</kbd> and <kbd>Y</kbd> do bottom right.
 - **The bottom screen** shows the game as on every layout; on a page turn it shows the group's own card for a moment first.
 
-![Stage on the Nintendo 3DS page: the strip of groups along the top, Super Mario 3D Land's logo, facts and story over its art, a row of 3DS covers, and A Play, Y Options, X Find.](../../site/assets/screenshots/guide/stage.webp "Stage")
+![Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and A Play, Y Options, X Find.](../../site/assets/screenshots/guide/stage.webp "Stage")
 
 ![Find on Stage's Nintendo 3DS page: "mar" typed on the D-pad keyboard, 16 Mario games found, A Go to it.](../../site/assets/screenshots/guide/stage-find.webp "X on Stage: Find in Nintendo 3DS")
 
@@ -206,7 +206,7 @@ Carousel is the cinema: one game at a time. Its key art fills the screen, its bo
 - **The back of the box.** <kbd>X</kbd> turns the box round: its story, year, maker, genres and players, two screenshots and what you've played of it. <kbd>X</kbd> or <kbd>B</kbd> turns it back; moving to another game does too. A long story scrolls by itself on the back, and <kbd>R3</kbd> or a tap on it reads it all.
 - <kbd>A</kbd> plays, <kbd>Y</kbd> opens the game's options, <kbd>▼</kbd> reaches the dock.
 
-![Carousel on the Recent reel: Pokémon LeafGreen Version's box in the middle, the next boxes turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
+![Carousel on the Recent reel: Mario Kart 8's box in the middle, the boxes either side turning away, its art behind, the reels Recent, All games and the systems above, its logo and facts below.](../../site/assets/screenshots/guide/carousel.webp "Carousel")
 
 ![Carousel with the box turned round: the name, facts, story, a screenshot and play time on its back, and X Front.](../../site/assets/screenshots/guide/carousel-back.webp "The back of the box")
 
@@ -219,25 +219,25 @@ Library is the power view, for big collections: every game in one list, cut down
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
 - **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
 
-![Library in Recently played order: 208 games, the filter chips, a list of games each ending with when it was last played, and the highlighted game's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
+![Library in Recently played order: 171 games, the filter chips, a list of games each ending with when it was last played, and Mario Kart 8's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
 
 ### Console
 
-Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, its logo or name stands large with a line in its colour above (Continue · Super Nintendo, or Systems), then its facts and the start of its story, which scrolls by itself once you rest on it (<kbd>R3</kbd> or a tap on it reads it all).
+Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, its logo or name stands large with a line in its colour above (Continue · Super Nintendo, or Systems), then one line of facts. No story: <kbd>R3</kbd> reads it, and on two screens the details on the other screen tell it.
 
 - **One row per tab** runs along the bottom. On Continue the last games you played, newest first, every cover the same size (only the highlighted one grows); on Systems and Collections each one is a tile in its colour with a fan of its covers.
 - <kbd>L1</kbd> / <kbd>R1</kbd> go to the tab before or after, from anywhere on the home. <kbd>◀</kbd> / <kbd>▶</kbd> move along the row and carry on into the next tab past its end, so the D-pad alone reaches everything.
 - Tap a tab to go there; a game that is still open has a mint dot.
 
-**A game still running** greets you. Coming back to Tandem lands on its card, the first on Continue (or the first on Recent in its system's world, when that world is open), and it shows it is live: a pulsing mint dot on the card and beside the Continue tab, and in place of the facts and story, **Playing now** with the time it has been open, counting, and the emulator it runs in. Under that sit its two buttons: <kbd>A</kbd> **Resume** brings it straight back, <kbd>Y</kbd> **Close game** closes it. Closing asks once, in the button itself: the first <kbd>Y</kbd> turns it into **Again to close** with a line that runs out in four seconds, and the card says **Close it?**; a second <kbd>Y</kbd> in that time closes the game, anything else leaves it be. Both buttons can be tapped. A long press on the card opens the game's options (with **Close game** under Resume), never Close. The bottom screen shows the same: the game's picture with **Playing** and the time, and <kbd>Y</kbd> Close that asks the same way.
+**A game still running** greets you. Coming back to Tandem lands on its card, the first on Continue (or the first on Recent in its system's world, when that world is open), and it shows it is live: a pulsing mint dot on the card and beside the Continue tab, and in place of the facts, **Playing now** with the time it has been open, counting, and the emulator it runs in. Under that sit its two buttons: <kbd>A</kbd> **Resume** brings it straight back, <kbd>Y</kbd> **Close game** closes it. Closing asks once, in the button itself: the first <kbd>Y</kbd> turns it into **Again to close** with a line that runs out in four seconds, and the card says **Close it?**; a second <kbd>Y</kbd> in that time closes the game, anything else leaves it be. Both buttons can be tapped. A long press on the card opens the game's options (with **Close game** under Resume), never Close. The bottom screen shows the same: the game's picture with **Playing** and the time, and <kbd>Y</kbd> Close that asks the same way.
 
 ![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, ▶ 1 open in the top bar and a Playing badge on the first card.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
 
 **System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
 
-![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Phoenix Wright: Ace Attorney − Dual Destinies's name, facts and story over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
+![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Kirby: Planet Robobot's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
-![Console on Continue: the tabs along the top, Pokémon LeafGreen Version's logo, facts and story over its art, a row of recent games, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console on Continue: the tabs along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of recent games from the 3DS, Wii U and Switch, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Folder design
 

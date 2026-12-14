@@ -198,6 +198,9 @@ emulador, o teclado ou o app de tela inicial); brilho e volume da tela superior 
 (a tela que você tocou por último, ou sempre a superior ou a inferior), **Estilo do controle** (Padrão, Xbox, desativado) e
 **Forçar paisagem**.
 
+Os botões de volume mexem nos dois volumes de uma vez, então o jogo e a tela de baixo ficam mais altos ou mais baixos
+juntos. Os dois controles de volume aqui separam as telas, e os botões mantêm essa diferença.
+
 ![Controles durante um jogo: botões redondos para Wi-Fi, Bluetooth, Vibração, Energia direta, Luzes dos analógicos e Limpar memória; o brilho da tela superior e o volume das duas telas; Botões vão para (Tela tocada), Estilo do controle (Padrão) e Forçar paisagem.](../../site/assets/screenshots/guide/monitor-controls.webp "Os Controles do painel")
 
 Os controles são os da AYN, ajustados do jeito que o painel da AYN ajusta, então os apps da AYN veem os mesmos valores. Eles precisam do

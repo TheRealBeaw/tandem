@@ -128,7 +128,6 @@ object StartMenu {
 
     fun show() {
         if (open) { close(); return }
-        FocusMemory.forget(ROUTE)
         page = null
         open = true
         Sounds.select()

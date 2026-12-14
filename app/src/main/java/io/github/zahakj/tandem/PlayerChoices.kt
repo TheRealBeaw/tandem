@@ -24,6 +24,10 @@ object PlayerChoices {
         Native,
         /** Peanuts Native, for a Switch game it may not have prepared (or Tandem can't tell). */
         NeedsPrepare,
+        /** Asterwake or Banana Native: starts a game it has prepared, else opens its own screen to prepare it. */
+        NativeOrPrepare,
+        /** A native port of one game (VitaPorts): opens its own screen, where the game starts with its Play button. */
+        NativePort,
         /** Starts through Cocoon's own launcher, which works only inside Cocoon: never listed. */
         CocoonOnly,
     }
@@ -66,11 +70,15 @@ object PlayerChoices {
     fun label(spec: LaunchSpec): String = when {
         OtherApps.isOther(spec) -> OtherApps.label(spec.packageName)
         spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS -> customPeanuts()
+        VitaPorts.isPort(spec.packageName) -> nativePort()
         else -> spec.name
     }
 
     private fun customPeanuts(): String =
         if (Tx.ready) Tx.s(R.string.menus_emu_peanuts_custom) else "Peanuts Native (custom build)" // tx-ok: no resources (tests)
+
+    private fun nativePort(): String =
+        if (Tx.ready) Tx.s(R.string.menus_emu_native_port) else "Native port" // tx-ok: no resources (tests)
 
     /** [spec]'s name to show: "Eden (cacoon)" and "Eden (Resume)" are both "Eden". */
     fun displayName(spec: LaunchSpec): String {
@@ -103,6 +111,8 @@ object PlayerChoices {
     fun does(spec: LaunchSpec, plays: Boolean = false): Does {
         if (OtherApps.isOther(spec)) return if (plays) Does.Start else Does.OwnApp
         if (PeanutsNative.isPeanuts(spec.packageName)) return if (plays) Does.Native else Does.NeedsPrepare
+        if (BananaNative.isBanana(spec.packageName)) return Does.NativeOrPrepare
+        if (VitaPorts.isPort(spec.packageName)) return Does.NativePort
         if (throughCocoon(spec)) return Does.CocoonOnly
         val activity = spec.component.substringAfter('/', "")
         if (target(spec) != null || activity.contains("resume", ignoreCase = true) || MODE.containsMatchIn(spec.name)) return Does.Resume
@@ -137,23 +147,27 @@ object PlayerChoices {
 
     /**
      * The players a Switch game may list, out of [all] (the system's, installed, in order). A Switch 2 game plays in
-     * the custom Peanuts Native build alone. A game kept unpacked or only as a Peanuts package ([peanutsOnly]) plays
-     * only in Peanuts, [app] (the one it belongs to) first. Every other Switch game lists every player, Peanuts too: a
-     * game Peanuts hasn't prepared is still listed, its row saying it needs preparing there.
+     * the custom Peanuts Native build and the Banana family ([BananaNative]) alone. A game kept unpacked or only as a
+     * Peanuts package ([peanutsOnly]) plays only in the native apps, [app] (the Peanuts one it belongs to) first, the
+     * Banana family last. Every other Switch game lists every player, the native apps too: a game Peanuts hasn't
+     * prepared is still listed, its row saying it needs preparing there.
      */
     fun forSwitch(all: List<LaunchSpec>, switch2: Boolean, peanutsOnly: Boolean, app: String?): List<LaunchSpec> = when {
-        switch2 -> all.filter { it.packageName == PeanutsNative.PLUS }
-        peanutsOnly -> all.filter { PeanutsNative.isPeanuts(it.packageName) }.sortedBy { if (it.packageName == app) 0 else 1 }
+        switch2 -> all.filter { it.packageName == PeanutsNative.PLUS || BananaNative.isBanana(it.packageName) }
+        peanutsOnly -> all.filter { BananaNative.isNative(it.packageName) }
+            .sortedBy { if (it.packageName == app) 0 else if (PeanutsNative.isPeanuts(it.packageName)) 1 else 2 }
         else -> all
     }
 
     /**
      * Who a Switch game plays in when nobody chose, out of [ps] (from [forSwitch]): a Switch 2 game in the custom
-     * Peanuts Native build; otherwise Peanuts is passed over unless it [plays] the game, so an unprepared game never
-     * lands there unasked.
+     * Peanuts Native build, else in Asterwake or Banana Native. Otherwise Peanuts is passed over unless it [plays] the
+     * game, so an unprepared game never lands there unasked, and the Banana family, which never says what it has
+     * prepared, plays it only when nothing else can.
      */
     fun switchDefault(ps: List<LaunchSpec>, switch2: Boolean, plays: (LaunchSpec) -> Boolean): LaunchSpec? = when {
-        switch2 -> ps.firstOrNull { it.packageName == PeanutsNative.PLUS }
-        else -> ps.firstOrNull { !PeanutsNative.isPeanuts(it.packageName) || plays(it) }
+        switch2 -> ps.firstOrNull { it.packageName == PeanutsNative.PLUS } ?: ps.firstOrNull { BananaNative.isBanana(it.packageName) }
+        else -> ps.firstOrNull { !BananaNative.isNative(it.packageName) || (PeanutsNative.isPeanuts(it.packageName) && plays(it)) }
+            ?: ps.firstOrNull { BananaNative.isBanana(it.packageName) }
     }
 }

@@ -20,7 +20,7 @@
 <link rel="icon" href="assets/brand/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/nunito.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/screenshots/spotlight.webp" as="image" type="image/webp">
+<link rel="preload" href="assets/screenshots/guide/console.webp" as="image" type="image/webp">
 <link rel="stylesheet" href="assets/site.css">
 <script>(function(){var r=document.documentElement;r.classList.add("js");try{var t=localStorage.getItem("tandem-theme");if(t==="light"||t==="dark")r.dataset.theme=t}catch(e){}})()</script>
 <script src="assets/site.js" defer></script>
@@ -49,7 +49,7 @@
 <header class="hero">
   <div class="wrap">
     <div class="copy">
-      <span class="kicker"><b>v0.14.5</b> Free and open source</span>
+      <span class="kicker"><b>v0.14.6</b> Free and open source</span>
       <h1>Games up top.<br><span class="grad">Pip down below.</span></h1>
       <p class="lede">Tandem is a game frontend for Android handhelds with two screens, like the AYN Thor. Pick a game on top and the bottom screen shows its art and details. Press A and it opens in the right emulator, or natively for Switch games Peanuts Native has built. Press Home mid-game, pick it again, and you're back where you were.</p>
       <div class="cta">
@@ -65,12 +65,12 @@
 
     <div class="device">
       <div class="shell lid">
-        <div class="glass"><video src="assets/screenshots/demo.mp4" poster="assets/screenshots/spotlight.webp" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A short tour of Tandem's home layouts on the AYN Thor's top screen: Console's tabs and a system's own world, Carousel turning a box round, Library changing its order, Spotlight's rail and Stage's pages."></video></div>
+        <div class="glass"><video poster="assets/screenshots/guide/console.webp" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel turning through its boxes, Library changing its order, and Spotlight's rail."><source src="assets/screenshots/demo.webm" type="video/webm"><source src="assets/screenshots/demo.mp4" type="video/mp4"></video></div>
       </div>
       <div class="hinge" aria-hidden="true"></div>
       <div class="shell base">
         <div class="ctl" aria-hidden="true"><div class="stick"></div><div class="dpad"></div></div>
-        <div class="glass"><img src="assets/screenshots/spotlight-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: Donkey Kong Bananza's art and logo, with its chips, maker, play time and description below."></div>
+        <div class="glass"><img src="assets/screenshots/spotlight-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: Captain Toad: Treasure Tracker's art and logo, with its chips, maker, when it was last played and its story below."></div>
         <div class="ctl" aria-hidden="true"><div class="abxy"><i></i><i></i><i></i><i></i></div><div class="stick"></div></div>
       </div>
       <img class="pip" src="assets/brand/pip.svg" alt="" width="90" height="87">
@@ -163,7 +163,7 @@
         </ul>
         <a class="more" href="docs/themes/#home-layouts">Every layout →</a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/guide/console-world.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo 3DS as its own world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker big over its art, and a row of 3DS covers."><figcaption>Console, inside the Nintendo 3DS's own world.</figcaption></figure>
+      <figure class="shot"><img src="assets/screenshots/guide/console-world.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo 3DS as its own world on the Console: its name on top, its tabs Recent, Most played, All games and More, Kirby: Planet Robobot big over its art, and a row of 3DS covers."><figcaption>Console, inside the Nintendo 3DS's own world.</figcaption></figure>
     </div>
 
     <div class="story flip reveal" style="--c:var(--butter)">
@@ -227,6 +227,7 @@
           <li><span><b>Seven sources:</b> LaunchBox and libretro thumbnails need no account; ScreenScraper, IGDB, SteamGridDB and <a href="https://iidb.iisu.network">iiDB</a> by iiSU use your own keys, and <b>Get a key</b> opens the right page so a copied key goes in with one press; HowLongToBeat adds time to beat.</span></li>
           <li><span><b>A setup guide</b> explains each source and tests it before you start.</span></li>
           <li><span><b>Runs in the background,</b> with progress on the bottom screen, and pauses while you play.</span></li>
+          <li><span><b>Fill in what's missing, or redo everything:</b> every game gets box art, a hero, a logo and a screenshot, the same as Find art, and what you picked by hand stays. The screen counts the games that need art, and the end says what it got.</span></li>
           <li><span><b>One edit screen per game:</b> its art, details, emulator and folders in five tabs. Find art says what it found, and when it found nothing, what to try next: another name, the results, a picture of your own or another source.</span></li>
           <li><span><b>The pictures on the screens:</b> a game's top and bottom screens as they will look, each with its picture and who chose it. Tandem's pick is the sharpest fit, big key art and never a picture too small for the screen; or choose your own from every picture it has, with its size and where it came from.</span></li>
           <li><span><b>Pick art per game,</b> edit details by hand, and lock what you changed. Pictures come big enough to stay sharp on both screens.</span></li>
@@ -296,7 +297,7 @@
           <li><span><b>Judder you can see:</b> a graph of frame times that scrolls in real time, with frames held off the beat in peach.</span></li>
           <li><span><b>A one-line verdict:</b> GPU-bound, CPU-bound on one thread, thermal throttling, memory pressure, building shaders, or smooth.</span></li>
           <li><span><b>GPU, CPU, heat, power and memory</b> on cards, and Pip in the corner pulling a face for what they say. Or just the frame rate, a small tag beside the battery on the game's bottom screen.</span></li>
-          <li><span><b>The Thor's middle button is Tandem's:</b> refresh rate, performance and fan (with its live %) beside the numbers; brightness and volume for each screen, Wi-Fi, stick lights and the rest of AYN's switches one press away. On a rooted Thor AYN's panel stays shut.</span></li>
+          <li><span><b>The Thor's middle button is Tandem's:</b> refresh rate, performance and fan (with its live %) beside the numbers; brightness and volume for each screen, Wi-Fi, stick lights and the rest of AYN's switches one press away. The volume keys move both screens together. On a rooted Thor AYN's panel stays shut.</span></li>
           <li><span><b>Press to swap, hold to dim:</b> in a game a press swaps the game's bottom screen and the companion, the Monitor one step inside. Hold it and the bottom screen goes dark; press it again to bring it back.</span></li>
           <li><span><b>Every emulator,</b> GameNative included. A game whose emulator shows each frame twice still reads its real rate.</span></li>
           <li><span><b>No middle button? Pick one.</b> Any button opens it over a game, with a press, a double press or a hold, and a double press still lets the first press through to the game. It works the same on a Retroid Pocket.</span></li>
@@ -375,7 +376,7 @@
       <figure class="shot reveal"><img src="assets/screenshots/guide/console-running.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, and a Playing badge on the first card."></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/handbook-home.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Handbook's home: the search bar, Pick up where you left off, and the Start section's cards: Getting started, Every setting, FAQ and troubleshooting, The Handbook."></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/carousel-back.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Carousel with Donkey Kong Bananza's box turned round: its name, facts, story, a screenshot and play time on the back, the reels Recent, All games and the systems above."><figcaption><b>Carousel,</b> X turns the box round.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/library.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Library in Recently played order: 207 games, the filter chips, a list of games each ending with when it was last played, and Donkey Kong Bananza's art, facts and story beside it."><figcaption><b>Library,</b> every game in one list.</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/screenshots/guide/library.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Library in Recently played order: 171 games, the filter chips, a list of games each ending with when it was last played, and Mario Kart 8's art, facts and story beside it."><figcaption><b>Library,</b> every game in one list.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/stage-find.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Find on Stage's Nintendo 3DS page: mar typed on the D-pad keyboard, 16 Mario games found."><figcaption><b>Stage,</b> X finds a game on the page.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/game-edit-screen-art.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The top screen's page: the screen big showing the hero as Tandem's pick, Let Tandem choose ticked, and every picture as a tile with its kind, size and source."><figcaption><b>A screen's page:</b> Tandem's pick, or yours from every picture.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/game-edit-find-nothing.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A game's edit screen on Art: Find art says nothing was found in LaunchBox, with Another name, Choose from results, Pick a picture and Set up SteamGridDB under it, and the box art, hero and logo tiles marked Missing."><figcaption><b>Edit game:</b> Find art says what happened, and what to try next.</figcaption></figure>
@@ -383,7 +384,7 @@
       <figure class="shot reveal"><img src="assets/screenshots/guide/system-memory.webp" width="1600" height="900" loading="lazy" decoding="async" alt="System on the Memory tab: free memory with a graph of the last minute, and every running app, biggest first, with its state and size."><figcaption><b>System:</b> what's running, and what to close.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/guide/wifi-list.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Wi-Fi list: a radar beside the title, the network you're on as a card with its signal, a search field and the sort button, then one row per network, strongest first, your saved ones and the ones nearby, with signal bars, band chips and a lock or Saved."><figcaption><b>Hold A on Wi-Fi</b> to join a network from the pad.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/case.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo DS folder in Case view: cartridges in a dark foam-lined case, with one lifted."><figcaption><b>The Case view:</b> cartridges in foam.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo Switch folder in Carousel view: Advance Wars 1+2's box scan filling its card in front, Animal Crossing and Celeste turning away."><figcaption><b>The Carousel view,</b> one cover at a time.</figcaption></figure>
+      <figure class="shot reveal"><img src="assets/screenshots/guide/carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Carousel on the Recent reel: Mario Kart 8's box in front, the boxes either side turning away, its art filling the screen behind."><figcaption><b>The Carousel view,</b> one cover at a time.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/icon-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Icon grid home: big system tiles and folders, battery and storage widgets, the system bar in the middle of the caption strip, and a dock below."><figcaption><b>The Icon grid,</b> with widgets beside your systems.</figcaption></figure>
       <figure class="shot reveal"><img src="assets/screenshots/stats.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Play stats: total play time, games played, streak and sessions, above a chart of the last 30 days."><figcaption><b>Play stats,</b> with a 30-day chart.</figcaption></figure>
       <figure class="shot sm reveal"><img src="assets/screenshots/home-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen greeting: Pip, the time, a greeting, how many games are ready to play, and the last game played."><figcaption><b>Pip says hello</b> when nothing is highlighted.</figcaption></figure>
@@ -406,7 +407,7 @@
     <ul class="systems reveal">
       <li><b>Nintendo 3DS</b><span>Azahar</span></li>
       <li><b>Nintendo DS</b><span>melonDS, DraStic, RetroArch</span></li>
-      <li><b>Nintendo Switch</b><span>Eden Duo, Eden, Peanuts Native</span></li>
+      <li><b>Nintendo Switch</b><span>Eden Duo, Eden, Peanuts Native, Asterwake</span></li>
       <li><b>Wii U</b><span>Cemu</span></li>
       <li><b>Wii and GameCube</b><span>Dolphin</span></li>
       <li><b>Nintendo 64</b><span>Mupen64Plus FZ, RetroArch</span></li>
@@ -415,7 +416,7 @@
       <li><b>PlayStation</b><span>DuckStation, RetroArch</span></li>
       <li><b>PlayStation 2</b><span>NetherSX2, ARMSX2</span></li>
       <li><b>PSP</b><span>PPSSPP</span></li>
-      <li><b>PS Vita</b><span>Vita3K</span></li>
+      <li><b>PS Vita</b><span>Vita3K, native ports</span></li>
       <li><b>PlayStation 4</b><span>Bachata S4</span></li>
       <li><b>Dreamcast</b><span>Flycast, Redream</span></li>
       <li><b>Saturn</b><span>Yaba Sanshiro, RetroArch</span></li>

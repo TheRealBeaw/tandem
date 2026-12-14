@@ -139,7 +139,7 @@
     <string name="screens_status_set">%1$s: %2$s</string>
     <string name="screens_status">Status</string>
     <string name="screens_status_none">None</string>
-    <string name="screens_status_help">Backlog, Playing, Finished… A game in the backlog moves to Playing by itself once you\'ve played it a while.</string>
+    <string name="screens_status_help">Pick Finished for a game you played somewhere else. A backlog game moves to Playing by itself once you\'ve played it a while.</string>
     <string name="screens_status_no_status">No status</string>
     <!-- Play time against HowLongToBeat: "12 h of ~40 h". %1$s and %2$s are times. -->
     <string name="screens_status_progress">%1$s of ~%2$s</string>

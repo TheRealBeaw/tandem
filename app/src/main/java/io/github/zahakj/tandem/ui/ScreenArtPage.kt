@@ -77,14 +77,6 @@ object ScreenArtUi {
     fun screenOf(page: String?): ArtScreen? =
         page?.takeIf { it.startsWith(PREFIX) }?.let { p -> ArtScreen.entries.firstOrNull { it.name == p.removePrefix(PREFIX) } }
 
-    /** Y › Pictures: the game's edit screen on Art, the highlight on the top screen. */
-    fun open(g: Game, from: TileMenuTarget? = null) {
-        GameEditor.edit(g, from)
-        GameEditor.section = GameEditSection.Art
-        FocusMemory.remember(GameEditor.routeOf(g, GameEditSection.Art) + ":section", page(ArtScreen.Top))
-        hovered = null
-    }
-
     /** Opens [s]'s page, its highlight on what that screen shows now. */
     fun openScreen(g: Game, s: ArtScreen) {
         val route = GameEditor.routeOf(g, GameEditSection.Art) + ":page:" + page(s)

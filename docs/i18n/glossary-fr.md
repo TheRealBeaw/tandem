@@ -343,7 +343,6 @@ Rainbow road is Route arc-en-ciel, Mario Kart's French name; Tall grass is Haute
 | Auto-hide dock | Dock rétractable | « Masquer le dock » read as hiding it for good |
 | Look again (theme packs) | Actualiser | « Rechercher » clashed with Search |
 | In use (controller in games) | Active | « En jeu » is Now playing |
-| Replace locked fields (scrape) | Ignorer les verrous | |
 | Rows (icon grid) | Rangées | Everywhere on the icon grid, zoom toast included; « Rayons » is the Shelves home |
 | Undo labels (grid) | Nouns: « Déplacement de… », « Retrait de la vignette » | They also follow « Annulé : » with the first letter lowered, so they never start with a name |
 

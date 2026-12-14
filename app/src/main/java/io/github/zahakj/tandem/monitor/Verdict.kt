@@ -58,6 +58,42 @@ data class VerdictIn(
     val peanutsBottleneck: String? = null,
 )
 
+/**
+ * The verdict shown, held steady (pure, tested in VerdictTest): a sample's verdict replaces it only once it has held
+ * for [holdMs], so a verdict never flaps from one second to the next. Right after the game's target changes (Bayonetta
+ * capping itself at 30 for a cutscene and back at 60 for play) the frame rate takes a few seconds to follow, and for
+ * those seconds it reads "behind" the new target or above it: the verdict stays as it was for [settleMs]. The first
+ * verdict, and one after waiting or without access, shows at once; a new reading of the same kind updates its figures.
+ */
+class VerdictHold(private val holdMs: Long = 2_500, private val settleMs: Long = 4_000) {
+    private var shown: Verdict? = null
+    private var nextKind: VerdictKind? = null
+    private var nextSince = 0L
+    private var lastTarget: Float? = null
+    private var targetAt = Long.MIN_VALUE / 2
+
+    fun reset() { shown = null; nextKind = null; lastTarget = null; targetAt = Long.MIN_VALUE / 2 }
+
+    /** The verdict to show at [now] (ms) for this sample's [v], the game's target being [target]. */
+    fun next(now: Long, v: Verdict, target: Float?): Verdict {
+        val t = lastTarget
+        if (target != null && t != null && kotlin.math.abs(target - t) > 0.5f) targetAt = now
+        if (target != null) lastTarget = target
+        val s = shown
+        if (s == null || s.kind == v.kind || s.kind == VerdictKind.Waiting || s.kind == VerdictKind.NoAccess) {
+            nextKind = null
+            shown = v
+            return v
+        }
+        if (now - targetAt < settleMs) { nextKind = null; return s }
+        if (nextKind != v.kind) { nextKind = v.kind; nextSince = now }
+        if (now - nextSince < holdMs) return s
+        nextKind = null
+        shown = v
+        return v
+    }
+}
+
 object Verdicts {
     const val GPU_FULL = 90
     const val CORE_FULL = 0.9f

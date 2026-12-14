@@ -17,7 +17,7 @@
 | --- | --- |
 | [按键一览](controls.md) | 每个界面的每个按键、Start 面板、顶栏、Y 菜单、按键映射、手柄、触摸 |
 | [继续游戏与 Shizuku](resume.md) | 切回运行中的游戏、关闭游戏，以及 Shizuku 的其他用处 |
-| [Switch 游戏](switch.md) | Eden Duo、Peanuts Native（⚡ 原生、构建原生版本），以及两边共用一份存档 |
+| [Switch 游戏](switch.md) | Eden Duo、Peanuts Native（⚡ 原生、构建原生版本）、Asterwake，以及 Eden Duo 和 Peanuts 共用一份存档 |
 | [从家里的 PC 串流](streaming.md) | PC 上的 Sunshine、掌机上的 Moonlight，每款串流游戏一个图块 |
 | [偶遇和广场](plaza.md) | 捏一个你的形象（“我”），通过蓝牙偶遇其他 Tandem，广场、隐私和耗电 |
 

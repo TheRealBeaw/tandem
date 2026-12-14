@@ -32,14 +32,12 @@
     <string name="scrape_meta_time">Durée de vie</string>
     <string name="scrape_meta_time_detail">Histoire, + extras et 100 % (HowLongToBeat)</string>
 
-    <!-- Scrape modes, three segments side by side: keep the names short. -->
-    <string name="scrape_mode_basics">L’essentiel</string>
-    <string name="scrape_mode_basics_detail">Seulement les jeux sans jaquette ou sans description, et seulement ces deux-là</string>
-    <string name="scrape_mode_missing">Ce qui manque</string>
-    <string name="scrape_mode_missing_detail">Complète ce que tu as choisi et qu’un jeu n’a pas encore</string>
+    <!-- Scrape modes, two segments side by side: keep the names short. -->
+    <string name="scrape_mode_missing">Compléter ce qui manque</string>
+    <string name="scrape_mode_missing_detail">Ne récupère que ce qui manque à chaque jeu</string>
     <string name="scrape_mode_refresh">Tout refaire</string>
-    <string name="scrape_mode_refresh_detail">Récupère à nouveau tout ce que tu as choisi et le remplace</string>
-    <!-- Under the Start button: a mode and what it does, "Force all: fetch everything you picked again…". -->
+    <string name="scrape_mode_refresh_detail">Récupère tout à nouveau et remplace, sauf ce que tu as choisi ou modifié</string>
+    <!-- Under the Start button: a mode and what it does, "Redo everything: fetches it all again…". -->
     <string name="scrape_mode_line">%1$s : %2$s</string>
 
     <!-- The sources: one line on what each gives. -->
@@ -97,6 +95,8 @@
     <string name="scrape_tile_physical_detail">Face et tranche, pour l’Étagère</string>
     <!-- On the Video tile: roughly how much all the clips take, "~120 MB in all". -->
     <string name="scrape_tile_video_size">~%1$s au total</string>
+    <string name="scrape_tile_always">Toujours récupéré</string>
+    <string name="scrape_tile_always_toast">Toujours récupéré : chaque disposition s’en sert</string>
 
     <!-- Beside the art tiles: where the highlighted kind of art shows up in Tandem. -->
     <string name="scrape_where_box">Jaquette : la couverture sur chaque carte de jeu, dans les rayons et sur la fiche du jeu. La seule image utilisée par toutes les dispositions.</string>
@@ -116,10 +116,6 @@
     <string name="scrape_setup_folder">Dossier</string>
     <string name="scrape_setup_folder_detail">Un seul de ses dossiers</string>
     <string name="scrape_setup_all_folders">Tous les dossiers</string>
-    <string name="scrape_setup_mode">Mode</string>
-    <string name="scrape_setup_locked">Ignorer les verrous</string>
-    <string name="scrape_setup_locked_on">Remplace aussi ce que tu as modifié ou choisi à la main</string>
-    <string name="scrape_setup_locked_off">Ce que tu as modifié ou choisi à la main reste</string>
     <string name="scrape_setup_artwork">Visuels</string>
     <string name="scrape_setup_details">Infos</string>
     <string name="scrape_setup_game_details">Infos du jeu</string>
@@ -139,28 +135,20 @@
         <item quantity="one">%1$d jeu à vérifier</item>
         <item quantity="other">%1$d jeux à vérifier</item>
     </plurals>
-    <string name="scrape_setup_all_complete">Tous ont déjà une jaquette et une description</string>
-    <!-- %1$s is scrape_setup_no_text: "All have box art · 3 without a description". -->
-    <string name="scrape_setup_all_have_box">Tous ont une jaquette · %1$s</string>
-    <plurals name="scrape_setup_no_box_yet">
-        <item quantity="one">%1$d encore sans jaquette</item>
-        <item quantity="other">%1$d encore sans jaquette</item>
+    <string name="scrape_setup_all_complete">Tous ont déjà leurs visuels et leurs infos</string>
+    <string name="scrape_setup_redo_all">Tous reçoivent des visuels et des infos tout neufs</string>
+    <plurals name="scrape_setup_need_art">
+        <item quantity="one">%1$d jeu a besoin de visuels</item>
+        <item quantity="other">%1$d jeux ont besoin de visuels</item>
     </plurals>
-    <plurals name="scrape_setup_no_box">
-        <item quantity="one">%1$d sans jaquette</item>
-        <item quantity="other">%1$d sans jaquette</item>
+    <plurals name="scrape_setup_need_details">
+        <item quantity="one">%1$d jeu a besoin d’infos</item>
+        <item quantity="other">%1$d jeux ont besoin d’infos</item>
     </plurals>
-    <plurals name="scrape_setup_no_text">
-        <item quantity="one">%1$d sans description</item>
-        <item quantity="other">%1$d sans description</item>
-    </plurals>
-    <!-- Both counts: "5 without box art · 3 without a description" (scrape_setup_no_box, scrape_setup_no_text). -->
-    <string name="scrape_setup_no_both">%1$s · %2$s</string>
     <plurals name="scrape_setup_hidden_skipped">
         <item quantity="one">%1$d jeu masqué ignoré, jamais envoyé nulle part</item>
         <item quantity="other">%1$d jeux masqués ignorés, jamais envoyés nulle part</item>
     </plurals>
-    <string name="scrape_setup_want_something">Active au moins un type de visuel ou d’info</string>
     <string name="scrape_setup_want_source">Active au moins une source dans Sources</string>
     <string name="scrape_setup_start">Lancer le scraping</string>
     <string name="scrape_setup_leave_card">Je bosse en arrière-plan et je te montre où j’en suis sur l’autre écran, en pause pendant que tu joues.</string>
@@ -230,13 +218,13 @@
         <item quantity="one">environ %1$d min restante</item>
         <item quantity="other">environ %1$d min restantes</item>
     </plurals>
-    <!-- The end of a scrape, its facts joined with " · ": "New art for 12 games · details for 30 · 8.1 MB". Each is
+    <!-- The end of a scrape, its facts joined with " · ": "Art for 12 games · details for 30 · 2 found nothing · 8.1 MB". Each is
          written in lowercase, as it can follow another; the first letter of the line is made a capital. -->
     <plurals name="scrape_run_summary_art">
-        <item quantity="one">nouveaux visuels pour %1$d jeu</item>
-        <item quantity="other">nouveaux visuels pour %1$d jeux</item>
+        <item quantity="one">visuels pour %1$d jeu</item>
+        <item quantity="other">visuels pour %1$d jeux</item>
     </plurals>
-    <!-- After "new art for 12 games": how many got details too. -->
+    <!-- After "art for 12 games": how many got details too. -->
     <plurals name="scrape_run_summary_details_too">
         <item quantity="one">infos pour %1$d</item>
         <item quantity="other">infos pour %1$d</item>
@@ -244,6 +232,10 @@
     <plurals name="scrape_run_summary_details">
         <item quantity="one">nouvelles infos pour %1$d jeu</item>
         <item quantity="other">nouvelles infos pour %1$d jeux</item>
+    </plurals>
+    <plurals name="scrape_run_summary_nothing">
+        <item quantity="one">%1$d sans résultat</item>
+        <item quantity="other">%1$d sans résultat</item>
     </plurals>
     <!-- The pill in the top bar while a scrape runs. -->
     <string name="scrape_pill_paused">⏸ Scraping en pause</string>
@@ -261,10 +253,6 @@
         <item quantity="one">%1$d avec infos</item>
         <item quantity="other">%1$d avec infos</item>
     </plurals>
-    <plurals name="scrape_card_missing">
-        <item quantity="one">%1$d manquant</item>
-        <item quantity="other">%1$d manquants</item>
-    </plurals>
     <plurals name="scrape_card_failed">
         <item quantity="one">%1$d échec</item>
         <item quantity="other">%1$d échecs</item>
@@ -280,10 +268,7 @@
     <string name="scrape_one_art">Nouveaux visuels pour %1$s ✨</string>
     <string name="scrape_one_details">Nouvelles infos pour %1$s ✨</string>
     <string name="scrape_one_nothing">Rien de neuf trouvé pour %1$s</string>
-    <plurals name="scrape_done_toast">
-        <item quantity="one">Scraping terminé : nouveaux visuels pour %1$d jeu ✨</item>
-        <item quantity="other">Scraping terminé : nouveaux visuels pour %1$d jeux ✨</item>
-    </plurals>
+    <string name="scrape_done_summary">Scraping terminé : %1$s ✨</string>
 
     <!-- Settings › Library & art › Artwork & details. -->
     <string name="scrape_settings_title">Visuels et infos</string>

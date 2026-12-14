@@ -141,6 +141,6 @@ class OfflineTest {
 
     @Test fun privateModeStopsAScrapeFromStarting() {
         HomeStore.updateSettings { it.copy(privateMode = true) }
-        assertFalse(io.github.zahakj.tandem.data.Scraper.start(io.github.zahakj.tandem.data.ScrapeScope.All, io.github.zahakj.tandem.data.Scraper.optionsFromSettings()))
+        assertFalse(io.github.zahakj.tandem.data.Scraper.start(io.github.zahakj.tandem.data.ScrapeScope.All, io.github.zahakj.tandem.data.Scraper.options()))
     }
 }

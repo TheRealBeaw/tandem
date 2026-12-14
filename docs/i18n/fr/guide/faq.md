@@ -138,7 +138,7 @@ C’est le comportement normal sans [Shizuku](resume.md). Si Shizuku est configu
 - **Aucune source ne peut répondre.** Une source sans sa clé est ignorée, et libretro n’a rien pour les jeux Switch, Wii U ou PC. Télécharge l’index de LaunchBox (**Configurer les sources › LaunchBox › Télécharger**), ou ajoute une clé SteamGridDB.
 - **L’index de LaunchBox n’est pas téléchargé,** ou a été sauté avec **Passer LaunchBox** : le scraping note « LaunchBox a besoin de sa base ». Télécharge-le, puis relance le scraping. Un système ajouté plus tard demande **Retélécharger**.
 - **Le quota de ScreenScraper est épuisé** pour la journée : le scraping le dit et continue avec les autres sources.
-- **Il ne manquait rien.** Dans les modes L’essentiel et Ce qui manque, les jeux qui ont déjà ce que tu as choisi sont ignorés. Utilise **Tout refaire**, ou <kbd>Y</kbd> › **Modifier le jeu** › **Trouver des visuels**.
+- **Il ne manquait rien.** Avec **Compléter ce qui manque**, les jeux qui ont déjà leurs visuels et leurs infos sont ignorés. Utilise **Tout refaire**, ou <kbd>Y</kbd> › **Modifier le jeu** › **Trouver des visuels**.
 - **Le jeu est masqué.** Les jeux masqués ne sont jamais envoyés nulle part.
 - **Aucune source ne connaissait le jeu.** **Ratés**, à la fin du scraping, les liste ; corrige le nom dans <kbd>Y</kbd> › **Modifier le jeu** › **Infos**, ou utilise une image à toi : <kbd>Y</kbd> › **Modifier le jeu** › <kbd>A</kbd> sur la vignette de la jaquette › **Choisir une image**.
 

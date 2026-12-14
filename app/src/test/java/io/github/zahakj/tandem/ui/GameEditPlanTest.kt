@@ -11,20 +11,15 @@ class GameEditPlanTest {
     private val all = GameEditPlan.SLOTS.toSet()
 
     @Test fun aGameWithoutArtOpensOnArtWithFindArtHighlighted() {
-        assertEquals(GameEditSection.Art, GameEditPlan.opening(none, GameEditSection.Play))
         assertEquals(GameEditPlan.FIND, GameEditPlan.artFocus(none, searching = false))
     }
 
     @Test fun aGameMissingOnePictureStillLeadsWithFindArt() {
         val noLogo = setOf(MediaKind.Box, MediaKind.Hero)
         assertEquals(GameEditPlan.FIND, GameEditPlan.artFocus(noLogo, searching = false))
-        // It has some art, so the screen opens where it was last.
-        assertEquals(GameEditSection.Details, GameEditPlan.opening(noLogo, GameEditSection.Details))
     }
 
-    @Test fun aGameWithItsArtOpensWhereItWasLastOnTheBoxTile() {
-        assertEquals(GameEditSection.Organize, GameEditPlan.opening(all, GameEditSection.Organize))
-        assertEquals(GameEditSection.Art, GameEditPlan.opening(all, null))
+    @Test fun aGameWithItsArtOpensOnTheBoxTile() {
         assertEquals(GameEditPlan.slotId(MediaKind.Box), GameEditPlan.artFocus(all, searching = false))
     }
 
@@ -53,7 +48,7 @@ class GameEditPlanTest {
 
     /** Old ids that are now a different row (or part of the Art section itself), and what took their place. */
     private val became = mapOf(
-        "art" to "results", "scrape" to "find", "companion-app" to "app", "ra-match" to "ramatch", "manual-file" to "manualfile",
+        "art" to "results", "week-elsewhere" to "status", "scrape" to "find", "companion-app" to "app", "ra-match" to "ramatch", "manual-file" to "manualfile",
         "logo" to "logofit", "options" to "edit",
     )
 
@@ -69,6 +64,8 @@ class GameEditPlanTest {
         // Play, Favorite, Status, Up next, Notes, Edit and View, plus rows that only show when they apply.
         val always = listOf("play", "fav", "status", "upnext", "notes", "edit", "view")
         assertTrue(GameEditPlan.MENU.containsAll(always))
+        // Art lives in Edit game (its Art section), and Played it elsewhere is Status › Finished.
+        assertTrue("art" !in GameEditPlan.MENU && "week-elsewhere" !in GameEditPlan.MENU)
         for (moved in listOf("emu", "screen", "companion", "hide", "delete", "reset", "sessions", "home", "native")) {
             assertTrue("$moved belongs in the edit screen", moved !in GameEditPlan.MENU)
             assertNotNull(GameEditPlan.of(moved))

@@ -11,10 +11,10 @@ class GameExitTest {
     private val own = "io.github.zahakj.tandem"
     private val cemu = "info.cemu.cemu"
 
-    private fun tasks(vararg pkgs: String) = pkgs.associateWith { listOf(RunningTasks.Activity("$it.Main", finishing = false)) }
+    private fun tasks(vararg pkgs: String) = pkgs.associateWith { listOf(RunningTasks.Activity("$it.EmulationActivity", finishing = false)) }
 
-    private fun step(seen: Boolean, tasks: Map<String, List<RunningTasks.Activity>>?, front: String?, frontIsGame: Boolean = false, had: Boolean = true) =
-        GameExit.step(seen, cemu, tasks, front, own, frontIsGame, had)
+    private fun step(seen: Boolean, tasks: Map<String, List<RunningTasks.Activity>>?, front: String?, frontIsGame: Boolean = false, had: Boolean = true, menu: Int = 0) =
+        GameExit.step(seen, cemu, tasks, front, own, frontIsGame, had, menu)
 
     @Test fun theGameCrashesOntoAnotherApp() {
         // Playing: the game is in front.
@@ -75,5 +75,44 @@ class GameExitTest {
     @Test fun anUnreadableDumpChangesNothing() {
         assertEquals(GameExit.Step(seen = true, back = false, had = true), step(true, null, front = null))
         assertEquals(GameExit.Step(seen = false, back = false), step(false, null, front = "com.discord", had = false))
+    }
+
+    /** Cemu left on its own menu: a task, but no game activity in it. */
+    private fun menuOnly() = mapOf(
+        cemu to listOf(RunningTasks.Activity("$cemu.MainActivity", finishing = false)),
+        own to listOf(RunningTasks.Activity("$own.MainActivity", finishing = false)),
+    )
+
+    @Test fun killedWhileNothingWatchedClosesAtTheFirstLook() {
+        // The companion was stopped (screen off, covered) when the game was force-stopped or killed; the watch started
+        // again on show still knows the game was seen playing, so the first look closes it.
+        assertEquals(GameExit.Step(seen = false, back = false, had = true, close = true), step(false, tasks(own), front = own, had = true))
+        // A fresh watch that never saw the game still waits for it (an emulator still starting).
+        assertEquals(false, step(false, tasks(own), front = own, had = false).close)
+    }
+
+    @Test fun theGameEndingInsideItsEmulatorClosesTheCompanionAfterTwoLooks() {
+        val first = step(false, menuOnly(), front = cemu)
+        assertEquals(GameExit.Step(seen = false, back = false, had = true, close = false, menu = 1), first)
+        // A moment between activities isn't an end: the game back at the next look resets the count.
+        val back = step(false, tasks(cemu, own), front = cemu, menu = first.menu)
+        assertEquals(GameExit.Step(seen = true, back = false, had = true), back)
+        // Still only the menu at the second look in a row: the companion goes, the user stays in the emulator.
+        val second = step(false, menuOnly(), front = cemu, menu = first.menu)
+        assertEquals(GameExit.Step(seen = false, back = false, had = true, close = true, menu = 2), second)
+    }
+
+    @Test fun theMenuBeforeTheGameStartsIsNoEnd() {
+        // Starting, or preparing the game on its own Home (Asterwake): the menu shows before any game.
+        repeat(3) { assertEquals(GameExit.Step(seen = false, back = false), step(false, menuOnly(), front = cemu, had = false, menu = it)) }
+    }
+
+    @Test fun peanutsCountsOnlyItsGameActivity() {
+        val peanuts = "dev.nxnative.android.peanuts.plus"
+        val menu = mapOf(peanuts to listOf(RunningTasks.Activity("dev.nxnative.android.MainActivity", finishing = false)))
+        val playing = mapOf(peanuts to listOf(RunningTasks.Activity("dev.nxnative.android.GameActivity", finishing = false)))
+        assertEquals(true, GameExit.step(false, peanuts, playing, peanuts, own, true).had)
+        assertEquals(1, GameExit.step(false, peanuts, menu, peanuts, own, true, had = true).menu)
+        assertEquals(true, GameExit.step(false, peanuts, menu, peanuts, own, true, had = true, menu = 1).close)
     }
 }

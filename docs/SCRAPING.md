@@ -4,7 +4,7 @@ The reference for scraping: sources, matching, options and files. For step-by-st
 getting keys) and what to do when a scrape finds nothing, see [Artwork and scraping](guide/scraping.md).
 
 Start a scrape from **Settings › Library & art › Scrape library**, from Y on a system (**Scrape these games**), or
-from Y › More › **Scrape this game**. **Settings › Library & art › Set up sources** (also a step in the first-run
+from Y › **Edit game** › **Find art** for one game. **Settings › Library & art › Set up sources** (also a step in the first-run
 welcome) explains every source, takes its keys, and has a **Test** button that does one real lookup ("Super Mario
 Odyssey") and shows ✓ or ✗ with the reason.
 
@@ -83,7 +83,7 @@ on the SteamGridDB card.
 Sign in to iiSU, copy the iiDB key from your profile and enter it on the iiDB card. Ambiguous titles are skipped.
 With **Game soundbites** on, a scrape also asks for a short clip. When iiDB confirms a matched game has none, Tandem
 remembers the miss for a week, so normal scrapes stop asking; a new title, system or region asks again, and
-**Force all** always does.
+**Redo everything** always does.
 
 ### HowLongToBeat
 
@@ -93,16 +93,17 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 ## Options
 
 - **Mode.**
-  - **Missing basics**: only games without box art or a description; fetches box art and the main details.
-  - **Missing selected**: fills in the artwork and details you picked that a game doesn't have yet (art from
-    ES-DE, Cocoon or earlier scrapes counts). Art and details are checked separately.
-  - **Force all**: fetches everything you picked again and replaces it.
-- **Replace locked fields** (off by default). Anything you edit by hand (Y › Edit details, Y › Choose artwork) is
-  locked. With this on, a scrape may replace locked fields too, and unlocks what it replaces. X on a field in Edit
-  details locks or unlocks it.
-- **Artwork** and **Details**: which pictures and details to fetch. The default is box art, hero, logo and gameplay
-  screenshot, with every detail. The Artwork group of the scrape screen (**Settings › Library & art › Scrape library**) switches each
-  kind on or off.
+  - **Fill in what's missing** (the default): every game missing any of the art or details gets just what it lacks
+    (art from ES-DE, Cocoon or earlier scrapes counts). Art and details are checked separately, and art an older
+    Tandem saved smaller counts as missing, so it comes back sharper.
+  - **Redo everything**: fetches it all again and replaces it.
+- **What you picked stays.** Anything you choose or edit by hand (a game's Edit › Art, Edit details) is locked, and no
+  scrape replaces it. X on a field in Edit details locks or unlocks it.
+- **Artwork** and **Details**: box art, hero, logo and gameplay screenshot are always fetched, the same as a game's
+  **Find art**. Title screens, video snaps and physical boxes are extras you switch on in the Artwork group of the scrape
+  screen (**Settings › Library & art › Scrape library**). Every detail is on by default; switch any off under Details.
+- **Counts.** The scrape screen counts the games that need art and the ones that need details, with the same rule a
+  run uses, and the end of a run says what it got: "Art for 12 games · 2 found nothing".
 - **Physical boxes and spines** (off by default): scans of the real retail box front and spine, for the Shelf view
   only, from libretro, ScreenScraper and LaunchBox. They go to their own folders (`box2dfront`, `box2dside`), so the
   box art the rest of Tandem shows is never replaced, and they are not kept in the game's details.
@@ -113,7 +114,8 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 - **Games**: all systems, one system or one folder.
 - **Video snaps** (off by default, about 3 MB a game): from ScreenScraper, plus Steam trailers for some PC games in
   LaunchBox.
-- **Scrape this game** (Y menu) uses your settings with Force all, never replacing locked fields.
+- **Find art** (a game's Edit screen) asks for the same things as Scrape library, but fetches them all again for that
+  game, never replacing locked fields.
 
 ## Files
 
@@ -135,8 +137,8 @@ decide among those), and IGDB covers come at `t_1080p`.
 **Art saved smaller by Tandem 0.11 and earlier** (box 640, hero 1280, logo 800, screenshots 960) isn't downloaded
 again on its own. On a game's edit screen, **Find art** notices pictures whose longest side is exactly one of those
 sizes (`MediaKind.shrunkBefore`), says they can be sharper and fetches them again for that game, title screen and
-gameplay shot included; pictures you chose yourself (locked) stay. A scrape in **Force all** mode does the same for
-many games at once.
+gameplay shot included; pictures you chose yourself (locked) stay. **Scrape library** does the same for many games at
+once, in either mode.
 
 **The bottom screen** (1240 x 1080) picks among a game's key art, title screen and gameplay shots the one that stays
 sharp there (`ArtPick` with `strict`: a picture enlarged past 1.5x to cover the screen loses in proportion). When even

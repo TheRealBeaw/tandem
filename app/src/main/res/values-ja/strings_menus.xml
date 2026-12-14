@@ -21,7 +21,7 @@
     <string name="menus_game_native_help">Peanuts Nativeが、エミュレーターなしで動くように一度だけ作り直します（5〜40分）。そのあとは「遊ぶ」でネイティブに起動します。</string>
     <string name="menus_game_native_building">ネイティブ版をビルド中</string>
     <string name="menus_game_notes">メモ</string>
-    <string name="menus_game_notes_help">このゲームのメモです。ROMs/notesにあります。</string>
+    <string name="menus_game_notes_help">このゲームの自分用メモ。ROMs/notesに保存されます。</string>
     <string name="menus_game_manual">説明書</string>
     <string name="menus_game_manual_pictures">画像</string>
     <string name="menus_game_manual_help">ゲームの説明書や攻略本を1ページずつ：%1$s</string>
@@ -33,7 +33,7 @@
     <plurals name="menus_game_edit_locked">
         <item quantity="other">%1$d個ロック中</item>
     </plurals>
-    <string name="menus_game_edit_help">アート、情報、エミュレーター、フォルダなどをひとまとめに。ロックした項目は設定したままです。</string>
+    <string name="menus_game_edit_help">アート探し、各画面に出す絵、情報、エミュレーター、フォルダなどをひとまとめに。自分で決めたものはそのまま。</string>
     <string name="menus_game_emulator">エミュレーター</string>
     <string name="menus_game_emulator_none">未インストール</string>
     <string name="menus_game_emulator_help">このゲームを起動するエミュレーター。Aで動かせるものを全部、それぞれの動作つきで表示します。</string>
@@ -43,13 +43,16 @@
     <string name="menus_emu_does_native">Peanutsで準備した版で遊ぶ</string>
     <string name="menus_emu_does_prepare">先にPeanutsで「Prepare」が必要</string>
     <string name="menus_emu_does_switch2">Switch 2のゲームはこれだけ</string>
+    <string name="menus_emu_does_native_app">ネイティブで起動、未準備ならアプリで準備</string>
+    <string name="menus_emu_native_port">ネイティブ移植版</string>
+    <string name="menus_emu_does_port">ネイティブで動作、先に移植版の画面が開く</string>
     <string name="menus_emu_src_builtin">内蔵</string>
     <string name="menus_emu_src_cocoon">Cocoonから</string>
     <string name="menus_emu_src_yours">自分のplatforms.json</string>
     <string name="menus_emu_default">標準</string>
     <string name="menus_emu_chosen">このゲーム用</string>
     <string name="menus_emu_note_default">%1$sの標準は「機種」で変えられます</string>
-    <string name="menus_emu_note_switch2">Switch 2のゲームはPeanuts Nativeのカスタム版でしか動きません</string>
+    <string name="menus_emu_note_switch2">Switch 2のゲームはAsterwakeかPeanuts Nativeのカスタム版でしか動きません</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native（カスタム版）</string>
     <string name="menus_emu_now">%1$sは%2$sで起動します</string>
     <string name="menus_emu_other">ほかのアプリ…</string>
@@ -67,8 +70,6 @@
     <string name="menus_game_companion_help">このゲームを上画面で遊んでいる間に、下画面に映すものです。</string>
     <string name="menus_game_companion_help_deck">このゲームを上画面で遊んでいる間に、下画面に映すものです。デッキはゲーム用のキーボードとトラックパッドです。</string>
     <string name="menus_game_companion_system">機種の標準</string>
-    <string name="menus_game_art">アート</string>
-    <string name="menus_game_art_help">このゲームのアートと、それぞれの画面に出す一枚。自分で選ぶか、Tandemにおまかせ。</string>
     <string name="menus_game_scrape">このゲームの情報を取得</string>
     <string name="menus_game_unhide">このゲームを再表示</string>
     <string name="menus_game_hide">このゲームを非表示にする</string>

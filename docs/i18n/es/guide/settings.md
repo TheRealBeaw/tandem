@@ -211,7 +211,7 @@ Clics, campanitas, la voz de Pip y la música mientras navegas.
 | Música | Espera del fragmento <!-- row: Soundbite delay --> | 600 ms | Cuánto tiempo quedarte en un juego antes de que suene su fragmento. Aparece con Fragmentos de sonido activado. |
 
 > [!TIP]
-> Si la página dice que el volumen de la pantalla de abajo de tu consola está en cero, súbelo en los propios ajustes de doble pantalla de la consola: también silencia a Tandem.
+> Si la página dice que el volumen de la pantalla de abajo de tu consola está en cero, súbelo con los botones de volumen, en **Controles** del Monitor o en los propios ajustes de doble pantalla de la consola: también silencia a Tandem. Los botones mueven las dos pantallas; **Volumen de sonidos** y **Volumen de música** ajustan el nivel propio de Tandem en cualquiera de ellas.
 
 ## Controles
 

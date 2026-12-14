@@ -140,14 +140,11 @@
     <string name="week_fact_genre_time">وقتك في %1$s: %2$s</string>
     <string name="week_fact_played">لعبت %1$s</string>
 
-    <string name="week_menu_reroll">اختيارات أخرى لهذا الصف</string>
+    <string name="week_menu_reroll">اختيارات أخرى</string>
     <string name="week_menu_reroll_help">يسحب من جديد لهذا الصف من «هذا الأسبوع»، من أبعد قليلًا في القائمة. وزر X يفعلها أيضًا.</string>
-    <string name="week_menu_not_for_me">ليست لي</string>
-    <string name="week_menu_not_for_me_help">تزيلها من «هذا الأسبوع» فلا تُقترح عليك ثانيةً. «إعادة ضبط الاقتراحات» في الإعدادات تعيدها.</string>
+    <string name="week_menu_not_for_me">لا تقترحها</string>
+    <string name="week_menu_not_for_me_help">تُزيلها من «هذا الأسبوع» نهائيًا. «إعادة ضبط الاقتراحات» في الإعدادات تُعيدها.</string>
     <string name="week_menu_not_for_me_done">لن تُقترح %1$s عليك ثانيةً</string>
-    <string name="week_menu_elsewhere">لعبتها في مكان آخر</string>
-    <string name="week_menu_elsewhere_help">تجعل حالتها «أنهيتها» دون جلسة لعب، فينتقل «هذا الأسبوع» إلى غيرها. غيّر حالتها متى شئت.</string>
-    <string name="week_menu_elsewhere_done">سُجّلت %1$s كلعبة أنهيتها</string>
 
     <string name="week_settings_group">هذا الأسبوع</string>
     <string name="week_settings_on">اختيارات الأسبوع</string>
@@ -161,7 +158,7 @@
         <item quantity="many">%1$d لعبة مستبعدة</item>
         <item quantity="other">%1$d لعبة مستبعدة</item>
     </plurals>
-    <string name="week_settings_reset_help">تنسى الألعاب التي قلت إنها ليست لك، وما عرضه «هذا الأسبوع» مؤخرًا، وإعادات السحب هذا الأسبوع.</string>
+    <string name="week_settings_reset_help">تُعيد الألعاب التي طلبت ألّا تُقترح، وتنسى ما عرضه «هذا الأسبوع» مؤخرًا وإعادات السحب هذا الأسبوع.</string>
     <string name="week_settings_reset_action">إعادة ضبط</string>
     <string name="week_settings_reset_done">أُعيد ضبط الاقتراحات</string>
 </resources>

@@ -7,6 +7,7 @@
 
     <!-- The headline. Game fps: new frames the game itself made (the emulator counts them). Display fps: frames that reached the screen -->
     <string name="monitor_game_fps">Game fps</string>
+    <string name="monitor_game_cap">Game cap</string>
     <string name="monitor_display_fps">Display fps</string>
     <string name="monitor_counted_game">New frames the game made, counted by the game</string>
     <string name="monitor_counted_display">Frames that really reached the screen</string>

@@ -161,7 +161,8 @@ fun SegmentRow(
         onClick = { if (n > 0) onPick((selected + 1) % n) },
     ) {
         Column(Modifier.fillMaxWidth().padding(start = if (glyph != null) rowIconInset else 14.dp, end = 10.dp, top = 8.dp, bottom = 8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // No label: the track alone, across the row.
+            if (label.isNotEmpty() || glyph != null) Row(verticalAlignment = Alignment.CenterVertically) {
                 if (glyph != null) {
                     GlyphChip(glyph, color, size = 32.dp, round = true)
                     Spacer(Modifier.width(10.dp))
@@ -176,7 +177,7 @@ fun SegmentRow(
                 }
             }
             if (trackWidth == null) {
-                Spacer(Modifier.height(6.dp))
+                if (label.isNotEmpty() || glyph != null) Spacer(Modifier.height(6.dp))
                 SegmentTrack(labels, selected, color, Modifier.fillMaxWidth(), onPick = onPick)
             }
         }

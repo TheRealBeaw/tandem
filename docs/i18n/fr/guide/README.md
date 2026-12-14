@@ -17,7 +17,7 @@ Toutes les pages du guide, dans l’ordre de lecture. Si tu débutes, commence p
 | --- | --- |
 | [Les commandes, bouton par bouton](controls.md) | Chaque bouton sur chaque écran, le panneau Start, la barre du haut, les menus Y, la réassignation, les manettes, le tactile |
 | [Reprendre et Shizuku](resume.md) | Ramener un jeu lancé, fermer les jeux, et tout ce à quoi sert Shizuku |
-| [Jeux Switch : Eden Duo et Peanuts Native](switch.md) | Eden Duo, Peanuts Native (⚡ Native, Créer la version native) et une seule sauvegarde pour les deux |
+| [Jeux Switch : Eden Duo et Peanuts Native](switch.md) | Eden Duo, Peanuts Native (⚡ Native, Créer la version native), Asterwake, et une seule sauvegarde entre Eden Duo et Peanuts |
 | [Streamer depuis un PC à la maison](streaming.md) | Sunshine sur le PC, Moonlight sur la console, une vignette par jeu streamé |
 | [Bump et la Place](plaza.md) | Crée ton personnage (Moi), croise d’autres Tandem en Bluetooth, la Place, confidentialité et batterie |
 

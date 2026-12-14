@@ -138,7 +138,7 @@ That is the normal behaviour without [Shizuku](resume.md). If Shizuku is set up,
 - **No source can answer.** A source without its key is skipped, and libretro has nothing for Switch, Wii U or PC games. Download LaunchBox's index (**Set up sources › LaunchBox › Download**), or add a SteamGridDB key.
 - **LaunchBox's index isn't downloaded,** or was skipped with **Skip LaunchBox**: the scrape notes "LaunchBox needs its database". Download it, then scrape again. A system you added later needs **Download again**.
 - **ScreenScraper's quota is used up** for the day: the scrape says so and carries on with the other sources.
-- **Nothing was missing.** In the Missing modes, games that already have what you picked are skipped. Use **Force all**, or <kbd>Y</kbd> › **Edit game** › **Find art**.
+- **Nothing was missing.** In **Fill in what's missing**, games that already have their art and details are skipped. Use **Redo everything**, or <kbd>Y</kbd> › **Edit game** › **Find art**.
 - **The game is hidden.** Hidden games are never sent anywhere.
 - **No source knew the game.** **Missed** on the finished scrape lists them; fix the name in <kbd>Y</kbd> › **Edit game** › **Details**, or use a picture of your own: <kbd>Y</kbd> › **Edit game** › <kbd>A</kbd> on the box art tile › **Pick a picture**.
 

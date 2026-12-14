@@ -4,6 +4,7 @@
     <string name="monitor_chip">المراقب</string>
 
     <string name="monitor_game_fps">إطارات اللعبة في الثانية</string>
+    <string name="monitor_game_cap">سقف اللعبة</string>
     <string name="monitor_display_fps">إطارات الشاشة في الثانية</string>
     <string name="monitor_counted_game">إطارات جديدة صنعتها اللعبة، بعدّ اللعبة نفسها</string>
     <string name="monitor_counted_display">إطارات وصلت إلى الشاشة فعلًا</string>

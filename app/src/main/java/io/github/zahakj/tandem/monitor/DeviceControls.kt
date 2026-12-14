@@ -143,15 +143,38 @@ object DevicePlan {
      * The writes that take the screens from [from] to [to] (0 both, 1 top only, 2 bottom only), as AYN's Mode panel
      * makes them: leaving "both" keeps the focus settings ([focus], [keys]) and locks the keys to the screen still on;
      * coming back to "both" puts back what was kept ([saved]). Returns the writes and what is kept from now on.
+     *
+     * AYN's settings app answers every write of the focus lock, even of the value it already has, with its own routine,
+     * which ends in `input keyevent 60`: a right Shift to the focused window, and Gboard shows itself over a game with a
+     * text field open (Eden Duo's emulation view; com.odin.settings, trigger D on screen_focus_lock). So the lock is
+     * written only when it changes, and not at all when the screen left on already has the keys ([keysThere]) and no
+     * lock points elsewhere: then
+     * nothing is kept, and coming back to "both" writes only the screens.
      */
-    fun screens(from: Int, to: Int, focus: Int, keys: Int, saved: SavedFocus?): Pair<List<Put>, SavedFocus?> {
+    fun screens(from: Int, to: Int, focus: Int, keys: Int, saved: SavedFocus?, keysThere: Boolean = false): Pair<List<Put>, SavedFocus?> {
         if (from == to) return emptyList<Put>() to saved
-        if (to == 0) {
-            val back = saved ?: SavedFocus(focus, keys)
-            return listOf(AynKeys.SCREENS to "0", AynKeys.FOCUS to back.focus.toString(), AynKeys.FOCUS_KEYS to back.keys.toString()) to null
+        val plan: List<Put>
+        val keep: SavedFocus?
+        when {
+            to == 0 -> {
+                plan = listOf(AynKeys.SCREENS to "0") + (saved?.let { listOf(AynKeys.FOCUS to it.focus.toString(), AynKeys.FOCUS_KEYS to it.keys.toString()) } ?: emptyList())
+                keep = null
+            }
+            from == 0 && keysThere && (focus == 0 || focus == to) -> { plan = listOf(AynKeys.SCREENS to to.toString()); keep = null }
+            else -> {
+                // From one screen to the other with the lock untouched so far: what it is now is what comes back.
+                keep = if (from == 0) SavedFocus(focus, keys) else saved ?: SavedFocus(focus, keys)
+                plan = listOf(AynKeys.SCREENS to to.toString(), AynKeys.FOCUS to to.toString(), AynKeys.FOCUS_KEYS to "1")
+            }
         }
-        val keep = if (from == 0) SavedFocus(focus, keys) else saved
-        return listOf(AynKeys.SCREENS to to.toString(), AynKeys.FOCUS to to.toString(), AynKeys.FOCUS_KEYS to "1") to keep
+        val writes = plan.filter { (k, v) ->
+            when (k) {
+                AynKeys.FOCUS -> v != focus.toString()
+                AynKeys.FOCUS_KEYS -> v != keys.toString()
+                else -> true
+            }
+        }
+        return writes to keep
     }
 
     /** The Screens button's next: both, then bottom only, then top only (which hides the panel with the bottom screen). */

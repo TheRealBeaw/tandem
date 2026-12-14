@@ -150,7 +150,7 @@ class LaunchBoxTest {
         assertNull(LbNames.loose(LbNames.key("Deluxe Edition")))
     }
 
-    /** "Missing selected" and "Missing basics" fetch details for a game that has every picture already. */
+    /** "Fill in what's missing" fetches details for a game that has every picture already. */
     @Test fun missingDetailsCountWhenArtIsThere() {
         val allArt: (MediaKind) -> Boolean = { true }
         val bare = GameMeta()
@@ -159,15 +159,11 @@ class LaunchBoxTest {
         assertTrue(kinds.isEmpty())
         assertTrue(MetaType.Description in types && MetaType.Genres in types && MetaType.Year in types)
 
-        val basics = selected.copy(mode = ScrapeMode.Basics)
-        assertTrue(MetaType.Description in basics.needs(bare, allArt).second)
-
         // Nothing for a game that has its details, and a description the user locked is left alone.
         val done = GameMeta(title = "Celeste", description = "x", genres = listOf("Platform"), developer = "d", year = 2018, players = "1", rating = 0.9f, timeToBeat = TimeToBeat(1))
         assertTrue(selected.copy(details = MetaType.entries.toSet() - MetaType.Name).needs(done, allArt).second.isEmpty())
         val locked = GameMeta(lockedFields = setOf(MetaField.DESCRIPTION))
         assertFalse(MetaType.Description in selected.needs(locked, allArt).second)
-        assertTrue(basics.needs(locked, allArt).second.isEmpty())
     }
 
     @Test fun tsvEscapesRoundTrip() {

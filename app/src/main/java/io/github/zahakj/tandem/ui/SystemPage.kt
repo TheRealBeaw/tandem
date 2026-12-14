@@ -82,9 +82,10 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
     val route = "system:${p.id}"
     // Installed first (in platforms.json order otherwise); the default stays where it is and is marked, so making
     // another one the default never moves the card under the highlight.
-    val players = p.players
+    // A native port of one game (VitaPorts) is never a whole system's emulator: the picker offers it for its games.
+    val players = p.players.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) }
     val default = if (p.isApps) null else players.firstOrNull()
-    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.listed).withIndex().sortedBy { if (it.value in players) 0 else 1 }
+    val emus = if (p.isApps) emptyList() else io.github.zahakj.tandem.PlayerChoices.oneEdenDuo(p.listed.filter { !io.github.zahakj.tandem.VitaPorts.isPort(it.packageName) }).withIndex().sortedBy { if (it.value in players) 0 else 1 }
     val hasSecond = Facts.run { ensure(ctx); hasSecondScreen }
     val mode = GameCompanion.systemMode(p)
     val modes = GameCompanion.choices(DeckGames.suits(p.id, default?.packageName))

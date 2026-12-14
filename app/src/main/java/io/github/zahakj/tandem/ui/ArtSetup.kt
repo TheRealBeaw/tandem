@@ -82,8 +82,8 @@ object ArtSetup {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
-    fun openWizard() { FocusMemory.forget(WIZARD); highlighted = null; wizard = true }
-    fun open(s: ScrapeSource) { FocusMemory.forget(SHEET); awaiting = null; sheet = s }
+    fun openWizard() { highlighted = null; wizard = true }
+    fun open(s: ScrapeSource) { awaiting = null; sheet = s }
     fun close() { if (sheet != null) closeSheet() else wizard = false; Nav.focusTick++ }
     internal fun closeSheet() { sheet = null; awaiting = null }
 

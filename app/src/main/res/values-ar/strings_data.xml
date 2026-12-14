@@ -14,7 +14,7 @@
     <string name="data_status_playing">قيد اللعب</string>
     <string name="data_status_playing_blurb">ألعبها الآن</string>
     <string name="data_status_finished">أنهيتها</string>
-    <string name="data_status_finished_blurb">رأيت شارة النهاية</string>
+    <string name="data_status_finished_blurb">رأيت شارة النهاية، هنا أو في أي مكان</string>
     <string name="data_status_completed">مكتملة</string>
     <string name="data_status_completed_blurb">أنجزت كل شيء، 100%</string>
     <string name="data_status_shelved">مؤجّلة</string>

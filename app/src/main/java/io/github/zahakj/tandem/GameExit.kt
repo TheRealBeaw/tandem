@@ -10,7 +10,7 @@ import android.view.Display
  * Back to Tandem when the game ends. When the game Tandem started crashes or quits, Android shows whatever task was
  * underneath it: often Tandem, but sometimes an app opened earlier (a browser, Discord, Android's own launcher). The
  * companion ([CompanionActivity]) is up for the whole game, so while it is, it looks every few seconds (one Shizuku
- * `dumpsys`) at whether the game still has a task; once it is gone, Tandem comes forward ([GameCompanion.backToTandem])
+ * `dumpsys`) at whether the game still plays (its emulator's game activity, see [step]); once it is gone, Tandem comes forward ([GameCompanion.backToTandem])
  * and puts both screens back the way they were.
  *
  * Only when the game was the app in front the last time it looked: when the user switched to another app on purpose
@@ -27,16 +27,25 @@ object GameExit {
     private const val SCREEN_OFF_INTERVAL_MS = 10_000L
 
     /**
-     * What one look found: [seen] the game in front, [had] the game had a task at some look (both carried to the next
-     * look), [back] time to bring Tandem back, [close] the game is gone and the companion should close without
-     * bringing Tandem back.
+     * What one look found: [seen] the game in front, [had] the game was seen playing at some look, [menu] looks in a
+     * row that found only the emulator's menu (all carried to the next look), [back] time to bring Tandem back,
+     * [close] the game is gone and the companion should close without bringing Tandem back.
      */
-    data class Step(val seen: Boolean, val back: Boolean, val had: Boolean = false, val close: Boolean = false)
+    data class Step(val seen: Boolean, val back: Boolean, val had: Boolean = false, val close: Boolean = false, val menu: Int = 0)
+
+    /** Looks in a row with only the emulator's menu left before its game counts as ended (not a moment between activities). */
+    const val MENU_LOOKS = 2
 
     /**
-     * One look. [seen], [had]: from the last look. [tasks]: the tasks now (null when the dump didn't work: nothing
-     * changes). [front]: the app in front on the main display, null if none. [frontIsGame]: [front] is an emulator or
-     * game itself (one game handing over to another, which isn't an end).
+     * One look. [seen], [had], [menu]: from the last look. [tasks]: the tasks now (null when the dump didn't work:
+     * nothing changes). [front]: the app in front on the main display, null if none. [frontIsGame]: [front] is an
+     * emulator or game itself (one game handing over to another, which isn't an end).
+     *
+     * The game plays while [game] has an activity a game plays in ([RunningTasks.inGame]: for Eden, Peanuts, Asterwake
+     * and the like their game activity, never their menu). Only the menu left, once the game was seen, for
+     * [MENU_LOOKS] looks: the game ended inside the emulator (or its game process died under the menu), so the
+     * companion closes and the user stays where they are. No task at all: the app is gone (quit, crashed,
+     * force-stopped, killed by Android).
      */
     fun step(
         seen: Boolean,
@@ -46,9 +55,10 @@ object GameExit {
         own: String,
         frontIsGame: Boolean,
         had: Boolean = false,
+        menu: Int = 0,
     ): Step {
-        tasks ?: return Step(seen, false, had)
-        if (RunningTasks.hasTask(tasks, game)) {
+        tasks ?: return Step(seen, false, had, menu = menu)
+        if (RunningTasks.inGame(tasks, game)) {
             return when (front) {
                 game -> Step(seen = true, back = false, had = true)
                 // Nothing in front for a moment (a transition): as before.
@@ -57,19 +67,32 @@ object GameExit {
                 else -> Step(seen = false, back = false, had = true)
             }
         }
+        if (RunningTasks.hasTask(tasks, game)) {
+            // Only its menu: an emulator still starting (or preparing its game on its own Home) shows that first.
+            if (!had) return Step(seen = false, back = false)
+            val looks = menu + 1
+            return Step(seen = false, back = false, had = true, close = looks >= MENU_LOOKS, menu = looks)
+        }
         val handover = front != null && frontIsGame
         val back = seen && front != own && !handover
         return Step(seen = false, back = back, had = had, close = had && !back && !handover)
     }
 
     /** Watches [game] for [companion]; [start] when it shows, [stop] when it goes. */
-    class Watch(private val companion: CompanionActivity, private val game: String) {
+    class Watch(
+        private val companion: CompanionActivity,
+        private val game: String,
+        /** The game was already seen playing by an earlier watch of this companion: it died while nothing watched. */
+        private var had: Boolean = false,
+        /** Told (on the watch's thread) once the game has been seen playing, so a later watch starts from there. */
+        private val onHad: () -> Unit = {},
+    ) {
         private val own = companion.packageName
         private val power = companion.getSystemService(android.os.PowerManager::class.java)
         private val main = Handler(Looper.getMainLooper())
         private var thread: HandlerThread? = null
         private var seen = false
-        private var had = false
+        private var menu = 0
 
         fun start() {
             if (thread != null) return
@@ -101,13 +124,19 @@ object GameExit {
             if (!Shell.ready()) return false
             val dump = Shell.run("dumpsys", "activity", "activities") ?: return false
             val tasks = RunningTasks.parse(dump)
-            // Gone (quit or crashed), whether or not Tandem comes back for it: no more "Playing" on Discord, and back
-            // online after a hidden game (Offline.kt).
-            if (tasks != null && !RunningTasks.hasTask(tasks, game)) main.post { DiscordPresence.stopped(); Offline.gameEnded(companion) }
             val front = CompanionRestore.frontPackage(dump, Display.DEFAULT_DISPLAY)
-            val r = step(seen, game, tasks, front, own, front != null && isGame(front), had)
+            val r = step(seen, game, tasks, front, own, front != null && isGame(front), had, menu)
             seen = r.seen
+            menu = r.menu
+            if (r.had && !had) onHad()
             had = r.had
+            // Gone (quit, crashed, killed, or back to its menu), whether or not Tandem comes back for it: no more
+            // "Playing" on Discord, back online after a hidden game (Offline.kt), and no "Playing" left on the homes
+            // until Tandem's next look at what runs.
+            if (tasks != null && (r.close || r.back || !RunningTasks.hasTask(tasks, game))) main.post {
+                DiscordPresence.stopped(); Offline.gameEnded(companion)
+                if (r.close || r.back) RunningGames.ended(game)
+            }
             // Another app in front of the game on the main display: Home brings the game back first (HomeBack).
             if (tasks != null) HomeBack.gameAway = RunningTasks.hasTask(tasks, game) && front != null && front != game && front != own
             if (r.close) {

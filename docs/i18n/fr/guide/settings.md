@@ -211,7 +211,7 @@ Clics, carillons, la voix de Pip et la musique pendant que tu navigues.
 | Musique | Délai des extraits <!-- row: Soundbite delay --> | 600 ms | Combien de temps rester sur un jeu avant que son extrait démarre. Visible quand Extraits sonores est activé. |
 
 > [!TIP]
-> Si la page dit que le volume de l’écran du bas de ta console est à zéro, monte-le dans les réglages double écran de la console elle-même : il coupe aussi Tandem.
+> Si la page dit que le volume de l’écran du bas de ta console est à zéro, monte-le avec les touches de volume, dans les **Réglages** du Moniteur ou dans les réglages double écran de la console elle-même : il coupe aussi Tandem. Les touches font bouger les deux écrans ; **Volume des sons** et **Volume de la musique** règlent le niveau de Tandem lui-même, sur l’un comme sur l’autre.
 
 ## Commandes
 

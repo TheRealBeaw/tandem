@@ -199,6 +199,9 @@ emulator, the keyboard or the Home app); brightness and volume for the top and t
 (the screen you touched last, or always the top or bottom one), **Controller style** (Standard, Xbox, off) and
 **Force landscape**.
 
+The volume keys move both volumes at once, so the game and the bottom screen get louder or quieter together. The two
+volume sliders here set the screens apart, and the keys keep that gap.
+
 ![Controls during a game: round toggles for Wi-Fi, Bluetooth, Vibration, Direct power, Stick lights and Clean memory; the top screen's brightness and both screens' volume; Buttons go to (Touched screen), Controller style (Standard) and Force landscape.](../../site/assets/screenshots/guide/monitor-controls.webp "The panel's Controls")
 
 The switches are AYN's, set the way AYN's panel sets them, so AYN's apps see the same values. They need

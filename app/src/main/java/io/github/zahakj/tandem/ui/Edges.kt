@@ -64,10 +64,12 @@ val TextInset = 12.dp
  * at rest shows its first item whole. Put it on the scrolling container itself.
  */
 @Composable
-fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge): Modifier {
+fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier {
     val start = animateFloatAsState(if (state.canScrollBackward) 1f else 0f, tween(180), label = "fade-start")
     val end = animateFloatAsState(if (state.canScrollForward) 1f else 0f, tween(180), label = "fade-end")
-    return edgeFade(horizontal, length, { start.value }, { end.value })
+    // Every lazy list and grid that scrolls with faded edges also steps Up and Down onto lines not laid out yet
+    // (LazyDpad.kt); [dpad] false for one that moves its focus itself (the icon grid's slots).
+    return edgeFade(horizontal, length, { start.value }, { end.value }).let { if (dpad) it.lazyDpad(state) else it }
 }
 
 /**

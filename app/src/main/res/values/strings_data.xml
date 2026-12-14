@@ -16,7 +16,7 @@
     <string name="data_status_playing">Playing</string>
     <string name="data_status_playing_blurb">On the go now</string>
     <string name="data_status_finished">Finished</string>
-    <string name="data_status_finished_blurb">Saw the credits</string>
+    <string name="data_status_finished_blurb">Saw the credits, here or anywhere</string>
     <string name="data_status_completed">Completed</string>
     <string name="data_status_completed_blurb">Everything done, 100%</string>
     <string name="data_status_shelved">Shelved</string>

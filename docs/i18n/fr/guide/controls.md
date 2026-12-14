@@ -68,7 +68,7 @@ Les gâchettes analogiques qui indiquent seulement de combien elles sont enfonc�
 
 ### Longues histoires
 
-L’histoire d’un jeu apparaît en partie à plein d’endroits : la bannière de Console, Scène, Vedette, le dos de la boîte de Carrousel, le volet de Bibliothèque, la liste d’un système et les infos sur l’autre écran. Aucun ne la coupe avec des « … » :
+L’histoire d’un jeu apparaît en partie à plein d’endroits : Scène, Vedette, le dos de la boîte de Carrousel, le volet de Bibliothèque, la liste d’un système et les infos sur l’autre écran. Aucun ne la coupe avec des « … » :
 
 - **Elle défile toute seule.** Reste sur un jeu deux secondes, et une histoire trop longue pour son cadre glisse doucement jusqu’au bout, attend un peu, puis remonte. Elle ne bouge jamais pendant que tu te déplaces : le moindre bouton, stick ou toucher la renvoie en haut, où elle attend de nouveau. Avec **Réduire les animations** (ou l’Économiseur de batterie), elle reste immobile.
 - **Lire la suite.** Quand il y en a plus, une aide **Lire la suite** se tient au bout du cadre. <kbd>R3</kbd> (clic du stick droit), l’aide elle-même ou un toucher sur l’histoire l’ouvre en entier dans une liseuse : <kbd>▲</kbd> / <kbd>▼</kbd> (ou le stick gauche, ou un doigt) la font défiler, <kbd>B</kbd>, <kbd>A</kbd> ou <kbd>R3</kbd> la ferment. <kbd>R3</kbd> est libre dans toutes les dispositions, donc il lit l’histoire où que tu sois ; mets-le sur un autre bouton dans [Réassigner les boutons](#rebinding-buttons) (**Lire l’histoire**).
@@ -303,6 +303,8 @@ Sur le Moniteur (dans l’acolyte, ou dans sa propre fenêtre hors d’un jeu) 
 
 La barre du Moniteur : **Acolyte** (pendant un jeu), **Écrans** (chaque appui passe aux deux écrans, au bas seul, au haut seul) et **Réglages**. **Paramètres › Deux écrans › Acolyte et captures › Le bouton central ouvre** te fait arriver sur le Moniteur plutôt que sur l’acolyte ; **Paramètres › Deux écrans › Moniteur Tandem › Bouton central** rend le bouton au panneau d’AYN.
 
+**Touches de volume.** Elles montent ou baissent les deux écrans ensemble : le jeu en haut et tout ce qui joue sur l’écran du bas, l’acolyte et le Moniteur compris. Pour qu’un écran soit plus fort que l’autre, règle les deux curseurs de volume dans les **Réglages** du Moniteur ; les touches gardent cet écart. L’écran du bas suit grâce à [Shizuku](resume.md) et, pendant un jeu, au service d’accessibilité de Tandem.
+
 ## Un bouton pour le Moniteur
 
 Les consoles sans bouton central (une Retroid Pocket, par exemple) peuvent ouvrir le même panneau avec n’importe quel bouton (avec deux écrans, l’acolyte, comme plus haut) :
@@ -342,6 +344,7 @@ Beaucoup de manettes en mode X-input envoient leur bouton Home comme `KEYCODE_BU
 
 - C’est un service d’accessibilité uniquement pour voir ce bouton-là. Il ne lit pas l’écran, et ne garde que le bouton Home des manettes externes (Bluetooth ou USB) ; tout le reste, y compris les commandes intégrées de la Thor, passe sans s’arrêter.
 - Les émulateurs qui gèrent eux-mêmes le bouton guide (pour ouvrir leur propre menu, par exemple) ne le verront plus tant que c’est activé. Désactive-le dans les paramètres d’accessibilité si tu préfères qu’ils le voient.
+- Sur la Thor, il remarque aussi les touches de volume, pour que le volume de l’écran du bas suive celui du haut. Les touches arrivent toujours à Android.
 
 </details>
 
@@ -399,10 +402,9 @@ La vibration reste dans la console. Tant qu’une manette joue à la place de l�
 **Sur un jeu :** ce que tu en fais, et **Modifier le jeu** pour tout ce que tu y changes. Pas de page Plus.
 
 - Jouer (ou Reprendre), Fermer le jeu (s’il tourne), Ajouter aux favoris, Statut (À jouer, En cours, Terminé, Complété, En pause, Sans fin ou aucun ; voir [Statut des jeux](library.md#game-status)), Ajouter aux prochains jeux.
-- Sur un jeu du tableau [Cette semaine](library.md#this-week) : D’autres choix pour cette rangée, Pas pour moi, J’y ai joué ailleurs.
+- Sur un jeu du tableau [Cette semaine](library.md#this-week) : Autres choix pour cette rangée, et Ne plus le proposer (le retire de Cette semaine pour de bon ; **Paramètres › Réinitialiser les suggestions** le fait revenir). Tu l’as fini ailleurs ? Mets son **Statut** sur **Terminé** : aucun temps de jeu inventé, et Cette semaine passe à autre chose.
 - Notes, Notice (seulement si le jeu en a une ; voir [Notices et guides](library.md#manuals-and-guides)), Succès (jeux Steam et RetroAchievements, une fois connecté ; voir [RetroAchievements](library.md#retroachievements)).
-- **Visuels** : ses visuels et ce que montre chaque écran, dans **Modifier le jeu** › **Visuels** (voir [Les images sur les écrans](library.md#the-pictures-on-the-screens)). Indique **Ton choix** quand c’est toi qui as choisi.
-- **Modifier le jeu** : l’écran de modification du jeu, en cinq rubriques : **Visuels** (Trouver des visuels et chaque image), **Infos**, **Lancement** (émulateur, écrans, appli acolyte, performances), **Ranger** (favori, statut, dossiers, épingle, masquage, sessions) et **Effacer**. Indique **Sans visuel** sur un jeu qui n’en a pas encore, et s’ouvre alors sur **Trouver des visuels**. Voir [Modifier un jeu](library.md#editing-a-game).
+- **Modifier le jeu** : l’écran de modification du jeu, en cinq rubriques : **Visuels** (Trouver des visuels et chaque image), **Infos**, **Lancement** (émulateur, écrans, appli acolyte, performances), **Ranger** (favori, statut, dossiers, épingle, masquage, sessions) et **Effacer**. Indique **Sans visuel** sur un jeu qui n’en a pas encore, et s’ouvre alors sur **Trouver des visuels**. Voir [Modifier un jeu](library.md#editing-a-game). Ce que montre chaque écran est aussi dans **Visuels** (voir [Les images sur les écrans](library.md#the-pictures-on-the-screens)).
 - Options d’affichage (tri, titres, jeux masqués), comme <kbd>Y</kbd> sur le système les montre.
 
 **Sur un système, une collection ou un genre :** Ouvrir, Réanalyser les jeux, Scraper ces jeux, Masquer ce système (ou Masquer ce dossier ; Réafficher une fois masqué), Trier par, Titres des jeux, Afficher les jeux masqués. <kbd>A</kbd> sur un système dans **Systèmes et émulateurs** ouvre son émulateur, son écran de démarrage et **Écran du bas pendant le jeu** (voir [Systèmes et émulateurs](platforms.md#the-systems-and-emulators-screen)).
@@ -417,7 +419,7 @@ Sur la grille d’icônes (et dans ses dossiers), <kbd>Y</kbd> n’ouvre pas de 
 
 | Sur | La carte |
 | --- | --- |
-| Un jeu | **Jouer** (ou **Reprendre**, avec **Fermer le jeu** en dessous s’il tourne), **Ajouter aux favoris**, **Émulateur** (seulement s’il y a le choix, ou pour un jeu Switch 2 : son nom et ce qu’il y fait ; <kbd>A</kbd> ouvre le [choix de l’émulateur](library.md#choosing-an-emulator)), **Visuels** ([les images sur les écrans](library.md#the-pictures-on-the-screens)) et **Modifier**. En dessous, un rappel : maintiens <kbd>Y</kbd> pour la déplacer |
+| Un jeu | **Jouer** (ou **Reprendre**, avec **Fermer le jeu** en dessous s’il tourne), **Ajouter aux favoris**, **Émulateur** (seulement s’il y a le choix, ou pour un jeu Switch 2 : son nom et ce qu’il y fait ; <kbd>A</kbd> ouvre le [choix de l’émulateur](library.md#choosing-an-emulator)) et **Modifier** (ses images aussi). En dessous, un rappel : maintiens <kbd>Y</kbd> pour la déplacer |
 | Un système, une collection, un genre ou un dossier | Pas de carte : <kbd>Y</kbd> ouvre directement son écran de modification (la carte ne proposerait qu’Ouvrir, ce que fait déjà <kbd>A</kbd>, et Modifier) |
 | Une appli ou le jeu en cours | **Ouvrir** (Jouer, Reprendre) et **Modifier** ; **Fermer le jeu** aussi tant que ce jeu tourne |
 | Un widget | **Options du widget…** et **Modifier** |

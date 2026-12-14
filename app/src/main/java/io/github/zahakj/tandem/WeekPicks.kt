@@ -2,7 +2,6 @@ package io.github.zahakj.tandem
 
 import android.os.Handler
 import android.os.Looper
-import io.github.zahakj.tandem.data.GameStatus
 import io.github.zahakj.tandem.data.UpNextEntry
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.data.WeekBoard
@@ -148,7 +147,7 @@ object ThisWeek {
                 val key = keyOf(next, now)
                 val built = if (next.on) withContext(Dispatchers.Default) { build(key, next, now) } else null
                 synchronized(this@ThisWeek) { if (built != null) memo = built.memo }
-                // Something else changed This week meanwhile (Y › Not for me): the re-roll goes on top of it, and the
+                // Something else changed This week meanwhile (Y › Don't suggest this): the re-roll goes on top of it, and the
                 // board is built again when it is next asked for, as any change does.
                 WeekStore.update { if (it == state && built != null) built.noted else WeekBoard.reroll(it, b, slot) }
                 done(rowOf(board(), slot) != rowOf(b, slot))
@@ -158,20 +157,10 @@ object ThisWeek {
 
     private fun rowOf(b: WeekBoardResult, slot: WeekSlot) = b.rows.firstOrNull { it.slot == slot }?.picks?.map { it.key }
 
-    /** Y › Not for me: never suggested again (until Reset suggestions). */
+    /** Y › Don't suggest this: never suggested again (until Reset suggestions). */
     fun notForMe(g: Game) = WeekStore.update { WeekBoard.notForMe(it, g.key) }
 
     fun undoNotForMe(g: Game) = WeekStore.update { it.copy(notForMe = it.notForMe - g.key) }
-
-    /**
-     * Y › Played it elsewhere: Finished, without a play session (so no play time is made up), and the first finish
-     * kept as Tandem keeps any. Returns the details before, for Undo.
-     */
-    fun playedElsewhere(g: Game): io.github.zahakj.tandem.data.GameMeta {
-        val before = g.meta
-        Store.update(g.key) { GameStatus.set(it, GameStatus.Finished, System.currentTimeMillis()) }
-        return before
-    }
 
     /** Settings › Reset suggestions: forgets not-for-me, what showed and the re-rolls. */
     fun reset() = WeekStore.update { WeekBoard.reset(it) }

@@ -184,7 +184,7 @@ Pip 会带你走两步。两步都只需要做一次，Tandem 会记住。
 
 大多数界面顶部都有一条 **顶栏**：当前位置、刮削时的 **✦ 正在刮削** 小标签、游戏在运行时的 **● 2 个运行中**（[游戏切换器](controls.md#the-game-switcher)）、平台里的视图小标签（打开后还有 **★ 统计** 和 **◐ 快捷**）、电量和时钟。按 <kbd>▲</kbd> 上到顶栏，按 <kbd>▼</kbd> 回到页面。（图标网格没有顶栏：整个屏幕都留给了图标。） 在主页上，顶栏（图标网格上是标题条）的正中是 **系统栏**：广场、统计、奖杯、日记、相册和接下来玩的圆形按钮，选中的那个会在另一块屏幕上显示预览（见 [顶栏](controls.md#the-top-bar)）。
 
-![Mario Kart 7 上的 Y 菜单：开玩、收藏、状态、加入“接下来玩”、笔记、图片、编辑游戏和显示选项。](../../site/assets/screenshots/guide/game-menu.webp "在游戏上按 Y")
+![The Legend of Zelda: The Wind Waker HD 上的 Y 菜单：开玩、收藏、状态、加入“接下来玩”、笔记、编辑游戏和显示选项。](../../site/assets/screenshots/guide/game-menu.webp "在游戏上按 Y")
 
 想玩的话，选中一款游戏按 <kbd>A</kbd>。Tandem 会用该平台的模拟器启动它。回到 Tandem 时（按 <kbd>Home</kbd>，或者退出模拟器），游戏库会停在你离开时的位置。
 

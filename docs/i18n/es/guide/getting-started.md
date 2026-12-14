@@ -184,7 +184,7 @@ La [referencia de controles](controls.md) tiene todos los botones.
 
 En la parte superior de casi todas las pantallas corre la **barra superior**: dónde estás, una píldora **✦ Escrapeando…** mientras se escrapea, **● 2 abiertos** mientras hay juegos abiertos (el [selector de juegos](controls.md#the-game-switcher)), el chip de vista de juegos dentro de un sistema (y **★ Estadísticas** y **◐ Rápido** si los activas), la batería y el reloj. Presiona <kbd>▲</kbd> para llegar a ella y <kbd>▼</kbd> para volver a la página. (La cuadrícula de íconos no tiene barra superior: les deja toda la pantalla a sus íconos). En el inicio, la **barra del sistema** queda en el centro de la barra superior, o de la franja de títulos de la cuadrícula de íconos: botones redondos para Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación, con una vista previa del resaltado en la otra pantalla (mira [La barra superior](controls.md#the-top-bar)).
 
-![El menú Y sobre Mario Kart 7: Jugar, Favorito, Estado, Agregar a A continuación, Notas, Arte, Editar juego y Opciones de vista.](../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
+![El menú Y sobre The Legend of Zelda: The Wind Waker HD: Jugar, Favorito, Estado, Agregar a A continuación, Notas, Editar juego y Opciones de vista.](../../site/assets/screenshots/guide/game-menu.webp "Y sobre un juego")
 
 Para jugar, resalta un juego y presiona <kbd>A</kbd>. Tandem lo inicia en el emulador del sistema. Cuando vuelves a Tandem (con <kbd>Home</kbd> o saliendo del emulador), tu lugar en la biblioteca está tal como lo dejaste.
 

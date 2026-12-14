@@ -211,7 +211,7 @@ class WeekBoardTest {
         for (w in 0 until 10) assertNull(build(at = now + w * 7 * day, s = s, upNext = listOf(hero)).pickOf(hero))
     }
 
-    @Test fun playedElsewhereLeavesTheBoardAndFeedsTheTaste() {
+    @Test fun finishedLeavesTheBoardAndFeedsTheTaste() {
         val hero = row(build(), WeekSlot.Pick)!!.picks.single().key
         val finished = library.map { if (it.key == hero) it.copy(status = "finished", statusAt = now, finishedAt = now) else it }
         val after = build(finished)

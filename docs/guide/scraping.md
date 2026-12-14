@@ -32,7 +32,7 @@ LaunchBox's index refreshes by itself when it is a month old and you start a scr
 </details>
 
 > [!NOTE]
-> **Already have art?** Tandem uses what is already in `ROMs/downloaded_media/` (the folders ES-DE and similar frontends write), and the first scan brings over the art and details in your ES-DE gamelists and newest Cocoon backup: see [Importing](importing.md). A scrape in **Missing selected** mode (the default) counts that art and only fetches what is still missing.
+> **Already have art?** Tandem uses what is already in `ROMs/downloaded_media/` (the folders ES-DE and similar frontends write), and the first scan brings over the art and details in your ES-DE gamelists and newest Cocoon backup: see [Importing](importing.md). A scrape in **Fill in what's missing** mode (the default) counts that art and only fetches what is still missing.
 
 ### Example: box art for a Switch library, no account
 
@@ -41,7 +41,7 @@ Here is a whole run from start to finish. You have 40 Switch games, some with no
 1. **Settings › Library & art › Set up sources**, <kbd>A</kbd> on **LaunchBox**, <kbd>A</kbd> on **Download (105 MB)**, **Download**. Wait for "LaunchBox is ready".
 2. **Done**, <kbd>B</kbd>, then <kbd>A</kbd> on **Scrape library**.
 3. On the scrape screen, **Games** says **All systems**: press <kbd>◀</kbd> / <kbd>▶</kbd> until it says **Nintendo Switch**. The right side says something like "40 games to check · 12 without box art yet", and under it the sources that will be asked (with no keys, `LaunchBox › libretro`).
-4. Leave **Mode** on **Missing selected** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **missing** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
+4. Leave **Mode** on **Fill in what's missing** and press <kbd>A</kbd> on **Start scraping**. With two screens, Tandem goes back to the library and the progress card shows on the bottom screen ("Scraping in the background"); the top bar shows **✦ Scraping 5/40**. You can keep browsing; the scrape pauses while a game plays. The card counts games **found**, given **details**, **not found** and already **complete**, with **Pause**, **Cancel** and **Close** to tap.
 5. When it's done the card sums it up ("New art for 12 games · details for 30") for half a minute. **Scrape library** again shows the finished run: **All done!**, the new covers, and **Missed**, the games no source knew, to pick art for by hand (<kbd>Y</kbd> › **Edit game** › **Art**).
 
 ![The scrape card on the bottom screen while a scrape runs: Finding art…, 196 of 198, the source being asked and the time left, with Pause and Cancel.](../../site/assets/screenshots/guide/scrape-running.webp "A scrape under way")
@@ -137,23 +137,22 @@ You can scrape the whole library, one system or folder, or a single game:
 | --- | --- |
 | **Settings › Library & art › Scrape library** | The scrape screen, for all systems or one (<kbd>A</kbd> on **Games** opens a grid of your systems) |
 | <kbd>Y</kbd> on a system or one of its folders › **Scrape these games** | The scrape screen, for that system or folder |
-| <kbd>Y</kbd> › **Edit game** › **Find art** | That game alone, at once, with your settings in Force all mode (never replacing locked fields). Always for box art, hero and logo. Highlighted on a game missing one; the card says which source it is asking, then what it found or where it looked in vain, with **Another name…**, **Choose from results**, **Pick a picture** and **Set up …** under it when nothing turned up (see [Editing a game](library.md#editing-a-game)) |
+| <kbd>Y</kbd> › **Edit game** › **Find art** | That game alone, at once, asking for the same as Scrape library but fetching it all again (never replacing locked fields): box art, hero, logo and screenshot, plus the extras and details you picked. Highlighted on a game missing one; the card says which source it is asking, then what it found or where it looked in vain, with **Another name…**, **Choose from results**, **Pick a picture** and **Set up …** under it when nothing turned up (see [Editing a game](library.md#editing-a-game)) |
 | <kbd>Y</kbd> › **Edit game** › **Art** › **Choose from results** | Shows what every source has for that game; <kbd>L1</kbd> / <kbd>R1</kbd> switch between box art, hero and logo; **From this device** uses a picture of your own |
 
-**Sharper art.** Tandem keeps pictures big enough for the place they fill: box art up to 1024 pixels, heroes 2560, logos 1200, title screens and screenshots 1920 (a full top screen). From SteamGridDB it takes the biggest grids and heroes first. Art downloaded by Tandem 0.11 or earlier was kept smaller (box 640, hero 1280) and isn't fetched again by itself: on such a game, **Find art** says which pictures can be sharper now (the pill says **Sharper**) and <kbd>A</kbd> fetches them again for that game. Pictures you chose yourself stay as they are. To do many games at once, scrape them in **Force all** mode.
+**Sharper art.** Tandem keeps pictures big enough for the place they fill: box art up to 1024 pixels, heroes 2560, logos 1200, title screens and screenshots 1920 (a full top screen). From SteamGridDB it takes the biggest grids and heroes first. Art downloaded by Tandem 0.11 or earlier was kept smaller (box 640, hero 1280) and isn't fetched again by itself: on such a game, **Find art** says which pictures can be sharper now (the pill says **Sharper**) and <kbd>A</kbd> fetches them again for that game. Pictures you chose yourself stay as they are. To do many games at once, use **Scrape library**: either mode fetches them again.
 
 **On the bottom screen** a big hero leads (cropped to its busiest part), then whatever fills the screen sharply: a 16:9 screenshot or title screen beats a small 1920 × 620 banner, which would show as a thin band, and among pictures of one kind the biggest wins. When the best one is still too small to fill it without going soft, it is shown whole over a blurred copy of itself instead of blown up. To choose yourself, pick a picture for each screen in [Edit game › Art](library.md#the-pictures-on-the-screens).
 
-![The scrape screen: the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo, Gameplay), with Title screen, Video and Physical box off; on the right how many games will be checked, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
+![The scrape screen: Games on All systems, Fill in what's missing or Redo everything, then the art kinds as tiles with a real picture from your games, ticked when on (Box art, Hero, Logo), Title screen off; on the right 172 games to check, 1 game needs art and 34 need details, a note on the mode and Start scraping.](../../site/assets/screenshots/guide/scrape-library.webp "Settings › Library & art › Scrape library")
 
 The scrape screen's options:
 
 | Option | Default | What it does |
 | --- | --- | --- |
 | Games, Folder | All systems | Which games: <kbd>A</kbd> opens a grid of your systems with their icons, then of that system's folders |
-| Mode | Missing selected | The three side by side; <kbd>◀</kbd> / <kbd>▶</kbd> moves between them. **Missing basics**: only games without box art or a description, and only those two. **Missing selected**: what you picked that a game doesn't have yet. **Force all**: fetch everything you picked again and replace it |
-| Replace locked fields | Off | Anything you edited or picked by hand is locked; on, a scrape may replace it too |
-| Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games; <kbd>A</kbd> switches it: Box art, Hero / fanart, Logo, Title screen, Gameplay screenshot, Video snap (about 3 MB a game), and **Physical box** (real box and spine scans for the Shelf view, kept apart from your box art) |
+| Mode | Fill in what's missing | Two side by side; <kbd>◀</kbd> / <kbd>▶</kbd> moves between them. **Fill in what's missing**: every game missing any art or details gets just that. **Redo everything**: fetch it all again and replace it. Either way, art and details you picked or edited by hand stay. The right side counts the games that need art and details |
+| Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games. Box art, Hero, Logo and Gameplay screenshot are always fetched (their tiles say **Always fetched**), the same as **Find art**; <kbd>A</kbd> switches the extras: Title screen, Video snap (about 3 MB a game), and **Physical box** (real box and spine scans for the Shelf view, kept apart from your box art) |
 | Game details | On | A switch, then a chip for each: Name, Description, Genres, Developer & publisher, Release year, Players, Rating and Time to beat (HowLongToBeat) |
 | Region & language | from your device | Which box art and description to prefer: the four regions side by side, the languages in a grid |
 | Sources | | The sources in the order they are asked, with each one's state. <kbd>A</kbd> opens **Set up sources**, the one place to set them up and change their order |
@@ -244,7 +243,7 @@ Find what you're seeing in the left column; the right one says why and what to d
 | "ScreenScraper's daily limit for your account is used up" or "ScreenScraper paused lookups" | ScreenScraper's quota. The scrape carries on with the other sources; try ScreenScraper again tomorrow, or add your own login for a bigger quota |
 | "Couldn't reach …, using the other sources", "No internet connection" | No network, or the service is down. Check Wi-Fi and start again |
 | "Details need LaunchBox, ScreenScraper or IGDB turned on" | libretro, SteamGridDB and HowLongToBeat give no descriptions |
-| "Nothing new this time" | In the Missing modes a game that already has what you picked is skipped. Use **Force all**, or **Find art** for one |
-| A game you edited keeps its old art or name | You locked it by editing it. **Replace locked fields**, or <kbd>X</kbd> on the field in **Edit game › Details** to unlock it |
+| "Nothing new this time" | In **Fill in what's missing** a game that already has its art and details is skipped. Use **Redo everything**, or **Find art** for one |
+| A game you edited keeps its old art or name | You locked it by editing it, and scrapes never replace what you picked. Use <kbd>X</kbd> on the field in **Edit game › Details** to unlock it |
 | Some games are skipped | Hidden games are never sent anywhere. Unhide the game to scrape it |
 | **Not found** for a game | No source knew the title. Rename it in **Edit game › Details** to its proper name and **Find art**, or **Pick a picture** on its box art tile |

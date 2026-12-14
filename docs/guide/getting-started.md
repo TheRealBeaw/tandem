@@ -184,7 +184,7 @@ The [controller reference](controls.md) lists every button.
 
 Along the top of most screens runs the **top bar**: where you are, a **✦ Scraping** pill while a scrape runs, **● 2 open** while games are running (the [game switcher](controls.md#the-game-switcher)), the games view chip inside a system (and **★ Stats** and **◐ Quick** if you turn them on), the battery and the clock. Press <kbd>▲</kbd> to reach it and <kbd>▼</kbd> to go back to the page. (The icon grid has no top bar: it gives its icons the whole screen.) On the home screen the **system bar** sits in the middle of the top bar, or of the icon grid's caption strip: round buttons for the Plaza, Stats, Trophies, Journal, Gallery and Up next, with a preview of the highlighted one on the other screen (see [The top bar](controls.md#the-top-bar)).
 
-![The Y menu on Mario Kart 7: Play, Favorite, Status, Add to Up next, Notes, Art, Edit game and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
+![The Y menu on The Legend of Zelda: The Wind Waker HD: Play, Favorite, Status, Add to Up next, Notes, Edit game and View options.](../../site/assets/screenshots/guide/game-menu.webp "Y on a game")
 
 To play, highlight a game and press <kbd>A</kbd>. Tandem starts it in the system's emulator. When you come back to Tandem (with <kbd>Home</kbd>, or by quitting the emulator), your place in the library is just as you left it.
 

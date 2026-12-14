@@ -28,12 +28,10 @@
     <string name="scrape_meta_time">クリアまでの目安</string>
     <string name="scrape_meta_time_detail">メイン、やりこみ、100%（HowLongToBeat）</string>
 
-    <string name="scrape_mode_basics">基本だけ</string>
-    <string name="scrape_mode_basics_detail">パッケージか説明がないゲームだけ、その2つだけを取得</string>
-    <string name="scrape_mode_missing">足りない分</string>
-    <string name="scrape_mode_missing_detail">選んだもののうち、ゲームにまだないものを取得</string>
-    <string name="scrape_mode_refresh">全部取り直し</string>
-    <string name="scrape_mode_refresh_detail">選んだものをすべてもう一度取得して置き換え</string>
+    <string name="scrape_mode_missing">足りない分を補う</string>
+    <string name="scrape_mode_missing_detail">各ゲームに足りない分だけ取得</string>
+    <string name="scrape_mode_refresh">全部取り直す</string>
+    <string name="scrape_mode_refresh_detail">すべてもう一度取得して差し替え。自分で選んだり直したりしたものはそのまま</string>
     <string name="scrape_mode_line">%1$s：%2$s</string>
 
     <string name="scrape_source_libretro">libretroのサムネイル</string>
@@ -81,6 +79,8 @@
     <string name="scrape_tile_video_detail">短い動画、1本あたり3 MB</string>
     <string name="scrape_tile_physical_detail">本棚用の表面と背</string>
     <string name="scrape_tile_video_size">合計約%1$s</string>
+    <string name="scrape_tile_always">いつも取得</string>
+    <string name="scrape_tile_always_toast">いつも取得します：どのレイアウトでも使うので</string>
 
     <string name="scrape_where_box">パッケージ：すべてのゲームカード、棚、ゲームの詳細に出る表紙。どのレイアウトでも使う唯一の画像です。</string>
     <string name="scrape_where_hero">キービジュアル：横長のメインアート。下画面のゲーム詳細の後ろ、スポットライトの背景、選択中のゲームの後ろいっぱいに広がります。</string>
@@ -98,10 +98,6 @@
     <string name="scrape_setup_folder">フォルダ</string>
     <string name="scrape_setup_folder_detail">その中の1つのフォルダだけ</string>
     <string name="scrape_setup_all_folders">すべてのフォルダ</string>
-    <string name="scrape_setup_mode">モード</string>
-    <string name="scrape_setup_locked">ロックした項目も置き換え</string>
-    <string name="scrape_setup_locked_on">自分で編集したり選んだりしたものも置き換えます</string>
-    <string name="scrape_setup_locked_off">自分で編集したり選んだりしたものはそのまま</string>
     <string name="scrape_setup_artwork">アートワーク</string>
     <string name="scrape_setup_details">情報</string>
     <string name="scrape_setup_game_details">ゲーム情報</string>
@@ -119,22 +115,17 @@
     <plurals name="scrape_setup_to_check">
         <item quantity="other">確認するゲーム：%1$d本</item>
     </plurals>
-    <string name="scrape_setup_all_complete">どのゲームにもパッケージと説明がそろっています</string>
-    <string name="scrape_setup_all_have_box">パッケージは全部あり · %1$s</string>
-    <plurals name="scrape_setup_no_box_yet">
-        <item quantity="other">パッケージなし%1$d本</item>
+    <string name="scrape_setup_all_complete">どのゲームもアートと情報がそろっています</string>
+    <string name="scrape_setup_redo_all">全部のゲームのアートと情報を新しくします</string>
+    <plurals name="scrape_setup_need_art">
+        <item quantity="other">アートが必要なゲーム%1$d本</item>
     </plurals>
-    <plurals name="scrape_setup_no_box">
-        <item quantity="other">パッケージなし%1$d本</item>
+    <plurals name="scrape_setup_need_details">
+        <item quantity="other">情報が必要なゲーム%1$d本</item>
     </plurals>
-    <plurals name="scrape_setup_no_text">
-        <item quantity="other">説明なし%1$d本</item>
-    </plurals>
-    <string name="scrape_setup_no_both">%1$s · %2$s</string>
     <plurals name="scrape_setup_hidden_skipped">
         <item quantity="other">非表示のゲーム%1$d本はスキップ。どこにも送りません</item>
     </plurals>
-    <string name="scrape_setup_want_something">アートワークか情報を1つ以上オンにしてください</string>
     <string name="scrape_setup_want_source">「取得元」で1つ以上オンにしてください</string>
     <string name="scrape_setup_start">取得を開始</string>
     <string name="scrape_setup_leave_card">バックグラウンドで作業して、進み具合をもう一方の画面に出しますね。ゲーム中はひと休みします。</string>
@@ -193,13 +184,16 @@
         <item quantity="other">残り約%1$d分</item>
     </plurals>
     <plurals name="scrape_run_summary_art">
-        <item quantity="other">%1$d本に新しいアート</item>
+        <item quantity="other">%1$d本にアート</item>
     </plurals>
     <plurals name="scrape_run_summary_details_too">
         <item quantity="other">%1$d本に情報</item>
     </plurals>
     <plurals name="scrape_run_summary_details">
         <item quantity="other">%1$d本に新しい情報</item>
+    </plurals>
+    <plurals name="scrape_run_summary_nothing">
+        <item quantity="other">%1$d本は見つからず</item>
     </plurals>
     <string name="scrape_pill_paused">⏸ 取得を一時停止中</string>
     <string name="scrape_pill_one">✦ 取得中…</string>
@@ -210,9 +204,6 @@
     </plurals>
     <plurals name="scrape_card_details">
         <item quantity="other">情報%1$d本</item>
-    </plurals>
-    <plurals name="scrape_card_missing">
-        <item quantity="other">%1$d本見つからず</item>
     </plurals>
     <plurals name="scrape_card_failed">
         <item quantity="other">%1$d本失敗</item>
@@ -226,9 +217,7 @@
     <string name="scrape_one_art">「%1$s」に新しいアート ✨</string>
     <string name="scrape_one_details">「%1$s」に新しい情報 ✨</string>
     <string name="scrape_one_nothing">「%1$s」の新しいものは見つかりませんでした</string>
-    <plurals name="scrape_done_toast">
-        <item quantity="other">取得完了：%1$d本に新しいアート ✨</item>
-    </plurals>
+    <string name="scrape_done_summary">取得完了：%1$s ✨</string>
 
     <string name="scrape_settings_title">アートワークと情報</string>
     <string name="scrape_settings_scrape">ライブラリの情報を取得</string>

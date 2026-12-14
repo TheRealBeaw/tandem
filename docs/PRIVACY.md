@@ -8,8 +8,8 @@ look at GitHub for a new version of Tandem, which sends nothing about you and ca
 Only when you ask it to look something up online:
 
 - **Scraping** (Settings › Library & art › Scrape library, "Scrape these games" in a system's Y menu, or
-  "Scrape this game" in a game's Y menu).
-- **Choose artwork** in a game's Y menu, which asks every configured source for pictures of that one game.
+  "Find art" on a game's edit screen).
+- **Choose from results** on a game's edit screen, which asks every configured source for pictures of that one game.
 - **Test** on a source's setup card, which looks up one well-known game ("Super Mario Odyssey"), never yours.
 - **Fetch system art** (Settings › Look & feel › System icons, the Scrape library screen, or "From the web" in a
   system's artwork studio), which fetches photos, logos and backdrops of the systems themselves (`SystemArtFetch.kt`).
@@ -94,7 +94,7 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 
 **Hidden games are never sent anywhere**, and neither is any game in a hidden folder or hidden system (or inside a
 hidden icon-grid folder). They are left out of every scrape, Tandem checks again right before
-each lookup in case you hid a game mid-scrape, and "Choose artwork" refuses to run for them.
+each lookup in case you hid a game mid-scrape, and "Choose from results" refuses to run for them.
 
 Pictures you pick from the device stay on the device.
 

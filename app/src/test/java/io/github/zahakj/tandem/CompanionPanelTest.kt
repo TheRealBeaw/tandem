@@ -29,4 +29,21 @@ class CompanionPanelTest {
         assertFalse(CompanionPanel.gameDrawsHere(null, "dev.nxnative.android.peanuts.plus", 4))
         assertFalse(CompanionPanel.gameDrawsHere(peanuts, null, 4))
     }
+
+    @Test fun aTouchOnTheTopScreenTakesTheControllerBack() {
+        // The companion was the top one once the panel took the keys, and the top screen was touched since.
+        assertTrue(PanelKeys.leftForGame(keys = true, typing = false, topSeen = true, topNow = false, sinceTakeMs = 2_000))
+    }
+
+    @Test fun thePanelKeepsTheControllerOtherwise() {
+        // Still the top one: the panel has the keys.
+        assertFalse(PanelKeys.leftForGame(keys = true, typing = false, topSeen = true, topNow = true, sinceTakeMs = 2_000))
+        // Never the top one (its focus move found no shell): the accessibility service still brings it the buttons.
+        assertFalse(PanelKeys.leftForGame(keys = true, typing = false, topSeen = false, topNow = false, sinceTakeMs = 2_000))
+        // On its way in: a trampoline can pass the top for a moment.
+        assertFalse(PanelKeys.leftForGame(keys = true, typing = false, topSeen = true, topNow = false, sinceTakeMs = PanelKeys.GRACE_MS - 1))
+        // A note being typed, or watching already.
+        assertFalse(PanelKeys.leftForGame(keys = true, typing = true, topSeen = true, topNow = false, sinceTakeMs = 2_000))
+        assertFalse(PanelKeys.leftForGame(keys = false, typing = false, topSeen = true, topNow = false, sinceTakeMs = 2_000))
+    }
 }

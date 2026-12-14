@@ -179,7 +179,7 @@ O Palco é horizontal nos dois sentidos: cada grupo é uma página própria, e c
 - **A faixa** de nomes curtos no topo mostra onde você está entre as páginas; o nome e o tamanho do grupo ficam embaixo à esquerda, e o que <kbd>A</kbd> e <kbd>Y</kbd> fazem, embaixo à direita.
 - **A tela inferior** mostra o jogo como em todo layout; ao virar a página, ela mostra antes, por um instante, o cartão do grupo.
 
-![O Palco na página do Nintendo 3DS: a faixa de grupos no topo, o logo, as informações e a história de Super Mario 3D Land sobre a arte, uma fileira de capas de 3DS, e A Jogar, Y Opções, X Buscar.](../../site/assets/screenshots/guide/stage.webp "Palco")
+![O Palco na página do Nintendo 3DS: a faixa de grupos no topo, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de capas de 3DS, e A Jogar, Y Opções, X Buscar.](../../site/assets/screenshots/guide/stage.webp "Palco")
 
 ![Buscar na página do Nintendo 3DS no Palco: “mar” digitado no teclado do direcional, 16 jogos do Mario encontrados, A Ir até ele.](../../site/assets/screenshots/guide/stage-find.webp "X no Palco: Buscar em Nintendo 3DS")
 
@@ -206,7 +206,7 @@ O Carrossel é o cinema: um jogo por vez. A arte principal enche a tela, a caixa
 - **O verso da caixa.** <kbd>X</kbd> vira a caixa: a história, o ano, o criador, os gêneros e os jogadores, duas capturas de tela e o que você jogou dele. <kbd>X</kbd> ou <kbd>B</kbd> a desvira; passar para outro jogo também. Uma história longa rola sozinha no verso, e <kbd>R3</kbd> ou um toque nela mostra tudo.
 - <kbd>A</kbd> joga, <kbd>Y</kbd> abre as opções do jogo, <kbd>▼</kbd> chega ao dock.
 
-![O Carrossel no rolo Recentes: a caixa de Pokémon LeafGreen Version no meio, as próximas caixas se afastando, a arte atrás, os rolos Recentes, Todos os jogos e os sistemas em cima, o logo e as informações embaixo.](../../site/assets/screenshots/guide/carousel.webp "Carrossel")
+![O Carrossel no rolo Recentes: a caixa de Mario Kart 8 no meio, as caixas dos lados se virando para trás, a arte atrás, os rolos Recentes, Todos os jogos e os sistemas em cima, o logo e as informações embaixo.](../../site/assets/screenshots/guide/carousel.webp "Carrossel")
 
 ![O Carrossel com a caixa virada: o nome, as informações, a história, uma captura de tela e o tempo de jogo no verso, e X Frente.](../../site/assets/screenshots/guide/carousel-back.webp "O verso da caixa")
 
@@ -219,25 +219,25 @@ A Biblioteca é a exibição avançada, para coleções grandes: todos os jogos 
 - <kbd>L2</kbd> / <kbd>R2</kbd> pulam para a letra anterior ou seguinte (por nome; de dez em dez jogos nas outras ordens). <kbd>X</kbd> digita para achar um jogo entre os mostrados, e <kbd>A</kbd> em um resultado vai até ele na lista.
 - **O painel** ao lado da lista mostra o jogo selecionado: a arte e o logo, o sistema, o ano, o criador, os gêneros e os jogadores, a história (rolando sozinha quando é longa; <kbd>R3</kbd> ou um toque mostra tudo) e o que você jogou dele.
 
-![A Biblioteca na ordem de jogados recentemente: 208 jogos, os filtros, uma lista de jogos em que cada um termina com quando foi jogado por último, e a arte, as informações e a história do jogo selecionado ao lado.](../../site/assets/screenshots/guide/library.webp "Biblioteca")
+![A Biblioteca na ordem de jogados recentemente: 171 jogos, os filtros, uma lista de jogos em que cada um termina com quando foi jogado por último, e a arte, as informações e a história de Mario Kart 8 ao lado.](../../site/assets/screenshots/guide/library.webp "Biblioteca")
 
 ### Console
 
-O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar**, **Sistemas** e **Coleções**. O jogo ou sistema selecionado fala por si: a arte principal enche a tela atrás, o logo ou o nome aparece grande com uma linha na cor dele em cima (Continuar · Super Nintendo, ou Sistemas), depois as informações e o começo da história, que rola sozinha quando você para nele (<kbd>R3</kbd> ou um toque nela mostra tudo).
+O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar**, **Sistemas** e **Coleções**. O jogo ou sistema selecionado fala por si: a arte principal enche a tela atrás, o logo ou o nome aparece grande com uma linha na cor dele em cima (Continuar · Super Nintendo, ou Sistemas), depois uma linha de informações. Aqui não tem história: <kbd>R3</kbd> mostra tudo, e com duas telas ela aparece nos detalhes da outra.
 
 - **Uma fileira por aba** corre pela base. Em Continuar, os últimos jogos que você jogou, do mais novo ao mais antigo, todas as capas do mesmo tamanho (só a selecionada cresce); em Sistemas e Coleções, cada um é um bloco na sua cor com um leque das capas.
 - <kbd>L1</kbd> / <kbd>R1</kbd> vão para a aba anterior ou seguinte, de qualquer lugar do início. <kbd>◀</kbd> / <kbd>▶</kbd> andam pela fileira e seguem para a próxima aba depois do fim, então só o direcional alcança tudo.
 - Toque em uma aba para ir até ela; um jogo ainda aberto tem um ponto verde-menta.
 
-**Um jogo ainda em execução** recebe você. Voltar ao Tandem cai no cartão dele, o primeiro em Continuar (ou o primeiro em Recentes no mundo do sistema dele, quando esse mundo está aberto), e ele mostra que está vivo: um ponto verde-menta pulsando no cartão e ao lado da aba Continuar e, no lugar das informações e da história, **Jogando agora** com o tempo desde que foi aberto, contando, e o emulador em que roda. Embaixo ficam os dois botões: <kbd>A</kbd> **Retomar** o traz de volta direto, <kbd>Y</kbd> **Fechar jogo** o fecha. Fechar pergunta uma vez, no próprio botão: o primeiro <kbd>Y</kbd> o transforma em **De novo para fechar** com uma linha que se esgota em quatro segundos, e o cartão diz **Fechar?**; um segundo <kbd>Y</kbd> nesse tempo fecha o jogo, qualquer outra coisa o deixa como está. Os dois botões podem ser tocados. Um toque longo no cartão abre as opções do jogo (com **Fechar jogo** abaixo de Retomar), nunca fecha. A tela inferior mostra o mesmo: a imagem do jogo com **Jogando** e o tempo, e <kbd>Y</kbd> Fechar, que pergunta do mesmo jeito.
+**Um jogo ainda em execução** recebe você. Voltar ao Tandem cai no cartão dele, o primeiro em Continuar (ou o primeiro em Recentes no mundo do sistema dele, quando esse mundo está aberto), e ele mostra que está vivo: um ponto verde-menta pulsando no cartão e ao lado da aba Continuar e, no lugar das informações, **Jogando agora** com o tempo desde que foi aberto, contando, e o emulador em que roda. Embaixo ficam os dois botões: <kbd>A</kbd> **Retomar** o traz de volta direto, <kbd>Y</kbd> **Fechar jogo** o fecha. Fechar pergunta uma vez, no próprio botão: o primeiro <kbd>Y</kbd> o transforma em **De novo para fechar** com uma linha que se esgota em quatro segundos, e o cartão diz **Fechar?**; um segundo <kbd>Y</kbd> nesse tempo fecha o jogo, qualquer outra coisa o deixa como está. Os dois botões podem ser tocados. Um toque longo no cartão abre as opções do jogo (com **Fechar jogo** abaixo de Retomar), nunca fecha. A tela inferior mostra o mesmo: a imagem do jogo com **Jogando** e o tempo, e <kbd>Y</kbd> Fechar, que pergunta do mesmo jeito.
 
 ![O Console com Pokémon Emerald ainda em execução: Jogando agora, 4:53 nesta sessão no RetroArch, A Retomar e Y Fechar jogo na área principal, um ponto ao lado de Continuar, ▶ 1 aberto na barra superior e um selo Jogando no primeiro cartão.](../../site/assets/screenshots/guide/console-running.webp "Um jogo ainda em execução")
 
 **Mundos dos sistemas.** <kbd>A</kbd> em um sistema transforma o Console inteiro no mundo daquele sistema: o chão ganha a cor do sistema, a arte enche o fundo, o logo (ou o nome) encabeça a tela, e as abas passam a ser as dele: **Recentes**, **Mais jogados**, **Todos os jogos** e **Mais** (as pastas dele, **Opções do sistema** com o emulador, e **Todos os jogos, como uma página**). <kbd>L1</kbd> / <kbd>R1</kbd> passam por elas, <kbd>B</kbd> volta a Sistemas no mesmo sistema. Continuar fica no próprio Console, com todos os sistemas. Para abrir os sistemas como página, defina **Pastas abrem como** com outra exibição enquanto o Console for o seu layout.
 
-![O mundo do Nintendo 3DS no Console: o nome no topo, as abas Recentes, Mais jogados, Todos os jogos e Mais, o nome, as informações e a história de Phoenix Wright: Ace Attorney − Dual Destinies sobre a arte, uma fileira de capas de 3DS, e B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "O mundo de um sistema")
+![O mundo do Nintendo 3DS no Console: o nome no topo, as abas Recentes, Mais jogados, Todos os jogos e Mais, o logo e as informações de Kirby: Planet Robobot sobre a arte, uma fileira de capas de 3DS, e B Sistemas.](../../site/assets/screenshots/guide/console-world.webp "O mundo de um sistema")
 
-![O Console em Continuar: as abas no topo, o logo, as informações e a história de Pokémon LeafGreen Version sobre a arte, uma fileira de jogos recentes, todas as capas do mesmo tamanho, e o dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![O Console em Continuar: as abas no topo, o logo e as informações de Captain Toad: Treasure Tracker sobre a arte, uma fileira de jogos recentes do 3DS, Wii U e Switch, todas as capas do mesmo tamanho, e o dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Design de pasta
 

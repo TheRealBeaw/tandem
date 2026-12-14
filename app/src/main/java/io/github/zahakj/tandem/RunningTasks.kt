@@ -77,8 +77,10 @@ object RunningTasks {
         "xyz.aethersx2.android.",
         "me.magnum.melonds.",
         "com.winlator.",
+        "dev.nxnative.android.", // Peanuts Native and its Banana Native family: the game plays in GameActivity, Home is MainActivity
+        "dev.asterwake.android.", // Asterwake, the same way, should its activities carry its own package
     )
-    private val gameActivity = Regex("""Emulation|Emulator|XServerDisplay|RetroActivity""")
+    private val gameActivity = Regex("""Emulation|Emulator|XServerDisplay|RetroActivity|^GameActivity$""")
 
     /**
      * Whether [cls] is an activity a game plays in. For the emulators above, only their emulation activity is; for
@@ -86,6 +88,8 @@ object RunningTasks {
      * one activity throughout), so any activity counts.
      */
     fun isGameActivity(cls: String): Boolean {
+        // A native port of a Vita game: its game activities, never its own screen (VitaPorts).
+        VitaPorts.gameActivity(cls)?.let { return it }
         val simple = cls.substringAfterLast('.')
         if (separateGameActivity.none { cls.startsWith(it) }) return true
         return gameActivity.containsMatchIn(simple)

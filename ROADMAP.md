@@ -28,7 +28,7 @@ A complete handheld frontend with nothing hidden: no telemetry, open formats, an
 - [x] One cover rule for every view: the game's best picture for the spot, cropped to fill
 - [x] A picker for each screen's background, with every picture's kind, size and source
 - [x] Detect installed emulators automatically and offer every compatible one per system
-- [x] PS Vita (Vita3K), PS4 (Bachata S4 and native ports) and Windows (GameNative, Winlator) support
+- [x] PS Vita (Vita3K and native ports), PS4 (Bachata S4 and native ports) and Windows (GameNative, Winlator) support
 - [x] Per-game emulator and core override
 
 ## Milestone 4: make it yours

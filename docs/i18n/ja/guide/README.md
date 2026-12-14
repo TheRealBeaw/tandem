@@ -17,7 +17,7 @@
 | --- | --- |
 | [ボタン操作の一覧](controls.md) | すべての画面のすべてのボタン、Startパネル、上部バー、Yメニュー、ボタン割り当て、コントローラー、タッチ |
 | [再開とShizuku](resume.md) | 起動中のゲームを呼び戻す、ゲームを終了する、Shizukuでできるそのほかのこと |
-| [Switchのゲーム](switch.md) | Eden Duo、Peanuts Native（⚡ Native、ネイティブ版をビルド）、両方で共通のセーブデータ |
+| [Switchのゲーム](switch.md) | Eden Duo、Peanuts Native（⚡ Native、ネイティブ版をビルド）、Asterwake、Eden DuoとPeanutsで共通のセーブデータ |
 | [自宅のPCからストリーミング](streaming.md) | PCにはSunshine、本体にはMoonlight。ストリーミングするゲームごとのタイル |
 | [ばったりとひろば](plaza.md) | キャラ（「わたし」）を作り、BluetoothでほかのTandemとばったり会う。ひろば、プライバシー、バッテリー |
 

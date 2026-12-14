@@ -152,10 +152,13 @@ object DeviceLink {
         val from = int(ctx, AynKeys.SCREENS) ?: 0
         val s = MonitorPrefs.load(ctx)
         val saved = s.savedFocus?.let { DevicePlan.SavedFocus(it, s.savedFocusKeys ?: 0) }
-        val (puts, keep) = DevicePlan.screens(from, to, int(ctx, AynKeys.FOCUS) ?: 0, int(ctx, AynKeys.FOCUS_KEYS) ?: 0, saved)
+        // The screen staying on has the keys already: no lock is written, so AYN sends no Shift (DevicePlan.screens).
+        val keysThere = from == 0 && to != 0 && io.github.zahakj.tandem.FocusGuard.parse(Shell.run("sh", "-c", io.github.zahakj.tandem.FocusGuard.COMMAND))?.top
+            ?.let { if (to == 1) it == android.view.Display.DEFAULT_DISPLAY else it != android.view.Display.DEFAULT_DISPLAY } == true
+        val (puts, keep) = DevicePlan.screens(from, to, int(ctx, AynKeys.FOCUS) ?: 0, int(ctx, AynKeys.FOCUS_KEYS) ?: 0, saved, keysThere)
         if (!put(puts)) return false
         MonitorPrefs.save(ctx, MonitorPrefs.load(ctx).copy(savedFocus = keep?.focus, savedFocusKeys = keep?.keys))
-        Log.i(MonitorPrefs.TAG, "Screens: $from → $to")
+        Log.i(MonitorPrefs.TAG, "Screens: $from → $to" + if (puts.size == 1) " (focus lock left)" else "")
         return true
     }
 

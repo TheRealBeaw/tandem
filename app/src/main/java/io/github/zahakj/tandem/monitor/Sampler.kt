@@ -248,6 +248,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
     /** The game's target, held (Target.kt), and Pip's face, held (MonitorFace.kt): both for [aimPkg]. */
     private val aim = TargetTracker()
     private val moods = MoodHold()
+    private val verdicts = VerdictHold()
     private var aimPkg: String? = null
 
     fun start() {
@@ -450,7 +451,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
         val gpuThermal = Batch.first(b, "$KGSL/thermal_pwrlevel")?.toIntOrNull()
 
         // The target: what the game says it aims at, else held from its frames (TargetTracker), never just the rate now.
-        if (pkg != aimPkg) { aim.reset(); moods.reset(); aimPkg = pkg }
+        if (pkg != aimPkg) { aim.reset(); moods.reset(); verdicts.reset(); aimPkg = pkg }
         // The game's own count where it gives one (Peanuts+), else its picture counted where it repeats presents.
         // Never Tandem itself (its System › Monitor tab), and never once stopped (a last sample after [stop] would
         // start a counter nothing stops).
@@ -465,7 +466,7 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
             ?: line.intervals(3_000_000_000L).takeUnless { peanuts?.fg == true }
         val target = if ((access || peanuts != null) && pkg != null) aim.next(now, realFps, realMs, refreshHz, TargetTracker.said(peanuts?.capFps, peanuts?.interval), peanuts?.targetFps, stale) else null
 
-        val verdict = Verdicts.judge(
+        val judged = Verdicts.judge(
             VerdictIn(
                 access = access || peanuts != null, stats = stats, stale = stale, gameFps = peanuts?.realFps ?: contentFps, gameTarget = target,
                 generatedFps = peanuts?.generatedFps, gameOffCadence = peanuts?.offCadence,
@@ -474,6 +475,8 @@ class Sampler(ctx: Context, private val onSample: (Snapshot) -> Unit) {
                 peanutsBottleneck = peanuts?.bottleneck,
             ),
         )
+        // Held (VerdictHold): no flapping, and none while a new cap of the game's settles in.
+        val verdict = verdicts.next(now, judged, target)
         // Real frames only: frame generation's made-up ones never count.
         val head = realFps
         // Pip: a held mood, not each second's verdict (MoodHold).

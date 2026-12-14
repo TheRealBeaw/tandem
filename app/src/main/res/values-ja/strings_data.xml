@@ -13,7 +13,7 @@
     <string name="data_status_playing">プレイ中</string>
     <string name="data_status_playing_blurb">今遊んでいる</string>
     <string name="data_status_finished">クリア済み</string>
-    <string name="data_status_finished_blurb">エンディングを見た</string>
+    <string name="data_status_finished_blurb">エンディングを見た（ここでも、よそでも）</string>
     <string name="data_status_completed">コンプリート</string>
     <string name="data_status_completed_blurb">やりこみ完了、100%</string>
     <string name="data_status_shelved">中断中</string>

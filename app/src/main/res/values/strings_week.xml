@@ -149,16 +149,13 @@
     <string name="week_fact_played">%1$s played</string>
 
     <!-- Y on a game on the board. -->
-    <string name="week_menu_reroll">Other picks for this row</string>
+    <string name="week_menu_reroll">Other picks</string>
     <string name="week_menu_reroll_help">Draws again for this row of This week, a little further down the list. X does it too.</string>
-    <string name="week_menu_not_for_me">Not for me</string>
-    <string name="week_menu_not_for_me_help">Takes it off This week and never suggests it again. Reset suggestions in Settings brings it back.</string>
+    <string name="week_menu_not_for_me">Don\'t suggest this</string>
+    <string name="week_menu_not_for_me_help">Takes it off This week for good. Settings › Reset suggestions brings it back.</string>
     <!-- Toast with Undo. %1$s: the game. -->
     <string name="week_menu_not_for_me_done">Won\'t suggest %1$s again</string>
-    <string name="week_menu_elsewhere">Played it elsewhere</string>
-    <string name="week_menu_elsewhere_help">Marks it Finished without a play session, so This week moves on. Change its status any time.</string>
     <!-- Toast with Undo. %1$s: the game. -->
-    <string name="week_menu_elsewhere_done">%1$s is Finished</string>
 
     <!-- Settings › Home & layout › How games show. -->
     <string name="week_settings_group">This week</string>
@@ -167,10 +164,10 @@
     <string name="week_settings_reset">Reset suggestions</string>
     <!-- The row's value: how many games were said not to be for you. -->
     <plurals name="week_settings_reset_value">
-        <item quantity="one">%1$d not for me</item>
-        <item quantity="other">%1$d not for me</item>
+        <item quantity="one">%1$d not suggested</item>
+        <item quantity="other">%1$d not suggested</item>
     </plurals>
-    <string name="week_settings_reset_help">Forgets the games you said aren\'t for you, what the board showed lately and this week\'s re-rolls.</string>
+    <string name="week_settings_reset_help">Brings back the games you said not to suggest, and forgets what the board showed lately and this week\'s re-rolls.</string>
     <string name="week_settings_reset_action">Reset</string>
     <string name="week_settings_reset_done">Suggestions reset</string>
 </resources>

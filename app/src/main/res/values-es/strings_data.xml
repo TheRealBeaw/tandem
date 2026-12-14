@@ -12,7 +12,7 @@
     <string name="data_status_playing">Jugando</string>
     <string name="data_status_playing_blurb">En curso ahora</string>
     <string name="data_status_finished">Terminado</string>
-    <string name="data_status_finished_blurb">Vi los créditos</string>
+    <string name="data_status_finished_blurb">Vi los créditos, aquí o donde sea</string>
     <string name="data_status_completed">Completado</string>
     <string name="data_status_completed_blurb">Todo hecho, 100%</string>
     <string name="data_status_shelved">Archivado</string>

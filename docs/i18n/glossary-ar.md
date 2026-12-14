@@ -196,7 +196,7 @@ button letters (A, B, X, Y, L1, R1, L2, R2, Start, Select, Home), "OLED", "LCD",
 | Screen off (companion option) | شاشة مطفأة | |
 | Time to beat | مدة الإنهاء | |
 | Downloaded media | الوسائط المنزّلة | |
-| Scrape modes: Missing basics, Missing selected, Force all | الأساسيات الناقصة، الناقص المختار، الكل من جديد | |
+| Scrape modes: Fill in what's missing, Redo everything | أكمِل الناقص، أعِد الكل | |
 | Fanart | فن المعجبين | |
 | Play time units, long | 45 دقيقة، ساعتان، 3 ساعات و5 د | |
 | In use (theme, controller) | قيد الاستخدام | Not مستخدم, which reads as "used / second-hand" |

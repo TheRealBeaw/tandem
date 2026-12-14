@@ -19,7 +19,7 @@
     <string name="menus_game_native_help">O Peanuts Native o recompila para rodar sem emulador, uma única vez (de 5 a 40 minutos). Depois, Jogar o inicia de forma nativa.</string>
     <string name="menus_game_native_building">Compilando de forma nativa</string>
     <string name="menus_game_notes">Notas</string>
-    <string name="menus_game_notes_help">As notas deste jogo, em ROMs/notes.</string>
+    <string name="menus_game_notes_help">Suas próprias notas sobre o jogo, guardadas em ROMs/notes.</string>
     <string name="menus_game_manual">Manual</string>
     <string name="menus_game_manual_pictures">Imagens</string>
     <string name="menus_game_manual_help">O manual ou guia do jogo, página por página: %1$s</string>
@@ -32,7 +32,7 @@
         <item quantity="one">%1$d travado</item>
         <item quantity="other">%1$d travados</item>
     </plurals>
-    <string name="menus_game_edit_help">A arte, os detalhes, o emulador, as pastas e o resto, em um só lugar. Detalhes travados ficam como você os definiu.</string>
+    <string name="menus_game_edit_help">Buscar arte, o que cada tela mostra, detalhes, emulador, pastas e o resto, em um só lugar. O que você definiu à mão fica.</string>
     <string name="menus_game_emulator">Emulador</string>
     <string name="menus_game_emulator_none">Não instalado</string>
     <string name="menus_game_emulator_help">O emulador em que este jogo inicia. O A lista todos os que podem rodá-lo e o que cada um faz.</string>
@@ -42,13 +42,16 @@
     <string name="menus_emu_does_native">Roda a versão preparada no Peanuts</string>
     <string name="menus_emu_does_prepare">Antes, precisa de Prepare no Peanuts</string>
     <string name="menus_emu_does_switch2">O único emulador que roda jogos de Switch 2</string>
+    <string name="menus_emu_does_native_app">Inicia o jogo de forma nativa ou abre o app para prepará-lo</string>
+    <string name="menus_emu_native_port">Port nativo</string>
+    <string name="menus_emu_does_port">Roda de forma nativa, abrindo antes a tela do próprio port</string>
     <string name="menus_emu_src_builtin">Embutido</string>
     <string name="menus_emu_src_cocoon">Do Cocoon</string>
     <string name="menus_emu_src_yours">Seu platforms.json</string>
     <string name="menus_emu_default">Padrão</string>
     <string name="menus_emu_chosen">Este jogo</string>
     <string name="menus_emu_note_default">O padrão de %1$s é definido em Sistemas</string>
-    <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só numa versão personalizada do Peanuts Native</string>
+    <string name="menus_emu_note_switch2">Jogos de Switch 2 rodam só no Asterwake ou numa versão personalizada do Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (versão personalizada)</string>
     <string name="menus_emu_now">%1$s vai iniciar no %2$s</string>
     <string name="menus_emu_other">Outro app…</string>
@@ -66,8 +69,6 @@
     <string name="menus_game_companion_help">O que a tela inferior mostra enquanto este jogo roda na superior.</string>
     <string name="menus_game_companion_help_deck">O que a tela inferior mostra enquanto este jogo roda na superior. O Deck é um teclado e trackpad para o jogo.</string>
     <string name="menus_game_companion_system">A escolha do sistema</string>
-    <string name="menus_game_art">Arte</string>
-    <string name="menus_game_art_help">A arte do jogo e o que cada tela mostra: escolha você mesmo ou deixe o Tandem escolher.</string>
     <string name="menus_game_scrape">Buscar arte e detalhes</string>
     <string name="menus_game_unhide">Reexibir este jogo</string>
     <string name="menus_game_hide">Ocultar este jogo</string>

@@ -6,17 +6,19 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 
 | File | Screen | What it shows |
 | --- | --- | --- |
-| `spotlight.webp` | Top | The Spotlight home on Donkey Kong Bananza (hero; also `guide/spotlight-layout.webp`) |
-| `spotlight-bottom.webp` | Bottom | The same moment: the game's art with its details (hero) |
+| `spotlight.webp` | Top | The Spotlight home on The Legend of Zelda: The Wind Waker HD, Wii U group (README grid) |
+| `spotlight-bottom.webp` | Bottom | The bottom screen on Captain Toad: Treasure Tracker, beside the site's hero video |
 | `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
 | `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
-| `demo.mp4`, `demo.webp` | Top | A 40-second tour of the home layouts: Console and a system's world, Carousel, Library, Spotlight, Stage (site hero video; animated WebP for the README) |
+| `demo.mp4`, `demo.webm`, `demo.webp` | Top | A 40-second tour, 1080p60: Console's Continue and the 3DS's world, Carousel, Library, Spotlight (site hero video as WebM and H.264, poster `guide/console.webp`; animated WebP, 1080 wide, for the README) |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
-| `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front |
+| `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front (README grid) |
 | `icon-grid.webp` | Top | The Icon grid home with widgets and the system bar in its caption strip (same capture as `home-top.webp`) |
 | `shelf.webp` | Top | The DS folder in Shelf view (also `guide/top-bar.webp`) |
 | `case.webp` | Top | The DS folder in Case view |
-| `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards |
+| `carousel.webp` | Top | The Switch folder in Carousel view, box scans filling their cards (the site now shows `guide/carousel.webp`) |
+| `companion.webp` | Bottom | The companion while Captain Toad runs, on a 16:9 card (README grid) |
+| `monitor.webp` | Bottom | Tandem Monitor during a game, on a 16:9 card (README grid) |
 | `stats.webp` | Top | Play stats, overview tab |
 | `home-top.webp` | Top | Home, icon grid layout, Nintendo 3DS highlighted, the system bar above (getting-started guide) |
 | `home-bottom-system.webp` | Bottom | The same moment: the 3DS with its game count and play time (getting-started guide) |
@@ -49,12 +51,12 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/steamgriddb-card.webp` | Top | SteamGridDB's source card |
 | `guide/scrape-running.webp` | Bottom | The scrape card while a scrape runs |
 | `guide/scrape-done.webp` | Bottom | The scrape card after a scrape |
-| `guide/game-menu.webp` | Top | Y on a game (Mario Kart 7) |
+| `guide/game-menu.webp` | Top | Y on a game (The Wind Waker HD; Arabic: Super Mario 3D Land) |
 | `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
 | `guide/system-bar-bottom.webp` | Bottom | The same moment: the Stats preview |
 | `guide/gallery-select.webp` | Top | The Gallery selecting several screenshots (landing page) |
 | `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot; captioned as an illustration) |
-| `guide/game-edit-art.webp` | Top | Mario Kart 7's edit screen on Art: Find art, Pick a picture, On the screens |
+| `guide/game-edit-art.webp` | Top | Super Mario 3D Land's edit screen on Art: Find art, On the screens, Its art below |
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
 | `guide/system-memory.webp` | Top | System, the Memory tab |
 | `guide/system-storage.webp` | Top | System, the Storage tab |

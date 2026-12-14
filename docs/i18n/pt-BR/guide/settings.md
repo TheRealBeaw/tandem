@@ -211,7 +211,7 @@ Cliques, sinos, a voz do Pip e a música enquanto você navega.
 | Música | Espera do trecho <!-- row: Soundbite delay --> | 600 ms | Quanto tempo parar num jogo antes de o trecho tocar. Aparece com Trechos de áudio ativado. |
 
 > [!TIP]
-> Se a página disser que o volume da tela inferior do seu portátil está no zero, aumente-o nas configurações de duas telas do próprio portátil: ele silencia o Tandem também.
+> Se a página disser que o volume da tela inferior do seu portátil está no zero, aumente-o com os botões de volume, em **Controles** no Monitor ou nas configurações de duas telas do próprio portátil: ele silencia o Tandem também. Os botões mexem nas duas telas; **Volume dos sons** e **Volume da música** ajustam o nível do próprio Tandem em qualquer uma delas.
 
 ## Controles
 

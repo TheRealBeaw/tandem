@@ -362,6 +362,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         ActiveHost.token = this
         UpdateReturn.mark(this, true)
+        UpdateReturn.markHome(this, runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(false))
         if (io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff) {
             val app = applicationContext
             Thread({ runCatching { io.github.zahakj.tandem.ui.SystemControls.rotationOff(app) } }, "tandem-rotation").start()
@@ -663,9 +664,10 @@ class MainActivity : ComponentActivity() {
         // Settings waits for the button to open Tandem Monitor with (Pick a button…), when the accessibility service
         // didn't already catch it: any key, volume too.
         if (io.github.zahakj.tandem.monitor.KeyCapture.offer(event.keyCode, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
-        // Volume goes straight to Android (it reaches the app in front first): nothing of Tandem's sits in its way.
+        // Volume goes straight to Android (it reaches the app in front first): nothing of Tandem's sits in its way. The
+        // bottom screen's volume follows it on a handheld that has one (VolumeKeys).
         if (event.keyCode == KeyEvent.KEYCODE_VOLUME_UP || event.keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ||
-            event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) return super.dispatchKeyEvent(event)
+            event.keyCode == KeyEvent.KEYCODE_VOLUME_MUTE) { io.github.zahakj.tandem.audio.VolumeKeys.onKey(this, event); return super.dispatchKeyEvent(event) }
         if (event.action == KeyEvent.ACTION_DOWN) LaunchFrom.key()
         // Tandem's screensaver in Android's slot (TandemDream) is running: the first key ends it, and that press does
         // nothing else (its release arrives here once the library is back).

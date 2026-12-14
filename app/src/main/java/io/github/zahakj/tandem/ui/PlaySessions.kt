@@ -90,7 +90,6 @@ object PlaySessions {
     }
 
     fun openMenu(s: PlaySession) {
-        FocusMemory.forget(MENU)
         menuFor = s
     }
 

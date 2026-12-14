@@ -117,6 +117,21 @@ object Media {
         return false
     }
 
+    /**
+     * True when [game]'s [kind] is a download an older Tandem shrank ([MediaKind.shrunkBefore]) and not the user's own
+     * pick: a scrape fetches it again, sharper, as Find art does. Once fetched again it isn't, even if it came back
+     * the same size (the source has it no bigger: [ScrapeMarks.checked]). Reads only the picture's header.
+     */
+    fun shrunk(game: Game, kind: MediaKind): Boolean {
+        val m = game.meta
+        if (kind.field in m.lockedFields || kind.maxPx <= kind.oldMaxPx) return false
+        val f = kind.get(m)?.let(::File)?.takeIf { it.isFile } ?: return false
+        if (ScrapeMarks.checked(game.key, kind, f)) return false
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        runCatching { android.graphics.BitmapFactory.decodeFile(f.path, o) }
+        return kind.shrunkBefore(o.outWidth, o.outHeight)
+    }
+
     // Listing a folder for every game would be slow; cache each folder's file keys for a short while.
     private val listings = HashMap<String, Pair<Long, Set<String>>>()
 

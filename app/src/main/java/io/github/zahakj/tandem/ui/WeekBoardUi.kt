@@ -69,7 +69,6 @@ import io.github.zahakj.tandem.data.WeekSlot
 import io.github.zahakj.tandem.data.WeekStore
 import io.github.zahakj.tandem.data.WeekWhy
 import io.github.zahakj.tandem.data.WidgetStore
-import io.github.zahakj.tandem.data.playStatus
 import java.time.ZoneId
 
 /*
@@ -521,8 +520,8 @@ fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false) {
 // ---------------------------------------------------------------------------------------------------- Y menu
 
 /**
- * The feedback rows of Y on a game on this week's board: Not for me, Played it elsewhere, and other picks for its
- * row. Up next is the menu's own row. Kept on the device; Undo puts each back.
+ * The feedback rows of Y on a game on this week's board: other picks for its row, and Don't suggest this. Up next is
+ * the menu's own row. Kept on the device; Undo puts each back.
  */
 fun weekMenuActions(g: Game, close: () -> Unit): List<MenuAction> {
     val p = ThisWeek.pickOf(g) ?: return emptyList()
@@ -535,13 +534,6 @@ fun weekMenuActions(g: Game, close: () -> Unit): List<MenuAction> {
         add(MenuAction("week-not", Tx.s(R.string.week_menu_not_for_me), Glyph.Close, Palette.Peach, help = Tx.s(R.string.week_menu_not_for_me_help)) {
             ThisWeek.notForMe(g)
             Undo.offer(Tx.s(R.string.week_menu_not_for_me_done, g.title)) { ThisWeek.undoNotForMe(g) }
-            close()
-        })
-        if (g.meta.playStatus?.beaten != true) add(MenuAction("week-elsewhere", Tx.s(R.string.week_menu_elsewhere), Glyph.Trophy, Palette.Butter, help = Tx.s(R.string.week_menu_elsewhere_help)) {
-            val before = ThisWeek.playedElsewhere(g)
-            Undo.offer(Tx.s(R.string.week_menu_elsewhere_done, g.title)) {
-                Store.update(g.key) { it.copy(status = before.status, statusAt = before.statusAt, finishedAt = before.finishedAt) }
-            }
             close()
         })
     }

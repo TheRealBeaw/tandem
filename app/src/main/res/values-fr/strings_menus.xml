@@ -31,7 +31,7 @@
     <string name="menus_game_native_building">Version native en cours</string>
     <string name="menus_game_notes">Notes</string>
     <!-- ROMs/notes is a folder name. -->
-    <string name="menus_game_notes_help">Tes notes sur ce jeu, dans ROMs/notes.</string>
+    <string name="menus_game_notes_help">Tes propres notes sur ce jeu, rangées dans ROMs/notes.</string>
     <string name="menus_game_manual">Notice</string>
     <!-- The kind of manual, when it's a folder of pictures rather than a PDF. -->
     <string name="menus_game_manual_pictures">Images</string>
@@ -47,7 +47,7 @@
         <item quantity="one">%1$d verrouillée</item>
         <item quantity="other">%1$d verrouillées</item>
     </plurals>
-    <string name="menus_game_edit_help">Ses visuels, ses infos, son émulateur, ses dossiers et le reste, au même endroit. Les infos verrouillées restent telles que tu les as réglées.</string>
+    <string name="menus_game_edit_help">Trouver des visuels, ce que montre chaque écran, les infos, l’émulateur, les dossiers et le reste, au même endroit. Ce que tu as réglé à la main reste.</string>
     <string name="menus_game_emulator">Émulateur</string>
     <string name="menus_game_emulator_none">Pas installé</string>
     <string name="menus_game_emulator_help">L’émulateur dans lequel ce jeu se lance. A les liste tous, avec ce que fait chacun.</string>
@@ -58,13 +58,16 @@
     <string name="menus_emu_does_native">Joue la version préparée dans Peanuts</string>
     <string name="menus_emu_does_prepare">À préparer d’abord dans Peanuts (Prepare)</string>
     <string name="menus_emu_does_switch2">Le seul qui fait tourner les jeux Switch 2</string>
+    <string name="menus_emu_does_native_app">Lance le jeu en natif, ou ouvre l’appli pour le préparer</string>
+    <string name="menus_emu_native_port">Portage natif</string>
+    <string name="menus_emu_does_port">Tourne en natif, en ouvrant d’abord l’écran du portage</string>
     <string name="menus_emu_src_builtin">Intégré</string>
     <string name="menus_emu_src_cocoon">Venu de Cocoon</string>
     <string name="menus_emu_src_yours">Ton platforms.json</string>
     <string name="menus_emu_default">Par défaut</string>
     <string name="menus_emu_chosen">Ce jeu</string>
     <string name="menus_emu_note_default">L’émulateur par défaut de %1$s se règle dans Systèmes</string>
-    <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans une version personnalisée de Peanuts Native</string>
+    <string name="menus_emu_note_switch2">Les jeux Switch 2 ne tournent que dans Asterwake ou une version personnalisée de Peanuts Native</string>
     <string name="menus_emu_peanuts_custom">Peanuts Native (version personnalisée)</string>
     <string name="menus_emu_now">%1$s se lancera dans %2$s</string>
     <string name="menus_emu_other">Autre appli…</string>
@@ -86,8 +89,6 @@
     <string name="menus_game_companion_help_deck">Ce qu’affiche l’écran du bas pendant que ce jeu tourne sur celui du haut. Le Deck, c’est un clavier et un pavé tactile pour le jeu.</string>
     <!-- Under the choice the game's system would make itself. -->
     <string name="menus_game_companion_system">Le choix du système</string>
-    <string name="menus_game_art">Visuels</string>
-    <string name="menus_game_art_help">Ses visuels, et celui que montre chaque écran : choisis toi-même ou laisse Tandem faire.</string>
     <string name="menus_game_scrape">Scraper ce jeu</string>
     <string name="menus_game_unhide">Réafficher ce jeu</string>
     <string name="menus_game_hide">Masquer ce jeu</string>

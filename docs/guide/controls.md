@@ -68,7 +68,7 @@ Analog triggers that only report how far they are pulled (no button events) pres
 
 ### Long stories
 
-A game's story shows in part in many places: the Console's hero, Stage, Spotlight, the back of Carousel's box, Library's pane, a system's list and the details on the other screen. None of them cuts it off with "…":
+A game's story shows in part in many places: Stage, Spotlight, the back of Carousel's box, Library's pane, a system's list and the details on the other screen. None of them cuts it off with "…":
 
 - **It scrolls by itself.** Rest on a game for a couple of seconds and a story longer than its box slides slowly up to its end, waits there, and goes back to the top. It never moves while you are moving around: any button, stick or touch puts it back at the top to wait again. With **Reduce motion** (or Battery saver) it stays put.
 - **Read more.** Where there is more, a **Read more** hint sits at the end of the box. <kbd>R3</kbd> (click the right stick), the hint, or a tap on the story opens the whole story in a reader: <kbd>▲</kbd> / <kbd>▼</kbd> (or the left stick, or a finger) scroll it, <kbd>B</kbd>, <kbd>A</kbd> or <kbd>R3</kbd> close it. <kbd>R3</kbd> is free on every layout, so it reads the story wherever you are; move it to another button in [Rebind buttons](#rebinding-buttons) (**Read the story**).
@@ -303,6 +303,8 @@ On the Monitor (in the companion, or its own window out of a game):
 
 The Monitor's bar: **Companion** (in a game), **Screens** (each press steps both, bottom only, top only) and **Controls**. **Settings › Two screens › Companion & captures › Middle button opens** lands on the Monitor instead of the companion; **Settings › Two screens › Tandem Monitor › Middle button** gives the button back to AYN's panel.
 
+**Volume keys.** They turn both screens up or down together: the game on top and whatever plays on the bottom screen, the companion and the Monitor included. For one screen louder than the other, set the two volume sliders in the Monitor's **Controls**; the keys keep that gap. The bottom screen follows through [Shizuku](resume.md), and during a game through Tandem's accessibility service.
+
 ## A button for the Monitor
 
 Handhelds without a middle button (a Retroid Pocket, say) can open the same panel with any button (on two screens, the companion, as above):
@@ -342,6 +344,7 @@ Many controllers in X-input mode send their Home button as `KEYCODE_BUTTON_MODE`
 
 - It is an accessibility service only so it can see that one button. It does not read the screen, and it only keeps the Home button of external (Bluetooth or USB) controllers; everything else, including the Thor's built-in controls, passes straight through.
 - Emulators that map the guide button themselves (to open their own menu, say) won't see it while this is on. Turn it off in Accessibility settings if you'd rather they did.
+- On the Thor it also notices the volume keys, so the bottom screen's volume follows the top's. The keys still go to Android.
 
 </details>
 
@@ -399,10 +402,9 @@ Rumble stays on the handheld. While a controller plays as the built-in one, Andr
 **On a game:** what you do with it, and **Edit game** for everything you change about it. No More page.
 
 - Play (or Resume), Close game (while it runs), Favorite, Status (Backlog, Playing, Finished, Completed, Shelved, Endless or none; see [Game status](library.md#game-status)), Add to Up next.
-- On a game from [This week](library.md#this-week)'s board: Other picks for this row, Not for me, Played it elsewhere.
+- On a game from [This week](library.md#this-week)'s board: Other picks for this row, and Don't suggest this (takes it off This week for good; **Settings › Reset suggestions** brings it back). Played it elsewhere? Set **Status** to **Finished**: no play time is made up, and This week moves on.
 - Notes, Manual (only when the game has one; see [Manuals and guides](library.md#manuals-and-guides)), Achievements (Steam and RetroAchievements games, once signed in; see [RetroAchievements](library.md#retroachievements)).
-- **Art**: its art and what each screen shows, in **Edit game** › **Art** (see [The pictures on the screens](library.md#the-pictures-on-the-screens)). It says **Your pick** when you chose one.
-- **Edit game**: the game's edit screen, in five sections: **Art** (Find art and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game).
+- **Edit game**: the game's edit screen, in five sections: **Art** (Find art, what each screen shows, and every picture), **Details**, **Play** (emulator, screens, companion app, performance), **Organize** (favorite, status, folders, pin, hide, sessions) and **Reset & delete**. It says **No art** on a game that has none yet, and opens on **Find art** for it. See [Editing a game](library.md#editing-a-game). What each screen shows is in **Art** too (see [The pictures on the screens](library.md#the-pictures-on-the-screens)).
 - View options (sort, titles, hidden games), as <kbd>Y</kbd> on the system shows them.
 
 **On a system, collection or genre:** Open, Rescan games, Scrape these games, Hide this system (or Hide this folder; Unhide once hidden), Sort by, Game titles, Show hidden games. <kbd>A</kbd> on a system in **Systems and emulators** opens its emulator, start screen and **Bottom screen while playing** (see [Systems and emulators](platforms.md#the-systems-and-emulators-screen)).
@@ -417,7 +419,7 @@ On the icon grid (and inside its folders) <kbd>Y</kbd> doesn't open a long list.
 
 | On | The card |
 | --- | --- |
-| A game | **Play** (or **Resume**, with **Close game** under it while it runs), **Favorite**, **Emulator** (only when it has a choice, or for a Switch 2 game: its name and what it does there; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)), **Art** ([the pictures on the screens](library.md#the-pictures-on-the-screens)) and **Edit**. Under them, a reminder: hold <kbd>Y</kbd> to move it |
+| A game | **Play** (or **Resume**, with **Close game** under it while it runs), **Favorite**, **Emulator** (only when it has a choice, or for a Switch 2 game: its name and what it does there; <kbd>A</kbd> opens the [emulator picker](library.md#choosing-an-emulator)) and **Edit** (its pictures too). Under them, a reminder: hold <kbd>Y</kbd> to move it |
 | A system, collection, genre or folder | No card: <kbd>Y</kbd> opens its edit screen at once (the card would only offer Open, which <kbd>A</kbd> does, and Edit) |
 | An app or the running game | **Open** (Play, Resume) and **Edit**; **Close game** too while that game runs |
 | A widget | **Widget options…** and **Edit** |

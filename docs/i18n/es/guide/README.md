@@ -20,7 +20,7 @@ están en la [Guía](handbook.md) de Tandem.
 | --- | --- |
 | [Referencia de controles](controls.md) | Cada botón en cada pantalla, el panel Start, la barra superior, los menús Y, reasignar botones, mandos, táctil |
 | [Continuar y Shizuku](resume.md) | Retomar un juego abierto, cerrar juegos y todo lo demás para lo que se usa Shizuku |
-| [Juegos de Switch](switch.md) | Eden Duo, Peanuts Native (⚡ Nativo, Compilar versión nativa) y una sola partida guardada para ambos |
+| [Juegos de Switch](switch.md) | Eden Duo, Peanuts Native (⚡ Nativo, Compilar versión nativa), Asterwake y una sola partida guardada entre Eden Duo y Peanuts |
 | [Streaming desde la PC de casa](streaming.md) | Sunshine en la PC, Moonlight en la consola, un ícono por cada juego transmitido |
 | [Bump y la Plaza](plaza.md) | Crea tu personaje (Yo), conoce otros Tandem al cruzarte con ellos por Bluetooth, la Plaza, privacidad y batería |
 
