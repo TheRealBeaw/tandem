@@ -35,6 +35,29 @@ object Net {
         String(bytes(url, headers + ("Content-Type" to contentType), 8 shl 20, body.toByteArray()))
 
     fun bytes(url: String, headers: Map<String, String> = emptyMap(), maxBytes: Int = 16 shl 20, post: ByteArray? = null, followRedirects: Boolean = true): ByteArray {
+        var out: ByteArrayOutputStream? = null
+        // Sized from the answer's length when it gives one: growing a buffer by doubling holds a big picture's bytes up
+        // to three times over while it arrives.
+        fetch(url, headers, maxBytes, post, followRedirects) { length -> ByteArrayOutputStream(if (length > 0) length.toInt() else 32 * 1024).also { out = it } }
+        return out!!.toByteArray()
+    }
+
+    /**
+     * Downloads [url] straight into [file] (a clip: never the whole of it in memory), at most [maxBytes]. A failed or
+     * cancelled download leaves no file.
+     */
+    fun toFile(url: String, file: File, maxBytes: Int): Long = try {
+        fetch(url, emptyMap(), maxBytes, null, true) { file.parentFile?.mkdirs(); java.io.FileOutputStream(file).buffered(64 * 1024) }
+    } catch (e: Throwable) {
+        file.delete()
+        throw e
+    }
+
+    /** Fetches [url] into the stream [open] makes (given the answer's length, or -1); returns the bytes written. */
+    private fun fetch(
+        url: String, headers: Map<String, String>, maxBytes: Int, post: ByteArray?, followRedirects: Boolean,
+        open: (Long) -> java.io.OutputStream,
+    ): Long {
         // Private mode: nothing leaves the device (Offline.kt).
         io.github.zahakj.tandem.NetGate.check()
         val c = URL(url).openConnection() as HttpURLConnection
@@ -55,18 +78,23 @@ object Net {
                 val body = runCatching { c.errorStream?.bufferedReader()?.use { it.readText().take(300) } }.getOrNull().orEmpty()
                 throw HttpError(code, body, c.getHeaderField("Retry-After"))
             }
-            val out = ByteArrayOutputStream()
-            c.inputStream.use { input ->
-                val buf = ByteArray(32 * 1024)
-                while (true) {
-                    if (Thread.currentThread().isInterrupted) throw IOException("cancelled")
-                    val n = input.read(buf)
-                    if (n < 0) break
-                    out.write(buf, 0, n)
-                    if (out.size() > maxBytes) throw IOException("too large")
+            val length = c.contentLengthLong
+            if (length > maxBytes) throw IOException("too large")
+            var total = 0L
+            open(length).use { out ->
+                c.inputStream.use { input ->
+                    val buf = ByteArray(32 * 1024)
+                    while (true) {
+                        if (Thread.currentThread().isInterrupted) throw IOException("cancelled")
+                        val n = input.read(buf)
+                        if (n < 0) break
+                        out.write(buf, 0, n)
+                        total += n
+                        if (total > maxBytes) throw IOException("too large")
+                    }
                 }
             }
-            return out.toByteArray()
+            return total
         } finally {
             c.disconnect()
         }
@@ -157,28 +185,77 @@ object Media {
 
     private fun saveFile(game: Game, kind: MediaKind, data: ByteArray): File? {
         val (bytes, ext) = if (kind == MediaKind.Video) {
-            when {
-                isMp4(data) -> data to "mp4"
-                isWebm(data) -> data to "webm"
-                else -> return null
-            }
+            (clipExt(data) ?: return null).let { data to it }
         } else {
             // One picture at a time: a big download decodes to tens of megabytes, and several at once is a burst of
             // memory (and garbage collection) the screens feel.
             synchronized(decodeLock) { encodeScaled(data, kind.maxPx, cutFor(game, kind)) } ?: return null
         }
+        return place(game, kind, ext) { it.writeBytes(bytes) }
+    }
+
+    /**
+     * Saves a clip already downloaded to [file] (never held in memory: a clip can be tens of megabytes) for [game],
+     * moving it into place. Null, and [file] deleted, when it isn't an MP4 or WebM.
+     */
+    fun saveClip(game: Game, file: File, source: String? = null): File? {
+        val head = ByteArray(16)
+        val n = runCatching { file.inputStream().use { it.read(head) } }.getOrDefault(-1)
+        val ext = if (n > 0) clipExt(head.copyOf(n)) else null
+        if (ext == null) { file.delete(); return null }
+        return place(game, MediaKind.Video, ext) { tmp -> if (!file.renameTo(tmp)) { file.copyTo(tmp, overwrite = true); file.delete() } }
+            ?.also { noteSource(it, source) }
+    }
+
+    private fun clipExt(d: ByteArray): String? = when {
+        isMp4(d) -> "mp4"
+        isWebm(d) -> "webm"
+        else -> null
+    }
+
+    /**
+     * Writes [game]'s [kind] as <file stem>.[ext] in its folder, through a temporary file. Another game's own pick
+     * (art locked by hand, a pinned screen picture) is never replaced or deleted: two copies of a game with the same
+     * name ("Zelda.xci" and "Zelda.nup") share a file stem, and the other one's goes beside it ([stemFor]).
+     */
+    private fun place(game: Game, kind: MediaKind, ext: String, write: (File) -> Unit): File? {
         val dir = dirFor(game, kind).apply { mkdirs() }
-        val target = File(dir, "${game.stem}.$ext")
-        val tmp = File(dir, ".${game.stem}.$ext.part")
-        tmp.writeBytes(bytes)
+        val kept = keptByOthers(game.key)
+        val stem = stemFor(dir, game.stem, game.file.extension, kept)
+        val target = File(dir, "$stem.$ext")
+        val tmp = File(dir, ".$stem.$ext.part")
+        try { write(tmp) } catch (e: Exception) { tmp.delete(); throw e }
         // Drop our older copy in another format, so the art index never picks a stale one.
-        dir.listFiles { f -> f.nameWithoutExtension == game.stem && f.name != target.name }?.forEach { it.delete() }
+        dir.listFiles { f -> f.nameWithoutExtension == stem && f.name != target.name && f.path !in kept }?.forEach { it.delete() }
         if (!tmp.renameTo(target)) { tmp.delete(); return null }
         record(target)
         synchronized(listings) { listings.remove(dir.path) }
         // Often the same path as the picture it replaces: the screens drop what they kept of that one.
         io.github.zahakj.tandem.ui.Images.forget(target)
         return target
+    }
+
+    /** Pictures other games than [gameKey] keep as their own picks: art locked by hand and pinned screen pictures. */
+    internal fun keptByOthers(gameKey: String, meta: Map<String, GameMeta> = Store.meta): Set<String> {
+        val out = HashSet<String>()
+        for ((key, m) in meta) {
+            if (key == gameKey) continue
+            for (k in MediaKind.entries) if (k.field in m.lockedFields) k.get(m)?.let(out::add)
+            m.topArt?.let(out::add)
+            m.bottomArt?.let(out::add)
+        }
+        return out
+    }
+
+    /**
+     * The name (less its extension) to save a picture as in [dir] for a game whose file stem is [stem]: that stem,
+     * unless a picture by that name is one another game keeps ([kept]); then the stem with the game file's extension
+     * after "__" ("Zelda__nup"), which the art index still reads as the same game's.
+     */
+    internal fun stemFor(dir: File, stem: String, fileExt: String, kept: Set<String>): String {
+        if (kept.isEmpty()) return stem
+        val taken = dir.listFiles().orEmpty().any { it.nameWithoutExtension == stem && it.path in kept }
+        return if (taken) "${stem}__${fileExt.lowercase().ifEmpty { "alt" }}" else stem
     }
 
     /** Copies a picture the user picked on the device. */
@@ -247,15 +324,44 @@ object Media {
 
     private fun interface Cut { fun columns(width: Int, height: Int): IntRange? }
 
-    private fun encodeScaled(data: ByteArray, maxPx: Int, cut: Cut? = null): Pair<ByteArray, String>? {
+    /**
+     * Most pixels a picture is decoded at before it is scaled down (48 MB as ARGB). A 3840 x 2160 picture fits as it
+     * is; anything bigger is decoded at half (or a quarter…) its size, so one huge download can never take the app's
+     * memory with it.
+     */
+    internal const val MAX_DECODE_PIXELS = 12L shl 20
+
+    /**
+     * The power-of-two inSampleSize for a picture whose kept part is [w] x [h] px, kept at up to [maxPx] a side;
+     * [wholeW] is the whole picture's width (it is decoded whole, also when only some of its columns are kept).
+     */
+    internal fun sampleFor(w: Int, h: Int, maxPx: Int, wholeW: Int = w): Int {
+        var sample = 1
+        while (maxOf(w, h) / (sample * 2) >= maxPx) sample *= 2
+        while ((wholeW.toLong() / sample) * (h.toLong() / sample) > MAX_DECODE_PIXELS) sample *= 2
+        return sample
+    }
+
+    private fun encodeScaled(data: ByteArray, maxPx: Int, cut: Cut? = null): Pair<ByteArray, String>? = try {
+        encodeScaledOrThrow(data, maxPx, cut)
+    } catch (e: OutOfMemoryError) {
+        // A picture too big for the memory left is skipped like a broken one: never the end of the app.
+        android.util.Log.w("Tandem", "Picture too big to decode (${data.size} bytes)")
+        null
+    } catch (e: RuntimeException) {
+        // So is one the decoder chokes on.
+        android.util.Log.w("Tandem", "Picture would not decode", e)
+        null
+    }
+
+    private fun encodeScaledOrThrow(data: ByteArray, maxPx: Int, cut: Cut?): Pair<ByteArray, String>? {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(data, 0, data.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
         // A wraparound is cut before it is scaled, so the spine keeps the detail the kind's size allows.
         val keep = cut?.let { it.columns(bounds.outWidth, bounds.outHeight) ?: return null }
         val keptW = keep?.let { it.last - it.first + 1 } ?: bounds.outWidth
-        var sample = 1
-        while (maxOf(keptW, bounds.outHeight) / (sample * 2) >= maxPx) sample *= 2
+        val sample = sampleFor(keptW, bounds.outHeight, maxPx, bounds.outWidth)
         val whole = BitmapFactory.decodeByteArray(data, 0, data.size, BitmapFactory.Options().apply { inSampleSize = sample }) ?: return null
         val decoded = if (keep == null || keptW == bounds.outWidth) whole else {
             val x = (keep.first / sample).coerceIn(0, whole.width - 1)
@@ -494,7 +600,15 @@ class Libretro(private val cacheDir: File) {
             val html = Net.text("https://thumbnails.libretro.com/${Net.enc(system)}/${folder[kind]}/")
             Regex("""href="([^"?/]+)\.png"""").findAll(html)
                 .map { URLDecoder.decode(it.groupValues[1].replace("+", "%2B"), "UTF-8") }.toList()
-                .also { if (it.isNotEmpty()) { cache.parentFile?.mkdirs(); cache.writeText(it.joinToString("\n")) } }
+                .also { if (it.isNotEmpty()) {
+                    // Through a temporary file: a scrape and Find art can both be reading it.
+                    runCatching {
+                        cache.parentFile?.mkdirs()
+                        val tmp = File(cache.path + ".${Thread.currentThread().id}.tmp")
+                        tmp.writeText(it.joinToString("\n"))
+                        if (!tmp.renameTo(cache)) tmp.delete()
+                    }
+                } }
         }.getOrNull()
         val index = names?.let { n -> Index(n.map(::Entry)) }
         indexes[key] = index

@@ -1,0 +1,3 @@
+Tandem 0.14.7
+- Scraping no longer crashes Tandem: a huge picture or one bad game is skipped and the run goes on.
+- Redo everything keeps art you picked by hand, also for two copies of the same game.

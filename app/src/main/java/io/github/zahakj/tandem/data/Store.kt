@@ -173,7 +173,7 @@ object Store {
     internal val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     // Below the UI threads: encoding a big library is never worth a dropped frame.
     private val writer = Executors.newSingleThreadExecutor { r ->
-        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "tandem-store")
+        Thread({ runCatching { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND) }; r.run() }, "tandem-store")
     }
     private lateinit var metaFile: File
     private lateinit var settingsFile: File
@@ -184,10 +184,13 @@ object Store {
     var settings by mutableStateOf(Settings())
         private set
 
-    fun init(ctx: Context) {
+    fun init(ctx: Context) = initIn(ctx.filesDir)
+
+    /** [init] with the files folder itself (tests). */
+    internal fun initIn(dir: File) {
         if (::metaFile.isInitialized) return
-        metaFile = File(ctx.filesDir, "library.json")
-        settingsFile = File(ctx.filesDir, "settings.json")
+        metaFile = File(dir, "library.json")
+        settingsFile = File(dir, "settings.json")
         reload()
     }
 
@@ -234,7 +237,7 @@ object Store {
     fun updateSettings(change: (Settings) -> Settings) {
         synchronized(this) { settings = change(settings) }
         val snapshot = settings
-        writer.execute { atomicWrite(settingsFile, json.encodeToString(snapshot)) }
+        writer.execute { atomicWrite(settingsFile) { json.encodeToString(snapshot) } }
     }
 
     /**
@@ -255,13 +258,23 @@ object Store {
         if (!metaQueued.compareAndSet(false, true)) return
         writer.execute {
             metaQueued.set(false)
-            atomicWrite(metaFile, json.encodeToString(meta))
+            atomicWrite(metaFile) { json.encodeToString(meta) }
         }
     }
 
-    private fun atomicWrite(file: File, text: String) {
+    /**
+     * Writes [text] to [file] through a temporary file, so a half-written file never replaces a good one. A write that
+     * fails (a full card: a scrape fills it with pictures) keeps the old file and the details in memory, and the next
+     * change tries again: on the writer thread an exception would take the whole app down.
+     */
+    private fun atomicWrite(file: File, text: () -> String) {
         val tmp = File(file.path + ".tmp")
-        tmp.writeText(text)
-        tmp.renameTo(file)
+        try {
+            tmp.writeText(text())
+            if (!tmp.renameTo(file)) tmp.delete()
+        } catch (e: Throwable) {
+            runCatching { tmp.delete() }
+            runCatching { android.util.Log.w("Tandem", "Could not save ${file.name}", e) }
+        }
     }
 }

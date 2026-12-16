@@ -286,9 +286,12 @@ object ScrapeConfig {
         val snapshot = settings
         val f = file ?: return
         writer.execute {
-            val tmp = File(f.path + ".tmp")
-            tmp.writeText(json.encodeToString(snapshot))
-            tmp.renameTo(f)
+            // A failed write (a full card) keeps the old file; thrown here it would end the app.
+            runCatching {
+                val tmp = File(f.path + ".tmp")
+                tmp.writeText(json.encodeToString(snapshot))
+                tmp.renameTo(f)
+            }
         }
     }
 }

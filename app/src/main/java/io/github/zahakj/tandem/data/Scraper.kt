@@ -169,7 +169,8 @@ object Scraper {
         Thread({ Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "tandem-scrape").apply { isDaemon = true }
     }.apply { allowCoreThreadTimeOut(true) }.asCoroutineDispatcher()
 
-    private val scope = CoroutineScope(SupervisorJob() + pool)
+    // Whatever slips past the run's own catches is logged, not left to crash the app.
+    private val scope = CoroutineScope(SupervisorJob() + pool + kotlinx.coroutines.CoroutineExceptionHandler { _, e -> android.util.Log.e("Tandem", "Scrape failed", e) })
     private var job: Job? = null
     private var appContext: Context? = null
 
@@ -239,7 +240,7 @@ object Scraper {
         job = scope.launch {
             try {
                 execute(ctx, r, games)
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 rethrowCancel(e)
                 android.util.Log.w("Tandem", "Scrape stopped", e)
                 withContext(Dispatchers.Main) { r.notes = r.notes + Tx.s(R.string.scrape_note_stopped_early); r.state = RunState.Done }
@@ -335,7 +336,7 @@ object Scraper {
                         ScrapeConfig.update { it.copy(ssVerifiedUser = it.ssUser, ssThreads = ssThreads) }
                     } catch (e: SourceDown) {
                         p.note(e.message ?: Tx.s(R.string.scrape_note_ss_unavailable))
-                    } catch (e: Exception) { rethrowCancel(e)
+                    } catch (e: Throwable) { rethrowCancel(e)
                         p.note(Tx.s(R.string.scrape_note_ss_unreachable))
                     }
                 }
@@ -346,7 +347,7 @@ object Scraper {
                         igdb = Igdb(cfg.igdbClientId, cfg.igdbSecret).also { runInterruptible { it.signIn() } }
                     } catch (e: SourceDown) {
                         p.note(e.message ?: Tx.s(R.string.scrape_note_igdb_unavailable))
-                    } catch (e: Exception) { rethrowCancel(e)
+                    } catch (e: Throwable) { rethrowCancel(e)
                         p.note(Tx.s(R.string.scrape_note_igdb_unreachable))
                     }
                 }
@@ -365,22 +366,11 @@ object Scraper {
                 )
                 val w = Worker(p, o, sources)
 
-                val queue = Channel<Game>(Channel.UNLIMITED)
-                games.forEach { queue.trySend(it) }
-                queue.close()
                 // A few games at once: enough to hide network latency, few enough to stay gentle on the device.
-                coroutineScope {
-                    repeat(maxOf(3, ssThreads).coerceAtMost(MAX_WORKERS)) {
-                        launch {
-                            for (g in queue) {
-                                waitIfBackgrounded(r)
-                                ensureActive()
-                                try { w.process(g) } catch (e: Exception) { rethrowCancel(e); p.failed.incrementAndGet(); p.miss(g.key) }
-                                p.done.incrementAndGet()
-                            }
-                        }
-                    }
-                }
+                eachGame(games, maxOf(3, ssThreads).coerceAtMost(MAX_WORKERS), before = { waitIfBackgrounded(r) },
+                    failed = { g, e -> gameFailed(g, e); p.failed.incrementAndGet(); p.miss(g.key) },
+                    after = { p.done.incrementAndGet() },
+                ) { g -> w.process(g) }
                 p.current = ""
                 p.source = ""
                 withContext(Dispatchers.Main) { flush(p); publish(p, r); r.state = RunState.Done }
@@ -412,7 +402,7 @@ object Scraper {
                         p.prep = f
                     }
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 rethrowCancel(e)
                 if (e is java.io.InterruptedIOException) throw CancellationException("cancelled")
                 android.util.Log.w("Tandem", "LaunchBox download failed", e)
@@ -436,7 +426,7 @@ object Scraper {
         p.current = Tx.s(R.string.scrape_now_lb_looking)
         return try {
             runInterruptible { index.find(RunSources.launchBoxQueries(games, r.options.searchName)) }
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
             rethrowCancel(e)
             android.util.Log.w("Tandem", "LaunchBox lookup failed", e)
             p.note(Tx.s(R.string.scrape_note_lb_unreadable))
@@ -449,6 +439,13 @@ object Scraper {
         withContext(Dispatchers.Main) { if (r.state == RunState.Running) r.state = RunState.Paused }
         blocked.first { !it }
         withContext(Dispatchers.Main) { if (r.state == RunState.Paused) r.state = RunState.Running }
+    }
+
+    /** Logs why one game's scrape went wrong; the run goes on with the next. */
+    private fun gameFailed(g: Game, e: Throwable) {
+        android.util.Log.w("Tandem", "Scrape of ${g.key} failed", e)
+        // Whatever it held is garbage now: give the memory back before the next big picture.
+        if (e is OutOfMemoryError) System.gc()
     }
 
     private fun publish(p: Progress, r: ScrapeRun) {
@@ -566,7 +563,7 @@ object Scraper {
                             p.bytes.addAndGet(SoundbiteCache.download(clip, url).toLong())
                         }
                         true
-                    } catch (e: Exception) {
+                    } catch (e: Throwable) {
                         rethrowCancel(e)
                         false
                     }
@@ -598,11 +595,23 @@ object Scraper {
 
         private suspend fun download(g: Game, k: MediaKind, url: String, source: String? = null): File? = try {
             runInterruptible {
-                val data = Net.bytes(url, maxBytes = if (k == MediaKind.Video) 24 shl 20 else 16 shl 20)
-                p.bytes.addAndGet(data.size.toLong())
-                Media.save(g, k, data, source)
+                if (k == MediaKind.Video) {
+                    // Straight to a file: four workers each holding a 24 MB clip in memory (and a copy of it) is most
+                    // of a small heap.
+                    val part = File(Media.dirFor(g, k), ".${g.stem}.${System.nanoTime()}.download")
+                    try {
+                        p.bytes.addAndGet(Net.toFile(url, part, 24 shl 20))
+                        Media.saveClip(g, part, source)
+                    } finally {
+                        part.delete()
+                    }
+                } else {
+                    val data = Net.bytes(url, maxBytes = 16 shl 20)
+                    p.bytes.addAndGet(data.size.toLong())
+                    Media.save(g, k, data, source)
+                }
             }
-        } catch (e: Exception) { rethrowCancel(e)
+        } catch (e: Throwable) { rethrowCancel(e)
             null
         }
 
@@ -647,7 +656,16 @@ object Scraper {
     // Per-game artwork chooser
 
     /** Every candidate picture from every configured source, for the art chooser. Never for hidden games. */
-    suspend fun gallery(game: Game, name: String? = null): Gallery = withContext(Dispatchers.IO) {
+    suspend fun gallery(game: Game, name: String? = null): Gallery = try {
+        galleryOf(game, name)
+    } catch (e: Throwable) {
+        // Find art is often opened while a library scrape runs: whatever goes wrong shows as no pictures, never a crash.
+        rethrowCancel(e)
+        android.util.Log.w("Tandem", "Find art failed", e)
+        Gallery(emptyMap(), emptyList())
+    }
+
+    private suspend fun galleryOf(game: Game, name: String?): Gallery = withContext(Dispatchers.IO) {
         val title = name?.takeIf { it.isNotBlank() } ?: game.title
         if (Privacy.isHidden(game)) return@withContext Gallery(emptyMap(), listOf(Tx.s(R.string.scrape_hidden_never_sent)))
         if (io.github.zahakj.tandem.NetGate.closed) return@withContext Gallery(emptyMap(), listOf(OFFLINE_NOTE))
@@ -675,7 +693,7 @@ object Scraper {
                 }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
-            } catch (e: Exception) { rethrowCancel(e)
+            } catch (e: Throwable) { rethrowCancel(e)
                 notes += Tx.s(R.string.scrape_note_igdb_short)
             }
         }
@@ -685,7 +703,7 @@ object Scraper {
                 if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k) }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
-            } catch (e: Exception) { rethrowCancel(e)
+            } catch (e: Throwable) { rethrowCancel(e)
                 notes += Tx.s(R.string.scrape_note_ss_short)
             }
         }
@@ -703,7 +721,7 @@ object Scraper {
                 if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
-            } catch (e: Exception) { rethrowCancel(e)
+            } catch (e: Throwable) { rethrowCancel(e)
                 notes += Tx.s(R.string.scrape_note_sgdb_short)
             }
         }
@@ -713,7 +731,7 @@ object Scraper {
                 art.orEmpty().forEach { (kind, urls) ->
                     out.getOrPut(kind) { mutableListOf() } += urls.map { Candidate(kind, "iiDB", it, it) }
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 rethrowCancel(e)
                 notes += (e as? SourceDown)?.message ?: Tx.s(R.string.scrape_iidb_unavailable)
             }
@@ -726,7 +744,7 @@ object Scraper {
         if (Privacy.isHidden(game)) return@withContext false
         val file = try {
             runInterruptible { Media.save(game, c.kind, Net.bytes(c.url), c.source) }
-        } catch (e: Exception) { rethrowCancel(e)
+        } catch (e: Throwable) { rethrowCancel(e)
             null
         } ?: return@withContext false
         setArt(game, c.kind, file.path, c.url)
@@ -782,4 +800,31 @@ object Scraper {
 /** What a scrape or artwork search says in private mode. */
 val OFFLINE_NOTE: String get() = Tx.s(R.string.scrape_offline)
 
-internal fun rethrowCancel(e: Exception) { if (e is CancellationException) throw e }
+internal fun rethrowCancel(e: Throwable) { if (e is CancellationException) throw e }
+
+/**
+ * Works through [items] with [workers] coroutines at once. One item going wrong (a source's odd answer, a picture too
+ * big for memory) is passed to [failed] and the rest go on: never the end of the run, or of the app. Cancellation
+ * still stops everything.
+ */
+internal suspend fun <T> eachGame(
+    items: List<T>, workers: Int,
+    before: suspend (T) -> Unit = {}, failed: (T, Throwable) -> Unit, after: (T) -> Unit = {},
+    process: suspend (T) -> Unit,
+) {
+    val queue = Channel<T>(Channel.UNLIMITED)
+    items.forEach { queue.trySend(it) }
+    queue.close()
+    coroutineScope {
+        repeat(workers.coerceAtLeast(1)) {
+            launch {
+                for (item in queue) {
+                    before(item)
+                    ensureActive()
+                    try { process(item) } catch (e: Throwable) { rethrowCancel(e); runCatching { failed(item, e) } }
+                    after(item)
+                }
+            }
+        }
+    }
+}
