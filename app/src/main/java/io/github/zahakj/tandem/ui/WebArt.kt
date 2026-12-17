@@ -261,7 +261,7 @@ object WebArt {
     }
 
     /** The smallest box holding every pixel of [b] that isn't (nearly) see-through, or null for none. */
-    private fun opaqueBounds(b: Bitmap): Rect? {
+    internal fun opaqueBounds(b: Bitmap): Rect? {
         val w = b.width
         val h = b.height
         val px = IntArray(w * h)

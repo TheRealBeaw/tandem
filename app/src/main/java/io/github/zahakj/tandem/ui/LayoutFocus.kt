@@ -61,6 +61,16 @@ object LayoutFocus {
             },
             item = s.game ?: s.app?.let { "app:$it" },
         )
+        "prism" -> if (s.game != null && s.system != null) {
+            LayoutTarget("prism", group = "s:${s.system}", item = s.game)
+        } else {
+            val category = when {
+                s.app != null -> "apps"
+                s.collection != null -> "collections"
+                else -> "systems"
+            }
+            LayoutTarget("prism", group = category, item = if (s.app != null) "apps" else group(s))
+        }
         // Carousel, List and Console: one entry per system and collection.
         else -> LayoutTarget(s.system?.let { "s:$it" } ?: s.collection?.let { "col:$it" })
     }

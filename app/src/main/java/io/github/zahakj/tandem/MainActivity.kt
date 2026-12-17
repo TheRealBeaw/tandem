@@ -706,7 +706,16 @@ class MainActivity : ComponentActivity() {
         if (code == KeyEvent.KEYCODE_DPAD_UP && event.action == KeyEvent.ACTION_DOWN) io.github.zahakj.tandem.ui.TopBarFocus.byUp { handleCommand(event, code) }
         else handleCommand(event, code)
 
+    // Only the focused Prism game list opts in. Keep the press identity after it leaves
+    // so a repeat or release cannot trigger another Back on the newly visible screen.
+    internal var prismBackOnPress = false
+    private var consumedBack: Pair<Int, Long>? = null
+
     private fun handleCommand(event: KeyEvent, code: Int): Boolean {
+        if (code == KeyEvent.KEYCODE_BUTTON_B && consumedBack == (event.deviceId to event.downTime)) {
+            if (event.action == KeyEvent.ACTION_UP) consumedBack = null
+            return true
+        }
         // Trying layouts (Start › Layout): A keeps and B puts back, before any screen or Back handler sees them.
         if (io.github.zahakj.tandem.ui.LayoutSwitch.onKey(code, event.action == KeyEvent.ACTION_DOWN, event.repeatCount)) return true
         // Nothing highlighted (after touch, say): the first D-pad press brings the highlight back.
@@ -745,6 +754,12 @@ class MainActivity : ComponentActivity() {
         // Swapped screens: the library is on the bottom screen, so its D-pad and A go there. Back still goes
         // through the activity, whose Back dispatcher the library's handlers are registered with.
         guestKey(out)?.let { return it }
+        if (code == KeyEvent.KEYCODE_BUTTON_B && prismBackOnPress && !canGoBack() &&
+            event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) {
+            consumedBack = event.deviceId to event.downTime
+            onBackPressedDispatcher.onBackPressed()
+            return true
+        }
         if (mapped != KeyEvent.KEYCODE_BACK && ScreenRoles.libraryOnBottom && toBottom(out)) return true
         return super.dispatchKeyEvent(out)
     }

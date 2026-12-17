@@ -39,6 +39,7 @@ Em todos os layouts do início os botões de ombro fazem o próximo movimento ma
 | Órbita | Gira o anel um orbe | No anel: o primeiro sistema, coleção ou app anterior ou seguinte (fora do anel <kbd>R2</kbd> é o painel lateral) | <kbd>L1</kbd> e <kbd>R1</kbd> nas pontas do anel |
 | Destaque | O grupo anterior ou o próximo, a partir do começo | Como nas Prateleiras | Dos dois lados do nome do grupo, acima do trilho |
 | Palco | Desliza para a página anterior ou a próxima | Na linha: a letra anterior ou a próxima | A faixa de nomes curtos no alto |
+| Prism | Categoria anterior ou seguinte, ou sistema ao navegar pelos jogos | Como nas Prateleiras | A fileira horizontal de ícones |
 | Grade de ícones | Ícones maiores ou menores (a grade é você quem arruma, então não há grupos para paginar) | <kbd>L2</kbd> a faixa Jogados recentemente; no cartão Continuar, o jogo anterior ou o próximo | **L1 Zoom R1** no canto superior |
 
 Nas Prateleiras, na Órbita e na grade de ícones, a pílula de botões da outra tela também nomeia os botões de ombro (**L1 R1 Linhas**, **Grupos**, **Zoom**). Os outros layouts já os mostram na tela superior (as abas, os rolos, a ordem, a faixa), então não os repetem embaixo.

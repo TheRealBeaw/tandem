@@ -39,6 +39,7 @@ On every home layout the shoulders make the next bigger move than the D-pad. Whe
 | Orbit | Turn the ring one orb | On the ring: the first system, collection or app before or after (off the ring <kbd>R2</kbd> is the side panel) | <kbd>L1</kbd> and <kbd>R1</kbd> at the ends of the ring |
 | Spotlight | The group before or after, from its top | As on Shelves | Either side of the group's name over the rail |
 | Stage | Slide to the page before or after | On the row: the letter before or after | The strip of short names along the top |
+| Prism | The previous or next category, or system while browsing games | As on Shelves | The horizontal row of icons |
 | Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | **L1 Zoom R1** in the top corner |
 
 On Shelves, Orbit and the icon grid the other screen's button pill names the shoulders too (**L1 R1 Rows**, **Groups**, **Zoom**). The other layouts show them on the top screen already (the tabs, the reels, the order, the strip), so they don't repeat them below.

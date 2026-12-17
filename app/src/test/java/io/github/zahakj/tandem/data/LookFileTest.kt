@@ -333,6 +333,12 @@ class LookFileTest {
         assertEquals(LookProblem.NotALook, problem("plain text, not a zip".toByteArray()))
     }
 
+    @Test fun importedLookKeepsPrism() {
+        val m = """{"format":"tandem-look","version":1,"name":"Prism","look":{"homeLayout":"prism"}}"""
+        val input = ByteArrayInputStream(zip("look.json" to m.toByteArray(), "theme.json" to theme))
+        assertEquals("prism", LookFile.read(input, File(tmp.root, "in")).manifest.look.homeLayout)
+    }
+
     @Test fun importedValuesAreCleaned() {
         val m = """{"format":"tandem-look","version":1,"name":"  Night\u0000 ‮owl  ","author":"${"a".repeat(200)}",
             "look":{"homeLayout":"rm -rf","gridAcross":500,"accent":"red","corner":99,"homeSections":["continue","x"],"soundPack":"thock","wallTop":"hero"}}"""

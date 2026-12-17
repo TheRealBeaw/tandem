@@ -92,6 +92,7 @@ val HomeLayouts: List<Pair<String, String>>
         "orbit" to Tx.s(R.string.home_layout_orbit),
         "spotlight" to Tx.s(R.string.home_layout_spotlight),
         "stage" to Tx.s(R.string.home_layout_stage),
+        "prism" to Tx.s(R.string.home_layout_prism),
     )
 
 /** How games show inside a system or collection. */
@@ -333,6 +334,7 @@ fun HomeLayout(libs: List<PlatformLibrary>) {
         if (lib != null) return ConsoleWorldHome(lib)
     }
     val base = homeEntries(libs)
+    if (Store.settings.look.homeLayout == "prism") return PrismHome(base)
     val entries = if (Store.settings.look.homeLayout == "console") consoleEntries(base) else base
     // The Continue entry can keep the highlight while its game changes (the running one closed, say), and its card only
     // says what it holds when the highlight arrives: say the new game, so the other screen and Y act on it.

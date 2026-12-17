@@ -185,7 +185,7 @@ private const val FrontGapMs = 120
 
 /** [onStatusPill] hears how far down the status pill reaches, so the now-playing banner can sit below it. */
 @Composable
-fun SpotlightView(selected: Selected, onStatusPill: (Dp) -> Unit = {}) {
+fun SpotlightView(selected: Selected, showNameWithIcon: Boolean = false, onStatusPill: (Dp) -> Unit = {}) {
     val meta = Store.meta
     val pack = IconPacks.version
     val spot = remember(selected, IconGrid.spot, meta, pack, Privacy.view, Lang.revision.intValue) { spotFor(selected) } ?: return
@@ -224,7 +224,7 @@ fun SpotlightView(selected: Selected, onStatusPill: (Dp) -> Unit = {}) {
                 s.empty -> EmptySpotCard(front::value)
                 // Below the status pill (and the now-playing banner under it), like the icon in ItemSpot.
                 s.app != null -> AppDetails(s.app, chrome = false, shift = shift::value, topClear = 14.dp + 34.dp + 6.dp + bannerClear() - 22.dp, front = front::value)
-                else -> ItemSpot(s, shift::value, front::value)
+                else -> ItemSpot(s, shift::value, front::value, stagger = if (showNameWithIcon) 0 else 1)
             }
         }
         val slot = LocalScreenSlot.current
@@ -240,8 +240,8 @@ fun SpotlightView(selected: Selected, onStatusPill: (Dp) -> Unit = {}) {
 
 /** A system, folder, collection or app: its colour sweep (or pack hero), the big icon and its name card. */
 @Composable
-private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float) {
-    if (s.subject != null) return SubjectSpot(s, s.subject, shift, front)
+private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float, stagger: Int) {
+    if (s.subject != null) return SubjectSpot(s, s.subject, shift, front, stagger)
     val slot = LocalScreenSlot.current
     val px = LocalDensity.current.density
     val flow = SwapFx.flow(slot)
@@ -284,7 +284,7 @@ private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float) {
                 else -> Box(Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode())) { BigIcon(s.art, s.color, big, s.style) }
             }
             Spacer(Modifier.height(18.dp))
-            NameCard(s.title, listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · "), Modifier.widthIn(min = 220.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, 1, 28.dp), s.blurb, glow = s.color)
+            NameCard(s.title, listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · "), Modifier.widthIn(min = 220.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, stagger, 28.dp), s.blurb, glow = s.color)
         }
     }
 }
@@ -297,7 +297,7 @@ private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float) {
  * console), drawn here.
  */
 @Composable
-private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () -> Float) {
+private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () -> Float, stagger: Int) {
     val slot = LocalScreenSlot.current
     val px = LocalDensity.current.density
     val flow = SwapFx.flow(slot)
@@ -318,7 +318,7 @@ private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () ->
         @Composable
         fun Card(m: Modifier) = NameCard(
             s.title, listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · "),
-            m.widthIn(min = 200.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, 2, 28.dp), s.blurb, glow = s.color,
+            m.widthIn(min = 200.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, 2 * stagger, 28.dp), s.blurb, glow = s.color,
         )
         if (wide) {
             Row(content.padding(start = 28.dp, end = 28.dp, top = top, bottom = bottom), verticalAlignment = Alignment.CenterVertically) {
@@ -327,7 +327,7 @@ private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () ->
                     if (logo != null) {
                         AsyncImage(
                             rememberSizedRequest(logo, 900), s.title,
-                            Modifier.fillMaxWidth(0.9f).heightIn(max = 110.dp).riseIn(s.key, 1, 20.dp), contentScale = ContentScale.Fit,
+                            Modifier.fillMaxWidth(0.9f).heightIn(max = 110.dp).riseIn(s.key, stagger, 20.dp), contentScale = ContentScale.Fit,
                         )
                         Spacer(Modifier.height(18.dp))
                     }
@@ -340,7 +340,7 @@ private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () ->
                 Box(Modifier.fillMaxWidth().height(34.dp), contentAlignment = Alignment.CenterStart) {
                     if (logo != null) AsyncImage(
                         rememberSizedRequest(logo, 700), s.title,
-                        Modifier.fillMaxWidth(0.5f).fillMaxHeight().riseIn(s.key, 1, 12.dp), contentScale = ContentScale.Fit,
+                        Modifier.fillMaxWidth(0.5f).fillMaxHeight().riseIn(s.key, stagger, 12.dp), contentScale = ContentScale.Fit,
                         alignment = Alignment.CenterStart,
                     )
                 }

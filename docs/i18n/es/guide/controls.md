@@ -39,6 +39,7 @@ En todos los diseños del inicio, los botones superiores dan el siguiente salto 
 | Órbita | Gira el anillo una esfera | En el anillo: el primer sistema, colección o app anterior o siguiente (fuera del anillo, <kbd>R2</kbd> es el panel lateral) | <kbd>L1</kbd> y <kbd>R1</kbd> en los extremos del anillo |
 | Spotlight | El grupo anterior o siguiente, desde su inicio | Como en Estantes | A cada lado del nombre del grupo, sobre el riel |
 | Escenario | Desliza a la página anterior o siguiente | En la fila: la letra anterior o siguiente | La franja de nombres cortos arriba |
+| Prism | Categoría anterior o siguiente, o sistema al explorar juegos | Como en Estantes | La fila horizontal de iconos |
 | Cuadrícula de íconos | Íconos más grandes o más pequeños (la cuadrícula la organizas tú, así que no tiene grupos que pasar) | <kbd>L2</kbd> la franja Jugados recientemente; en la tarjeta Continuar, el juego anterior o siguiente | **L1 Zoom R1** en la esquina de arriba |
 
 En Estantes, Órbita y la cuadrícula de íconos, la píldora de botones de la otra pantalla también nombra los botones superiores (**L1 R1 Filas**, **Grupos**, **Zoom**). Los otros diseños ya los muestran en la pantalla de arriba (las pestañas, los carretes, el orden, la franja), así que no los repiten abajo.

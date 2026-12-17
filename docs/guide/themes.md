@@ -73,8 +73,15 @@ The layout gallery at the top of **Settings › Home & layout** picks how your h
 | **Orbit** | Tandem's own home: a ring of round icons with a fan of games above ([more](#orbit)) |
 | **Spotlight** | One game's art across the whole screen, with a rail of covers ([more](#spotlight)) |
 | **Stage** | A page for each group, a row of covers on each, the highlighted game's art behind; <kbd>L1</kbd> / <kbd>R1</kbd> slide the pages ([more](#stage)) |
+| **Prism** | Move across categories and down through their items. Open a system to browse games beneath its icon ([more](#prism)) |
 
 **Inside a system or collection**, games show as a grid, a list, a carousel, spines on a bookshelf (**Shelf**) or cartridges in a case (**Case**). Each home layout opens them its own way (Shelves on a shelf, Carousel in a carousel, Library in a list, Console as the system's [world](#console), the others as a grid) and remembers what you pick for it with **Folders open as**, or step through them with the view chip in the top bar (**▦ Grid**; beside **Sort** in the header when folders open as popups). You also choose the grid size, the card shape (rounded, square, circle, tall box art or wide) and whether titles show.
+
+### Prism
+
+Move left or right to **Systems**, then up or down to a console. Press <kbd>A</kbd> to see its games. Move up or down to highlight a game and press <kbd>A</kbd> to play it. Move left or right to switch systems without leaving the list. Prism remembers your place in each system.
+
+Highlight a game to see its artwork and logo when available. Press <kbd>B</kbd> to return to the systems and your theme's wallpaper. For the regular folder view, choose **Browse library** at the end of the game list.
 
 ### The icon grid
 

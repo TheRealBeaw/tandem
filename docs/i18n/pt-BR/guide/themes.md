@@ -73,8 +73,15 @@ A galeria de layouts no topo de **Configurações › Início e layout** escolhe
 | **Órbita** | O início próprio do Tandem: um anel de ícones redondos com um leque de jogos em cima ([mais](#orbit)) |
 | **Destaque** | A arte de um jogo pela tela inteira, com um trilho de capas ([mais](#spotlight)) |
 | **Palco** | Uma página para cada grupo, uma fileira de capas em cada, a arte do jogo selecionado atrás; <kbd>L1</kbd> / <kbd>R1</kbd> deslizam as páginas ([mais](#stage)) |
+| **Prism** | Mude de categoria na horizontal e percorra os itens na vertical ([mais](#prism)) |
 
 **Dentro de um sistema ou coleção**, os jogos aparecem como grade, lista, carrossel, lombadas em uma estante (**Estante**) ou cartuchos em um estojo (**Estojo**). Cada layout do início os abre do seu jeito (Prateleiras em uma estante, Carrossel em um carrossel, Biblioteca em uma lista, Console como o [mundo](#console) do sistema, os outros como grade) e lembra o que você escolher para ele em **Pastas abrem como**, ou passe por eles com o botão de exibição na barra superior (**▦ Grade**; ao lado de **Ordenar** no cabeçalho quando as pastas abrem como pop-ups). Você também escolhe o tamanho da grade, o formato do cartão (arredondado, quadrado, círculo, capa alta ou largo) e se os títulos aparecem.
+
+### Prism
+
+Escolha um sistema e pressione <kbd>A</kbd> para ver os jogos. Use cima ou baixo para escolher um jogo e pressione <kbd>A</kbd> para jogar. Troque de sistema com esquerda ou direita. O Prism lembra sua posição em cada um.
+
+A arte e o logotipo do jogo em destaque aparecem quando disponíveis. Pressione <kbd>B</kbd> para voltar aos sistemas e ao papel de parede do tema. A última opção da lista abre a visualização habitual de pastas.
 
 ### Grade de ícones
 
