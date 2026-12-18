@@ -402,6 +402,12 @@
      "action": "android.intent.action.VIEW",
      "game": "data",
      "store": "https://github.com/iosue-iulianus/retro-ds/releases"
+    },
+    {
+     "name": "DSnes",
+     "component": "com.sebappz.dsnes/com.sebappz.dsnes.MainActivity",
+     "game": "none",
+     "store": "https://github.com/zhelon/DSnes/releases"
     }
    ]
   },

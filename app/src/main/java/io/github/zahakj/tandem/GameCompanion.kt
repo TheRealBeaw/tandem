@@ -89,11 +89,11 @@ object GameCompanion {
     private val dualSystems = setOf("n3ds", "nds")
     /*
      * Peanuts Native (nxnative) runs the game's companion on the second screen itself. Cemu Plus draws the GamePad
-     * there; GBA DS, PPSSPP Duo and RetroDS draw maps, menus or controls of their own.
+     * there; DSnes, GBA DS, PPSSPP Duo and RetroDS draw maps, menus or controls of their own.
      */
     private val dualApps = listOf(
         "azahar", "citra", "lime3ds", "borked3ds", "mandarine", "melonds", "drastic", "nxnative",
-        "cemuplus", "gbads", "ppssppduo", "retrods",
+        "cemuplus", "dsnes", "gbads", "ppssppduo", "retrods",
     )
 
     fun usesBothScreens(platformId: String, pkg: String?): Boolean =
