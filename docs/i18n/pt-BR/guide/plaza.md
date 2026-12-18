@@ -85,13 +85,15 @@ Jogos ocultos nunca vão no cartão, mesmo que você tenha escolhido um como fav
 
 ## A Plaza
 
-![A Plaza ao entardecer: um píer acima de um mar de nuvens com varais de luzes e ilhotas flutuando, o Farol no meio, Duos espalhados com o reflexo no piso, uma constelação no céu, o cartão do Duo destacado e uma fileira de fichas com nomes embaixo.](../../site/assets/screenshots/guide/plaza.webp "A Plaza")
-![A tela inferior na Plaza: o cartão do Duo destacado num painel de vidro escuro, com saudação, nome, jogo favorito e quantas vezes vocês se esbarraram.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
+![A Plaza ao entardecer: um píer redondo flutuando acima de um mar de nuvens, torres de nuvens e ilhotas flutuando no horizonte, a torre do Farol no meio com as duas telas do Pip como lanterna, varais de luzes dos postes até a torre, Duos espalhados com o reflexo no piso, uma constelação no céu, o cartão do Duo destacado e uma fileira de fichas com nomes embaixo.](../../site/assets/screenshots/guide/plaza.webp "A Plaza")
+![A tela inferior na Plaza: a vista da beirada do píer até as nuvens lá embaixo, com o Duo destacado numa plataforma flutuante, a saudação, o nome, o jogo favorito e quantas vezes vocês se esbarraram.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
 
-Todos em quem você esbarrou, reunidos **no píer**: um deque acima de um mar de nuvens, com varais de luzes no alto,
-ilhotas passando flutuando e, no meio, o **Farol**, um pedestal grande no formato do Pip que solta ondas suaves
-enquanto o Esbarrão está ligado. O céu segue o seu relógio: amanhecer, um dia claro, a hora dourada, o entardecer e
-uma noite estrelada com lua. O piso brilha um pouquinho, então cada um fica em cima do próprio reflexo.
+Todos em quem você esbarrou, reunidos **no píer**: um deque redondo flutuando bem acima de um mar de nuvens, com torres
+de nuvens no horizonte, ilhotas passando flutuando e, no fundo, o **Farol**, uma torre alta com as duas telas do Pip
+como lanterna, que varre o céu com sua luz e solta ondas suaves enquanto o Esbarrão está ligado. O céu segue o seu
+relógio: amanhecer, um dia claro, a hora dourada, o entardecer e uma noite estrelada com lua, e as luzes ganham as
+cores do seu tema. O piso brilha, então cada um fica em cima do próprio reflexo, na luz do Farol. A tela inferior
+olha da beirada do píer para as nuvens lá embaixo.
 
 Os Duos saltitam por aí, param para olhar em volta, conversam em duplas com balõezinhos, se ajeitam nos bancos e
 acenam para você abrindo a dobradiça. Quem é novo dá pulinhos e cintila, e quem acabou de chegar entra pela lateral.

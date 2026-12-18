@@ -488,26 +488,26 @@ private inline fun DrawScope.carried(r: DuoRig, pose: AvatarPose, crossinline dr
  * [drawDuo] from [sprite] (a [DuoSprites] pair of pictures): the same hop, squash and seat, the Top's picture opened
  * and leaned on its hinge live.
  */
-internal fun DrawScope.drawDuoSprite(r: DuoRig, pose: AvatarPose, sprite: DuoSprites.Sprite, alpha: Float = 1f) {
+internal fun DrawScope.drawDuoSprite(r: DuoRig, pose: AvatarPose, sprite: DuoSprites.Sprite, alpha: Float = 1f, filter: androidx.compose.ui.graphics.ColorFilter? = null) {
     carried(r, pose) {
         val k = 1f / sprite.px
         val open = openOf(pose) * r.sz
         val lean = leanOf(pose)
         withTransform({ scale(k, k, Offset.Zero) }) {
-            picture(sprite.bottom, sprite.left, sprite.bottomTop, sprite.px, alpha)
+            picture(sprite.bottom, sprite.left, sprite.bottomTop, sprite.px, alpha, filter)
             withTransform({
                 if (open != 0f) translate(0f, -open * sprite.px)
                 if (lean != 0f) rotate(lean, Offset(0f, r.hb * r.sz * sprite.px))
-            }) { picture(sprite.top, sprite.left, sprite.topTop, sprite.px, alpha) }
+            }) { picture(sprite.top, sprite.left, sprite.topTop, sprite.px, alpha, filter) }
         }
     }
 }
 
-private fun DrawScope.picture(img: ImageBitmap, left: Float, top: Float, px: Float, alpha: Float) {
+private fun DrawScope.picture(img: ImageBitmap, left: Float, top: Float, px: Float, alpha: Float, filter: androidx.compose.ui.graphics.ColorFilter? = null) {
     drawImage(
         img, IntOffset.Zero, IntSize(img.width, img.height),
         IntOffset((left * px).roundToInt(), (top * px).roundToInt()), IntSize(img.width, img.height),
-        alpha = alpha, filterQuality = FilterQuality.Low,
+        alpha = alpha, colorFilter = filter, filterQuality = FilterQuality.Low,
     )
 }
 

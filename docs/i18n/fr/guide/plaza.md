@@ -86,14 +86,16 @@ Les jeux masqués ne vont jamais sur une carte, même si tu en avais choisi un c
 
 ## La Place
 
-![La Place au crépuscule : un ponton au-dessus d’une mer de nuages, avec des guirlandes lumineuses et des îlots flottants, le Phare au milieu, des Duos un peu partout avec leur reflet sur le ponton, une constellation dans le ciel, la carte du Duo sélectionné, et une rangée de pastilles à leur nom en bas.](../../site/assets/screenshots/guide/plaza.webp "La Place")
-![L’écran du bas sur la Place : la carte du Duo sélectionné sur un panneau de verre sombre, avec sa salutation, son nom, son jeu préféré et combien de fois vous vous êtes croisés.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
+![La Place au crépuscule : un ponton rond qui flotte au-dessus d’une mer de nuages, des tours de nuages et des îlots flottants à l’horizon, la tour du Phare au milieu avec les deux écrans de Pip pour lanterne, des guirlandes lumineuses des lampadaires à la tour, des Duos un peu partout avec leur reflet sur le ponton, une constellation dans le ciel, la carte du Duo sélectionné, et une rangée de pastilles à leur nom en bas.](../../site/assets/screenshots/guide/plaza.webp "La Place")
+![L’écran du bas sur la Place : la vue depuis le bord du ponton jusqu’aux nuages, le Duo sélectionné sur une petite plateforme flottante, avec sa salutation, son nom, son jeu préféré et combien de fois vous vous êtes croisés.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
 
-Toutes les personnes que tu as croisées, réunies sur **le ponton** : une terrasse au-dessus d’une mer de nuages, avec
-des guirlandes lumineuses tendues au-dessus, de petits îlots qui passent en flottant et, au milieu, **le Phare**, un
-grand socle en forme de Pip qui envoie de douces ondes tant que Bump est activé. Le ciel suit ton horloge : l’aube,
-une belle journée, l’heure dorée, le crépuscule et une nuit étoilée avec la lune. Le ponton brille un peu, alors
-chacun se tient sur son propre reflet.
+Toutes les personnes que tu as croisées, réunies sur **le ponton** : une terrasse ronde qui flotte très haut au-dessus
+d’une mer de nuages, avec des tours de nuages à l’horizon, de petits îlots qui passent en flottant et, au fond,
+**le Phare**, une haute tour dont la lanterne est faite des deux écrans de Pip, qui balaie le ciel de sa lumière et
+envoie de douces ondes tant que Bump est activé. Le ciel suit ton horloge : l’aube, une belle journée, l’heure dorée,
+le crépuscule et une nuit étoilée avec la lune, et ses lumières prennent les couleurs de ton thème. Le ponton brille,
+alors chacun se tient sur son propre reflet, dans la lumière du Phare. L’écran du bas regarde depuis le bord du ponton
+jusqu’aux nuages.
 
 Les Duos rebondissent un peu partout, s’arrêtent pour regarder autour d’eux, discutent à deux avec de petites bulles
 illustrées, se posent sur les bancs et te font coucou en ouvrant leur charnière. Un nouveau venu sautille en

@@ -78,13 +78,15 @@ Hidden games never go on a card, even if you picked one as your favourite before
 
 ## The Plaza
 
-![The Plaza at dusk: a deck above a sea of clouds with string lights and floating islets, the Beacon in the middle, Duos standing about with their reflections on the deck, a constellation in the sky, the highlighted Duo's name card, and a row of name chips along the bottom.](../../site/assets/screenshots/guide/plaza.webp "The Plaza")
-![The bottom screen in the Plaza: the highlighted Duo's card on a dark glass panel, with their greeting, name, favourite game and how often you bumped into each other.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "The Plaza on the bottom screen")
+![The Plaza at dusk: a round deck floating above a sea of clouds, towers of cloud and floating islets on the horizon, the Beacon's tower in the middle with Pip's two screens as its lantern, string lights from the lamps to the tower, Duos standing about with their reflections on the deck, a constellation in the sky, the highlighted Duo's name card, and a row of name chips along the bottom.](../../site/assets/screenshots/guide/plaza.webp "The Plaza")
+![The bottom screen in the Plaza: the view down past the deck's edge to the clouds, the highlighted Duo on a little floating platform with their greeting, name, favourite game and how often you bumped into each other.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "The Plaza on the bottom screen")
 
-Everyone you've bumped into, out on **the Dock**: a deck above a sea of clouds, with string lights overhead, little
-islets floating by and, in the middle, the **Beacon**, a big Pip-shaped stand that sends out soft rings while Bump is
-on. The sky follows your clock: dawn, a bright day, golden hour, dusk and a starry night with the moon. The deck shines
-a little, so everyone stands on their own reflection.
+Everyone you've bumped into, out on **the Dock**: a round deck floating high above a sea of clouds, with towers of
+cloud on the horizon, islets drifting by and, at the back, the **Beacon**, a tall tower with Pip's two screens as its
+lantern, sweeping its light across the sky and sending out soft rings while Bump is on. The sky follows your clock:
+dawn, a bright day, golden hour, dusk and a starry night with the moon, and its lights take your theme's colours. The
+deck shines, so everyone stands on their own reflection in the Beacon's light. The bottom screen looks down past the
+deck's edge to the clouds below.
 
 Duos hop about, stop to look round, chat in pairs with little picture bubbles, settle on the benches and wave at you
 by opening their hinge.

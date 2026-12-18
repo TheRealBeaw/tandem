@@ -45,6 +45,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -132,31 +133,36 @@ private const val ROUTE = "tool:plaza"
 private const val CROWD = 14
 
 /**
- * The Dock's own colours: the dark glass of its pills and cards and the light text on them. The Plaza keeps them
- * whatever Tandem's theme, the way a game's world keeps its own look.
+ * The Dock's colours: the dark glass of its pills and cards and the light text on them, made from Tandem's theme so
+ * the Plaza's chrome is the rest of the app's (its cards, its pastels), kept dark because it floats over a sky. A light
+ * theme's glass is its lavender, deepened, and its pastels lightened to read on it.
  */
 internal object DockInk {
-    val Glass = Color(0xFF141130)
-    val Ink = Color(0xFF1A1636)
-    val CardTop = Color(0xFF2A2452)
-    val CardBottom = Color(0xFF151230)
-    val Chip = Color(0xFF2A2552)
-    val Text = Color(0xFFFFFFFF)
-    val Soft = Color(0xFFE4DFFA)
-    val Muted = Color(0xFFC9C5DD)
-    val Faint = Color(0xFF9D98BA)
-    val Snow = Color(0xFFF6F3FF)
-    val Pink = Color(0xFFFF9DB0)
-    val PinkSoft = Color(0xFFFFC2CF)
-    val Mint = Color(0xFF8EECC8)
-    val Butter = Color(0xFFFFE49A)
-    val Peach = Color(0xFFFFB4A2)
-    val Sky = Color(0xFF8FD3FF)
-    val Lilac = Color(0xFFB8A8FF)
+    private val t get() = Themes.live
+    private val Deep = Color(0xFF0E0B1E)
+    private fun pastel(c: Color) = if (t.dark) c else lerp(c, Color.White, 0.45f)
+
+    val Glass get() = if (t.dark) lerp(t.card, t.backgroundDeep, 0.35f) else lerp(t.lavender, Deep, 0.84f)
+    val Ink get() = if (t.dark) lerp(t.card, t.backgroundDeep, 0.2f) else lerp(t.lavender, Deep, 0.8f)
+    val CardTop get() = if (t.dark) t.cardHigh else lerp(t.lavender, Deep, 0.7f)
+    val CardBottom get() = if (t.dark) lerp(t.card, t.backgroundDeep, 0.4f) else lerp(t.lavender, Deep, 0.86f)
+    val Chip get() = if (t.dark) t.cardHigh else lerp(t.lavender, Deep, 0.72f)
+    val Text get() = if (t.dark) t.text else Color(0xFFF6F3FF)
+    val Muted get() = if (t.dark) t.muted else Color(0xFFC9C5DD)
+    val Soft get() = lerp(Text, Muted, 0.3f)
+    val Faint get() = lerp(Muted, Glass, 0.3f)
+    val Snow get() = Text
+    val Pink get() = pastel(lerp(t.peach, Color(0xFFFF9DB0), 0.6f))
+    val PinkSoft get() = lerp(Pink, Color.White, 0.3f)
+    val Mint get() = pastel(t.mint)
+    val Butter get() = pastel(t.butter)
+    val Peach get() = pastel(t.peach)
+    val Sky get() = pastel(t.sky)
+    val Lilac get() = pastel(t.lavender)
 
     /** A card's fine rim: pink at the top left, fading through white to mint at the bottom right. */
-    val rim = Brush.linearGradient(listOf(PinkSoft.copy(alpha = 0.9f), Color.White.copy(alpha = 0.12f), Mint.copy(alpha = 0.5f)))
-    val card = Brush.verticalGradient(listOf(CardTop.copy(alpha = 0.96f), CardBottom.copy(alpha = 0.96f)))
+    val rim get() = Brush.linearGradient(listOf(PinkSoft.copy(alpha = 0.9f), Color.White.copy(alpha = 0.12f), Mint.copy(alpha = 0.5f)))
+    val card get() = Brush.verticalGradient(listOf(CardTop.copy(alpha = 0.96f), CardBottom.copy(alpha = 0.96f)))
 }
 
 /**
@@ -218,7 +224,7 @@ fun PlazaScreen() {
 
     OnDock {
         Box(Modifier.fillMaxSize()) {
-            PlazaScene(shown.take(CROWD), focused, data, Modifier.fillMaxSize())
+            PlazaScene(shown.take(CROWD), focused, data, Modifier.fillMaxSize().underTopBar())
             PlazaHeader(onlyNew, data.visitors.count { !it.hidden }, Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 10.dp)) { onlyNew = it; FocusMemory.forget(ROUTE); Nav.focusTick++ }
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(min = 80.dp)) {
                 when {
@@ -273,7 +279,7 @@ private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pic
         ) {
             StatusDot(color, live = status == TandemPass.Status.Passing)
             Text(line, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFF8D89A6)))
+            Box(Modifier.size(4.dp).clip(CircleShape).background(DockInk.Faint))
             Text(Tx.p(R.plurals.plaza_met_count, everyone, everyone), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Muted, maxLines = 1)
         }
         val rtl = isRtl
@@ -291,7 +297,7 @@ private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pic
 /** A shoulder button's name on a dim little pill, as the switch's ends. */
 @Composable
 private fun BumperKey(label: String) {
-    Box(Modifier.height(22.dp).clip(RoundedCornerShape(50)).background(Color(0xFF2C2658)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.height(22.dp).clip(RoundedCornerShape(50)).background(DockInk.Chip).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
         Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Muted, maxLines = 1) // tx-ok: a button's name
     }
 }
@@ -321,7 +327,7 @@ private fun SegmentToggle(labels: List<String>, selected: Int, pick: (Int) -> Un
                     .pointerInput(i) { detectTapGestures { pick(i) } }
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.Center,
-            ) { FitText(label, MaterialTheme.typography.labelLarge.copy(fontWeight = if (sel) FontWeight.Black else FontWeight.ExtraBold), color = if (sel) DockInk.Ink else Color(0xFFB0ABC9)) }
+            ) { FitText(label, MaterialTheme.typography.labelLarge.copy(fontWeight = if (sel) FontWeight.Black else FontWeight.ExtraBold), color = if (sel) DockInk.Ink else DockInk.Muted) }
         }
     }
 }
@@ -446,8 +452,8 @@ private fun PlazaScene(crowd: List<Visitor>, focused: String?, data: io.github.z
     val world = remember { PlazaWorld(System.nanoTime()) }
     val painter = remember { PainterKeeper.take() }
     DisposableEffect(painter) { onDispose { PainterKeeper.give(painter) } }
-    val accents = Palette.accents
-    val look = remember(accents) { PainterKeeper.look(accents) }
+    val theme = Themes.live
+    val look = remember(theme) { PainterKeeper.look(theme) }
     val frame = remember { mutableLongStateOf(0L) }
     val time = remember { floatArrayOf(0f) }
     var hour by remember { mutableFloatStateOf(hourNow()) }
@@ -537,8 +543,9 @@ private fun NameCard(v: Visitor, still: Boolean, painter: PlazaPainter, world: P
     val density = androidx.compose.ui.platform.LocalDensity.current
     val gap = with(density) { 14.dp.toPx() }
     val edge = with(density) { 12.dp.toPx() }
-    // The header's pills sit along the top, the roll call along the bottom: the card stays between them.
-    val clearTop = with(density) { 88.dp.toPx() }
+    // The header's pills sit along the top (under the bar: the Dock reaches up behind it), the roll call along the
+    // bottom: the card stays between them.
+    val clearTop = with(density) { (TopBarHeight + 88.dp).toPx() }
     val clearBottom = with(density) { 84.dp.toPx() }
     val left = remember { booleanArrayOf(false) }
     val tail = with(density) { 16.dp.toPx() }
@@ -656,8 +663,8 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHeart(c: Color)
 }
 
 /**
- * The square's painter, kept a minute after the Plaza goes: the town it paints once (two screen-sized pictures, drawn
- * in software on the main thread) is ready again when you come back, from Me (X and B) or soon after. Then it goes,
+ * The square's painter, kept a minute after the Plaza goes: the town it paints once (its pictures of the sky, the clouds and the deck,
+ * drawn in software on the main thread) is ready again when you come back, from Me (X and B) or soon after. Then it goes,
  * with its pictures. Main thread only.
  */
 private object PainterKeeper {
@@ -678,8 +685,8 @@ private object PainterKeeper {
 
     private var look: PlazaLook? = null
 
-    /** The look for [accents]: the same object while they stay, so the kept town isn't painted again. */
-    fun look(accents: List<Color>): PlazaLook = look?.takeIf { it.accents == accents } ?: PlazaLook(accents).also { look = it }
+    /** The look for [theme]: the same object while its colours stay, so the kept Dock isn't painted again. */
+    fun look(theme: ThemeSpec): PlazaLook = PlazaLook.of(theme).let { l -> look?.takeIf { it.key == l.key } ?: l.also { look = it } }
 }
 
 /**
@@ -750,18 +757,40 @@ private fun VisitorMenu(v: Visitor?, close: () -> Unit) {
 @Composable
 fun PlazaBottomView() {
     val v = PlazaBottom.visitor?.let { f -> PlazaStore.data.visitors.firstOrNull { it.key == f.key } ?: f }
-    AnimatedContent(
-        if (PlazaBottom.showMe) "me" else v?.key ?: "none", label = "plaza-bottom",
-        transitionSpec = { (fadeIn(Motion.fade(220)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(Motion.fade(160)) },
-    ) { which ->
-        Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
-            when (which) {
-                "me" -> MyCard(Modifier.fillMaxSize())
-                "none" -> PlazaIdle(Modifier.fillMaxSize())
-                else -> v?.let { VisitorCard(it, Modifier.fillMaxSize()) }
+    Box(Modifier.fillMaxSize()) {
+        // The same world goes on below: the deck's underside and the cloud sea, the cards standing in it.
+        PlazaUnder(Modifier.fillMaxSize())
+        CompositionLocalProvider(LocalInDock provides true) {
+            AnimatedContent(
+                if (PlazaBottom.showMe) "me" else v?.key ?: "none", label = "plaza-bottom",
+                transitionSpec = { (fadeIn(Motion.fade(220)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(Motion.fade(160)) },
+            ) { which ->
+                Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
+                    when (which) {
+                        "me" -> MyCard(Modifier.fillMaxSize())
+                        "none" -> PlazaIdle(Modifier.fillMaxSize())
+                        else -> v?.let { VisitorCard(it, Modifier.fillMaxSize()) }
+                    }
+                }
             }
         }
     }
+}
+
+/** True on the bottom screen's Plaza, where a card stands in the Dock's world ([PlazaUnder]) instead of on a stage of its own. */
+private val LocalInDock = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** The view below the Dock (PlazaArt.kt's [PlazaUnderPainter]), in the hour's light and the theme's colours. */
+@Composable
+private fun PlazaUnder(modifier: Modifier) {
+    val still = Themes.still || Store.settings.reduceMotion
+    rememberAmbient(!still)
+    val painter = remember { PlazaUnderPainter() }
+    val theme = Themes.live
+    val look = remember(theme) { PainterKeeper.look(theme) }
+    var hour by remember { mutableFloatStateOf(hourNow()) }
+    LaunchedEffect(Unit) { while (true) { delay(30_000); hour = hourNow() } }
+    Canvas(modifier) { painter.draw(this, if (still) 0f else Ambient.ms / 1000f, hour, look, still) }
 }
 
 /** The bottom screen on the Plaza with nobody highlighted: you, waving, with your passes and what Bump is doing. */
@@ -813,17 +842,21 @@ private fun lastLine(ms: Long): String {
 }
 
 /**
- * A card's shell, in the Dock's look: dark glass with a fine rim, its top a little stage at dusk (a sky with a few
- * stars, a deck with a mint ring where the Duo stands). [content] gets whether the card is small (Settings' 300 dp
- * preview), to drop what doesn't fit; its text is light by default.
+ * A card's shell, in the Dock's look. On the bottom screen's Plaza ([LocalInDock]) the card stands in the world itself:
+ * no box, the Duo on a little floating platform, the name lit like the scene's text. Elsewhere (Settings' preview) it
+ * is dark glass with a fine rim, its top a little stage at dusk (a sky with a few stars, a deck with a ring of light).
+ * [content] gets whether the card is small (Settings' 300 dp preview), to drop what doesn't fit; its text is light by
+ * default.
  */
 @Composable
 private fun CardShell(theme: Color, modifier: Modifier, content: @Composable ColumnScope.(compact: Boolean) -> Unit) {
+    val inDock = LocalInDock.current
     BoxWithConstraints(modifier) {
         val compact = maxHeight < 380.dp
         val shape = RoundedCornerShape(if (compact) 22.dp else 30.dp)
         Column(
-            Modifier.fillMaxSize()
+            if (inDock) Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)
+            else Modifier.fillMaxSize()
                 .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
                 .clip(shape)
                 .background(Brush.verticalGradient(listOf(DockInk.CardTop, DockInk.CardBottom)))
@@ -864,10 +897,24 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.cardStage(theme: Co
     )
 }
 
-/** The ring of light a card's Duo stands in, at the foot of this scope (the Duo's box). */
-private fun androidx.compose.ui.graphics.drawscope.DrawScope.duoRing() {
+/**
+ * What a card's Duo stands on, at the foot of this scope (the Duo's box): a ring of light on the card's stage, or on
+ * the Dock itself a little floating platform, lit round its rim, glowing underneath.
+ */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.duoRing(inDock: Boolean) {
     val u = size.height * 0.5f
     val ring = Offset(size.width / 2f, size.height - 5.dp.toPx())
+    if (inDock) {
+        val rx = u * 0.55f
+        val ry = u * 0.12f
+        val cy = ring.y - ry * 0.5f
+        val glow = DockInk.Mint
+        drawOval(Brush.radialGradient(listOf(glow.copy(alpha = 0.4f), Color.Transparent), Offset(ring.x, cy + ry), rx * 1.2f), Offset(ring.x - rx * 1.2f, cy - ry * 0.5f), Size(rx * 2.4f, ry * 2.6f))
+        drawOval(Brush.verticalGradient(listOf(lerp(DockInk.Lilac, DockInk.CardBottom, 0.55f), DockInk.CardBottom), cy, cy + ry * 1.5f), Offset(ring.x - rx, cy - ry + ry * 0.45f), Size(rx * 2f, ry * 2f))
+        drawOval(Brush.verticalGradient(listOf(lerp(DockInk.Lilac, Color.White, 0.35f), lerp(DockInk.Lilac, DockInk.CardTop, 0.45f)), cy - ry, cy + ry), Offset(ring.x - rx, cy - ry), Size(rx * 2f, ry * 2f))
+        drawOval(glow, Offset(ring.x - rx * 0.86f, cy - ry * 0.86f), Size(rx * 1.72f, ry * 1.72f), alpha = 0.85f, style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+        return
+    }
     drawOval(Brush.radialGradient(listOf(DockInk.Mint.copy(alpha = 0.35f), Color.Transparent), ring, u * 0.5f), Offset(ring.x - u * 0.5f, ring.y - u * 0.11f), Size(u, u * 0.22f))
     drawOval(DockInk.Mint.copy(alpha = 0.8f), Offset(ring.x - u * 0.36f, ring.y - u * 0.07f), Size(u * 0.72f, u * 0.14f), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
 }
@@ -876,7 +923,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.duoRing() {
 @Composable
 private fun NameLine(name: String, theme: Color, compact: Boolean = false) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(name, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(name, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(fontWeight = FontWeight.Black).onArt(), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Box(Modifier.padding(top = 3.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(lerp(theme, Color.White, 0.2f)))
     }
 }
@@ -919,7 +966,8 @@ fun PassCardView(
             color = DockInk.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         SpeechBubble(Tx.s(greetingRes(greeting)), theme, Modifier.padding(top = 4.dp))
-        Box(Modifier.weight(1f).fillMaxWidth().drawBehind { duoRing() }) {
+        val inDock = LocalInDock.current
+        Box(Modifier.weight(1f).fillMaxWidth().drawBehind { duoRing(inDock) }) {
             AvatarView(avatar, Modifier.fillMaxSize().padding(vertical = 2.dp), react = react, waving = true, headroom = avatarHeadroom(avatar))
             if (badge != null) Box(
                 Modifier.align(Alignment.TopEnd).shadow(4.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))

@@ -84,14 +84,15 @@ Los juegos ocultos nunca van en una tarjeta, aunque hayas elegido uno como favor
 
 ## La Plaza
 
-![La Plaza al atardecer: un muelle sobre un mar de nubes con guirnaldas de luces e islotes flotantes, el Faro en el centro, Duos aquí y allá con su reflejo en el piso, una constelación en el cielo, la tarjeta del Duo resaltado y una fila de fichas con nombres abajo.](../../site/assets/screenshots/guide/plaza.webp "La Plaza")
-![La pantalla de abajo en la Plaza: la tarjeta del Duo resaltado sobre un panel de cristal oscuro, con su saludo, su nombre, su juego favorito y cuántas veces se cruzaron.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
+![La Plaza al atardecer: un muelle redondo que flota sobre un mar de nubes, torres de nubes e islotes flotantes en el horizonte, la torre del Faro en el centro con las dos pantallas de Pip como linterna, guirnaldas de luces de las farolas a la torre, Duos aquí y allá con su reflejo en el piso, una constelación en el cielo, la tarjeta del Duo resaltado y una fila de fichas con nombres abajo.](../../site/assets/screenshots/guide/plaza.webp "La Plaza")
+![La pantalla de abajo en la Plaza: la vista desde el borde del muelle hacia las nubes, con el Duo resaltado sobre una pequeña plataforma flotante, su saludo, su nombre, su juego favorito y cuántas veces se cruzaron.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
 
-Todas las personas con las que te cruzaste, reunidas en **el muelle**: una terraza sobre un mar de nubes, con
-guirnaldas de luces arriba, islotes que pasan flotando y, en el centro, **el Faro**, un gran pedestal con forma de Pip
-que lanza aros suaves mientras Bump está activado. El cielo sigue tu reloj: amanecer, un día radiante, la hora dorada,
-el atardecer y una noche estrellada con luna. El piso brilla un poquito, así que cada quien está parado sobre su
-propio reflejo.
+Todas las personas con las que te cruzaste, reunidas en **el muelle**: una terraza redonda que flota muy por encima de
+un mar de nubes, con torres de nubes en el horizonte, islotes que pasan flotando y, al fondo, **el Faro**, una torre
+alta con las dos pantallas de Pip como linterna, que barre el cielo con su luz y lanza aros suaves mientras Bump está
+activado. El cielo sigue tu reloj: amanecer, un día radiante, la hora dorada, el atardecer y una noche estrellada con
+luna, y sus luces toman los colores de tu tema. El piso brilla, así que cada quien está parado sobre su propio
+reflejo, a la luz del Faro. La pantalla de abajo mira desde el borde del muelle hacia las nubes.
 
 Los Duos brincan por ahí, se detienen a mirar, conversan en parejas con globitos de dibujos, se acomodan en las
 bancas y te saludan abriendo su bisagra. Alguien nuevo da saltitos y destella, y quien acaba de llegar entra caminando por
