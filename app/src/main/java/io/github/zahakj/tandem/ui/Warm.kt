@@ -53,10 +53,13 @@ object Facts {
     /** There is a second display games can use. */
     var hasSecondScreen by mutableStateOf(true)
         private set
+    /** Installed Android icon packs, as (package, name). */
+    var iconPacks by mutableStateOf<List<Pair<String, String>>>(emptyList())
+        private set
 
     private class Snapshot(
         val wallpapers: List<File>, val musicTracks: Int, val cocoonBackup: File?, val cocoonPlatformFiles: Int,
-        val isHome: Boolean, val hasSecondScreen: Boolean,
+        val isHome: Boolean, val hasSecondScreen: Boolean, val iconPacks: List<Pair<String, String>>,
     )
 
     private fun read(ctx: Context) = Snapshot(
@@ -66,6 +69,7 @@ object Facts {
         cocoonPlatformFiles = runCatching { File(Library.romsDir, "platforms").listFiles { f -> f.name.endsWith(".json", true) }?.size ?: 0 }.getOrDefault(0),
         isHome = runCatching { HomeMode.isDefault(ctx) }.getOrDefault(false),
         hasSecondScreen = runCatching { LaunchDisplay.secondary(ctx) != null }.getOrDefault(false),
+        iconPacks = runCatching { AppIconPacks.installed(ctx) }.getOrDefault(emptyList()),
     )
 
     private fun apply(s: Snapshot) {
@@ -76,6 +80,7 @@ object Facts {
         cocoonPlatformFiles = s.cocoonPlatformFiles
         isHome = s.isHome
         hasSecondScreen = s.hasSecondScreen
+        iconPacks = s.iconPacks
         loaded = true
     }
 

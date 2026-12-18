@@ -35,6 +35,7 @@ Cores, papel de parede, ícones, animações, o idioma e o calendário: como o T
 | Cor | Superfície | o do tema | Do que os cartões são feitos: Sólida, Vidro fosco ou Com contorno. |
 | Papel de parede, ícones e animações | Papel de parede › | | Abre **Papel de parede** (abaixo). |
 | Papel de parede, ícones e animações | Ícones de sistemas › | | Abre **Ícones de sistemas** (abaixo). |
+| Papel de parede, ícones e animações | Ícones de apps › | | Abre **Ícones de apps** (abaixo). |
 | Papel de parede, ícones e animações | Animações › | | Abre **Animações** (abaixo). |
 | Compartilhar | Compartilhar meu visual | | Junta o seu visual inteiro em um arquivo `.tandem`: tema, cores, papel de parede, ícones, layout e sons, nunca os seus jogos ou contas. Veja [Compartilhar visuais](themes.md#sharing-looks). |
 | Compartilhar | Obter um visual | | O visual de outra pessoa, de um arquivo, de um link ou da galeria da comunidade. Veja [Compartilhar visuais](themes.md#sharing-looks). |
@@ -62,6 +63,13 @@ Cores, papel de parede, ícones, animações, o idioma e o calendário: como o T
 | Conjunto de arte | Desativado | Ícone, banner e logo desenhados pelo próprio Tandem para todos os sistemas, em um só estilo: Pastel Pop, Neon de Fliperama, Cartucho de Papel ou Mono Minimalista. Um sistema pode usar outro conjunto em **Editar › Aparência › Arte** dele. Veja [Temas › Conjuntos de arte](themes.md#art-sets). |
 | Arte real | Desativado | Fotos reais de consoles, logos ou fundos de fanart (baixados com **Buscar arte dos sistemas**) em todos os sistemas de uma vez: **Fotos de consoles**, **Logos** ou **Fundos de fanart**. Tem prioridade sobre o conjunto de arte onde o sistema tem uma imagem adequada; **Desativado** traz de volta o que havia antes. Veja [Arte dos sistemas](scraping.md#system-art). |
 | Buscar arte dos sistemas | | Baixa fotos, logos, banners e fundos dos seus sistemas do Wikimedia Commons e do RetroArch (sem conta), e do ScreenScraper e do IGDB quando configurados. <kbd>A</kbd> de novo interrompe. Só os nomes e ids dos sistemas são enviados. |
+
+**Aparência › Ícones de apps**
+
+| Configuração | Padrão | O que faz |
+| --- | --- | --- |
+| Pacote de ícones | Nenhum | Um pacote de ícones do Android que você instalou (daqueles feitos para Nova, Lawnchair e outros launchers) para todos os ícones de apps: o dock, Todos os apps, a grade de ícones, Jogos Android e o Companheiro. Veja [Temas › Pacotes de ícones de apps](themes.md#app-icon-packs). |
+| Vestir os outros apps | Desligado | Os apps que o pacote não desenha ganham o fundo, a máscara e a moldura dele, e combinam com o resto. Aparece depois que você escolhe um pacote. |
 
 **Aparência › Animações**
 

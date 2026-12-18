@@ -304,6 +304,16 @@ Um tema do Cocoon traz os pacotes de música e de sons para os quais aponta em `
 
 Vai fazer o seu próprio pacote? [O formato de tema](../../../THEMES.md) documenta cada chave do `theme.json` e a estrutura de pastas.
 
+## Pacotes de ícones de apps
+
+O Tandem também veste pacotes de ícones do Android: os grátis e os pagos feitos para Nova, Lawnchair e outros launchers, da Play Store, do F-Droid ou do GitHub. Instale um e escolha em **Configurações › Aparência › Ícones de apps › Pacote de ícones**. Todos os ícones de apps do Android mudam: o dock, Todos os apps, a grade de ícones, Jogos Android e o Companheiro.
+
+- **Os apps que o pacote não cobre** ficam com o próprio ícone. Ligue **Vestir os outros apps** e eles ganham o fundo, a máscara e a moldura do pacote, se ele tiver.
+- **A sua imagem vem primeiro.** Um ícone que você escolheu para um app (**Escolher ícone** no menu dele) aparece no lugar do ícone do pacote.
+- **Ícones de sistemas são outra coisa.** Os pacotes de tema e **Ícones de** vestem os seus sistemas; um pacote de ícones só veste apps do Android.
+- **Nenhum** devolve a cada app o ícone de sempre. Um app novo, ou uma atualização do pacote, aparece sozinho.
+- O pacote é uma configuração deste portátil: nunca entra num visual que você compartilha.
+
 ## Compartilhar visuais
 
 O seu visual é tudo o que está acima junto: o tema e as cores dele, a sua cor de destaque e o cursor, as imagens de

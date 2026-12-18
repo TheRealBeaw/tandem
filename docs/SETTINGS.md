@@ -58,7 +58,7 @@ screen of its own already holds (the scrape options, the source order, the hidde
 
 | Tile | Summary shows | Groups (› opens a subpage) |
 |---|---|---|
-| Look & feel | own accent, still (nothing otherwise: the theme's name is on the side panel) | Theme gallery, Theme packs gallery; Colour; Wallpaper, icons & motion (Wallpaper ›, System icons ›, Motion ›); Share; Language; Start over |
+| Look & feel | own accent, still (nothing otherwise: the theme's name is on the side panel) | Theme gallery, Theme packs gallery; Colour; Wallpaper, icons & motion (Wallpaper ›, System icons ›, App icons ›, Motion ›); Share; Language; Start over |
 | Home & layout | layout, icons across or games view | Layout gallery (seven layouts, Orbit and Spotlight included); Home screen (the rows for the layout in use, Grid shape › on the icon grid); Around the home (How games show ›, Dock & widgets ›, top bar, screensaver) |
 | Two screens | single, swapped or the bottom style | Screens; Other screen (Art & video ›); While playing |
 | Sound & music | sound pack and music (nothing while the theme pack brings its own audio) | Theme pack (only when the theme pack has music or sounds); Sounds; Music |
@@ -84,6 +84,7 @@ A "›" step after a page is its subpage.
 | `Look.systemArt` | Look & feel › System icons › Real art (fetched system art for every system: photos, logos, fanart; a system's own pick is `FolderStyle.webIcon` / `webHero` / `webLogo`, chosen under From the web in its Edit › Look › Artwork) | choice |
 | (fetch system art) | Look & feel › System icons › Fetch system art (also on the Scrape library screen; `SystemArtFetch`) | action |
 | `Look.iconStyle` | Look & feel › System icons › Icon style | choice |
+| `Look.appIconPack`, `appIconMask` | Look & feel › App icons › Icon pack / Fit other apps (an installed Android icon pack for app icons; `ui/AppIconPacks.kt`, appfilter read by `data/AppFilter.kt`; never in a shared look) | choice / toggle |
 | `Look.motion` | Look & feel › Motion › Animation style | choice |
 | `Settings.reduceMotion` | Look & feel › Motion › Reduce motion | toggle |
 | `ExtrasSettings.floating`, `intensity` | Look & feel › Motion › Floating titles / Motion intensity | toggle / choice |

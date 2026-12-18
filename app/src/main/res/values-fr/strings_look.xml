@@ -596,6 +596,7 @@
     <string name="look_travel">Curseur qui glisse</string>
     <string name="look_travel_help">Sur la grille d’icônes, le curseur glisse d’une icône à l’autre avec un petit rebond, et l’icône où il se pose se soulève. Désactivé, il saute. « Réduire les animations » le désactive aussi.</string>
     <string name="look_layout_stage_help">Horizontal dans les deux sens : chaque système, collection et Continuer est une page, L1 et R1 font glisser la page entière, et Gauche et Droite parcourent sa rangée de jaquettes pendant que l’illustration du jeu sélectionné remplit l’écran.</string>
+    <string name="look_layout_prism_help">Gauche et Droite changent de catégorie, Haut et Bas la parcourent. A ouvre un système ; à l’intérieur, Gauche et Droite sautent d’un système à l’autre et B te ramène à la liste des systèmes.</string>
     <string name="look_real_art">Vrais visuels</string>
     <string name="look_real_art_help">De vraies photos, logos ou fonds sur tous les systèmes d’un coup. Pour un seul système : Modifier › Allure › Visuels.</string>
     <string name="look_real_art_off">Désactivé</string>
@@ -615,4 +616,10 @@
     </plurals>
     <string name="look_system_bar">Barre système</string>
     <string name="look_system_bar_help">La Place, les Stats, les Trophées et compagnie en petits pictos dans la barre du haut, au lieu de tuiles sur l’accueil</string>
+    <string name="look_group_app_icons">Icônes des applis</string>
+    <string name="look_app_icon_pack">Pack d’icônes</string>
+    <string name="look_app_icon_pack_help">Un pack d’icônes Android que tu as installé (ceux faits pour Nova, Lawnchair et les autres lanceurs) redessine les icônes de tes applis dans le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte. Aucun garde l’icône d’origine de chaque appli. Une image que tu as choisie pour une appli (Choisir l’icône) reste prioritaire.</string>
+    <string name="look_app_icon_pack_none">Aucun</string>
+    <string name="look_app_icon_fit">Habiller les autres</string>
+    <string name="look_app_icon_fit_help">Les applis que le pack ne dessine pas prennent son fond, son masque et son cadre, pour aller avec le reste. Tous les packs n’en ont pas.</string>
 </resources>

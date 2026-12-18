@@ -35,6 +35,7 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 | Colour | Surface | the theme's | What cards are made of: Solid, Frosted glass or Outlined. |
 | Wallpaper, icons & motion | Wallpaper › | | Opens **Wallpaper** (below). |
 | Wallpaper, icons & motion | System icons › | | Opens **System icons** (below). |
+| Wallpaper, icons & motion | App icons › | | Opens **App icons** (below). |
 | Wallpaper, icons & motion | Motion › | | Opens **Motion** (below). |
 | Share | Share my look | | Packs your whole look into one `.tandem` file: theme, colours, wallpaper, icons, layout and sounds, never your games or accounts. See [Sharing looks](themes.md#sharing-looks). |
 | Share | Get a look | | Someone else's look, from a file, a link or the community gallery. See [Sharing looks](themes.md#sharing-looks). |
@@ -62,6 +63,13 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 | Art set | Off | Tandem's own drawn icon, hero and logo for every system in one style: Pastel Pop, Neon Arcade, Paper Cartridge or Minimal Mono. A system can wear another set in its **Edit › Look › Artwork**. See [Themes › Art sets](themes.md#art-sets). |
 | Real art | Off | Real console photos, logos or fanart backdrops (fetched with **Fetch system art**) on every system at once: **Console photos**, **Logos** or **Fanart backdrops**. Comes before the art set where a system has a fitting picture; **Off** puts back what was there. See [System art](scraping.md#system-art). |
 | Fetch system art | | Downloads photos, logos, banners and backdrops of your systems from Wikimedia Commons and RetroArch (no account), and ScreenScraper and IGDB when set up. <kbd>A</kbd> again stops it. Only system names and ids are sent. |
+
+**Look & feel › App icons**
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Icon pack | None | An Android icon pack you installed (made for Nova, Lawnchair and other launchers) for every app icon: the dock, All apps, the icon grid, Android Games and the companion. See [Themes › App icon packs](themes.md#app-icon-packs). |
+| Fit other apps | Off | Apps the pack has no icon for get its backdrop, mask and frame, so they match. Shows once a pack is picked. |
 
 **Look & feel › Motion**
 

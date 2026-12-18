@@ -259,6 +259,8 @@ One rule for a game's cover, on every system and in every view; new views draw `
   rule and its matching, pure), `ui/SmartFolders.kt` (tile, Y menu rows, launch screen), `ui/SmartFolderForm.kt`
   (editor and the other screen's preview). Folder views (`FolderViews` in `data/IconGridStore.kt`): `ui/Bookshelf.kt`
   (Shelf and Carousel), `ui/CartCase.kt` (Case).
+- App icons: every Android app icon comes from `ui/AppIconPacks.kt` (an installed launcher icon pack, Look.appIconPack, or
+  the app's own); `data/AppFilter.kt` reads the pack's appfilter.xml. Icon caches key on `AppIconPacks.stamp`.
 - Themes and art: `ui/ThemePacks.kt` (Tandem and Cocoon theme packs; [THEMES.md](THEMES.md)), `ui/PackImport.kt`,
   `ui/ThemePacksScreen.kt`, `ui/SystemIcons.kt`, `ui/Backdrops.kt` and `ui/GameBackdrops.kt` (wallpapers and drawn
   backdrops), `ui/Video.kt` (`LoopingVideo`), `ui/HeroArt.kt`, `ui/ArtPick.kt` (which picture fills a screen),

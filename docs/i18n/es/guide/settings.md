@@ -35,6 +35,7 @@ Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y c�
 | Color | Superficie | la del tema | De qué están hechas las tarjetas: Sólido, Vidrio esmerilado o Contorneado. |
 | Fondo, íconos y movimiento | Fondo › | | Abre **Fondo** (abajo). |
 | Fondo, íconos y movimiento | Íconos de sistemas › | | Abre **Íconos de sistemas** (abajo). |
+| Fondo, íconos y movimiento | Íconos de apps › | | Abre **Íconos de apps** (abajo). |
 | Fondo, íconos y movimiento | Movimiento › | | Abre **Movimiento** (abajo). |
 | Compartir | Compartir mi look | | Empaca todo tu look en un solo archivo `.tandem`: tema, colores, fondo, íconos, diseño y sonidos, nunca tus juegos ni tus cuentas. Mira [Compartir looks](themes.md#sharing-looks). |
 | Compartir | Conseguir un look | | El look de otra persona, desde un archivo, un enlace o la galería de la comunidad. Mira [Compartir looks](themes.md#sharing-looks). |
@@ -62,6 +63,13 @@ Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y c�
 | Set de arte | Desactivado | El ícono, la imagen destacada y el logo dibujados por Tandem para cada sistema, todos en un mismo estilo: Pop Pastel, Arcade Neón, Cartucho de Papel o Mono Mínimo. Un sistema puede llevar otro set en su **Editar › Aspecto › Arte**. Mira [Temas › Sets de arte](themes.md#art-sets). |
 | Arte real | Desactivado | Fotos reales de consolas, logos o fondos de fanart (descargados con **Descargar arte de sistemas**) en todos los sistemas a la vez: **Fotos de consolas**, **Logos** o **Fondos de fanart**. Tiene prioridad sobre el set de arte donde un sistema tiene una imagen adecuada; **Desactivado** devuelve lo que había. Mira [Arte de sistemas](scraping.md#system-art). |
 | Descargar arte de sistemas | | Descarga fotos, logos, banners y fondos de tus sistemas desde Wikimedia Commons y RetroArch (sin cuenta), y desde ScreenScraper e IGDB si están configurados. <kbd>A</kbd> otra vez lo detiene. Solo se envían los nombres e identificadores de los sistemas. |
+
+**Aspecto › Íconos de apps**
+
+| Ajuste | Predeterminado | Qué hace |
+| --- | --- | --- |
+| Paquete de íconos | Ninguno | Un paquete de íconos de Android que instalaste (de los hechos para Nova, Lawnchair y otros launchers) para todos los íconos de apps: el dock, Todas las apps, la cuadrícula de íconos, Juegos Android y el Compañero. Mira [Temas › Paquetes de íconos de apps](themes.md#app-icon-packs). |
+| Vestir al resto | Desactivado | Las apps que el paquete no dibuja toman su fondo, máscara y marco, así combinan. Aparece cuando eliges un paquete. |
 
 **Aspecto › Movimiento**
 

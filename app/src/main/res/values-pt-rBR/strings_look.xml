@@ -479,6 +479,7 @@
     <string name="look_travel">Cursor deslizante</string>
     <string name="look_travel_help">Na grade de ícones, o cursor desliza de ícone em ícone com uma molinha, e o ícone em que ele pousa se eleva. Desativado, ele salta. Reduzir animações também o desativa.</string>
     <string name="look_layout_stage_help">Horizontal nos dois sentidos: cada sistema, coleção e Continuar é uma página, L1 e R1 deslizam a página inteira, e Esquerda e Direita andam pela fileira de capas enquanto a arte do jogo selecionado preenche a tela.</string>
+    <string name="look_layout_prism_help">Esquerda e Direita trocam de categoria, Cima e Baixo passeiam por ela. O A abre um sistema; lá dentro, Esquerda e Direita pulam de sistema em sistema e o B volta para a lista de sistemas.</string>
     <string name="look_real_art">Arte real</string>
     <string name="look_real_art_help">Fotos reais de consoles, logos ou fundos em todos os sistemas de uma vez. Mude um sistema em Editar › Aparência › Arte.</string>
     <string name="look_real_art_off">Desativado</string>
@@ -498,4 +499,10 @@
     </plurals>
     <string name="look_system_bar">Barra do sistema</string>
     <string name="look_system_bar_help">Plaza, Estatísticas, Troféus e companhia como pequenos ícones na barra superior, em vez de blocos na tela inicial</string>
+    <string name="look_group_app_icons">Ícones de apps</string>
+    <string name="look_app_icon_pack">Pacote de ícones</string>
+    <string name="look_app_icon_pack_help">Um pacote de ícones do Android que você instalou (daqueles feitos para Nova, Lawnchair e outros launchers) redesenha os ícones dos seus apps no dock, Todos os apps, na grade de ícones, em Jogos Android e no Companheiro. Nenhum deixa cada app com o ícone de sempre. Uma imagem que você escolheu para um app (Escolher ícone) continua valendo.</string>
+    <string name="look_app_icon_pack_none">Nenhum</string>
+    <string name="look_app_icon_fit">Vestir os outros apps</string>
+    <string name="look_app_icon_fit_help">Os apps que o pacote não desenha ganham o fundo, a máscara e a moldura dele, e combinam com o resto. Nem todo pacote tem isso.</string>
 </resources>

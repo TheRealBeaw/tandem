@@ -42,6 +42,8 @@ Without a pack, every system tile shows a little original drawing of its kind of
 
 ### Importing Cocoon packs
 
+Android launcher icon packs (Nova, ADW and the like) are a different thing: they dress Android app icons, not systems, and are picked in **Look & feel › App icons** ([guide](guide/themes.md#app-icon-packs)).
+
 Packs you already downloaded in Cocoon show up by themselves, with their art, music and sounds: Tandem reads the theme's `asset_refs`, finds the smart folder, icon overlay, music and sound packs in `ROMs/assets/<category>/` by the `id` in their `metadata.json` (else by `name`, else by folder name), and credits the icon packs' authors.
 
 To keep a pack (or bring one from another device), use **Import a folder** or **Import a .zip** in Manage packs and pick the pack folder, or a zip of it. Tandem copies it into `ROMs/tandem/themes/<name>/`. A zip may hold the theme folder itself or put it one or two levels down; it can also include the asset packs (`smart_folders/...`, `icon_overlays/...`) next to `theme.json`. An icon pack on its own (a `smart_folders` pack without a theme) imports too and shows up under **Icons from**.

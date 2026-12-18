@@ -498,6 +498,7 @@
     <string name="look_travel">滑动的选中框</string>
     <string name="look_travel_help">在图标网格上，选中框会像弹簧一样从一个图标滑到另一个，落下的图标会微微浮起。关闭后选中框直接跳过去。“减弱动态效果”也会关闭它。</string>
     <string name="look_layout_stage_help">两个方向都横向：每个平台、合集和“继续游玩”各是一页，L1 和 R1 整页滑过，左右键在一排封面间移动，选中游戏的主视觉图铺满屏幕。</string>
+    <string name="look_layout_prism_help">左右键切换分类，上下键浏览。A 打开平台；进入后，左右键切换到相邻平台，B 返回平台列表。</string>
     <string name="look_real_art">真实图片</string>
     <string name="look_real_art_help">一次给所有平台换上真机照片、标志或背景。单个平台可在 编辑 › 外观 › 图片 里更换。</string>
     <string name="look_real_art_off">关</string>
@@ -516,4 +517,10 @@
     </plurals>
     <string name="look_system_bar">系统栏</string>
     <string name="look_system_bar_help">把广场、统计、奖杯等做成顶栏里的小图标，而不是主屏上的图块</string>
+    <string name="look_group_app_icons">应用图标</string>
+    <string name="look_app_icon_pack">图标包</string>
+    <string name="look_app_icon_pack_help">用你装好的 Android 图标包（给 Nova、Lawnchair 等桌面做的那种）给应用换装：程序坞、所有应用、图标网格、Android 游戏和游戏助手里的图标都会跟着变。选“无”则保留每个应用原本的图标。你为某个应用亲自挑的图片（选择图标）依然优先。</string>
+    <string name="look_app_icon_pack_none">无</string>
+    <string name="look_app_icon_fit">其他应用也换装</string>
+    <string name="look_app_icon_fit_help">图标包里没画到的应用，也套上它的底板、蒙版和边框，和大家站成一排不违和。不是每个图标包都带这些。</string>
 </resources>

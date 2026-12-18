@@ -427,6 +427,28 @@ fun appearanceSections(): List<SettingSection> {
                 SetArt.warmLibrary()
             },
         ) + SystemArtUi.rows()),
+        SettingSection(Tx.s(R.string.look_group_app_icons), en = "App icons", rows = listOfNotNull(
+            choice(
+                Tx.s(R.string.look_app_icon_pack), Glyph.Grid, Palette.Mint, Tx.s(R.string.look_app_icon_pack_help),
+                listOf("" to Tx.s(R.string.look_app_icon_pack_none)) + Facts.iconPacks +
+                    (look.appIconPack?.takeIf { p -> Facts.iconPacks.none { it.first == p } }?.let { listOf(it to it) } ?: emptyList()),
+                look.appIconPack ?: "",
+                preview = { AppIconsPreview() },
+                en = "Icon pack",
+            ) { v ->
+                updateLook { it.copy(appIconPack = v.ifEmpty { null }) }
+                inBackground({ io.github.zahakj.tandem.AndroidApps.refreshIcons(ctx) })
+            },
+            toggle(
+                Tx.s(R.string.look_app_icon_fit), Glyph.Layers, Palette.Mint, Tx.s(R.string.look_app_icon_fit_help),
+                look.appIconMask,
+                preview = { AppIconsPreview() },
+                en = "Fit other apps",
+            ) { on ->
+                updateLook { it.copy(appIconMask = on) }
+                inBackground({ io.github.zahakj.tandem.AndroidApps.refreshIcons(ctx) })
+            }.takeIf { look.appIconPack != null },
+        )),
         SettingSection(Tx.s(R.string.look_group_motion), en = "Motion", rows = listOf(
             choice(
                 Tx.s(R.string.look_animation), Glyph.Motion, Palette.Mint, Tx.s(R.string.look_animation_help),
@@ -936,6 +958,20 @@ private fun IconsPreview() {
                     }
                 }
             }
+        }
+    }
+}
+
+/** Eight of the user's apps as their icons show now (the icon pack's, or their own). */
+@Composable
+private fun AppIconsPreview() {
+    val apps = remember(AppLooks.allApps) {
+        (io.github.zahakj.tandem.data.HomeStore.settings.dock.orEmpty() + AppLooks.allApps?.first?.map { it.pkg }.orEmpty() + "com.android.settings")
+            .filter { !it.startsWith("tandem:") }.distinct().take(8)
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        apps.chunked(4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { row.forEach { AppIcon(it, Modifier.size(56.dp)) } }
         }
     }
 }

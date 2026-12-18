@@ -433,6 +433,9 @@
     <string name="home_continue_hint_play">遊ぶ</string>
     <string name="home_continue_hint_options">オプション</string>
     <string name="home_layout_stage">ステージ</string>
+    <string name="home_layout_prism">プリズム</string>
+    <string name="home_prism_play_time">%1$s：%2$s</string>
+    <string name="home_prism_system_library">ライブラリを見る</string>
     <string name="home_stage_see_all">すべて見る</string>
     <plurals name="home_stage_see_all_games">
         <item quantity="other">全%1$d本</item>

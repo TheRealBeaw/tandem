@@ -558,6 +558,9 @@
     <string name="home_continue_hint_play">Jouer</string>
     <string name="home_continue_hint_options">Options</string>
     <string name="home_layout_stage">Scène</string>
+    <string name="home_layout_prism">Prisme</string>
+    <string name="home_prism_play_time">%1$s : %2$s</string>
+    <string name="home_prism_system_library">Parcourir la bibliothèque</string>
     <string name="home_stage_see_all">Tout voir</string>
     <plurals name="home_stage_see_all_games">
         <item quantity="one">Le jeu</item>

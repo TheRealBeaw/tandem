@@ -247,17 +247,18 @@ fun Modifier.darkChip(): Modifier = clip(RoundedCornerShape(50)).background(Pale
 object AppIcons {
     private val cache = LruCache<String, ImageBitmap>(96)
 
-    fun cached(pkg: String): ImageBitmap? = cache.get(pkg)
+    fun cached(pkg: String): ImageBitmap? = cache.get("$pkg#${AppIconPacks.stamp}")
 
     /** Blocking; call off the main thread. */
     fun load(ctx: android.content.Context, pkg: String): ImageBitmap? {
-        cache.get(pkg)?.let { return it }
-        val drawable = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull() ?: return null
+        val key = "$pkg#${AppIconPacks.stamp}"
+        cache.get(key)?.let { return it }
+        val drawable = AppIconPacks.icon(ctx, pkg) ?: return null
         val size = 144
         val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
         drawable.setBounds(0, 0, size, size)
         drawable.draw(Canvas(bmp))
-        return bmp.asImageBitmap().also { cache.put(pkg, it) }
+        return bmp.asImageBitmap().also { cache.put(key, it) }
     }
 }
 
@@ -288,6 +289,7 @@ fun AppIcon(pkg: String, modifier: Modifier = Modifier) {
 @Composable
 private fun DrawnAppIcon(pkg: String, modifier: Modifier) {
     val ctx = LocalContext.current
-    val icon by produceState(AppIcons.cached(pkg), pkg) { value = withContext(Dispatchers.IO) { AppIcons.load(ctx, pkg) } }
+    val stamp = AppIconPacks.stamp
+    val icon by produceState(AppIcons.cached(pkg), pkg, stamp) { value = withContext(Dispatchers.IO) { AppIcons.load(ctx, pkg) } }
     Box(modifier) { icon?.let { Image(it, null, Modifier.matchParentSize()) } }
 }

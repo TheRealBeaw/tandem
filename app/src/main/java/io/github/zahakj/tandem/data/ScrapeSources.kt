@@ -231,7 +231,7 @@ object Media {
         record(target)
         synchronized(listings) { listings.remove(dir.path) }
         // Often the same path as the picture it replaces: the screens drop what they kept of that one.
-        io.github.zahakj.tandem.ui.Images.forget(target)
+        io.github.zahakj.tandem.ui.Images.forget(target, game.key)
         return target
     }
 

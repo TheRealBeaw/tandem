@@ -163,6 +163,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as
   tile art, 15 widgets.
 - Real system art from the web, or Tandem's own drawn art sets.
+- Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
 - Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music. With iiDB,
   **Game soundbites** play a short clip of the game you rest on, and the music steps back under it.
 - Share your look, or get one from the community gallery.

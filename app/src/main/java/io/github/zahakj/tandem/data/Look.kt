@@ -42,7 +42,7 @@ data class Look(
     /** How much a picture or video wallpaper is darkened, so text stays readable. */
     val wallDim: Float = 0.35f,
 
-    /** Home screen layout: "shelves" (rows), "grid", "carousel", "list", "console", "orbit", "spotlight" or "stage". */
+    /** Home screen layout: "shelves" (rows), "grid", "carousel", "list", "console", "orbit", "spotlight", "stage" or "prism". */
     val homeLayout: String = "shelves",
     /** The Spotlight home's rail of covers: "left" or "right" (the whole layout mirrored). */
     val spotlightRail: String = "left",
@@ -128,6 +128,13 @@ data class Look(
     val dockCount: Int = 8,
     /** "rounded", "circle" or "square". */
     val dockIconShape: String = "rounded",
+    /**
+     * An installed Android icon pack (its package) for Android app icons everywhere; null for the apps' own. Stays on
+     * the handheld: never in a shared look. See ui/AppIconPacks.kt.
+     */
+    val appIconPack: String? = null,
+    /** Apps the icon pack doesn't draw get its back, mask and overlay, so they match the rest. */
+    val appIconMask: Boolean = false,
 
     /** Home rows in order; a row that isn't listed is hidden. */
     val homeSections: List<String> = listOf("continue", "systems", "collections"),

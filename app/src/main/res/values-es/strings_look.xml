@@ -481,6 +481,7 @@
     <string name="look_travel">Resaltado viajero</string>
     <string name="look_travel_help">En la cuadrícula de íconos, el resaltado se desliza de ícono en ícono con un pequeño resorte, y el ícono donde cae se eleva. Desactivado, salta. Reducir movimiento también lo desactiva.</string>
     <string name="look_layout_stage_help">Horizontal en ambos sentidos: cada sistema, colección y Continuar es una página, L1 y R1 deslizan la página completa, e izquierda y derecha recorren su fila de portadas mientras el arte del juego resaltado llena la pantalla.</string>
+    <string name="look_layout_prism_help">Izquierda y derecha cambian de categoría, arriba y abajo la recorren. A abre un sistema; dentro, izquierda y derecha saltan de sistema en sistema y B te devuelve a la lista de sistemas.</string>
     <string name="look_real_art">Arte real</string>
     <string name="look_real_art_help">Fotos reales de consolas, logos o fondos en todos los sistemas a la vez. Cambia un sistema en su Editar › Aspecto › Arte.</string>
     <string name="look_real_art_off">Desactivado</string>
@@ -498,4 +499,10 @@
         <item quantity="one">%1$d sistema tiene arte</item>
         <item quantity="other">%1$d sistemas tienen arte</item>
     </plurals>
+    <string name="look_group_app_icons">Íconos de apps</string>
+    <string name="look_app_icon_pack">Paquete de íconos</string>
+    <string name="look_app_icon_pack_help">Un paquete de íconos de Android que instalaste (de los hechos para Nova, Lawnchair y otros launchers) redibuja los íconos de tus apps en el dock, Todas las apps, la cuadrícula de íconos, Juegos Android y el Compañero. Ninguno deja a cada app con su ícono de siempre. Una imagen que elegiste para una app (Elegir ícono) sigue mandando.</string>
+    <string name="look_app_icon_pack_none">Ninguno</string>
+    <string name="look_app_icon_fit">Vestir al resto</string>
+    <string name="look_app_icon_fit_help">Las apps que el paquete no dibuja toman su fondo, máscara y marco, así combinan con las demás. No todos los paquetes los traen.</string>
 </resources>

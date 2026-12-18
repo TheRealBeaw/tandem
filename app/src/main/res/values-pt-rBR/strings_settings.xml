@@ -55,6 +55,7 @@
     <string name="settings_sub_motion">Animações</string>
     <string name="settings_sub_motion_help">Como as coisas se movem: o estilo de animação, Reduzir animações, títulos flutuantes, a vivacidade e a troca das telas.</string>
     <string name="settings_sub_icons_help">Como os sistemas aparecem em todo lugar: o estilo de ícone em que o Tandem desenha, de qual pacote vem a arte, e os conjuntos de arte do próprio Tandem.</string>
+    <string name="settings_sub_app_icons_help">Como os apps do Android aparecem em todo lugar: um pacote de ícones que você instalou, no dock, Todos os apps, na grade de ícones e em Jogos Android.</string>
     <string name="settings_sub_grid">Formato da grade</string>
     <string name="settings_sub_grid_help">As linhas da grade de ícones, o quanto os ícones são arredondados, o espaço entre eles e a arte acima da grade.</string>
     <string name="settings_sub_games">Como os jogos aparecem</string>

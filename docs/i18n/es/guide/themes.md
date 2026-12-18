@@ -304,6 +304,16 @@ Un tema de Cocoon trae los paquetes de música y sonidos que enlaza en `ROMs/ass
 
 ¿Vas a hacer tu propio paquete? [El formato de temas](../../../THEMES.md) documenta cada clave de `theme.json` y la estructura de carpetas.
 
+## Paquetes de íconos de apps
+
+Tandem también se pone paquetes de íconos de Android: los gratis y los de pago hechos para Nova, Lawnchair y otros launchers, de Play Store, F-Droid o GitHub. Instala uno y elígelo en **Ajustes › Aspecto › Íconos de apps › Paquete de íconos**. Cambian todos los íconos de apps de Android: el dock, Todas las apps, la cuadrícula de íconos, Juegos Android y el Compañero.
+
+- **Las apps que el paquete no cubre** se quedan con su ícono. Activa **Vestir al resto** y toman el fondo, la máscara y el marco del paquete, si los trae.
+- **Tu imagen manda.** Un ícono que elegiste para una app (**Elegir ícono** en su menú) se ve en lugar del del paquete.
+- **Los íconos de sistemas van aparte.** Los paquetes de tema e **Íconos desde** visten tus sistemas; un paquete de íconos solo viste apps de Android.
+- **Ninguno** devuelve a cada app su ícono. Una app nueva, o una actualización del paquete, aparece sola.
+- El paquete es un ajuste de esta consola: nunca va en un look que compartes.
+
 ## Compartir looks
 
 Tu look es todo lo anterior junto: el tema y sus colores, tu acento y tu resaltado, las imágenes de fondo, los íconos de sistemas y colecciones, el diseño del inicio, el movimiento y el paquete de sonidos. **Ajustes › Aspecto › Compartir** lo empaqueta en un solo archivo `.tandem` que cualquiera puede usar, y consigue los de otras personas.

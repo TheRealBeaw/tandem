@@ -1,0 +1,5 @@
+Tandem 0.14.8
+- Scraping a big system no longer runs Tandem out of memory: covers stay loaded while it works.
+- DSnes as a SNES player.
+- Prism, a new home layout.
+- Android icon packs for your app icons.

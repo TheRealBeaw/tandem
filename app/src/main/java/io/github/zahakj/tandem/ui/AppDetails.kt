@@ -96,7 +96,7 @@ class AppLook(
 object AppLooks {
     private val cache = LruCache<String, AppLook>(32)
 
-    fun cached(pkg: String): AppLook? = cache.get(pkg)
+    fun cached(pkg: String): AppLook? = cache.get("$pkg#${AppIconPacks.stamp}")
 
     /** Every app and how many are in the dock, as last read (for All apps). */
     @Volatile var allApps: Pair<List<AppEntry>, Int>? = null
@@ -108,12 +108,13 @@ object AppLooks {
 
     /** Blocking; call off the main thread. Null for Tandem's own apps and for apps that are gone. */
     fun load(ctx: Context, pkg: String): AppLook? {
-        cache.get(pkg)?.let { return it }
+        val key = "$pkg#${AppIconPacks.stamp}"
+        cache.get(key)?.let { return it }
         if (Dock.builtIn(pkg) != null) return null
         val pm = ctx.packageManager
         val info = runCatching { pm.getPackageInfo(pkg, 0) }.getOrNull() ?: return null
         val app = info.applicationInfo
-        val drawable = runCatching { pm.getApplicationIcon(pkg) }.getOrNull()
+        val drawable = AppIconPacks.icon(ctx, pkg)
         val icon = drawable?.let { render(it, 288) }
         val wash = drawable?.let { d ->
             if (d is AdaptiveIconDrawable) layers(d, 40) else render(d, 40)
@@ -131,7 +132,7 @@ object AppLooks {
             updated = info.lastUpdateTime,
             system = app != null && app.flags and ApplicationInfo.FLAG_SYSTEM != 0,
         )
-        cache.put(pkg, look)
+        cache.put(key, look)
         return look
     }
 
@@ -216,8 +217,9 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
     val ctx = LocalContext.current
     val builtIn = Dock.builtIn(pkg)
     val drawer = pkg == Dock.ALL_APPS
-    val look by produceState(AppLooks.cached(pkg), pkg) {
-        if (value == null && builtIn == null && !drawer) value = withContext(Dispatchers.IO) { AppLooks.load(ctx, pkg) }
+    val stamp = AppIconPacks.stamp
+    val look by produceState(AppLooks.cached(pkg), pkg, stamp) {
+        if ((value == null || AppLooks.cached(pkg) == null) && builtIn == null && !drawer) value = withContext(Dispatchers.IO) { AppLooks.load(ctx, pkg) }
     }
     // All apps: every app and how many are in the dock, refreshed in the background each time it is highlighted.
     val apps by produceState(AppLooks.allApps, drawer) {

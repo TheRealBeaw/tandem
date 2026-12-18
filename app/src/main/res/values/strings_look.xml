@@ -629,4 +629,10 @@
     </plurals>
     <string name="look_system_bar">System bar</string>
     <string name="look_system_bar_help">Plaza, Stats, Trophies and the rest as small glyphs in the top bar, instead of tiles on the home screen</string>
+    <string name="look_group_app_icons">App icons</string>
+    <string name="look_app_icon_pack">Icon pack</string>
+    <string name="look_app_icon_pack_help">An Android icon pack you installed (the kind made for Nova, Lawnchair and other launchers) redraws your app icons in the dock, All apps, the icon grid, Android Games and the companion. None keeps each app\'s own icon. A picture you chose for an app (Choose icon) still wins.</string>
+    <string name="look_app_icon_pack_none">None</string>
+    <string name="look_app_icon_fit">Fit other apps</string>
+    <string name="look_app_icon_fit_help">Apps the pack has no icon for get its backdrop, mask and frame, so they match the rest. Not every pack has them.</string>
 </resources>

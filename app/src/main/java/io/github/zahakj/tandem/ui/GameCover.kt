@@ -141,16 +141,31 @@ private fun coverRequest(ctx: Context, file: File, w: Int, h: Int): ImageRequest
  * Every game's cover pictures with their sizes ([io.github.zahakj.tandem.PlatformLibrary.coverPictures]), read from
  * the pictures' headers in the background. The first game asked for reads the whole library in one pass (a header is
  * a few hundred bytes), so a grid or carousel finds its covers ready. A game's list is read again when its details
- * pick other art or the library is scanned again; [forget] drops everything after Find art saves a picture.
+ * pick other art or the library is scanned again, and [forget] drops one game's list when a picture of it is saved.
+ *
+ * One reader works at a time ([ReadQueue]). A scrape saves several pictures a second; each used to drop every game's
+ * list, and the next cover drawn started another pass over the whole library. With a big system those passes took
+ * longer than the saves between them: they filled every Dispatchers.IO thread (Coil's too, so covers stopped
+ * loading) and piled up until the app ran out of memory (#47).
  */
 object CoverArts {
     class Art(val file: File, val source: CoverSource, val width: Int, val height: Int)
 
+    private class Size(val modified: Long, val length: Long, val dims: IntArray)
+
     // Touched on the main thread only.
     private val known = HashMap<String, MutableState<List<Art>?>>()
-    private val sizes = ConcurrentHashMap<String, IntArray>()
+    private val sizes = ConcurrentHashMap<String, Size>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var warmedFor: Any? = null
+    private val queue = ReadQueue<String, Pair<Game, MutableState<List<Art>?>>> { batch, done ->
+        inBackground({
+            for ((g, state) in batch) {
+                val list = runCatching { look(g) }.getOrDefault(emptyList())
+                main.post { state.value = list }
+            }
+        }, done)
+    }
 
     private fun id(g: Game): String {
         val m = g.meta
@@ -167,20 +182,23 @@ object CoverArts {
         return known[id(g)]?.value
     }
 
-    /** Forgets every game's list (a picture was saved: its size, or which picture is newest, may have changed). */
-    fun forget() { main.post { known.clear(); warmedFor = null } }
+    /**
+     * Forgets the list of the game [gameKey], which just got the picture [path] (its size, or which picture is newest,
+     * changed), and of any other game showing that file (two copies of a game share their pictures' names).
+     */
+    fun forget(gameKey: String, path: String) {
+        val prefix = gameKey + "\u0000"
+        main.post { known.entries.removeAll { (id, list) -> id.startsWith(prefix) || list.value?.any { it.file.path == path } == true } }
+    }
 
     private fun read(games: List<Game>) {
-        val fresh = games.map { id(it) to it }.filter { (id, _) -> id !in known }.distinctBy { it.first }
-        if (fresh.isEmpty()) return
-        val states = fresh.associate { (id, _) -> id to mutableStateOf<List<Art>?>(null) }
-        known.putAll(states)
-        inBackground({
-            for ((id, g) in fresh) {
-                val list = runCatching { look(g) }.getOrDefault(emptyList())
-                main.post { states.getValue(id).value = list }
-            }
-        })
+        for (g in games) {
+            val id = id(g)
+            if (id in known) continue
+            val state = mutableStateOf<List<Art>?>(null)
+            known[id] = state
+            queue.add(id, g to state)
+        }
     }
 
     private fun look(g: Game): List<Art> {
@@ -196,11 +214,13 @@ object CoverArts {
     }
 
     private fun size(f: File): IntArray? {
-        val k = f.path + ":" + f.lastModified() + ":" + f.length()
-        sizes[k]?.let { return it }
+        // One entry per path, checked against the file: a scrape saving over a picture replaces its entry, never adds one.
+        val modified = f.lastModified()
+        val length = f.length()
+        sizes[f.path]?.takeIf { it.modified == modified && it.length == length }?.let { return it.dims }
         val o = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         runCatching { BitmapFactory.decodeFile(f.path, o) }
         if (o.outWidth <= 0 || o.outHeight <= 0) return null
-        return intArrayOf(o.outWidth, o.outHeight).also { sizes[k] = it }
+        return intArrayOf(o.outWidth, o.outHeight).also { sizes[f.path] = Size(modified, length, it) }
     }
 }

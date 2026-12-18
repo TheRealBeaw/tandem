@@ -304,6 +304,16 @@ A Cocoon theme brings the music and sound packs it links to in `ROMs/assets/musi
 
 Making your own pack? [The theme format](../THEMES.md) documents every key in `theme.json` and the folder layout.
 
+## App icon packs
+
+Tandem wears Android icon packs too: the free and paid packs made for Nova, Lawnchair and other launchers, from the Play Store, F-Droid or GitHub. Install one, then pick it in **Settings › Look & feel › App icons › Icon pack**. Every Android app icon changes: the dock, All apps, the icon grid, Android Games and the companion.
+
+- **Apps the pack doesn't cover** keep their own icon. Turn on **Fit other apps** and they get the pack's backdrop, mask and frame instead, when the pack has them.
+- **Your own picture wins.** An icon you chose for an app (**Choose icon** in its menu) shows instead of the pack's.
+- **System icons are separate.** Theme packs and **Icons from** dress your systems; an icon pack dresses Android apps only.
+- **None** puts every app's own icon back. A new app, or an update to the pack, shows up by itself.
+- The pack is a setting of this handheld: it never goes in a shared look.
+
 ## Sharing looks
 
 Your look is everything above together: the theme and its colours, your accent and highlight, the wallpaper pictures,

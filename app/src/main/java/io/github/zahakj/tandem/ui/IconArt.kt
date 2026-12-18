@@ -166,10 +166,11 @@ object Images {
     }
 
     /**
-     * Forgets the picture at [file] (a new one was just saved there, Find art): its sized cache entry ([sizedRequest]
-     * keys it by path alone) and what ArtPick worked out for it, so the screens show the new one, not the old.
+     * Forgets the picture at [file] (a new one was just saved there for the game [gameKey], by a scrape or Find art):
+     * its sized cache entry ([sizedRequest] keys it by path alone), what ArtPick worked out for it and that game's cover
+     * list, so the screens show the new one, not the old.
      */
-    fun forget(file: File) {
+    fun forget(file: File, gameKey: String) {
         runCatching {
             app?.let { coil.Coil.imageLoader(it).memoryCache }?.let { cache ->
                 cache.remove(coil.memory.MemoryCache.Key("sized:" + file.path))
@@ -178,7 +179,7 @@ object Images {
             }
         }
         ArtPick.forget(file.path)
-        CoverArts.forget()
+        CoverArts.forget(gameKey, file.path)
         android.os.Handler(android.os.Looper.getMainLooper()).post { stamps[file.path] = stampOf(file.path) + 1 }
     }
 
@@ -470,13 +471,13 @@ private fun rememberMosaic(inside: List<TileArt>, live: Boolean, seed: Float): L
 object AppTileIcons {
     private val cache = LruCache<String, ImageBitmap>(80)
 
-    fun cached(pkg: String, px: Int): ImageBitmap? = cache.get("$pkg@$px")
+    fun cached(pkg: String, px: Int): ImageBitmap? = cache.get("$pkg@$px#${AppIconPacks.stamp}")
 
     /** Blocking; call off the main thread. */
     fun load(ctx: Context, pkg: String, px: Int): ImageBitmap? {
-        val key = "$pkg@$px"
+        val key = "$pkg@$px#${AppIconPacks.stamp}"
         cache.get(key)?.let { return it }
-        val d = runCatching { ctx.packageManager.getApplicationIcon(pkg) }.getOrNull() ?: return null
+        val d = AppIconPacks.icon(ctx, pkg) ?: return null
         val bmp = Bitmap.createBitmap(px, px, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
         if (d is AdaptiveIconDrawable) {
@@ -507,6 +508,8 @@ object AppTileIcons {
         }
         if (n == 0L) return 0xFF3A3F55.toInt()
         val c = Color((r / n).toInt(), (g / n).toInt(), (bl / n).toInt())
+        // A thin light drawing (line icon packs) would vanish on a tile of its own colour: a dark tile instead.
+        if (n * 3 < b.width * b.height && (c.red + c.green + c.blue) / 3f > 0.7f) return 0xFF2A2F45.toInt()
         // Not too dark and not too bright, so the icon stands out on it.
         val soft = if ((c.red + c.green + c.blue) / 3f > 0.75f) lerp(c, Color.Black, 0.18f) else lerp(c, Color.White, 0.12f)
         return android.graphics.Color.argb(255, (soft.red * 255).toInt(), (soft.green * 255).toInt(), (soft.blue * 255).toInt())
@@ -525,9 +528,10 @@ private fun DrawnAppTileIcon(pkg: String, px: Int) {
     val ctx = LocalContext.current
     // Kept per app: produceState's value outlives a change of [pkg], so a reused tile (a list of notifications) kept
     // showing the app it showed before.
+    val stamp = AppIconPacks.stamp
     val state = remember(pkg, px) { androidx.compose.runtime.mutableStateOf(AppTileIcons.cached(pkg, px)) }
-    androidx.compose.runtime.LaunchedEffect(pkg, px) {
-        if (state.value == null) state.value = withContext(Dispatchers.IO) { AppTileIcons.load(ctx, pkg, px) }
+    androidx.compose.runtime.LaunchedEffect(pkg, px, stamp) {
+        if (state.value == null || AppTileIcons.cached(pkg, px) == null) state.value = withContext(Dispatchers.IO) { AppTileIcons.load(ctx, pkg, px) }
     }
     state.value?.let { Image(it, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
 }

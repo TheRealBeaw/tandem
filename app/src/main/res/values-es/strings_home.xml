@@ -433,6 +433,9 @@
     <string name="home_continue_hint_play">Jugar</string>
     <string name="home_continue_hint_options">Opciones</string>
     <string name="home_layout_stage">Escenario</string>
+    <string name="home_layout_prism">Prisma</string>
+    <string name="home_prism_play_time">%1$s: %2$s</string>
+    <string name="home_prism_system_library">Explorar biblioteca</string>
     <string name="home_stage_see_all">Ver todo</string>
     <plurals name="home_stage_see_all_games">
         <item quantity="one">Todo: %1$d juego</item>

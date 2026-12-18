@@ -539,6 +539,9 @@
     <string name="home_continue_hint_play">العب</string>
     <string name="home_continue_hint_options">خيارات</string>
     <string name="home_layout_stage">المسرح</string>
+    <string name="home_layout_prism">الموشور</string>
+    <string name="home_prism_play_time">%1$s: %2$s</string>
+    <string name="home_prism_system_library">تصفّح المكتبة</string>
     <string name="home_stage_see_all">عرض الكل</string>
     <plurals name="home_stage_see_all_games">
         <item quantity="zero">لا ألعاب</item>

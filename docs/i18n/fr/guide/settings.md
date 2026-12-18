@@ -35,6 +35,7 @@ Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allu
 | Couleur | Matière | du thème | De quoi sont faites les cartes : Plein, Verre dépoli ou Contours. |
 | Fond, icônes et animations | Fond d’écran › | | Ouvre **Fond d’écran** (plus bas). |
 | Fond, icônes et animations | Icônes des systèmes › | | Ouvre **Icônes des systèmes** (plus bas). |
+| Fond, icônes et animations | Icônes des applis › | | Ouvre **Icônes des applis** (plus bas). |
 | Fond, icônes et animations | Animations › | | Ouvre **Animations** (plus bas). |
 | Partager | Partager mon look | | Emballe tout ton look dans un seul fichier `.tandem` : thème, couleurs, fond d’écran, icônes, disposition et sons, jamais tes jeux ni tes comptes. Voir [Partager un look](themes.md#sharing-looks). |
 | Partager | Trouver un look | | Le look de quelqu’un d’autre, depuis un fichier, un lien ou la galerie de la communauté. Voir [Partager un look](themes.md#sharing-looks). |
@@ -62,6 +63,13 @@ Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allu
 | Collection de visuels | Désactivé | L’icône, la bannière et le logo dessinés par Tandem pour chaque système, tous dans un même style : Pastel bonbon, Néon d’arcade, Cartouche en papier ou Mono tout en finesse. Un système peut porter une autre collection dans son **Modifier › Allure › Visuels**. Voir [Thèmes › Collections de visuels](themes.md#art-sets). |
 | Vrais visuels | Désactivé | De vraies photos de consoles, des logos ou des fonds en fanart (récupérés avec **Récupérer les visuels des systèmes**) sur tous les systèmes d’un coup : **Photos de consoles**, **Logos** ou **Fonds en fanart**. Passe avant la collection de visuels là où un système a une image qui convient ; **Désactivé** remet ce qu’il y avait. Voir [Visuels des systèmes](scraping.md#system-art). |
 | Récupérer les visuels des systèmes | | Télécharge des photos, logos, bannières et fonds de tes systèmes depuis Wikimedia Commons et RetroArch (sans compte), plus ScreenScraper et IGDB s’ils sont configurés. <kbd>A</kbd> à nouveau l’arrête. Seuls les noms et identifiants des systèmes sont envoyés. |
+
+**Apparence › Icônes des applis**
+
+| Réglage | Par défaut | Ce qu’il fait |
+| --- | --- | --- |
+| Pack d’icônes | Aucun | Un pack d’icônes Android que tu as installé (ceux faits pour Nova, Lawnchair et les autres lanceurs) pour toutes les icônes d’applis : le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte. Voir [Thèmes › Packs d’icônes d’applis](themes.md#app-icon-packs). |
+| Habiller les autres | Désactivé | Les applis que le pack ne dessine pas prennent son fond, son masque et son cadre, pour aller avec le reste. Apparaît une fois un pack choisi. |
 
 **Apparence › Animations**
 

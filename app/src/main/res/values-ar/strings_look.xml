@@ -574,6 +574,7 @@
     <string name="look_travel">تحديد ينساب</string>
     <string name="look_travel_help">في شبكة الأيقونات ينساب التحديد من أيقونة إلى أخرى بنابض خفيف، وترتفع الأيقونة التي يحطّ عليها. عند إيقافه يقفز التحديد قفزًا. ويوقفه «تقليل الحركة» أيضًا.</string>
     <string name="look_layout_stage_help">أفقي في الاتجاهين: كل منصّة ومجموعة وصفحة «تابِع اللعب» صفحةٌ وحدها، يقلّبها الزرّان L1 وR1 كاملةً، ويتنقّل اليمين واليسار في صفّ أغلفتها بينما تملأ صورة اللعبة المحدّدة الشاشة.</string>
+    <string name="look_layout_prism_help">اليمين واليسار يبدّلان الفئات، والأعلى والأسفل يتصفّحانها. الزر A يفتح المنصّة، وفي داخلها ينقلك اليمين واليسار من منصّة إلى أخرى، والزر B يعيدك إلى قائمة المنصّات.</string>
     <string name="look_real_art">صور حقيقية</string>
     <string name="look_real_art_help">صور حقيقية للأجهزة أو شعارات أو خلفيات على كل المنصّات معًا. لمنصّة واحدة: تعديل › المظهر › الصور.</string>
     <string name="look_real_art_off">معطّل</string>
@@ -597,4 +598,10 @@
     </plurals>
     <string name="look_system_bar">شريط Tandem</string>
     <string name="look_system_bar_help">الساحة والإحصاءات والجوائز وأخواتها رموزًا صغيرة في الشريط العلوي، بدل المربّعات على الشاشة الرئيسية</string>
+    <string name="look_group_app_icons">أيقونات التطبيقات</string>
+    <string name="look_app_icon_pack">حزمة الأيقونات</string>
+    <string name="look_app_icon_pack_help">ألبِس تطبيقاتك حزمة أيقونات Android ثبّتّها (من تلك المصنوعة لـ Nova وLawnchair وغيرهما من الواجهات): تتبدّل الأيقونات في شريط التطبيقات، وكل التطبيقات، وشبكة الأيقونات، وألعاب Android، والرفيق. «بلا حزمة» يُبقي لكل تطبيق أيقونته الأصلية. والصورة التي اخترتها أنت لتطبيقٍ ما («اختر أيقونة») تبقى صاحبة الكلمة.</string>
+    <string name="look_app_icon_pack_none">بلا حزمة</string>
+    <string name="look_app_icon_fit">ألبِس البقية</string>
+    <string name="look_app_icon_fit_help">التطبيقات التي لم ترسم لها الحزمة أيقونة تأخذ خلفيتها وقناعها وإطارها، فلا تبدو غريبة بين أخواتها. ليست كل الحزم تحمل ذلك.</string>
 </resources>

@@ -55,6 +55,7 @@
     <string name="settings_sub_motion">Movimiento</string>
     <string name="settings_sub_motion_help">Cómo se mueven las cosas: el estilo de animación, Reducir movimiento, títulos flotantes, qué tan vivo se ve y cómo se intercambian las pantallas.</string>
     <string name="settings_sub_icons_help">Cómo se ven los sistemas en todos lados: el estilo de íconos que dibuja Tandem, de qué paquete sale el arte y los sets de arte propios de Tandem.</string>
+    <string name="settings_sub_app_icons_help">Cómo se ven las apps de Android en todos lados: un paquete de íconos que instalaste, para el dock, Todas las apps, la cuadrícula de íconos y Juegos Android.</string>
     <string name="settings_sub_grid">Forma de la cuadrícula</string>
     <string name="settings_sub_grid_help">Las filas de la cuadrícula de íconos, lo redondeado de sus íconos, el espacio entre ellos y el arte sobre la cuadrícula.</string>
     <string name="settings_sub_games">Cómo se ven los juegos</string>

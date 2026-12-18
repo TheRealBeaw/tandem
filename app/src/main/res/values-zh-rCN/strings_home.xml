@@ -433,6 +433,9 @@
     <string name="home_continue_hint_play">开玩</string>
     <string name="home_continue_hint_options">选项</string>
     <string name="home_layout_stage">舞台</string>
+    <string name="home_layout_prism">棱镜</string>
+    <string name="home_prism_play_time">%1$s：%2$s</string>
+    <string name="home_prism_system_library">浏览游戏库</string>
     <string name="home_stage_see_all">查看全部</string>
     <plurals name="home_stage_see_all_games">
         <item quantity="other">全部 %1$d 款游戏</item>

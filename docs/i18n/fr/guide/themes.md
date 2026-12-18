@@ -304,6 +304,16 @@ Un thème Cocoon apporte les packs de musique et de sons auxquels il renvoie dan
 
 Tu fais ton propre pack ? [Le format des thèmes](../../../THEMES.md) décrit chaque clé de `theme.json` et l’organisation du dossier.
 
+## Packs d’icônes d’applis
+
+Tandem enfile aussi les packs d’icônes Android : les gratuits et les payants faits pour Nova, Lawnchair et les autres lanceurs, du Play Store, de F-Droid ou de GitHub. Installe-en un, puis choisis-le dans **Paramètres › Apparence › Icônes des applis › Pack d’icônes**. Toutes les icônes d’applis Android changent : le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte.
+
+- **Les applis que le pack ne couvre pas** gardent leur icône. Active **Habiller les autres** et elles prennent le fond, le masque et le cadre du pack, s’il en a.
+- **Ton image d’abord.** Une icône que tu as choisie pour une appli (**Choisir l’icône** dans son menu) s’affiche à la place de celle du pack.
+- **Les icônes des systèmes, c’est à part.** Les packs de thèmes et **Icônes de** habillent tes systèmes ; un pack d’icônes n’habille que les applis Android.
+- **Aucun** rend à chaque appli son icône. Une nouvelle appli, ou une mise à jour du pack, apparaît toute seule.
+- Le pack est un réglage de cette console : il ne part jamais dans un look partagé.
+
 ## Partager des looks
 
 Ton look, c’est tout ce qui précède réuni : le thème et ses couleurs, ton accent et ton curseur, les images de fond d’écran, les icônes des systèmes et des collections, la disposition de l’accueil, les animations et le pack de sons. **Paramètres › Apparence › Partager** emballe tout ça dans un seul fichier `.tandem` que n’importe qui peut utiliser, et récupère ceux des autres.

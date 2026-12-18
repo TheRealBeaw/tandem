@@ -116,6 +116,7 @@ object AndroidApps {
 
     private fun games(ctx: Context, platform: Platform, emulators: Set<String>): List<Game> {
         val pm = ctx.packageManager
+        syncPack(ctx)
         return gamePackages(ctx, emulators).mapNotNull { pkg ->
             val info = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull() ?: return@mapNotNull null
             // Box art for the grid; only written when the app was installed or updated since last time.
@@ -127,7 +128,7 @@ object AndroidApps {
     // ---- Icons ----
 
     private fun render(ctx: Context, pkg: String, sizePx: Int): Bitmap? = runCatching {
-        val d = ctx.packageManager.getApplicationIcon(pkg)
+        val d = io.github.zahakj.tandem.ui.AppIconPacks.icon(ctx, pkg) ?: return null
         val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
         d.setBounds(0, 0, sizePx, sizePx)
         d.draw(Canvas(bmp))
@@ -135,6 +136,24 @@ object AndroidApps {
     }.getOrNull()
 
     private fun iconFile(ctx: Context, pkg: String) = File(ctx.cacheDir, "app-icons/$pkg.png")
+
+    /** The icon pack the saved icons were drawn with: a different one clears them. */
+    private fun syncPack(ctx: Context) {
+        val look = io.github.zahakj.tandem.data.Store.settings.look
+        val want = "${look.appIconPack}|${look.appIconMask}"
+        val dir = File(ctx.cacheDir, "app-icons")
+        val tag = File(dir, ".pack")
+        if (runCatching { tag.readText() }.getOrNull() == want) return
+        dir.listFiles { f -> f.name.endsWith(".png") }?.forEach { it.delete() }
+        dir.mkdirs()
+        runCatching { tag.writeText(want) }
+    }
+
+    /** Draws Android games' icons again (a new icon pack). Blocking. */
+    fun refreshIcons(ctx: Context) {
+        syncPack(ctx)
+        gamePackages(ctx).forEach { ensureIconFile(ctx, it) }
+    }
 
     private fun ensureIconFile(ctx: Context, pkg: String) {
         val f = iconFile(ctx, pkg)

@@ -267,15 +267,17 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
         pickedCategory = entry.key
         pickedItem = PrismMemory.item(entry.key)
         PrismMemory.remember(entry.key, pickedItem)
-        Sounds.move()
     }
     fun openItem() {
-        if (system == null && item.selected is Selected.System) enterSystem(item) else item.open()
+        if (system == null && item.selected is Selected.System) {
+            enterSystem(item)
+            Sounds.select()
+        } else item.open()
     }
     fun moveCategory(delta: Int) {
         if (system != null) {
             val current = systems.indexOfFirst { it.key == pickedCategory }
-            if (current >= 0) systems.getOrNull(current + delta)?.let { enterSystem(it) }
+            if (current >= 0) systems.getOrNull(current + delta)?.let { enterSystem(it); Sounds.move() }
             return
         }
         val current = categories.indexOfFirst { it.key == pickedCategory }.takeIf { it >= 0 } ?: categoryIndex

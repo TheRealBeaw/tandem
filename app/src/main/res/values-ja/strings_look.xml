@@ -499,6 +499,7 @@
     <string name="look_travel">すべるカーソル</string>
     <string name="look_travel_help">アイコングリッドで、カーソルがアイコンからアイコンへばねのようにすべり、止まったアイコンが少し浮きます。オフにするとパッと移ります。「動きを減らす」でもオフになります。</string>
     <string name="look_layout_stage_help">ページもゲームも横に並びます：機種、コレクション、「つづきから」がそれぞれ1ページ。L1とR1でページごとスライドし、左右でパッケージの列を動くと、選択中のゲームのアートが画面いっぱいに広がります。</string>
+    <string name="look_layout_prism_help">左右でカテゴリを切り替え、上下でめくります。Aで機種を開き、中では左右で隣の機種へ、Bで機種の一覧に戻ります。</string>
     <string name="look_real_art">本物のアート</string>
     <string name="look_real_art_help">本体の写真やロゴ、背景を全機種にまとめて。1機種だけなら 編集 › 見た目 › アートワーク から。</string>
     <string name="look_real_art_off">オフ</string>
@@ -517,4 +518,10 @@
     </plurals>
     <string name="look_system_bar">システムバー</string>
     <string name="look_system_bar_help">ひろば・記録・トロフィーなどを、ホームのタイルではなく上のバーの小さなアイコンにします</string>
+    <string name="look_group_app_icons">アプリアイコン</string>
+    <string name="look_app_icon_pack">アイコンパック</string>
+    <string name="look_app_icon_pack_help">インストール済みのAndroidアイコンパック（NovaやLawnchairなどのランチャー向けのもの）で、ドック、すべてのアプリ、アイコングリッド、Androidゲーム、おとも画面のアイコンをまるごと着せ替え。「なし」なら各アプリ本来のアイコンのまま。アプリごとに選んだ画像（アイコンを選ぶ）はそのまま優先されます。</string>
+    <string name="look_app_icon_pack_none">なし</string>
+    <string name="look_app_icon_fit">ほかのアプリもなじませる</string>
+    <string name="look_app_icon_fit_help">パックにアイコンがないアプリにも、パックの背景・マスク・フレームをかぶせて見た目をそろえます。対応していないパックもあります。</string>
 </resources>
