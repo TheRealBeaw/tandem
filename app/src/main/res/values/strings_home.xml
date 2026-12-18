@@ -560,6 +560,9 @@
     <string name="home_continue_hint_options">Options</string>
     <!-- The Stage home layout's name: each group is a page of covers, L1 / R1 flip pages -->
     <string name="home_layout_stage">Stage</string>
+    <string name="home_layout_prism">Prism</string>
+    <string name="home_prism_play_time">%1$s: %2$s</string>
+    <string name="home_prism_system_library">Browse library</string>
     <!-- The card at the end of a system's or collection's row on Stage: opens the whole system (keep it short) -->
     <string name="home_stage_see_all">See all</string>
     <!-- Under the group's name while "See all" is highlighted -->

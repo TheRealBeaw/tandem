@@ -190,7 +190,7 @@ data class SharedLook(
         wallTop = wallTop.oneOf("theme", "hero", *Ids.backdrop),
         wallBottom = wallBottom.oneOf("theme", "hero", *Ids.backdrop),
         wallDim = wallDim.within(0f, 0.9f),
-        homeLayout = homeLayout.oneOf("shelves", "grid", "carousel", "list", "console", "orbit", "spotlight", "stage"),
+        homeLayout = homeLayout.oneOf("shelves", "grid", "carousel", "list", "console", "orbit", "spotlight", "stage", "prism"),
         homeSections = homeSections?.takeIf { s -> s.isNotEmpty() && s.size <= 3 && s.distinct().size == s.size && s.all { it in HOME_SECTIONS } },
         systemTiles = systemTiles.oneOf("pastel", "solid", "glass", "mono"),
         spotlightRail = spotlightRail.oneOf("left", "right"),

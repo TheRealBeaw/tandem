@@ -60,7 +60,7 @@
 - **Two screens, one job each.** Browse on top, art and details below. One screen works too.
 - **Resume, not restart.** Leave a game, pick it again, carry on (with Shizuku).
 - **Finds your emulators.** 104 systems; the emulators you have, offered for each.
-- **Eight layouts.** Tried on live, plus themes, art sets, sound packs and original music.
+- **Nine layouts.** Tried on live, plus themes, art sets, sound packs and original music.
 - **Honest numbers.** [Tandem Monitor](docs/guide/monitor.md) shows the frame rate that really reached the screen.
 - **Private.** No ads, no account, no tracking. Free and open source.
 
@@ -155,9 +155,9 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Make it yours**
 
-- Eight home layouts, tried live from **Start › Layout**: Shelves, an icon grid, the Carousel cinema (one game at a
+- Nine home layouts, tried live from **Start › Layout**: Shelves, an icon grid, the Carousel cinema (one game at a
   time, X turns its box round), Library (every game in one list with filters and orders), the Console dashboard
-  (tabs, and each system opens as its own world), Orbit, Spotlight and Stage. L1 and R1 always make the next bigger
+  (tabs, and each system opens as its own world), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
   move: a tab, a reel, a page, an order.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as

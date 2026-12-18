@@ -39,6 +39,7 @@ Sur toutes les dispositions de l’accueil, les boutons de tranche font un cran 
 | Orbite | Tourne l’anneau d’un orbe | Sur l’anneau : le premier système, la première collection ou appli d’avant ou d’après (hors de l’anneau, <kbd>R2</kbd> ouvre le panneau latéral) | <kbd>L1</kbd> et <kbd>R1</kbd> aux deux bouts de l’anneau |
 | Vedette | Le groupe d’avant ou d’après, depuis son début | Comme sur Rayons | De part et d’autre du nom du groupe, au-dessus du bandeau |
 | Scène | Glisse vers la page d’avant ou d’après | Sur la rangée : la lettre d’avant ou d’après | La bande de noms courts en haut |
+| Prism | Catégorie précédente ou suivante, ou système pendant la navigation dans les jeux | Comme sur Rayons | La rangée horizontale d’icônes |
 | Grille d’icônes | Icônes plus grandes ou plus petites (la grille, c’est toi qui l’arranges, donc pas de groupes à feuilleter) | <kbd>L2</kbd> le bandeau Joués récemment ; sur la carte Continuer, le jeu d’avant ou d’après | **L1 Zoom R1** dans le coin du haut |
 
 Sur Rayons, Orbite et la grille d’icônes, la pastille de boutons de l’autre écran nomme aussi ce que font les boutons de tranche (**L1 R1 Rayons**, **Groupes**, **Zoom**). Les autres dispositions les montrent déjà sur l’écran du haut (les onglets, les bobines, l’ordre, la bande) : pas besoin de les répéter en bas.

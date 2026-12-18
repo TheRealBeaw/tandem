@@ -227,6 +227,7 @@ object LayoutSwitch {
             "orbit" -> t.group?.let { FocusMemory.remember(Orbit.ROUTE, it) }
             "spotlight" -> t.group?.let { SpotlightMode.rememberSpot(it, t.item.orEmpty()) }
             "stage" -> t.group?.let { StageMode.rememberSpot(it, t.item) }
+            "prism" -> t.group?.let { PrismMemory.remember(it, t.item) }
         }
     }
 

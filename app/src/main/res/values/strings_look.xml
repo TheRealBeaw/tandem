@@ -601,6 +601,7 @@
     <!-- Motion: the highlight ring glides from icon to icon on the icon grid instead of jumping -->
     <string name="look_travel">Travelling highlight</string>
     <string name="look_travel_help">On the icon grid the highlight glides from icon to icon on a little spring, and the icon it lands on lifts. Off, it jumps. Reduce motion turns it off too.</string>
+    <string name="look_layout_prism_help">Use Left and Right to switch categories and Up and Down to browse. A opens a system. Inside, Left and Right switch systems and B returns to the console list.</string>
     <string name="look_layout_stage_help">Horizontal both ways: each system, collection and Continue is a page, L1 and R1 slide the whole page across, and Left and Right move along its row of covers while the highlighted game\'s art fills the screen.</string>
     <!-- Look & feel › System icons › Real art: console photos, logos and backdrops fetched from the web, for every system at once. -->
     <string name="look_real_art">Real art</string>

@@ -6,6 +6,7 @@ import android.view.Display
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -384,6 +385,7 @@ fun BottomContent() {
 
 @Composable
 private fun Details(selected: Selected, mode: String, spotlight: Boolean, onPill: (androidx.compose.ui.unit.Dp) -> Unit) {
+    val prism = Nav.route == Route.Home && Store.settings.look.homeLayout == "prism"
     if (LookQr.link != null) {
         // Share my look › Show QR: a code for a phone's camera.
         LookQrScreen()
@@ -406,22 +408,35 @@ private fun Details(selected: Selected, mode: String, spotlight: Boolean, onPill
         ClockFace()
     } else AnimatedContent(
         spotlight to selected, contentKey = { it.first }, label = "bottom-kind",
-        transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(160)) },
+        transitionSpec = {
+            val from = initialState.second
+            val to = targetState.second
+            if (prism && ((from is Selected.System && to is Selected.GameItem) ||
+                    (from is Selected.GameItem && to is Selected.System))) {
+                fadeIn(Motion.fade(prismPageMs)) togetherWith fadeOut(Motion.fade(80))
+            } else fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(160))
+        },
     ) { (big, s) ->
         // Systems, folders, collections and apps (and on the icon grid, games too) in Spotlight's full-screen look;
         // moving between a game and a system cross-fades from one look to the other, each keeping what it showed.
-        if (big) SpotlightView(s, onPill) else Box(Modifier.fillMaxSize()) { LayoutDetails(s, mode) }
+        // Match Prism's console lift in either direction without changing subsequent list navigation.
+        val entering = prism && transition.currentState == EnterExitState.PreEnter
+        if (big) {
+            SpotlightView(s, showNameWithIcon = entering && s is Selected.System, onStatusPill = onPill)
+        } else {
+            Box(Modifier.fillMaxSize()) { LayoutDetails(s, mode, logoDelayMs = if (entering) 0L else 140L) }
+        }
     }
 }
 
 /** A game (and anything Spotlight doesn't show) in the details of the layouts other than the icon grid. */
 @Composable
-private fun LayoutDetails(selected: Selected, mode: String) {
+private fun LayoutDetails(selected: Selected, mode: String, logoDelayMs: Long) {
     run {
         SpotlightGround(mode != "art" && mode != "both" && selected is Selected.GameItem)
         AnimatedContent(selected, transitionSpec = { fadeIn(Motion.fade(260)) togetherWith fadeOut(Motion.fade(200)) }, label = "bottom") { s ->
             when (s) {
-                is Selected.GameItem -> GameDetails(s.game, mode)
+                is Selected.GameItem -> GameDetails(s.game, mode, logoDelayMs)
                 is Selected.Group -> GroupDetails(s.title, s.subtitle, s.games, s.color, s.target != null)
                 is Selected.System -> {
                     val games = remember(s.library, Store.meta, Privacy.view) { Collections.visible(s.library.games) }
@@ -451,7 +466,7 @@ private fun SpotlightGround(on: Boolean) {
 }
 
 @Composable
-private fun GameDetails(game: Game, mode: String) {
+private fun GameDetails(game: Game, mode: String, logoDelayMs: Long) {
     // From the list of running games Tandem already keeps, so moving between games never asks Shizuku.
     val resumable = RunningGames.list.any { it.game?.key == game.key }
     when (mode) {
@@ -461,11 +476,12 @@ private fun GameDetails(game: Game, mode: String) {
             val lines = detailsStoryLines(maxHeight)
             val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight, story = storyLine(game.meta.description) != null)
             ArtWithInfo(game, resumable) {
-                AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
+                AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
+                    modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
                 GameInfo(game, resumable, descriptionLines = lines, pinHints = false)
             }
         }
-        else -> ArtDetails(game, resumable)
+        else -> ArtDetails(game, resumable, logoDelayMs)
     }
 }
 
@@ -475,7 +491,7 @@ private fun GameDetails(game: Game, mode: String) {
  * the logo rests on the art and the info under it reads over any picture and any wallpaper.
  */
 @Composable
-private fun ArtDetails(game: Game, resumable: Boolean) {
+private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
     val look = Store.settings.look
     // Where the info starts (px from the top), so the fade ends just there whatever the info's height.
     var infoTop by remember(game.key) { mutableFloatStateOf(-1f) }
@@ -492,7 +508,8 @@ private fun ArtDetails(game: Game, resumable: Boolean) {
             Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(horizontal = 26.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(7.dp),
         ) {
-            AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), textAlign = TextAlign.Center)
+            AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
+                modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), textAlign = TextAlign.Center)
             Column(
                 Modifier.fillMaxWidth().onPlaced { infoTop = it.positionInRoot().y },
                 verticalArrangement = Arrangement.spacedBy(7.dp),

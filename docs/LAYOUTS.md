@@ -1,12 +1,12 @@
 # Home layouts: the design brief (v2)
 
-Every home layout (Shelves, Icon grid, Carousel, Library, Console, Orbit, Spotlight, Stage) and every games view
+Every home layout (Shelves, Icon grid, Carousel, Library, Console, Orbit, Spotlight, Stage, Prism) and every games view
 follows this brief. It sits on top of [UI-RULES.md](UI-RULES.md) (fit, focus room, text on wallpaper) and the
 covers rule in [ARCHITECTURE.md](ARCHITECTURE.md#covers). The visual check is `--tests '*HomeLayoutsShot*'
 -Ptandem.shots` (every layout on a realistic library over a bright wallpaper, English and Arabic, plus the states
 below: Console's system world, Carousel's box turned round).
 
-## Why there are eight
+## Why there are nine
 
 v1 laid the same folders out in eight arrangements. v2's rule: **a layout earns its place by doing one thing no other
 layout does, and by being driven differently.** If two layouts answer the same question the same way, one goes.
@@ -21,6 +21,7 @@ layout does, and by being driven differently.** If two layouts answer the same q
 | **Orbit** | "Surprise me, prettily" | Tandem's own toy: a ring you spin | Orbs: systems, collections, apps | ◀▶ spin, A the fan of games |
 | **Spotlight** | "Tell me about this game" | Rich detail: story, facts, play stats, screenshots | One rail per group | ▲▼ rail, L1 / R1 group, X the whole story |
 | **Stage** | "Show me a system's games, big" | A page per system with its art behind | A page per group | ◀▶ row, L1 / R1 page, X find on the page |
+| **Prism** | "What can I play on the next system?" | Switch systems without leaving the game list | A horizontal row of systems and a vertical list of games | ◀▶ system, ▲▼ game, B back to systems |
 
 List was kept only as **Library** (the power view). Its v1 (a few big rows of the same folders) was removed: it did
 nothing Shelves didn't.
@@ -36,6 +37,7 @@ Each layout opens folders its own way, kept per layout in `Look.gameViews` (`Loo
 | Library | List | The same rows inside a folder |
 | Console | System world (Console only) | The layout inside the layout |
 | Icon grid, Orbit, Spotlight, Stage | Grid | A plain, fast grid of covers |
+| Prism | Grid | **Browse library** opens the folder from the end of the game list |
 
 The player overrides it per layout: **Settings › Home & layout › How games show › Folders open as**, Start ›
 **Folders open as** inside a folder, or the top bar's view chip. Each view keeps its own knobs: Grid its size, card

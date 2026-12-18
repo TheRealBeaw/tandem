@@ -73,8 +73,15 @@ La galerie de dispositions, en haut de **Paramètres › Accueil et disposition*
 | **Orbite** | L’accueil maison de Tandem : un anneau d’icônes rondes surmonté d’un éventail de jeux ([en savoir plus](#orbit)) |
 | **Vedette** | Le visuel d’un jeu sur tout l’écran, avec un bandeau de jaquettes ([en savoir plus](#spotlight)) |
 | **Scène** | Une page par groupe, une rangée de jaquettes sur chacune, le visuel du jeu sélectionné derrière ; <kbd>L1</kbd> / <kbd>R1</kbd> font glisser les pages ([en savoir plus](#stage)) |
+| **Prism** | Parcourez les catégories à l’horizontale et leur contenu à la verticale ([en savoir plus](#prism)) |
 
 **Dans un système ou une collection**, les jeux s’affichent en grille, en liste, en carrousel, en tranches sur une bibliothèque (**Étagère**) ou en cartouches dans un boîtier (**Boîtier**). Chaque disposition de l’accueil les ouvre à sa façon (Rayons sur une étagère, Carrousel en carrousel, Bibliothèque en liste, Console dans le [monde](#console) du système, les autres en grille) et retient ce que tu choisis pour elle avec **Les dossiers s’ouvrent en** ; tu peux aussi passer de l’un à l’autre avec la pastille de vue dans la barre du haut (**▦ Grille** ; à côté de **Trier** dans l’en-tête quand les dossiers s’ouvrent en pop-up). Tu choisis aussi la taille de la grille, la forme des cartes (arrondie, carrée, ronde, jaquette haute ou large) et l’affichage des titres.
+
+### Prism
+
+Choisissez un système et appuyez sur <kbd>A</kbd> pour voir ses jeux. Montez ou descendez puis appuyez sur <kbd>A</kbd> pour jouer. Passez d’un système à l’autre avec gauche ou droite. Prism garde votre position dans chacun.
+
+Si disponibles, l’image et le logo du jeu sélectionné s’affichent. Appuyez sur <kbd>B</kbd> pour retrouver les systèmes et le fond du thème. La dernière option de la liste ouvre la vue habituelle des dossiers.
 
 ### La grille d’icônes
 

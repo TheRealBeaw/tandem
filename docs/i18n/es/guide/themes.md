@@ -73,8 +73,15 @@ La galería de diseños, arriba en **Ajustes › Inicio y diseño**, elige cómo
 | **Órbita** | El inicio propio de Tandem: un anillo de íconos redondos con un abanico de juegos encima ([más](#orbit)) |
 | **Spotlight** | El arte de un juego en toda la pantalla, con un riel de portadas ([más](#spotlight)) |
 | **Escenario** | Una página por grupo, cada una con una fila de portadas y el arte del juego resaltado detrás; <kbd>L1</kbd> / <kbd>R1</kbd> deslizan las páginas ([más](#stage)) |
+| **Prism** | Cambia de categoría en horizontal y recorre sus elementos en vertical ([más](#prism)) |
 
 **Dentro de un sistema o colección**, los juegos se ven en cuadrícula, en lista, en carrusel, como lomos en un librero (**Estante**) o como cartuchos en un estuche (**Estuche**). Cada diseño del inicio los abre a su manera (Estantes en un estante, Carrusel en un carrusel, Biblioteca en una lista, Consola como el [mundo](#console) del sistema y los demás en cuadrícula) y recuerda lo que elijas para él con **Las carpetas abren como**; también puedes ir pasando de una vista a otra con el chip de vista de la barra superior (**▦ Cuadrícula**; junto a **Ordenar** en el encabezado cuando las carpetas abren como ventana emergente). También eliges el tamaño de la cuadrícula, la forma de las tarjetas (redondeada, cuadrada, círculo, portada alta o ancha) y si se ven los títulos.
+
+### Prism
+
+Elige un sistema y pulsa <kbd>A</kbd> para ver sus juegos. Sube o baja y pulsa <kbd>A</kbd> para jugar. Cambia de sistema con izquierda o derecha. Prism recuerda tu posición en cada uno.
+
+Al resaltar un juego verás su imagen y su logotipo si están disponibles. Pulsa <kbd>B</kbd> para volver a los sistemas y al fondo del tema. La última opción de la lista abre la vista habitual de carpetas.
 
 ### La cuadrícula de íconos
 

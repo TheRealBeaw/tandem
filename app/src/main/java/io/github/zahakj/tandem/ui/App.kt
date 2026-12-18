@@ -591,7 +591,7 @@ private fun Main(resumes: Int) {
                 // another screen shows), so opening or closing Settings starts moving on the very next frame instead
                 // of first building a whole screen. Settings is composed ahead once Tandem has been idle a moment,
                 // or as soon as the Start panel opens (its Settings page leads there), then measured ahead too.
-                KeptScreen(Route.Home, topRoom = if (iconGrid) 0.dp else TopBarHeight) { HomeScreen(libs) }
+                KeptScreen(Route.Home, topRoom = if (iconGrid || Store.settings.look.homeLayout == "prism") 0.dp else TopBarHeight) { HomeScreen(libs) }
                 var settingsWarm by remember { mutableStateOf(false) }
                 // Not in the copy the bottom-screen home borrows (LibraryGuest): that one is made afresh every time an
                 // app comes up on the top screen, and built all of Settings (about 20 ms) while the app was starting.
@@ -764,7 +764,11 @@ private fun TopBarOverlay(shown: Boolean) {
                         alpha = v.coerceIn(0f, 1f)
                         translationY = -(1f - v) * size.height * 0.6f
                     },
-                ) { TopBar() }
+                ) {
+                    if (Nav.route == Route.Home && Store.settings.look.homeLayout == "prism") {
+                        HeaderSystemBar(Modifier.align(Alignment.CenterEnd).padding(end = 12.dp))
+                    } else TopBar()
+                }
             },
             modifier = Modifier.fillMaxWidth(),
         ) { measurables, c ->

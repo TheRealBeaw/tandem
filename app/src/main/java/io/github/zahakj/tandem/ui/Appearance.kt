@@ -1028,6 +1028,7 @@ internal val LayoutBlurbs = mapOf(
     "orbit" to R.string.look_layout_orbit_help,
     "spotlight" to R.string.look_layout_spotlight_help,
     "stage" to R.string.look_layout_stage_help,
+    "prism" to R.string.look_layout_prism_help,
 )
 
 /** Every home layout as a live sketch in the current theme. A switches to it. */
@@ -1093,6 +1094,19 @@ fun LayoutPreview(
             for (i in 0 until 5) drawCircle(accents[(i + 2) % accents.size], 2.6f * u, Offset((w - dw) / 2 + dw * (i + 0.5f) / 5, y + 4.5f * u))
         }
         when (id) {
+            "prism" -> {
+                for (i in 0..5) drawCircle(accents[i % accents.size], 4 * u, Offset(w - (7 + i * 11) * u, 9 * u))
+                val axis = w * 0.228f
+                for (i in -1..2) {
+                    drawCircle(t.text, (if (i == 0) 6f else 4f) * u, Offset(axis + i * w * 0.18f, 35.5f * u))
+                }
+                for (y in listOf(7, 18, 62, 81, 92)) {
+                    val color = t.text.copy(alpha = if (y == 62) 1f else 0.48f)
+                    drawCircle(color, (if (y == 62) 6f else 4f) * u, Offset(axis, y * u))
+                    bar(w * 0.35f, (y - 1) * u, w * 0.15f, color, 2f)
+                    if (y > 7) bar(w * 0.86f, (y - 1) * u, w * 0.06f, color, 2f)
+                }
+            }
             "grid" -> if (sketch) {
                 // Four by two rounded squares, the first ringed, over a plain pill dock.
                 val across = 4

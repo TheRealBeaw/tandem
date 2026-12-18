@@ -76,7 +76,7 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 
 ## Home & layout
 
-What the home screen is made of, and how games show inside a system. The page opens with the gallery of the eight home layouts: Shelves, Icon grid, Carousel, Library, Console, Orbit, Spotlight and Stage (see [Home layouts](themes.md#home-layouts)). The Home screen group shows only the rows for the layout you use.
+What the home screen is made of, and how games show inside a system. The page opens with the gallery of the nine home layouts: Shelves, Icon grid, Carousel, Library, Console, Orbit, Spotlight, Stage and Prism (see [Home layouts](themes.md#home-layouts)). The Home screen group shows only the rows for the layout you use.
 
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |

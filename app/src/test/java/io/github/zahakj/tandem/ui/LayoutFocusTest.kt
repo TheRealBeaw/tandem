@@ -30,6 +30,16 @@ class LayoutFocusTest {
         assertEquals("apps", LayoutFocus.target("stage", LayoutSpot(app = "com.limelight")).group)
     }
 
+    @Test fun prismDistinguishesTheSystemListFromAnOpenSystem() {
+        assertEquals(LayoutTarget("prism", "systems", "s:switch"), LayoutFocus.target("prism", zelda.copy(game = null)))
+        assertEquals(LayoutTarget("prism", "s:switch", "zelda"), LayoutFocus.target("prism", zelda))
+    }
+
+    @Test fun prismKeepsCollectionsAndAppsInTheirOwnCategories() {
+        assertEquals(LayoutTarget("prism", "collections", "col:fav"), LayoutFocus.target("prism", LayoutSpot(collection = "fav")))
+        assertEquals(LayoutTarget("prism", "apps", "apps"), LayoutFocus.target("prism", LayoutSpot(app = "com.limelight")))
+    }
+
     @Test fun orbitAndSpotlightTurnToTheGroup() {
         val orbit = LayoutFocus.target("orbit", zelda)
         assertEquals(LayoutFocus.ORBIT_STAGE, orbit.home)
