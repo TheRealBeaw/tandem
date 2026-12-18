@@ -1,5 +1,7 @@
 # Guía de Tandem
 
+**El último frontend que vas a instalar.** Nueve diseños del inicio, cada uno con su propio mundo; temas, paquetes, sonidos y música para vestirlos a tu gusto, y una pantalla de abajo que no se toma ni un respiro mientras juegas. Esta guía lo cuenta todo.
+
 Todas las páginas de la guía, en orden de lectura. Si eres nuevo, empieza por **[Primeros pasos](getting-started.md)**:
 instalación, tus juegos, el primer arranque y el arte. Las mismas páginas están en el sitio web, en
 [zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/). En la consola

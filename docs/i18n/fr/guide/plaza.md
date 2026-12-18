@@ -1,9 +1,9 @@
 # Bump et la Place
 
-Crée ton petit personnage, emmène ta console partout, et rencontre d’autres Tandem rien qu’en les croisant. Chaque
-personne croisée laisse sa carte sur ta **Place** : une petite place douillette où tout le monde se balade, te fait
-coucou et montre son nom, une salutation et un jeu préféré. Pas de compte, pas d’Internet : deux Tandem à portée de
-Bluetooth s’échangent une petite carte signée, et c’est tout ce qui quitte jamais ta console.
+Crée ton propre petit Duo, emmène ta console partout, et rencontre d’autres Tandem rien qu’en les croisant. Chaque
+personne croisée laisse sa carte sur ta **Place** : un ponton douillet au-dessus des nuages où tout le monde se
+balade, te fait coucou et montre son nom, une salutation et un jeu préféré. Pas de compte, pas d’Internet : deux
+Tandem à portée de Bluetooth s’échangent une petite carte signée, et c’est tout ce qui quitte jamais ta console.
 
 Bump est **désactivé tant que tu ne l’actives pas**. D’ici là, rien n’est envoyé, rien n’est écouté, et aucune
 autorisation n’est demandée.
@@ -11,9 +11,9 @@ autorisation n’est demandée.
 ## Pour commencer
 
 1. Ouvre la **Place** : sa vignette sur la grille d’icônes (deux amis), <kbd>Start</kbd> › **La Place**, ou
-   **Paramètres › Jeu et système › Bump › Ouvrir la Place**. La première fois, elle ouvre **Moi**, le créateur de
-   personnage.
-2. Crée-toi (voir plus bas). Pip te guide en trois petites étapes.
+   **Paramètres › Jeu et système › Bump › Ouvrir la Place**. La première fois, elle ouvre **Moi**, où tu crées ton
+   Duo.
+2. Crée ton Duo (voir plus bas). Pip te guide en trois petites étapes.
 3. Active **Paramètres › Jeu et système › Bump › Bump**. Tandem t’explique d’abord à quoi sert le Bluetooth, puis
    Android demande l’accès aux **Appareils à proximité**. C’est la seule autorisation dont Bump a besoin ; il ne demande
    jamais ta position.
@@ -24,36 +24,54 @@ Bump demande Android 12 ou plus récent (Android 11 exigerait l’autorisation d
 appareils Bluetooth, ce que Tandem refuse de demander) et le Bluetooth LE. Tout appareil de ce genre avec Tandem peut
 croiser du monde, un téléphone comme une console.
 
-## Moi : ton personnage
+## Moi : ton Duo
 
-![Moi sur l’onglet Chapeaux : ton personnage à gauche, et une grille du même personnage avec casquettes, bonnets, couronne, oreilles de lapin, chapeau de paille, haut-de-forme, chapeau de magicien et plus encore.](../../site/assets/screenshots/guide/me-editor.webp "Moi, sur l’onglet Chapeaux")
+![Moi sur l’onglet Tête : ton Duo à gauche sur une petite scène éclairée au crépuscule, et à droite des rangées du même Duo avec chaque forme de tête, couleur de coque, contour d’écran et finition.](../../site/assets/screenshots/guide/me-editor.webp "Moi, sur l’onglet Tête")
 
-**Moi**, c’est le créateur de personnage de Tandem : de grosses têtes toutes douces, de petits corps, des couleurs
-pastel, dessinés par Tandem, pas empruntés à qui que ce soit. Le grand aperçu à gauche cligne des yeux, se balance et
-sautille à chaque changement ; les choix à droite sont de petits dessins de toi avec chacun d’eux.
+Sur la Place, tout le monde est un **Duo**, les petits personnages maison de Tandem, faits comme ta console et comme
+l’icône de Tandem : deux écrans arrondis, une **tête** et un **corps**, reliés par une charnière. Les yeux et la
+bouche brillent dans le visage de verre sombre de la tête ; le corps porte sur le ventre un écran qui affiche un
+emblème. Ni bras ni jambes : un Duo flotte, sautille, se penche et fait coucou en ouvrant sa charnière. Doux comme des
+jouets, dessinés par Tandem, et jamais deux pareils.
+
+**Moi**, c’est là que tu crées le tien. Le grand aperçu à gauche se tient sur une petite scène éclairée ; il cligne
+des yeux, se dandine et sautille à chaque changement, et la caméra se rapproche de ce que tu choisis (le verre pour le
+visage, la tête pour sa forme et son contour, le corps pour son écran) puis recule pour montrer le Duo en entier.
+Les choix à droite sont de petits dessins de ton Duo avec chacun d’eux ; les couleurs de coque s’affichent en petites
+têtes, celles de la lueur en petits visages lumineux.
 
 | Bouton | Action |
 | --- | --- |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Les onglets : Visage, Yeux, Cheveux, Chapeaux, Tenue, Extras, Couleur, Carte |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Les onglets : Tête, Visage, Crête, Corps, Gabarit, Extras, Couleur, Carte |
 | Croix, <kbd>A</kbd> | Se déplacer, et choisir (un toucher choisit aussi) |
-| <kbd>X</kbd> | Surprends-moi : un look au hasard (ton nom, ta salutation et ton jeu restent) |
+| <kbd>X</kbd> | Surprends-moi : un Duo au hasard (ton nom, ta salutation et ton jeu restent) |
 | <kbd>Y</kbd> | Annuler une étape |
 | <kbd>B</kbd> | Terminé. Chaque changement est enregistré au fur et à mesure |
 
-Au menu : la forme du visage (6), le teint (10 teints de tous les jours et 4 de conte de fées), les yeux (20, des grands
-yeux pétillants aux yeux en amande, monolides, pupilles en cœur ou paisiblement fermés), la couleur des yeux (16), les
-sourcils (6), la bouche (8), les joues (rougeurs, taches de rousseur), une barbe ou une moustache (4), la coiffure (34,
-crâne rasé compris : locks, cornrows, box braids, ondulations, crête iroquoise, coupe hime, chignons space buns…) et la
-couleur des cheveux (12), quelque chose sur la tête (36 : casquettes, bonnets, béret, chapeaux de soleil, de cow-boy et
-haut-de-forme, hijab, capuche, oreilles d’animaux, toque de chef, casque spatial, auréole…), une tenue (38 : vêtements
-de tous les jours, costume, thobe, caftan, veste et jupe inspirées du hanbok, veste croisée, robes, et quelques
-déguisements comme une cape, une tunique de chevalier ou une combinaison spatiale) et sa couleur (12 ; certaines tenues
-en tirent une seconde couleur), les lunettes (14), les boucles d’oreilles (9), les petits détails (7 : taches de
-rousseur sur le nez, maquillage, pansement, goutte de sueur…), et la couleur de ta carte (10).
+Les éléments :
 
-Un chapeau se pose sur tes cheveux comme un vrai : une casquette ou un bonnet cache les cheveux au-dessus de sa bordure
-(un chignon aussi), un hijab ou un casque spatial les cache tous. Les grands chapeaux ne sont jamais coupés : l’aperçu
-recule un peu pour les faire tenir.
+- **Tête** : sa forme (6 : ronde, large, haute, trapue, toute douce, carrée), la couleur de sa coque (18), le contour
+  de l’écran (8 : fin, épais, à double filet, une large visière, lumineux, à LED, à boulons, ou un petit objectif photo
+  dans le coin) et la finition des deux coques (6 : brillante, mate, givrée translucide, métal, bicolore à la couleur
+  de la crête, pluie de confettis).
+- **Visage** : les yeux (20, des grands yeux pétillants aux yeux endormis, en clin d’œil ou en étoile), la couleur de
+  leur lueur (16), la bouche (8), les sourcils (6), les joues (4), et la taille et l’écart des yeux (5 crans chacun).
+- **Crête** : ce qui pousse sur la tête (23, ou rien : une antenne, deux antennes, une étoile, un ressort, une
+  parabole, une hélice, une pousse, des oreilles de lapin, de chat ou d’ours, un aileron, une flamme…) et sa couleur
+  (18).
+- **Corps** : la couleur de sa coque (18 ; la tête et le corps peuvent différer), la forme du corps (arrondie, large,
+  en pilule, carrée), l’emblème de l’écran-ventre (9 : une croix directionnelle, un cœur, une étoile, un éclair, une
+  lune, une feuille, une note, une vague, un vumètre) et l’animation de l’écran-ventre, autrement dit la façon dont
+  l’emblème bouge (immobile, qui pulse, qui clignote, qui défile, ou un reflet qui passe dessus).
+- **Gabarit** : la taille et la hauteur du corps (5 crans chacune), et la charnière entre la tête et le corps (8).
+- **Extras** : un autocollant sur la coque (7 : des pois, un cœur, un pansement, une étoile, des rayures, une fleur,
+  un éclair) et une breloque pendue à la charnière par un petit cordon (8 : une clochette, une lanterne, un anneau, un
+  cœur, une perle, une étoile, une lune, une pierre précieuse).
+- **Couleur** : la couleur de ta carte (10). La charnière, le contour lumineux et les autocollants en profitent aussi.
+
+Un personnage créé avant les Duos garde son look aussi fidèlement qu’un Duo le peut : les mêmes couleurs, sa coiffure
+en crête, sa tenue en écran-ventre et en forme du corps, son chapeau en finition et ses lunettes en contour d’écran
+(un monocle devient le petit objectif photo). Rien n’est perdu ; ouvre Moi pour changer ce que tu veux.
 
 L’onglet **Carte** contient ce que les gens voient en plus de ton personnage :
 
@@ -68,26 +86,35 @@ Les jeux masqués ne vont jamais sur une carte, même si tu en avais choisi un c
 
 ## La Place
 
-![La Place : une place de village pastel avec une fontaine, des bancs et des lampadaires, ton personnage debout près de la fontaine, et En balade avec 0 personne croisée en haut tant que personne n’a encore été croisé.](../../site/assets/screenshots/guide/plaza.webp "La Place")
-![L’écran du bas sur la Place : ton personnage qui fait coucou, ton nom, combien de Tandem tu as croisés, et En balade.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
+![La Place au crépuscule : un ponton au-dessus d’une mer de nuages, avec des guirlandes lumineuses et des îlots flottants, le Phare au milieu, des Duos un peu partout avec leur reflet sur le ponton, une constellation dans le ciel, la carte du Duo sélectionné, et une rangée de pastilles à leur nom en bas.](../../site/assets/screenshots/guide/plaza.webp "La Place")
+![L’écran du bas sur la Place : la carte du Duo sélectionné sur un panneau de verre sombre, avec sa salutation, son nom, son jeu préféré et combien de fois vous vous êtes croisés.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Place sur l’écran du bas")
 
-Toutes les personnes que tu as croisées, les plus récentes d’abord, sur une petite place de village sur l’écran du
-haut, avec leurs cartes dans un bandeau en bas.
+Toutes les personnes que tu as croisées, réunies sur **le ponton** : une terrasse au-dessus d’une mer de nuages, avec
+des guirlandes lumineuses tendues au-dessus, de petits îlots qui passent en flottant et, au milieu, **le Phare**, un
+grand socle en forme de Pip qui envoie de douces ondes tant que Bump est activé. Le ciel suit ton horloge : l’aube,
+une belle journée, l’heure dorée, le crépuscule et une nuit étoilée avec la lune. Le ponton brille un peu, alors
+chacun se tient sur son propre reflet.
 
-La place a une fontaine au milieu, des bancs, des lampadaires et des jardinières, avec une ville et des collines
-derrière. Le ciel suit ton horloge : matin, journée, soir, et nuit avec étoiles, fenêtres allumées et lucioles. Les gens
-font le tour de la fontaine en s’évitant, s’arrêtent pour regarder autour d’eux, discutent à deux avec de petites
-bulles illustrées, s’assoient sur les bancs et te font coucou. Un nouveau venu sautille, et quelqu’un qui vient
-d’arriver entre par le côté. Avec **Réduire les animations**, tout le monde reste immobile.
+Les Duos rebondissent un peu partout, s’arrêtent pour regarder autour d’eux, discutent à deux avec de petites bulles
+illustrées, se posent sur les bancs et te font coucou en ouvrant leur charnière. Un nouveau venu sautille en
+scintillant, et quelqu’un qui vient d’arriver entre par le côté. Avec **Réduire les animations**, tout le monde reste immobile.
 
-La personne que tu sélectionnes s’arrête, se tourne vers toi et te fait coucou, sur un cercle doux avec un repère au-dessus. L’écran du bas montre sa carte complète : sa
-salutation, son nom, son jeu préféré et son jeu récent (avec ses visuels, si tu as le jeu aussi), « Croisé·e 3 fois ·
-dernière fois à 18:40 », combien de Tandem elle a croisés et quand vous vous êtes rencontrés.
+Là-haut, dans le ciel, brille ta **constellation** : chaque Tandem croisé est une étoile, reliée aux autres dans
+l’ordre de vos rencontres, si bien qu’elle grandit à chaque nouvel ami. L’étoile de la personne sélectionnée brille
+plus fort, avec son nom à côté.
+
+La personne que tu sélectionnes s’arrête, se tourne vers toi et te fait coucou, dans un anneau de lumière, et une
+carte à son nom s’ouvre à côté d’elle : son nom, le numéro de ce Bump (« 2ᵉ Bump »), sa salutation, le jeu qu’elle
+adore, et <kbd>A</kbd> pour faire coucou. Tout en bas défile **l’appel**, une fine pastille avec un petit portrait
+pour chaque Duo. L’écran du bas montre sa carte complète : sa salutation, son nom, son jeu préféré et son jeu récent
+(avec ses visuels, si tu as le jeu aussi), « Croisé·e 3 fois · dernière fois à 18:40 », combien de Tandem elle a
+croisés et quand vous vous êtes rencontrés.
 
 | Bouton | Action |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | **Nouveaux** (les personnes que tu n’as pas encore regardées) ou **Tout le monde** |
-| <kbd>A</kbd> ou <kbd>Y</kbd> sur quelqu’un | Ses options : **Lui faire coucou**, **Masquer de la Place**, **Bloquer** (maintiens <kbd>A</kbd>) |
+| <kbd>A</kbd> sur quelqu’un | Lui faire coucou (<kbd>A</kbd> encore une fois pour l’annuler) |
+| <kbd>Y</kbd>, ou maintiens <kbd>A</kbd> | Ses options : **Lui faire coucou**, **Masquer de la Place**, **Bloquer** |
 | <kbd>X</kbd> | Modifier mon Moi |
 
 - **Lui faire coucou** : la prochaine fois que tu la croiseras, ta carte le lui dira, et elle verra « T’a fait coucou ! ».

@@ -1,9 +1,9 @@
 # Esbarrão e a Plaza
 
-Faça um pequeno personagem seu, ande com o portátil e encontre outros Tandems só de esbarrar neles. Cada um em quem
-você esbarra deixa o cartão na sua **Plaza**: uma pracinha onde todos que você conheceu passeiam, acenam e mostram o
-nome, uma saudação e um jogo favorito. Sem conta, sem internet: dois Tandems ao alcance do Bluetooth trocam um
-pequeno cartão assinado, e isso é tudo o que sai do seu portátil.
+Crie o seu próprio Duo, ande com o portátil e encontre outros Tandems só de esbarrar neles. Cada um em quem você
+esbarra deixa o cartão na sua **Plaza**: um píer aconchegante acima das nuvens onde todos que você conheceu passeiam,
+acenam e mostram o nome, uma saudação e um jogo favorito. Sem conta, sem internet: dois Tandems ao alcance do
+Bluetooth trocam um pequeno cartão assinado, e isso é tudo o que sai do seu portátil.
 
 O Esbarrão fica **desligado até você ligar**. Antes disso nada é enviado, nada é escutado e nenhuma permissão é
 pedida.
@@ -11,9 +11,9 @@ pedida.
 ## Como começar
 
 1. Abra a **Plaza**: o bloco dela na grade de ícones (uma dupla de amigos), <kbd>Start</kbd> › **Plaza**, ou
-   **Configurações › Jogo e sistema › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, o criador de
-   personagem.
-2. Faça o seu (abaixo). O Pip guia você em três passos curtos.
+   **Configurações › Jogo e sistema › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, onde você cria o seu
+   Duo.
+2. Crie o seu Duo (abaixo). O Pip guia você em três passos curtos.
 3. Ative **Configurações › Jogo e sistema › Esbarrão › Esbarrão**. O Tandem primeiro diz para que o Bluetooth é usado,
    depois o Android pede **Dispositivos por perto**. É a única permissão do Esbarrão; ele nunca pede a sua
    localização.
@@ -24,34 +24,54 @@ O Esbarrão precisa do Android 12 ou mais novo (o Android 11 exigiria a permiss�
 dispositivos Bluetooth, o que o Tandem não pede) e de Bluetooth LE. Qualquer aparelho assim com o Tandem pode
 esbarrar, tanto um celular quanto um portátil.
 
-## Eu: o seu personagem
+## Eu: o seu Duo
 
-![O Eu na aba de chapéus: o personagem à esquerda e uma grade dele com vários chapéus.](../../site/assets/screenshots/guide/me-editor.webp "Eu, na aba de chapéus")
+![O Eu na aba Cabeça: o seu Duo à esquerda num palquinho iluminado ao entardecer e, à direita, fileiras do mesmo Duo com cada formato de cabeça, cor de carcaça, moldura da tela e acabamento.](../../site/assets/screenshots/guide/me-editor.webp "Eu, na aba Cabeça")
 
-O **Eu** é o criador de personagem do Tandem: cabeças grandes e macias, corpos pequenos, cores pastel, desenhados
-pelo Tandem, não personagens de outros. A prévia grande à esquerda pisca, balança e pula a cada mudança; as opções à
-direita são desenhinhos seus usando cada uma.
+Na Plaza todo mundo é um **Duo**, os bonequinhos do próprio Tandem, feitos como o seu portátil e o ícone do Tandem:
+duas telas arredondadas, uma **cabeça** e um **corpo**, unidas por uma dobradiça. No rosto de vidro escuro da cabeça
+brilham os olhos e a boca; o corpo tem uma telinha na barriga que mostra um emblema. Nada de braços nem pernas: o Duo
+flutua, dá pulinhos, se inclina e acena abrindo a dobradiça. São fofos como brinquedos, desenhados pelo Tandem, e
+nenhum sai igual ao outro.
+
+O **Eu** é onde você cria o seu. A prévia grande à esquerda fica num palquinho iluminado; ela pisca, balança e dá
+pulinhos a cada mudança, e a câmera chega perto do que você está escolhendo (o vidro para o rosto, a cabeça para
+o formato e a moldura, o corpo para a telinha) e depois se afasta para mostrar o Duo inteiro. As opções à direita são
+desenhinhos do seu Duo com cada uma; as cores da carcaça aparecem como cabecinhas, e as do brilho como rostinhos
+brilhando.
 
 | Botão | Faz |
 | --- | --- |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | As abas: rosto, olhos, cabelo, chapéus, roupa, extras, cor, cartão |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | As abas: Cabeça, Rosto, Crista, Corpo, Tamanho, Extras, Cor, Cartão |
 | Direcional, <kbd>A</kbd> | Mover e escolher (um toque também escolhe) |
-| <kbd>X</kbd> | Surpreenda-me: um visual aleatório (nome, saudação e jogo ficam) |
+| <kbd>X</kbd> | Surpreenda-me: um Duo aleatório (nome, saudação e jogo ficam) |
 | <kbd>Y</kbd> | Desfazer um passo |
 | <kbd>B</kbd> | Concluir. Cada mudança é salva na hora |
 
-As partes: formato do rosto (6), tom de pele (10 tons do dia a dia e 4 de conto de fadas), olhos (20, de grandes e
-brilhantes a amendoados, sem dobra, pupilas de coração ou serenamente fechados), cor dos olhos (16), sobrancelhas (6),
-boca (8), bochechas (rubor, sardas), barba ou bigode (4), penteado (34, careca entre eles: locs, tranças nagô, box
-braids, ondas, moicano, corte hime, coques duplos…) e cor do cabelo (12), algo na cabeça (36: bonés, gorros, boina,
-chapéus de sol, de caubói e cartola, hijab, capuz, orelhas de bicho, chapéu de chef, capacete espacial, auréola…),
-roupa (38: peças do dia a dia, terno, thobe, kaftan, jaqueta e saia inspiradas no hanbok, jaqueta transpassada,
-vestidos e algumas fantasias como capa, túnica de cavaleiro ou traje espacial) e a cor dela (12; algumas tiram dela
-uma segunda cor), óculos (14), brincos (9), detalhes do rosto (7: sardas no nariz, pintura, curativo, gota de suor…)
-e a cor do cartão (10).
+As partes:
 
-Um chapéu assenta no cabelo como um de verdade: um boné ou gorro esconde o cabelo acima da aba (coque também), um
-hijab ou capacete espacial esconde tudo. Chapéus altos nunca são cortados: a prévia recua um pouco para caber.
+- **Cabeça**: o formato (6: redonda, larga, alta, baixinha, fofinha, quadrada), a cor da carcaça (18), a moldura da
+  tela (8: fina, grossa, de linha dupla, um visor largo, luminosa, de LEDs, de parafusos, ou uma lentinha de câmera no
+  canto) e o acabamento das duas carcaças (6: brilhante, fosco, translúcido jateado, metálico, bicolor com a cor da
+  crista, granulado de confete).
+- **Rosto**: olhos (20, de grandes e brilhantes a sonolentos, piscando ou em forma de estrela), a cor do brilho (16),
+  boca (8), sobrancelhas (6), bochechas (4), e tamanho e distância dos olhos (5 níveis cada).
+- **Crista**: o que cresce em cima da cabeça (23, ou nada: uma antena, antenas duplas, uma estrela, uma mola, uma
+  antena parabólica, uma hélice, um broto, orelhas de coelho, de gato ou de urso, uma barbatana, uma chama…) e a cor
+  dela (18).
+- **Corpo**: a cor da carcaça (18; cabeça e corpo podem ter cores diferentes), o formato do corpo (arredondado, largo,
+  pílula, quadrado), o emblema da telinha da barriga (9: um direcional, um coração, uma estrela, um raio, uma lua, uma
+  folha, uma nota musical, uma onda, um medidor de nível) e a animação da telinha, ou seja, como o emblema se mexe
+  (parado, pulsando, piscando, rolando, ou com um brilho passando por cima).
+- **Tamanho**: o tamanho e a altura do corpo (5 níveis cada), e a dobradiça entre cabeça e corpo (8).
+- **Extras**: um adesivo na carcaça (7: bolinhas, um coração, um curativo, uma estrela, listras, uma flor, um raio) e
+  um pingente pendurado na dobradiça por um cordãozinho (8: um sininho, uma lanterninha, um anel, um coração, uma
+  pérola, uma estrela, uma lua, uma joia).
+- **Cor**: a cor do seu cartão (10). Também colore a dobradiça, a moldura luminosa e os adesivos.
+
+Um personagem criado antes dos Duos mantém o visual o mais fiel que um Duo consegue: as mesmas cores, o penteado vira
+crista, a roupa vira telinha da barriga e formato do corpo, o chapéu vira acabamento e os óculos viram moldura da tela
+(um monóculo vira a lentinha de câmera). Nada se perde; abra o Eu para mudar o que quiser.
 
 A aba **Cartão** guarda o que as pessoas veem além do personagem:
 
@@ -65,25 +85,32 @@ Jogos ocultos nunca vão no cartão, mesmo que você tenha escolhido um como fav
 
 ## A Plaza
 
-![A Plaza: uma praça em tons pastel com fonte, bancos e postes, e o seu personagem ao lado da fonte.](../../site/assets/screenshots/guide/plaza.webp "A Plaza")
-![A tela inferior na Plaza: o personagem acenando, o nome e quantos Tandems você já encontrou.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
+![A Plaza ao entardecer: um píer acima de um mar de nuvens com varais de luzes e ilhotas flutuando, o Farol no meio, Duos espalhados com o reflexo no piso, uma constelação no céu, o cartão do Duo destacado e uma fileira de fichas com nomes embaixo.](../../site/assets/screenshots/guide/plaza.webp "A Plaza")
+![A tela inferior na Plaza: o cartão do Duo destacado num painel de vidro escuro, com saudação, nome, jogo favorito e quantas vezes vocês se esbarraram.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "A Plaza na tela inferior")
 
-Todos em quem você esbarrou, os mais novos primeiro, em uma pracinha na tela superior, com os cartões em uma faixa
-embaixo.
+Todos em quem você esbarrou, reunidos **no píer**: um deque acima de um mar de nuvens, com varais de luzes no alto,
+ilhotas passando flutuando e, no meio, o **Farol**, um pedestal grande no formato do Pip que solta ondas suaves
+enquanto o Esbarrão está ligado. O céu segue o seu relógio: amanhecer, um dia claro, a hora dourada, o entardecer e
+uma noite estrelada com lua. O piso brilha um pouquinho, então cada um fica em cima do próprio reflexo.
 
-A praça tem uma fonte no meio, bancos, postes e vasos, e uma cidade com morros ao fundo. O céu segue o seu relógio:
-manhã, dia, fim de tarde e noite com estrelas, janelas acesas e vaga-lumes. As pessoas andam em volta da fonte e umas
-das outras, param para olhar, conversam em duplas com balõezinhos, sentam nos bancos e acenam para você. Quem é novo
-dá pulinhos, e quem acabou de chegar entra pela lateral. Com **Reduzir animações**, todos ficam parados.
+Os Duos saltitam por aí, param para olhar em volta, conversam em duplas com balõezinhos, se ajeitam nos bancos e
+acenam para você abrindo a dobradiça. Quem é novo dá pulinhos e cintila, e quem acabou de chegar entra pela lateral.
+Com **Reduzir animações**, todos ficam parados.
 
-Quem você destaca para, vira para você e acena, sobre um anel suave com um marcador acima. A tela inferior mostra o
-cartão inteiro: saudação, nome, jogo favorito e recente (com a arte, se você também tiver o jogo), quantas vezes e
-quando se esbarraram por último, quantos Tandems a pessoa já encontrou e quando vocês se conheceram.
+Lá no céu fica a sua **constelação**: cada Tandem em quem você esbarrou é uma estrela, ligadas na ordem em que vocês
+se conheceram, então ela cresce a cada novo amigo. A estrela de quem você destaca brilha mais, com o nome ao lado.
+
+Quem você destaca para, vira para você e acena, de pé num anel de luz, e um cartão se abre ao lado: o nome, qual
+esbarrão é esse ("2º esbarrão"), a saudação, o jogo que a pessoa adora e <kbd>A</kbd> para acenar. Embaixo corre a
+**chamada**, uma ficha fininha com um retratinho de cada Duo. A tela inferior mostra o cartão inteiro: saudação, nome,
+jogo favorito e recente (com a arte, se você também tiver o jogo), quantas vezes e quando se esbarraram por último,
+quantos Tandems a pessoa já encontrou e quando vocês se conheceram.
 
 | Botão | Faz |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | **Novos** (quem você ainda não viu) ou **Todos** |
-| <kbd>A</kbd> ou <kbd>Y</kbd> em alguém | As opções: **acenar de volta**, **ocultar da Plaza**, **bloquear** (segure <kbd>A</kbd>) |
+| <kbd>A</kbd> em alguém | Acenar de volta (<kbd>A</kbd> de novo desfaz) |
+| <kbd>Y</kbd>, ou segure <kbd>A</kbd> | As opções: **acenar de volta**, **ocultar da Plaza**, **bloquear** |
 | <kbd>X</kbd> | Editar o Eu |
 
 - **Acenar de volta**: no próximo esbarrão, o seu cartão conta, e a pessoa vê que você acenou. Os acenos dela aparecem

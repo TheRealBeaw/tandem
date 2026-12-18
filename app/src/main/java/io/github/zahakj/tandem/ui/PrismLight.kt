@@ -86,14 +86,16 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     val slot = LocalScreenSlot.current
     val rtl = isRtl
     val home = Nav.route == Route.Home
-    val showGame = home && !TopBarFocus.held && game != null
+    // The highlighted game's art whatever else holds the focus (a system bar button above the list) and behind any
+    // screen opened from here. Nothing here reads TopBarFocus.held: it is a plain counter that recomposes nothing.
+    val showGame = game != null
     val file = remember(game, game?.meta, Libraries.all, slot) {
         game?.let { g ->
             Libraries.of(g)?.let { lib ->
                 lib.pinned(g, bottom = slot == ScreenSlot.Bottom) ?: lib.keyArt(g)
             }
         }
-    }?.takeIf { showGame }
+    }
     val stamp = file?.let { Images.stampOf(it.path) } ?: 0
     val size = prismBackdropSize(w, h)
     // Changing selection cancels only the pending decode. Keep the last result on screen
@@ -112,9 +114,10 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     var incoming by remember { mutableStateOf<Bitmap?>(null) }
     val minimal = Motion.style == AnimationStyle.Minimal
     val themeFadeMs = if (minimal) 80 else 120
-    LaunchedEffect(ready, home, still) {
-        val target = if (home) ready else null
-        if (still || !home) {
+    // Kept while another screen is in front (the home isn't drawn then): shown again, its first frame has the art.
+    LaunchedEffect(ready, still) {
+        val target = ready
+        if (still) {
             base = target
             incoming = null
             opacity.snapTo(if (target == null) 0f else 1f)

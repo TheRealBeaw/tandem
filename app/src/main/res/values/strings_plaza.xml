@@ -3,7 +3,7 @@
 <resources>
     <!-- The Plaza as a built-in app: its tile and the Start panel row. Keep short. -->
     <string name="plaza_app_title">Plaza</string>
-    <string name="plaza_app_blurb">Everyone you\'ve bumped into, gathered in one cozy square.</string>
+    <string name="plaza_app_blurb">Everyone you\'ve bumped into, gathered on a cozy dock above the clouds.</string>
     <!-- The character maker's name, in the top bar. -->
     <string name="plaza_me_title">Me</string>
     <!-- Shown for someone who gave no name. -->
@@ -27,34 +27,34 @@
     <string name="plaza_greeting_15">So glad we crossed paths!</string>
     <string name="plaza_greeting_16">May your saves stay safe!</string>
 
-    <!-- Me's tabs (L1 / R1). Eight across a narrow strip: one short word each. -->
+    <!-- Me's tabs (L1 / R1). Nine across a narrow strip: one short word each. -->
     <string name="plaza_tab_face">Face</string>
-    <string name="plaza_tab_eyes">Eyes</string>
-    <string name="plaza_tab_hair">Hair</string>
-    <string name="plaza_tab_hat">Hats</string>
-    <string name="plaza_tab_outfit">Outfit</string>
     <string name="plaza_tab_extras">Extras</string>
     <string name="plaza_tab_colour">Colour</string>
     <string name="plaza_tab_card">Card</string>
     <!-- Section titles above each part's choices. -->
-    <string name="plaza_part_shape">Face shape</string>
-    <string name="plaza_part_skin">Skin tone</string>
+    <string name="plaza_part_shape">Top shape</string>
+    <string name="plaza_part_skin">Shell colour</string>
     <string name="plaza_part_eyes">Eyes</string>
-    <string name="plaza_part_eye_color">Eye colour</string>
+    <string name="plaza_part_eye_color">Glow colour</string>
     <string name="plaza_part_brows">Brows</string>
     <string name="plaza_part_mouth">Mouth</string>
     <string name="plaza_part_cheeks">Cheeks</string>
-    <string name="plaza_part_hair">Hairstyle</string>
-    <string name="plaza_part_hair_color">Hair colour</string>
-    <string name="plaza_part_headwear">On your head</string>
-    <string name="plaza_part_top">Top</string>
-    <string name="plaza_part_top_color">Top colour</string>
-    <string name="plaza_part_glasses">Glasses</string>
-    <string name="plaza_part_earrings">Earrings</string>
+    <string name="plaza_part_hair">Crest</string>
+    <string name="plaza_part_hair_color">Crest colour</string>
+    <string name="plaza_part_headwear">Finish</string>
+    <string name="plaza_part_top_color">Bottom colour</string>
+    <string name="plaza_part_glasses">Screen bezel</string>
+    <string name="plaza_part_earrings">Charm</string>
     <string name="plaza_part_theme">Card colour</string>
-    <!-- Me: freckles, a beauty mark, a plaster, face paint, heart blush, a sweat drop. -->
-    <string name="plaza_part_face_extra">Face details</string>
-    <string name="plaza_part_beard">Beard &amp; moustache</string>
+    <!-- Me: a decal on the shell (spots, a heart, a plaster, a star, stripes, a flower, a bolt); the charm hanging from the hinge; how the belly screen's picture moves. -->
+    <string name="plaza_part_face_extra">Decal</string>
+    <string name="plaza_part_beard">Belly motion</string>
+    <string name="plaza_part_nose">Hinge</string>
+    <string name="plaza_part_height">Size</string>
+    <string name="plaza_part_build">Body height</string>
+    <string name="plaza_part_eye_size">Eye size</string>
+    <string name="plaza_part_eye_gap">Eye spacing</string>
     <!-- Spoken by screen readers for a choice chip: %1$d is its number, %2$d how many there are. -->
     <string name="plaza_option_n">Choice %1$d of %2$d</string>
 
@@ -80,7 +80,7 @@
     <string name="plaza_undo_none">Nothing to undo yet.</string>
 
     <!-- Pip's three steps the first time Me opens. -->
-    <string name="plaza_guide_1">Hi! Let\'s make you. Pick a face, eyes, hair and an outfit. L1 and R1 switch tabs.</string>
+    <string name="plaza_guide_1">Hi! Let\'s make your Duo. Pick a Top, a face, a crest and a belly screen. L1 and R1 switch tabs.</string>
     <string name="plaza_guide_2">Feeling lucky? X makes a surprise look, and Y undoes a step.</string>
     <string name="plaza_guide_3">On the Card tab, give yourself a name and a greeting. That\'s what the people you bump into will see!</string>
     <string name="plaza_guide_next">Next</string>
@@ -257,4 +257,33 @@
     <string name="plaza_note_channel">Bump</string>
     <string name="plaza_note_title">Bump is on</string>
     <string name="plaza_note_text">Bumping into other Tandems over Bluetooth while you play.</string>
+    <!-- Me's tabs for a Duo (a character made of a Top and a Bottom, like Tandem's two screens). One short word each. -->
+    <string name="plaza_tab_top">Top</string>
+    <string name="plaza_tab_crest">Crest</string>
+    <string name="plaza_tab_build">Build</string>
+    <string name="plaza_tab_bottom">Bottom</string>
+    <!-- Me: rows on the Bottom tab (the belly screen's picture, and the Bottom's shape: rounded, wide, pill, boxy), and notes beside row titles. Finish: gloss, matte, frosted, metal, two-tone, speckled. -->
+    <string name="plaza_part_emblem">Belly screen</string>
+    <string name="plaza_part_neck">Body shape</string>
+    <string name="plaza_part_skin_hint">Top and Bottom can differ</string>
+    <string name="plaza_part_theme_hint">The hinge, bezel and decals wear it too</string>
+    <!-- Beside a row's title: which choice is worn, e.g. "2 of 5". -->
+    <string name="plaza_option_of">%1$d of %2$d</string>
+    <!-- Pip's note under the Top tab's choices. -->
+    <string name="plaza_me_tip_title">Every Duo is a pair: a Top and a Bottom.</string>
+    <string name="plaza_me_tip">Mix shells, finishes, faces, crests and belly screens. No two come out alike.</string>
+    <!-- The tag on a Duo's name card on the Plaza: how many times you bumped into each other. -->
+    <string name="plaza_bump_first">First bump</string>
+    <string name="plaza_bump_second">2nd bump</string>
+    <string name="plaza_bump_third">3rd bump</string>
+    <plurals name="plaza_bump_many">
+        <item quantity="one">%1$d bump</item>
+        <item quantity="other">%1$d bumps</item>
+    </plurals>
+    <!-- On a Duo's name card: "Loves" then their favourite game's title. -->
+    <string name="plaza_loves">Loves</string>
+    <!-- A on the Plaza waves at the highlighted Duo; once waved, the hint says so (A again takes it back). -->
+    <string name="plaza_hint_wave">Wave</string>
+    <string name="plaza_hint_waved">Waved</string>
+    <string name="plaza_part_finish_hint">Two-tone uses the crest colour</string>
 </resources>

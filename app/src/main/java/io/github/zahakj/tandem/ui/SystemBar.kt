@@ -93,6 +93,7 @@ import io.github.zahakj.tandem.data.WidgetStore
 import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.TandemPass
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -152,7 +153,8 @@ object SystemBar {
     /** The buttons shown: one already on the dock (Settings, often) isn't shown twice. */
     fun shownIds(): List<String> {
         val home = HomeStore.settings
-        val docked = if (home.showDock) home.dock.orEmpty().toSet() else emptySet()
+        // Only where this layout shows the dock: in Prism a pinned button would be gone from both.
+        val docked = if (Dock.shownNow()) home.dock.orEmpty().toSet() else emptySet()
         return ids.filter { "tandem:$it" !in docked }
     }
 
@@ -342,7 +344,8 @@ private fun BarMark(live: BarLive, modifier: Modifier = Modifier) {
  * the same size on one line. Highlighted it takes Tandem's usual ring and glow in the same colour and grows a
  * little around its centre (no lift: the screen's top edge is that close), so its neighbours never move; its name
  * and live line show in the top bar's path beside the title ([barCrumb]), and the other screen shows the rest. Y on
- * it is the app's menu (pin it to the dock or the grid), as on the dock.
+ * it is the app's menu (pin it to the dock or the grid, where the layout has one), as on the dock; with neither, Y
+ * does nothing (hasAppMenu).
  */
 @Composable
 private fun BarItem(
@@ -438,21 +441,29 @@ private fun HeaderItem(id: String, live: BarLive) {
         TopBarFocus.chip(requester, true)
         onDispose { TopBarFocus.chip(requester, false); if (mine[0]) TopBarFocus.holders-- }
     }
-    // B back from the app this button opened: the highlight comes back here, not to the page (which waits, see
-    // takesFocus). Composed again when the home shows, so this runs then.
+    // Back here, not to the page (which waits, see takesFocus): B back from the app this button opened (composed
+    // again when the home shows), or a popup that opened over it (its Y menu, Start) closing.
     LaunchedEffect(Unit) {
-        if (TopBarFocus.returnTo != id) return@LaunchedEffect
-        repeat(6) { i ->
-            if (i == 0) androidx.compose.runtime.withFrameNanos { } else kotlinx.coroutines.delay(50)
-            if (mine[0]) { TopBarFocus.returnTo = null; return@LaunchedEffect }
-            if (layerActive(null)) TopBarFocus.ask { runCatching { requester.requestFocus() } }
+        androidx.compose.runtime.snapshotFlow { TopBarFocus.returnTo == id && layerActive(null) }.collectLatest { back ->
+            if (!back) return@collectLatest
+            repeat(6) { i ->
+                if (i == 0) androidx.compose.runtime.withFrameNanos { } else kotlinx.coroutines.delay(50)
+                if (mine[0]) { TopBarFocus.returnTo = null; return@collectLatest }
+                if (layerActive(null)) TopBarFocus.ask { runCatching { requester.requestFocus() } }
+            }
+            if (TopBarFocus.returnTo == id) TopBarFocus.returnTo = null
         }
-        if (TopBarFocus.returnTo == id) TopBarFocus.returnTo = null
     }
     BarItem(
         id, live, requester,
         modifier = Modifier
-            .onFocusChanged { if (it.hasFocus != mine[0]) { mine[0] = it.hasFocus; TopBarFocus.holders += if (it.hasFocus) 1 else -1 } }
+            .onFocusChanged {
+                if (it.hasFocus == mine[0]) return@onFocusChanged
+                mine[0] = it.hasFocus
+                TopBarFocus.holders += if (it.hasFocus) 1 else -1
+                // Lost to a popup opening over the page: it comes back here when that closes.
+                if (!it.hasFocus) TopBarFocus.returnTo = TopBarGate.returnAfterLosing(id, covered = !layerActive(null), was = TopBarFocus.returnTo)
+            }
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionDown) return@onPreviewKeyEvent false
                 if (e.type == KeyEventType.KeyUp) scope.launch { TopBarFocus.down(focus, view.rootView) }
@@ -462,346 +473,4 @@ private fun HeaderItem(id: String, live: BarLive) {
     )
 }
 
-// --- The other screen ----------------------------------------------------------------------------------------------
-
-/**
- * The bottom screen while a bar button is highlighted: a richer look into it than the top screen has room for (this
- * week's play, the latest trophies, today's Journal, the newest screenshots, what is up next, the Plaza's crowd).
- */
-@Composable
-fun SystemBarPreview(id: String) {
-    val app = SystemBar.item(id) ?: return
-    val live = rememberBarLive()[id] ?: BarLive()
-    Column(Modifier.fillMaxSize().clearOfNowPlaying().padding(horizontal = 22.dp, vertical = 18.dp)) {
-        // One panel, head and all, so nothing sits straight on a bright wallpaper.
-        LegibleSurface(Modifier.fillMaxWidth().weight(1f).riseIn(id, 0, 16.dp), RoundedCornerShape(22.dp), padding = 16.dp) { l ->
-            // The head: the bar's own button, the name and what it says now.
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                BarButton(id, 48.dp)
-                Spacer(Modifier.width(14.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(app.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(live.line ?: app.blurb, style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().height(1.dp).background(l.text.copy(alpha = 0.1f)))
-            Spacer(Modifier.height(12.dp))
-            Column(Modifier.fillMaxWidth().weight(1f)) {
-                when (id) {
-                    "stats" -> StatsPreview(l)
-                    "achievements" -> TrophiesPreview(l)
-                    "journal" -> JournalPreview(l)
-                    "gallery" -> GalleryPreview(l)
-                    "upnext" -> UpNextPreview(l)
-                    PlazaUi.ID -> PlazaPreview(l)
-                    else -> SettingsPreview(l)
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        // On a dark pill: the bottom screen's wallpaper can be bright just there.
-        Row(
-            Modifier.align(Alignment.CenterHorizontally).background(Palette.NightDeep.copy(alpha = 0.7f), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
-        ) {
-            ButtonHint("A", Tx.s(R.string.screens_hint_open), SystemBar.tone(id))
-            ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
-        }
-    }
-}
-
-/** A small heading inside a preview. */
-@Composable
-private fun PreviewHeading(text: String, l: Legible, color: Color) {
-    Text(text.uppercase(Lang.locale), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = l.accent(color), maxLines = 1)
-}
-
-/** A quiet line when there is nothing to show yet: Pip and the words. */
-@Composable
-private fun PreviewEmpty(text: String, l: Legible) {
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Pip(84.dp, mood = 1)
-        Spacer(Modifier.height(12.dp))
-        Text(text, style = MaterialTheme.typography.bodyLarge, color = l.muted, textAlign = TextAlign.Center)
-    }
-}
-
-/** A value and what it is, side by side with others. */
-@Composable
-private fun Fact(value: String, label: String, l: Legible, color: Color, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(value, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = l.accent(color), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label, style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-}
-
-/** Stats: the last seven days as bars (today lit), today, the streak and the week's total. */
-@Composable
-private fun StatsPreview(l: Legible) {
-    val sessions = HomeStore.sessions
-    val view = Privacy.view
-    val day = LocalDate.now()
-    val zone = ZoneId.systemDefault()
-    val week = remember(sessions, view, day) { BarFacts.lastDays(shownSessions(), day, zone) }
-    val streak = remember(sessions, view, day) { BarFacts.streak(shownSessions(), day, zone) }
-    val total = week.sum()
-    val grow = remember { androidx.compose.animation.core.Animatable(0f) }
-    LaunchedEffect(Unit) { grow.animateTo(1f, androidx.compose.animation.core.spring(0.6f, 120f)) }
-    Column(Modifier.fillMaxSize()) {
-        PreviewHeading(Tx.s(R.string.bar_stats_week), l, Palette.Mint)
-        Spacer(Modifier.height(10.dp))
-        val max = maxOf(week.max(), 30 * 60L).toFloat()
-        // Oldest first: the start side, as dates are read (the right in right to left).
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Bottom) {
-            for (i in 0 until 7) {
-                val v = week[i]
-                val today = i == 6
-                val date = day.minusDays((6 - i).toLong())
-                Column(Modifier.weight(1f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(if (v >= 60) formatPlayTime(v) else "", style = MaterialTheme.typography.labelSmall, color = if (today) l.accent(Palette.Peach) else l.muted, maxLines = 1)
-                    Spacer(Modifier.height(3.dp))
-                    val share = if (v == 0L) 0f else (v / max).coerceIn(0.06f, 1f)
-                    Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.BottomCenter) {
-                        if (v == 0L) Box(Modifier.size(6.dp).clip(CircleShape).background(l.muted.copy(alpha = 0.5f)))
-                        else Box(
-                            Modifier.fillMaxWidth(0.62f).fillMaxHeight((share * grow.value).coerceIn(0.02f, 1f)).clip(RoundedCornerShape(50)).background(
-                                if (today) Brush.verticalGradient(listOf(Palette.Butter, Palette.Peach)) else Brush.verticalGradient(listOf(Palette.Mint, Palette.Sky.copy(alpha = 0.8f))),
-                            ),
-                        )
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        date.dayOfWeek.getDisplayName(TextStyle.SHORT, Lang.locale), style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (today) FontWeight.Bold else FontWeight.Normal),
-                        color = if (today) l.text else l.muted, maxLines = 1,
-                    )
-                }
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth()) {
-            Fact(formatPlayTime(week[6]), Tx.s(R.string.stats_today), l, Palette.Peach, Modifier.weight(1f))
-            Fact(if (streak == 0) "–" else Tx.p(R.plurals.stats_tile_streak_days, streak), Tx.s(R.string.stats_tile_streak), l, Palette.Butter, Modifier.weight(1f))
-            Fact(formatPlayTime(total), Tx.s(R.string.bar_stats_week_total), l, Palette.Mint, Modifier.weight(1f))
-        }
-    }
-}
-
-/** Trophies: how many of all, the latest three with when, and the closest one still to earn. */
-@Composable
-private fun TrophiesPreview(l: Legible) {
-    val record = ExtrasStore.trophies
-    val known = remember { TrophyList.withMaster.associateBy { it.id } }
-    val latest = remember(record) { record.unlocked.filterKeys { it in known }.entries.sortedByDescending { it.value }.take(3) }
-    val facts by produceState<io.github.zahakj.tandem.data.TrophyFacts?>(null, HomeStore.sessions, Store.meta, Libraries.all, Privacy.view) {
-        value = withContext(Dispatchers.Default) { runCatching { Trophies.facts() }.getOrNull() }
-    }
-    val f = facts
-    val next = remember(f) { f?.let { ff -> TrophyList.withMaster.filter { !it.earned(ff) }.maxByOrNull { it.progress(ff) } } }
-    if (latest.isEmpty() && next == null) { PreviewEmpty(Tx.s(R.string.bar_trophies_none), l); return }
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                Tx.p(R.plurals.stats_trophies_earned, known.size, record.unlocked.count { it.key in known }, known.size), Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium, color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-            for (tier in TrophyTier.entries) {
-                val n = record.unlocked.keys.count { known[it]?.tier == tier }
-                if (n == 0) continue
-                Spacer(Modifier.width(8.dp))
-                TrophyCup(tier, true, 16.dp)
-                Text("$n", style = MaterialTheme.typography.labelLarge, color = l.muted)
-            }
-        }
-        Spacer(Modifier.height(12.dp))
-        if (latest.isNotEmpty()) {
-            PreviewHeading(Tx.s(R.string.bar_trophies_latest), l, Palette.Butter)
-            Spacer(Modifier.height(6.dp))
-            val fresh = BarFacts.newSince(record.unlocked, ExtrasStore.settings.barSeen["achievements"], System.currentTimeMillis()).toSet()
-            for ((tid, at) in latest) {
-                val t = known[tid] ?: continue
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    TrophyCup(t.tier, true, 34.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(t.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(listOf(t.tier.label, playedAgo(at)).joinParts(), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                    if (tid in fresh) Pill(Tx.s(R.string.plaza_new_badge), Palette.Peach)
-                }
-            }
-        }
-        Spacer(Modifier.weight(1f))
-        if (next != null && f != null) {
-            PreviewHeading(Tx.s(R.string.bar_trophies_next), l, Palette.Sky)
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                TrophyCup(next.tier, false, 30.dp)
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(next.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(next.detail, style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Spacer(Modifier.height(5.dp))
-                    val p = next.progress(f)
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(l.muted.copy(alpha = 0.2f))) {
-                        Box(Modifier.fillMaxWidth(p.coerceAtLeast(0.02f)).fillMaxHeight().clip(RoundedCornerShape(50)).background(Brush.horizontalGradient(listOf(Palette.Sky, Palette.Mint))))
-                    }
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(Tx.s(R.string.common_percent, (next.progress(f) * 100).toInt()), style = MaterialTheme.typography.labelLarge, color = l.accent(Palette.Sky))
-            }
-        }
-    }
-}
-
-/** Journal: today's sessions with their notes, or the last day played when today has none yet. */
-@Composable
-private fun JournalPreview(l: Legible) {
-    val sessions = HomeStore.sessions
-    val view = Privacy.view
-    val notes = ExtrasStore.notes
-    val libs = Libraries.all
-    val day = LocalDate.now()
-    val zone = ZoneId.systemDefault()
-    val byKey = remember(libs) { Libraries.games.associateBy { it.key } }
-    val (today, rows) = remember(sessions, view, byKey, day) {
-        val shown = shownSessions().filter { byKey[it.k]?.let { g -> Privacy.canShow(g) } == true }
-        val todays = BarFacts.daySessions(shown, day, zone)
-        if (todays.isNotEmpty()) true to todays.sortedByDescending { it.s } else {
-            val last = shown.maxByOrNull { it.s }
-            val lastDay = last?.let { java.time.Instant.ofEpochMilli(it.s).atZone(zone).toLocalDate() }
-            false to (if (lastDay == null) emptyList() else BarFacts.daySessions(shown, lastDay, zone).sortedByDescending { it.s })
-        }
-    }
-    if (rows.isEmpty()) { PreviewEmpty(Tx.s(R.string.bar_journal_none), l); return }
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PreviewHeading(if (today) Tx.s(R.string.apps_journal_today) else Dates.relative(rows.first().s), l, Palette.Butter)
-            Spacer(Modifier.weight(1f))
-            Text(formatPlayTime(rows.sumOf { it.d }), style = MaterialTheme.typography.labelLarge, color = l.muted)
-        }
-        if (!today) Text(Tx.s(R.string.bar_journal_none_today), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1)
-        Spacer(Modifier.height(8.dp))
-        for (s in rows.take(4)) {
-            val g = byKey[s.k] ?: continue
-            val note = notes.sessions["${s.k}@${s.s}"]?.trim()?.ifEmpty { null }
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(42.dp).clip(RoundedCornerShape(10.dp))) { GameArt(g) }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(g.title, style = MaterialTheme.typography.titleSmall.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        note ?: listOf(Clock.always(java.util.Date(s.s)), formatPlayTime(s.d)).joinParts(),
-                        style = MaterialTheme.typography.labelMedium.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-                        color = if (note != null) l.text.copy(alpha = 0.85f) else l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
-                if (note != null) Pill(formatPlayTime(s.d), Palette.Butter)
-            }
-        }
-    }
-}
-
-/** Gallery: the newest picture big, with its game and when, and the next few beside it. */
-@Composable
-private fun GalleryPreview(l: Legible) {
-    val shots = BarGallery.shots
-    if (shots.isEmpty()) { PreviewEmpty(Tx.s(R.string.bar_gallery_none), l); return }
-    val first = shots.first()
-    Column(Modifier.fillMaxSize()) {
-        Box(Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(16.dp)).background(Palette.NightDeep)) {
-            AsyncImage(first.file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))).padding(12.dp)) {
-                Text(first.game?.title ?: first.source, style = MaterialTheme.typography.titleSmall.forNames().copy(fontWeight = FontWeight.Bold), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(playedAgo(first.time), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f), maxLines = 1)
-            }
-        }
-        if (shots.size > 1) {
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth().height(58.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                for (s in shots.drop(1).take(4)) {
-                    AsyncImage(s.file, null, Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(10.dp)), contentScale = ContentScale.Crop)
-                }
-                repeat((4 - (shots.size - 1)).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
-            }
-        }
-    }
-}
-
-/** Up next: the list's first few, the next one marked. */
-@Composable
-private fun UpNextPreview(l: Legible) {
-    val entries = remember(WidgetStore.config, Libraries.all, Privacy.view) { UpNext.shown() }
-    if (entries.isEmpty()) { PreviewEmpty(Tx.s(R.string.apps_upnext_empty), l); return }
-    val nextAt = entries.indexOfFirst { (e, g) -> !UpNext.played(e, g) }
-    Column(Modifier.fillMaxSize()) {
-        for ((i, pair) in entries.take(5).withIndex()) {
-            val (e, g) = pair
-            val played = UpNext.played(e, g)
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp).graphicsLayer { alpha = if (played) 0.55f else 1f }, verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(if (i == nextAt) 52.dp else 40.dp).clip(RoundedCornerShape(10.dp))) {
-                    if (g != null) GameArt(g) else TandemIconTile(TIcon.Note, Palette.Butter)
-                }
-                Spacer(Modifier.width(10.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        g?.title ?: e.note.orEmpty(), style = (if (i == nextAt) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall).forNames().copy(fontWeight = FontWeight.Bold),
-                        color = l.text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(g?.platform?.name ?: Tx.s(R.string.apps_upnext_note), style = MaterialTheme.typography.labelMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Pill(if (played) Tx.s(R.string.apps_upnext_played) else "#${i + 1}", if (i == nextAt) Palette.Sky else Palette.Lavender)
-            }
-        }
-    }
-}
-
-/** The Plaza: Bump's state, the counts, and the latest few people met. */
-@Composable
-private fun PlazaPreview(l: Legible) {
-    val d = PlazaStore.data
-    if (Privacy.enabled) { PreviewEmpty(Tx.s(R.string.plaza_status_private), l); return }
-    if (!d.made) { PreviewEmpty(Tx.s(R.string.plaza_status_not_made), l); return }
-    val (status, color) = statusLine(TandemPass.status)
-    val people = remember(d) { d.visitors.filter { !it.hidden }.sortedByDescending { it.lastMet }.take(4) }
-    Column(Modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (TandemPass.status == TandemPass.Status.Passing) LiveDot(size = 9.dp) else Box(Modifier.size(9.dp).clip(CircleShape).background(color))
-            Spacer(Modifier.width(8.dp))
-            Text(status, style = MaterialTheme.typography.titleSmall, color = l.accent(color), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth()) {
-            Fact("${PassBook.newCount(d)}", Tx.s(R.string.plaza_new_badge), l, Palette.Peach, Modifier.weight(1f))
-            Fact("${d.visitors.count { !it.hidden }}", Tx.p(R.plurals.bar_plaza_met_label, d.visitors.count { !it.hidden }), l, Palette.Mint, Modifier.weight(1f))
-            Fact("${d.passes}", Tx.p(R.plurals.bar_plaza_passes_label, d.passes), l, Palette.Sky, Modifier.weight(1f))
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Bottom) {
-            // You among the latest people met.
-            val crowd = listOf(d.me.avatar to displayName(d.me.name)) + people.map { it.avatar to displayName(it.name) }
-            for ((i, p) in crowd.withIndex()) {
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    AvatarView(p.first, Modifier.fillMaxWidth().height(92.dp), seed = i, waving = i == 0)
-                    Text(p.second, style = MaterialTheme.typography.labelMedium.forNames(), color = if (i == 0) l.accent(Palette.Mint) else l.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            repeat((5 - crowd.size).coerceAtLeast(0)) { Spacer(Modifier.weight(1f)) }
-        }
-    }
-}
-
-/** Settings: what it is, and a new Tandem when one is out. */
-@Composable
-private fun SettingsPreview(l: Legible) {
-    val rel = Updates.found?.takeIf { Updates.enabled }
-    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-        Pip(96.dp, mood = 0)
-        Spacer(Modifier.height(12.dp))
-        Text(Tx.s(R.string.apps_settings_blurb), style = MaterialTheme.typography.titleMedium, color = l.text, textAlign = TextAlign.Center)
-        if (rel != null) {
-            Spacer(Modifier.height(10.dp))
-            Pill(Tx.s(R.string.panels_start_update, rel.version), Palette.Mint)
-        }
-    }
-}
+// The other screen's panel for the highlighted button (SystemBarPreview) is in ToolPanels.kt.

@@ -186,7 +186,8 @@ private const val RELEASE_VIDEO_AFTER_MS = 4_000L
 @Composable
 private fun HeroWallpaper(tint: Color, fallback: BackdropStyle, calm: Boolean) {
     val ctx = LocalContext.current
-    val art: File? = when (val s = Selection.current) {
+    // The page's highlight, not a system bar button over it: the background stays the game's while the bar is visited.
+    val art: File? = when (val s = Selection.page) {
         is Selected.GameItem -> Libraries.of(s.game)?.let { lib -> lib.pinned(s.game, bottom = false) ?: lib.hero(s.game) ?: lib.screenshot(s.game) ?: lib.box(s.game) }
         is Selected.System -> io.github.zahakj.tandem.Collections.visible(s.library.games).firstNotNullOfOrNull { s.library.hero(it) ?: s.library.box(it) }
         is Selected.Group -> s.games.firstNotNullOfOrNull { g -> Libraries.of(g)?.let { it.hero(g) ?: it.box(g) } }

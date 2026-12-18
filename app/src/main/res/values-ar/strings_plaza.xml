@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">الساحة</string>
-    <string name="plaza_app_blurb">كل من صادفتهم، مجتمعون في ساحة صغيرة دافئة.</string>
+    <string name="plaza_app_blurb">كل من صادفتهم، مجتمعون على رصيف دافئ فوق الغيوم.</string>
     <string name="plaza_me_title">أنا</string>
     <string name="plaza_unnamed">صديق</string>
 
@@ -23,30 +23,30 @@
     <string name="plaza_greeting_16">عسى حفظاتك تبقى سالمة!</string>
 
     <string name="plaza_tab_face">الوجه</string>
-    <string name="plaza_tab_eyes">العيون</string>
-    <string name="plaza_tab_hair">الشعر</string>
-    <string name="plaza_tab_hat">القبعات</string>
-    <string name="plaza_tab_outfit">الملابس</string>
     <string name="plaza_tab_extras">إضافات</string>
     <string name="plaza_tab_colour">اللون</string>
     <string name="plaza_tab_card">البطاقة</string>
-    <string name="plaza_part_shape">شكل الوجه</string>
-    <string name="plaza_part_skin">لون البشرة</string>
+    <string name="plaza_part_shape">شكل الرأس</string>
+    <string name="plaza_part_skin">لون الصدفة</string>
     <string name="plaza_part_eyes">العيون</string>
-    <string name="plaza_part_eye_color">لون العيون</string>
+    <string name="plaza_part_eye_color">لون التوهّج</string>
     <string name="plaza_part_brows">الحواجب</string>
     <string name="plaza_part_mouth">الفم</string>
     <string name="plaza_part_cheeks">الخدود</string>
-    <string name="plaza_part_hair">تسريحة الشعر</string>
-    <string name="plaza_part_hair_color">لون الشعر</string>
-    <string name="plaza_part_headwear">على الرأس</string>
-    <string name="plaza_part_top">القطعة العلوية</string>
-    <string name="plaza_part_top_color">لونها</string>
-    <string name="plaza_part_glasses">النظارات</string>
-    <string name="plaza_part_earrings">الأقراط</string>
+    <string name="plaza_part_hair">العُرف</string>
+    <string name="plaza_part_hair_color">لون العُرف</string>
+    <string name="plaza_part_headwear">الطلاء</string>
+    <string name="plaza_part_top_color">لون الجسم</string>
+    <string name="plaza_part_glasses">إطار الشاشة</string>
+    <string name="plaza_part_earrings">دلّاية</string>
     <string name="plaza_part_theme">لون البطاقة</string>
-    <string name="plaza_part_face_extra">لمسات على الوجه</string>
-    <string name="plaza_part_beard">اللحية والشارب</string>
+    <string name="plaza_part_face_extra">ملصق</string>
+    <string name="plaza_part_beard">حركة شاشة البطن</string>
+    <string name="plaza_part_nose">المفصل</string>
+    <string name="plaza_part_height">الحجم</string>
+    <string name="plaza_part_build">طول الجسم</string>
+    <string name="plaza_part_eye_size">حجم العيون</string>
+    <string name="plaza_part_eye_gap">المسافة بين العينين</string>
     <string name="plaza_option_n">الخيار %1$d من %2$d</string>
 
     <string name="plaza_card_name">الاسم</string>
@@ -67,7 +67,7 @@
     <string name="plaza_hint_done">تمّ</string>
     <string name="plaza_undo_none">لا شيء للتراجع عنه بعد.</string>
 
-    <string name="plaza_guide_1">أهلًا! هيّا نصنعك. اختر وجهًا وعينين وشعرًا وملابس، وبدّل بين الأقسام بـ L1 وR1.</string>
+    <string name="plaza_guide_1">أهلًا! هيّا نصنع شخصيتك. اختر رأسًا ووجهًا وعُرفًا وشاشة بطن، وبدّل بين الأقسام بـ L1 وR1.</string>
     <string name="plaza_guide_2">تحب المفاجآت؟ X يصنع لك إطلالة عشوائية، وY يتراجع خطوة.</string>
     <string name="plaza_guide_3">في قسم البطاقة اختر اسمك وتحيتك. هذا ما سيراه كل من تصادفهم!</string>
     <string name="plaza_guide_next">التالي</string>
@@ -249,4 +249,30 @@
     <string name="plaza_note_channel">صدفة</string>
     <string name="plaza_note_title">«صدفة» تعمل</string>
     <string name="plaza_note_text">تبحث عن صدف مع أجهزة Tandem الأخرى عبر البلوتوث وأنت تلعب.</string>
+    <string name="plaza_tab_top">الرأس</string>
+    <string name="plaza_tab_crest">العُرف</string>
+    <string name="plaza_tab_build">البنية</string>
+    <string name="plaza_tab_bottom">الجسم</string>
+    <string name="plaza_part_emblem">شاشة البطن</string>
+    <string name="plaza_part_neck">شكل الجسم</string>
+    <string name="plaza_part_skin_hint">يمكن أن يختلف الرأس عن الجسم</string>
+    <string name="plaza_part_theme_hint">يلوّن المفصل والإطار والملصقات أيضًا</string>
+    <string name="plaza_option_of">%1$d من %2$d</string>
+    <string name="plaza_me_tip_title">كل شخصية هنا ثنائي: رأس وجسم.</string>
+    <string name="plaza_me_tip">امزج الأصداف والطلاءات والوجوه والأعراف وشاشات البطن، ولن تجد اثنين متشابهين.</string>
+    <string name="plaza_bump_first">أول صدفة</string>
+    <string name="plaza_bump_second">ثاني صدفة</string>
+    <string name="plaza_bump_third">ثالث صدفة</string>
+    <plurals name="plaza_bump_many">
+        <item quantity="zero">لا صدف بعد</item>
+        <item quantity="one">صدفة واحدة</item>
+        <item quantity="two">صدفتان</item>
+        <item quantity="few">%1$d صدف</item>
+        <item quantity="many">%1$d صدفة</item>
+        <item quantity="other">%1$d صدفة</item>
+    </plurals>
+    <string name="plaza_loves">المفضّلة</string>
+    <string name="plaza_hint_wave">لوّح</string>
+    <string name="plaza_hint_waved">لوّحت</string>
+    <string name="plaza_part_finish_hint">اللونان: الثاني من لون العُرف</string>
 </resources>

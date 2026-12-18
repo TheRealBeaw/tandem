@@ -8,7 +8,7 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 import kotlin.random.Random
 
-/** The Plaza's little world (PlazaWorld.kt): nobody walks through the fountain or anyone else, and nobody hides. */
+/** The Plaza's little world (PlazaWorld.kt): nobody walks through the Beacon or anyone else, and nobody hides. */
 class PlazaWorldTest {
     private fun crowd(n: Int, seed: Long = 5L): PlazaWorld {
         val r = Random(seed)
@@ -34,7 +34,7 @@ class PlazaWorldTest {
                     assertTrue("$seed/$frame ${a.key} lost", a.x.isFinite() && a.z.isFinite())
                     if (a.isMe) continue
                     val f = ground(a, o[0], o[1])
-                    assertTrue("$seed/$frame ${a.key} in the fountain ($f)", f > o[2])
+                    assertTrue("$seed/$frame ${a.key} in the Beacon ($f)", f > o[2])
                     for (b in people) {
                         if (b === a || b.isMe || a.act == PlazaWorld.Act.Enter || b.act == PlazaWorld.Act.Enter) continue
                         assertTrue("$seed/$frame ${a.key} inside ${b.key}", ground(a, b.x, b.z) > PlazaWorld.BODY * 1.6f)

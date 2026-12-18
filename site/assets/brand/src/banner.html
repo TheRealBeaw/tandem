@@ -1,7 +1,8 @@
 <!doctype html>
 <!-- Source of banner.png (1280×560) and social-preview.png (1280×640). Render with headless Chromium:
-     chromium --headless=new --hide-scrollbars --window-size=1280,560 --screenshot=banner.png banner.html
+     chromium --headless=new --hide-scrollbars --window-size=1280,560 --screenshot=banner.png "file://$PWD/banner.html?readme"
      chromium --headless=new --hide-scrollbars --window-size=1280,640 --screenshot=social-preview.png banner.html
+     ?readme swaps the headline for the variety line, since the README already says the headline under the banner.
      The handheld reuses the site's .device styles, so the banner and the landing page keep the same proportions. -->
 <html lang="en">
 <head>
@@ -29,9 +30,9 @@
 <div class="banner">
   <div>
     <div class="brand"><img src="../pip.svg" alt=""><b>Tandem</b></div>
-    <h1>Games up top.<br><span class="g">Pip down below.</span></h1>
-    <p>A free, open-source game frontend for dual-screen Android handhelds.</p>
-    <div class="chips"><span style="--c:#8eecc8">GPL-3.0</span><span style="--c:#8fd3ff">No tracking</span><span style="--c:#ffb4a2">Made for the AYN Thor</span></div>
+    <h1 id="h">The last frontend<br><span class="g">you'll install.</span></h1>
+    <p>Nine layouts, each its own world, and a bottom screen that keeps working while you play.</p>
+    <div class="chips"><span style="--c:#8eecc8">GPL-3.0</span><span style="--c:#8fd3ff">No tracking</span><span style="--c:#ffb4a2">104 systems</span></div>
   </div>
   <div class="device">
     <div class="shell lid"><div class="glass"><img src="../../screenshots/guide/console.webp" alt=""></div></div>
@@ -43,5 +44,11 @@
     </div>
   </div>
 </div>
+<script>
+  if (location.search.includes("readme")) {
+    document.getElementById("h").innerHTML = 'Nine layouts.<br><span class="g">Each its own world.</span>';
+    document.querySelector(".banner p").textContent = "Themes, packs, music and widgets to dress them, and a bottom screen that keeps working while you play.";
+  }
+</script>
 </body>
 </html>

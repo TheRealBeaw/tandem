@@ -27,7 +27,7 @@ class CardCodecTest {
             val s = AvatarSpec.random(rnd)
             val b = AvatarCodec.encode(s)
             assertEquals(s, AvatarCodec.decode(b))
-            assertEquals(18, b.size)
+            assertEquals(23, b.size)
             assertTrue(b.size <= AvatarCodec.MAX_BYTES)
         }
     }
@@ -58,12 +58,11 @@ class CardCodecTest {
     @Test fun randomCrowdsAreMostlyEverydayWear() {
         val rnd = Random(5)
         val crowd = List(2000) { AvatarSpec.random(rnd) }
-        val costumes = crowd.count { it.top in AvatarSpec.COSTUME_TOPS }
-        val hatted = crowd.count { it.headwear != 0 }
-        val dressedUp = crowd.count { it.headwear in AvatarSpec.COSTUME_HATS }
-        assertTrue("$costumes", costumes in 60..260)
-        assertTrue("$hatted", hatted in 600..1000)
-        assertTrue("$dressedUp", dressedUp < hatted / 4)
+        // Mostly glossy, the other finishes and the moving emblems some of the time.
+        val finished = crowd.count { it.headwear != 0 }
+        val moving = crowd.count { it.beard != 0 }
+        assertTrue("$finished", finished in 700..1100)
+        assertTrue("$moving", moving in 250..550)
         // Every part still turns up somewhere.
         for (p in AvatarPart.entries) assertTrue(p.name, crowd.map { it[p] }.toSet().size > 1)
     }

@@ -111,6 +111,9 @@ Touch does what the controller does, through the same code (helpers in `ui/Touch
   Gallery, Files, Up next, Journal and Stats rows. The first tap highlights it (the other screen shows it); a tap
   on the highlighted entry opens it. Mark them `FocusCard(entry = true)`; a tile that draws its own focusable box
   uses `Modifier.touchEntry()` before its `focusable()`.
+- **The other screen's panels act on the first tap.** A system bar button's panel (ui/ToolPanels.kt) has no
+  highlight of its own: a tap on a session, a picture, a cover or a page opens the tool on it at once, giving a
+  little under the finger (`panelTap`), and B comes back to the button.
 - **Controls act on the first tap** and take the highlight with them: buttons, menu rows, settings rows, keys,
   chips, All apps.
 - **A long press is Y.** On an entry it highlights it, then presses Y through `Buttons`, so it opens whatever Y
@@ -173,6 +176,12 @@ frame overlay): each play logs whether its sample was ready and its latency.
 - After a popup closes, a toast action, a delete or a hide, focus returns to the item it came from, or its nearest
   neighbour in the list as it was (`FocusMemory.resolve`), never the first item. Give lists stable keys (not
   indexes), and bump `Nav.focusTick` after the change.
+- The system bar's buttons count too: a popup opened over one (its Y menu, Start) or an app opened from it hands the
+  highlight back to that button (`TopBarFocus.returnTo`), not to the page below. While a button is highlighted, what
+  lies behind the page (a layout's game art, the hero wallpaper, the wallpaper's tint) stays the page's
+  (`Selection.page`).
+- A menu offers only what works in the current layout: Pin to dock only where the layout shows the dock
+  (`Dock.shownIn`; Prism has none). A Y menu that would hold only Open doesn't open (`hasAppMenu`).
 - B closes exactly one layer: the top popup, menu page or panel, then the screen.
 
 ## Checklist for a new screen or popup

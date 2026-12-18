@@ -1,5 +1,7 @@
 # Tandem user guide
 
+**The last frontend you'll install.** Nine home layouts, each its own world; themes, packs, sounds and music to dress them; and a bottom screen that keeps working while you play. This guide covers all of it.
+
 Every page of the guide, in reading order. If you're new, start with **[Getting started](getting-started.md)**: install,
 your games, the first launch and artwork. The same pages are on the website at
 [zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/). On the handheld

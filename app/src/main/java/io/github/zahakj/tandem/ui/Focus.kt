@@ -270,6 +270,13 @@ val LocalTopBar = androidx.compose.runtime.staticCompositionLocalOf { false }
  */
 object TopBarGate {
     fun mayFocus(held: Boolean, up: Boolean, asked: Boolean): Boolean = held || up || asked
+
+    /**
+     * Where the highlight goes back to after bar button [id] lost it ([TopBarFocus.returnTo], now [was]): to the
+     * button when a popup opened over the page took it ([covered]: its Y menu, Start), so closing that popup lands
+     * on the button and not on the game below; otherwise (Down, a tap on the page) as it was.
+     */
+    fun returnAfterLosing(id: String, covered: Boolean, was: String?): String? = if (covered) id else was
 }
 
 /**
@@ -295,8 +302,12 @@ object TopBarFocus {
     private var upKey = false
     /** Code asking a top-bar button for the focus on purpose ([ask]). */
     private var asks = 0
-    /** The bar button whose app was opened from it: B back from that app lands on it again (SystemBar.kt). */
-    var returnTo: String? = null
+    /**
+     * The bar button the highlight goes back to (SystemBar.kt): its app was opened from it, or a popup (its Y menu,
+     * Start) opened over it. B back from that app, or that popup closing, lands on it again instead of the page.
+     * State, so the button sees a popup close.
+     */
+    var returnTo by mutableStateOf<String?>(null)
 
     /** Runs [handle], an Up press, with the way into the bar open. */
     inline fun <T> byUp(handle: () -> T): T { up(true); try { return handle() } finally { up(false) } }

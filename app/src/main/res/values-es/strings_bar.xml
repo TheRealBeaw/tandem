@@ -31,4 +31,14 @@
         <item quantity="one">cruce</item>
         <item quantity="other">cruces</item>
     </plurals>
+    <string name="bar_stats_vs_last">frente a la semana pasada</string>
+    <string name="bar_stats_usual">Un día normal</string>
+    <string name="bar_stats_top">Lo más jugado esta semana</string>
+    <string name="bar_trophies_of">de %1$d</string>
+    <string name="bar_upnext_next">Te toca</string>
+    <string name="bar_upnext_played">%1$d de %2$d jugados</string>
+    <string name="bar_upnext_after">Y después</string>
+    <string name="bar_upnext_last">Es el último de tu lista.</string>
+    <string name="bar_settings_version">Tandem %1$s</string>
+    <string name="bar_settings_jump">Ir directo a</string>
 </resources>

@@ -327,7 +327,8 @@ private fun HomeView(lang: String, active: Boolean) {
     InterceptButtons(active) { b ->
         when (b) {
             Button.X -> { HandbookUi.search(); true }
-            Button.Y -> { Dock.togglePin(ctx, app.key); true }
+            // Pinning only where this layout has a dock (none in Prism).
+            Button.Y -> { if (Dock.shownNow()) Dock.togglePin(ctx, app.key); true }
             Button.L1, Button.R1 -> { Sounds.error(); true }
             else -> false
         }
@@ -336,7 +337,7 @@ private fun HomeView(lang: String, active: Boolean) {
         HintStack {
             ButtonHint("A", Tx.s(R.string.handbook_read), Palette.Mint)
             ButtonHint("X", Tx.s(R.string.handbook_search_hint), Palette.Sky)
-            ButtonHint("Y", Tx.s(if (docked) R.string.handbook_dock_remove else R.string.handbook_dock_add), Palette.Butter)
+            if (Dock.shownNow()) ButtonHint("Y", Tx.s(if (docked) R.string.handbook_dock_remove else R.string.handbook_dock_add), Palette.Butter)
             ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
     }) {

@@ -51,4 +51,14 @@
         <item quantity="many">صدفة</item>
         <item quantity="other">صدفة</item>
     </plurals>
+    <string name="bar_stats_vs_last">مقارنةً بالأسبوع الماضي</string>
+    <string name="bar_stats_usual">يومك المعتاد</string>
+    <string name="bar_stats_top">نجم أسبوعك</string>
+    <string name="bar_trophies_of">من %1$d</string>
+    <string name="bar_upnext_next">دورها الآن</string>
+    <string name="bar_upnext_played">أنهيت %1$d من %2$d</string>
+    <string name="bar_upnext_after">وبعدها</string>
+    <string name="bar_upnext_last">هذه آخر لعبة في قائمتك.</string>
+    <string name="bar_settings_version">Tandem %1$s</string>
+    <string name="bar_settings_jump">اقفز مباشرةً إلى</string>
 </resources>

@@ -159,6 +159,7 @@ as they are there.
 | Calendar: Gregorian / Hijri / Chinese | Gregoriano / Hégira / Chino | |
 | the Plaza / Me / greeting / wave back | La Plaza / Yo / Saludo / Devolver el saludo | |
 | Bump into / bumped into (Bump) | Cruzarse con / te cruzaste con | Never *chocar*: “me choca” means “it annoys me” in Mexico |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | Duo (el Duo) | Top → cabeza, Bottom → cuerpo, shell → casco, glow → brillo, crest → cresta, hinge → bisagra, belly screen → pantalla de la panza, the Dock → el muelle, finish → acabado, bezel → marco de la pantalla, decal → pegatina, charm → colgante, Bottom shape → forma del cuerpo |
 | Tandem / Tandems (another handheld, counted) | Tandem / Tandems | The name takes a plural *s*, like *los iPhones* |
 | Make yourself (Me) | Crea tu personaje | |
 | Frame / frames / frame time | Frame / frames / tiempo de frame | What players say; never *cuadro* |

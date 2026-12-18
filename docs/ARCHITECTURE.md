@@ -124,18 +124,20 @@ needs it. Paths below are relative to `app/src/main/java/io/github/zahakj/tandem
 
 - Bump (code: `pass/`, `TandemPass` and friends; user guide [plaza.md](guide/plaza.md)): bumping into other Tandems over Bluetooth LE. Pure and
   tested: `Ed25519.kt` (RFC 8032 over BigInteger; Android has none before 13), `PassIdentity.kt` (the identity as a
-  Concord account: a 32-byte seed, Concord's safety number, the libp2p PeerID), `Avatar.kt` (`AvatarSpec`, its
-  16-byte `AvatarCodec`, `AvatarColors`, the preset `Greetings`), `PassCard.kt` (`CardCodec`: the card body, signed
+  Concord account: a 32-byte seed, Concord's safety number, the libp2p PeerID), `Avatar.kt` (`AvatarSpec` with its styles and steps,
+  `AvatarSpec.migrate` for characters saved by older Tandems, its
+  23-byte `AvatarCodec`, `AvatarColors` and the order Me shows them in, the preset `Greetings`), `PassCard.kt` (`CardCodec`: the card body, signed
   over the receiver's nonce with a domain and a length prefix, typed extensions for chat later), `PassProtocol.kt`
   (the service and its four characteristics, the beacon token, `ServerSession` and `ClientSession`), `PassPlanner.kt`
   (rotation, scan duty cycles, the hourly cap, who connects) and `PassBook.kt` (`PlazaData`, `plaza.json`'s model:
-  visitors by key, repeats once per six hours, waves, hide, block). Android: `PassRadio.kt` (advertiser, duty-cycled
+  visitors by key, repeats once per six hours, waves, hide, block; `PassBook.migrate` brings an older file up to date). Android: `PassRadio.kt` (advertiser, duty-cycled
   scanner, GATT server and client on one thread), `TandemPass.kt` (when it runs: switch, Me, Android 12+, the
   Nearby devices permissions, Bluetooth, private mode, Tandem in front or `PassService`), `PassService.kt` (Bump
   while playing, a connected-device foreground service), `IdentityStore.kt` (the seed, sealed by an Android keystore
   key, in the no-backup folder). `data/PlazaStore.kt` keeps `plaza.json`. UI: `ui/AvatarArt.kt` (the characters, drawn
-  in a 100 × 120 box, `AvatarView` with blinks, bob and reactions), `ui/MeEditor.kt` (Me, `Route.Tool("me")`),
-  `ui/PlazaScreen.kt` (the Plaza, `Route.Tool("plaza")`, its scene, visitor menu, cards on the bottom screen through
+  in a 100 × 120 box, height and build scaling the body under the head, `AvatarView` with blinks, bob and reactions),
+  `ui/MeEditor.kt` (Me, `Route.Tool("me")`: the lit stage whose camera follows the highlighted part, picture tabs),
+  `ui/PlazaScreen.kt` (the Plaza, `Route.Tool("plaza")`, its scene and floating name card, visitor menu, cards on the bottom screen through
   `PlazaBottom`, the tile badge, arrivals), `ui/PassSettings.kt` (Settings › Play & system › Bump, the
   permission primer, What others see, the Start row).
 
@@ -290,6 +292,10 @@ One rule for a game's cover, on every system and in every view; new views draw `
   `ui/QuickJump.kt`, `ui/CocoonSetup.kt` (Import my Cocoon setup, with undo).
 - Built-in apps: `ui/BuiltInApps.kt` (registry, `Route.Tool`), `ui/GalleryApp.kt`, `ui/JournalApp.kt`,
   `ui/FilesApp.kt`, `ui/ControllerTestApp.kt`.
+- The system bar (`ui/SystemBar.kt`: the round buttons in the top bar, their live lines and badges from
+  `data/BarFacts.kt`) and its panels on the other screen (`ui/ToolPanels.kt`, `SystemBarPreview`): one card per
+  tool with rings, the week's bars, the day's ribbon, pictures and covers, each tap opening the tool on that thing
+  (through `FocusMemory`). What they summarise is in `data/PanelFacts.kt` (pure, tested).
 - System (memory and storage, `tandem:system`): `MemoryMap.kt` and `StorageMap.kt` (pure, tested: meminfo, `ps` and
   `dumpsys activity lru` into apps and states, what may be closed, storage categories, sorting, `du`/`diskstats`
   reading, `DeleteRules`), `SystemProbe.kt` (Shizuku reads, the cancellable storage walk, deleting) and

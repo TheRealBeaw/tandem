@@ -277,6 +277,7 @@ Bubbly 泡泡, Minimal 极简, Studio 录音棚, Glass 玻璃, Air 空气.
 | Bump (the feature; code and old builds: Tandem Pass) | 偶遇 | The everyday word for a happy chance meeting. “偶遇” in quotes inside a sentence, bare as a title, switch or channel name |
 | the Plaza | 广场 | The feature is translated; the soundtrack Plaza stays Plaza |
 | Me (the character maker) | 我 | Quoted when it names the screen: 编辑“我” |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | 双子仔 | Top → 头部，Bottom → 身体，shell → 外壳，glow → 光芒，crest → 头冠，hinge → 转轴，belly screen → 肚皮屏，the Dock → 小码头，finish → 外壳质感，bezel → 屏幕边框，decal → 贴纸，charm → 挂件，Bottom shape → 身体形状 |
 | bump into (someone) / bumping | 偶遇 / 偶遇中 | “偶遇了 Sam！”, “偶遇 3 次”, “已偶遇 12 台 Tandem”; 不期而遇 for variety. No longer 擦肩 |
 | card | 名片 | What is swapped is a calling card |
 | Face details (Me: freckles, face paint, a plaster...) | 脸部小点缀 | 点缀: a little touch, lighter than 装饰 |

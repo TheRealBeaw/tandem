@@ -1,1 +1,1 @@
-A cozy, open-source game frontend for dual-screen Android handhelds
+The last frontend you'll install: nine layouts, themes, packs, music and widgets

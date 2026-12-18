@@ -76,6 +76,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Collections
@@ -605,17 +606,28 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
     val running = RunningGames.list.mapNotNull { it.game?.key }.toHashSet()
     val ringColor = Palette.highlightFor(page.color)
     val ringW = with(density) { (Themes.live.highlightThickness * 0.75f).coerceIn(1.2f, 6f).dp.toPx() }
+    // Every cover is laid out at the highlight's size and drawn smaller when it is not the highlight, so its picture is
+    // decoded for the big size and only ever shrunk: growing a small layer blurred the cover and stepped its corners.
+    val big = 1.18f
+    val bigW = coverW * big
+    val bigH = coverH * big
+    val growPx = with(density) { (bigW - coverW).toPx() / 2f }
+    // The covers either side of the highlight step aside by what it grew (and its ring), so it never lies over them.
+    val pushPx = growPx + ringW + with(density) { 6.dp.toPx() }
     Box(modifier) {
         for (i in window) {
             val e = page.entries[i]
             key(e.key) {
                 val on by remember(i, live) { derivedStateOf { live && st.index == i } }
-                val grow by animateFloatAsState(if (on) 1.18f else 1f, Motion.focus(), label = "stage-cover")
+                val side by remember(i, live) { derivedStateOf { if (!live) 0 else (i - st.index).coerceIn(-1, 1) } }
+                val grow by animateFloatAsState(if (on) 1f else 1f / big, Motion.focus(), label = "stage-cover")
+                val push by animateFloatAsState(side * pushPx, Motion.focus(), label = "stage-push")
                 val ring by animateFloatAsState(if (on && st.focused && !st.onStrip) 1f else 0f, Motion.soft(), label = "stage-ring")
                 Box(
                     Modifier.align(Alignment.BottomStart).padding(bottom = 12.dp)
-                        .offset { IntOffset((marginPx + (i - StageLayout.scroll(glide(), slot)) * pitchPx).roundToInt(), 0) }
-                        .size(coverW, coverH)
+                        .zIndex(if (on) 1f else 0f)
+                        .offset { IntOffset((marginPx - growPx + (i - StageLayout.scroll(glide(), slot)) * pitchPx + push).roundToInt(), 0) }
+                        .size(bigW, bigH)
                         .graphicsLayer {
                             transformOrigin = TransformOrigin(0.5f, 1f)
                             scaleX = grow; scaleY = grow
@@ -644,7 +656,7 @@ private fun StageRow(st: StageState, page: StagePage, live: Boolean, at: Int, mo
                             ambientShadowColor = ringColor; spotShadowColor = Color.Black
                         },
                     ) {
-                        StageCover(e, page, coverW)
+                        StageCover(e, page, bigW)
                         // The covers beside the highlight step back under a veil of the theme's night, never by turning
                         // see-through: the wallpaper never shows through a cover.
                         val veil by animateFloatAsState(if (on || !st.focused) 0f else 0.22f, Motion.soft(), label = "stage-veil")

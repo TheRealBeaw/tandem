@@ -165,7 +165,7 @@ fun HomeHost() {
     // The drawer: Y opens the app menu over it, X searches.
     InterceptButtons(Panels.apps && Panels.appMenu == null && AppActions.iconFor == null && TextEntry.request == null) { b ->
         when (b) {
-            Button.Y -> Panels.focusedApp?.let { Panels.openAppMenu(it) }
+            Button.Y -> Panels.focusedApp?.takeIf { hasAppMenu(ctx, it) }?.let { Panels.openAppMenu(it) }
             Button.X -> AppsDrawerState.search()
             else -> Unit
         }
@@ -177,7 +177,7 @@ fun HomeHost() {
             if (Nav.overlayOpen) return@collect
             when {
                 Nav.route == Route.Stats && (b == Button.L1 || b == Button.R1) -> { StatsTabs.shift(if (b == Button.R1) 1 else -1); Sounds.page() }
-                Nav.route == Route.Home && b == Button.Y -> Panels.focusedApp?.let { Panels.openAppMenu(it) }
+                Nav.route == Route.Home && b == Button.Y -> Panels.focusedApp?.takeIf { hasAppMenu(ctx, it) }?.let { Panels.openAppMenu(it) }
             }
         }
     }

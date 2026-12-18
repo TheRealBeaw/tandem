@@ -36,4 +36,14 @@
         <item quantity="many">croisements</item>
         <item quantity="other">croisements</item>
     </plurals>
+    <string name="bar_stats_vs_last">face à la semaine passée</string>
+    <string name="bar_stats_usual">Une journée type</string>
+    <string name="bar_stats_top">Le plus joué cette semaine</string>
+    <string name="bar_trophies_of">sur %1$d</string>
+    <string name="bar_upnext_next">À toi de jouer</string>
+    <string name="bar_upnext_played">%1$d sur %2$d joués</string>
+    <string name="bar_upnext_after">Ensuite</string>
+    <string name="bar_upnext_last">C’est le dernier de ta liste.</string>
+    <string name="bar_settings_version">Tandem %1$s</string>
+    <string name="bar_settings_jump">Accès direct</string>
 </resources>

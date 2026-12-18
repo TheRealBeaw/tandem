@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">ひろば</string>
-    <string name="plaza_app_blurb">ばったり会った人たちが集まる、ちいさなひろば。</string>
+    <string name="plaza_app_blurb">ばったり会った人たちが集まる、雲の上のちいさな桟橋。</string>
     <string name="plaza_me_title">わたし</string>
     <string name="plaza_unnamed">なかま</string>
 
@@ -23,30 +23,30 @@
     <string name="plaza_greeting_16">セーブデータが無事でありますように！</string>
 
     <string name="plaza_tab_face">顔</string>
-    <string name="plaza_tab_eyes">目</string>
-    <string name="plaza_tab_hair">髪</string>
-    <string name="plaza_tab_hat">帽子</string>
-    <string name="plaza_tab_outfit">服</string>
     <string name="plaza_tab_extras">小物</string>
     <string name="plaza_tab_colour">色</string>
     <string name="plaza_tab_card">カード</string>
-    <string name="plaza_part_shape">顔の形</string>
-    <string name="plaza_part_skin">肌の色</string>
+    <string name="plaza_part_shape">あたまの形</string>
+    <string name="plaza_part_skin">ボディの色</string>
     <string name="plaza_part_eyes">目</string>
-    <string name="plaza_part_eye_color">目の色</string>
+    <string name="plaza_part_eye_color">光の色</string>
     <string name="plaza_part_brows">まゆ</string>
     <string name="plaza_part_mouth">口</string>
     <string name="plaza_part_cheeks">ほっぺ</string>
-    <string name="plaza_part_hair">髪型</string>
-    <string name="plaza_part_hair_color">髪の色</string>
-    <string name="plaza_part_headwear">頭にのせるもの</string>
-    <string name="plaza_part_top">トップス</string>
-    <string name="plaza_part_top_color">トップスの色</string>
-    <string name="plaza_part_glasses">メガネ</string>
-    <string name="plaza_part_earrings">イヤリング</string>
+    <string name="plaza_part_hair">トサカ</string>
+    <string name="plaza_part_hair_color">トサカの色</string>
+    <string name="plaza_part_headwear">仕上げ</string>
+    <string name="plaza_part_top_color">からだの色</string>
+    <string name="plaza_part_glasses">画面のふち</string>
+    <string name="plaza_part_earrings">ストラップ</string>
     <string name="plaza_part_theme">カードの色</string>
-    <string name="plaza_part_face_extra">顔のアクセント</string>
-    <string name="plaza_part_beard">ひげ</string>
+    <string name="plaza_part_face_extra">シール</string>
+    <string name="plaza_part_beard">おなか画面のうごき</string>
+    <string name="plaza_part_nose">ちょうつがい</string>
+    <string name="plaza_part_height">サイズ</string>
+    <string name="plaza_part_build">からだの高さ</string>
+    <string name="plaza_part_eye_size">目の大きさ</string>
+    <string name="plaza_part_eye_gap">目の間隔</string>
     <string name="plaza_option_n">%2$d 個中 %1$d 番目</string>
 
     <string name="plaza_card_name">名前</string>
@@ -67,7 +67,7 @@
     <string name="plaza_hint_done">完了</string>
     <string name="plaza_undo_none">まだ戻せるものはありません。</string>
 
-    <string name="plaza_guide_1">こんにちは！あなたを作りましょう。顔、目、髪、服を選んでくださいね。L1 と R1 でタブを切り替えられます。</string>
+    <string name="plaza_guide_1">こんにちは！あなたのデュオを作りましょう。あたま、顔、トサカ、おなか画面を選んでね。L1 と R1 でタブを切り替えられます。</string>
     <string name="plaza_guide_2">運だめししますか？X でおまかせコーデ、Y でひとつ前に戻せます。</string>
     <string name="plaza_guide_3">カードのタブで名前とあいさつを決めましょう。ばったり会った人には、それが見えるんです！</string>
     <string name="plaza_guide_next">次へ</string>
@@ -214,4 +214,25 @@
     <string name="plaza_note_channel">ばったり</string>
     <string name="plaza_note_title">「ばったり」はオン</string>
     <string name="plaza_note_text">プレイ中も Bluetooth で、ほかの Tandem とのばったりを待っています。</string>
+    <string name="plaza_tab_top">あたま</string>
+    <string name="plaza_tab_crest">トサカ</string>
+    <string name="plaza_tab_build">体型</string>
+    <string name="plaza_tab_bottom">からだ</string>
+    <string name="plaza_part_emblem">おなか画面</string>
+    <string name="plaza_part_neck">からだの形</string>
+    <string name="plaza_part_skin_hint">あたまとからだは別の色にできます</string>
+    <string name="plaza_part_theme_hint">ちょうつがい、ふち、シールにも使われます</string>
+    <string name="plaza_option_of">%1$d / %2$d</string>
+    <string name="plaza_me_tip_title">デュオは「あたま」と「からだ」のふたり組。</string>
+    <string name="plaza_me_tip">ボディ、仕上げ、顔、トサカ、画面を組み合わせて。同じ子はふたりといません。</string>
+    <string name="plaza_bump_first">はじめてのばったり</string>
+    <string name="plaza_bump_second">2回目のばったり</string>
+    <string name="plaza_bump_third">3回目のばったり</string>
+    <plurals name="plaza_bump_many">
+        <item quantity="other">%1$d回目のばったり</item>
+    </plurals>
+    <string name="plaza_loves">好きなゲーム</string>
+    <string name="plaza_hint_wave">手をふる</string>
+    <string name="plaza_hint_waved">手をふった</string>
+    <string name="plaza_part_finish_hint">ツートンはトサカの色を使います</string>
 </resources>

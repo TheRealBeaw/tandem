@@ -339,9 +339,9 @@ fun Modifier.swapSweep(slot: ScreenSlot): Modifier = graphicsLayer {
     alpha = (t / 180f).coerceIn(0f, 1f)
 }
 
-/** The tint the wallpaper takes from what is highlighted. */
+/** The tint the wallpaper takes from what is highlighted on the page (a system bar button over it leaves it be). */
 @Composable
-fun selectionTint(): Color = when (val s = Selection.current) {
+fun selectionTint(): Color = when (val s = Selection.page) {
     is Selected.GameItem -> Palette.forName(s.game.platform.id)
     is Selected.System -> Palette.forName(s.library.platform.id)
     is Selected.Group -> s.color

@@ -49,7 +49,8 @@ data class Visitor(
 /** plaza.json: Tandem Pass's switches, your card, the people you met and the keys you blocked. */
 @Serializable
 data class PlazaData(
-    val v: Int = PassBook.VERSION,
+    /** The version this file was written by: 1 when it says none (the first Plaza files). [PassBook.migrate] brings it up to date. */
+    val v: Int = 1,
     /** Tandem Pass itself. Off until the owner turns it on (children-safe default). */
     val on: Boolean = false,
     /** Keep passing while a game plays, with a notification. Off by default: passing pauses in games. */
@@ -68,11 +69,25 @@ enum class PassOutcome { New, Again, Refreshed, Blocked }
 
 /** The Plaza's book-keeping, pure (PassBookTest): who came, how often, waves, hiding and blocking. */
 object PassBook {
-    const val VERSION = 1
+    /** The version written today: 2 since the maker's second edition (noses, height, build, eye steps). */
+    const val VERSION = 2
     /** Passing the same person again counts once per six hours (a family on one sofa doesn't count all day). */
     const val REPASS_MS = 6L * 60 * 60 * 1000
     /** The most visitors kept; past it the ones met longest ago (and already seen) go first. */
     const val MAX_VISITORS = 300
+
+    /**
+     * A plaza.json from any version, brought up to date: every character in it (yours and everyone met) through
+     * [AvatarSpec.migrate], so an older Me looks just as it did, and the file marked as today's version.
+     */
+    fun migrate(d: PlazaData): PlazaData {
+        val from = d.v
+        return d.copy(
+            v = maxOf(from, VERSION),
+            me = d.me.copy(avatar = AvatarSpec.migrate(d.me.avatar, from)),
+            visitors = d.visitors.map { it.copy(avatar = AvatarSpec.migrate(it.avatar, from)) },
+        )
+    }
 
     fun isBlocked(d: PlazaData, key: String): Boolean = key in d.blocked
 

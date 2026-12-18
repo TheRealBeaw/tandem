@@ -32,8 +32,8 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `resume.webp` | Top | The Resume card after pressing Home mid-game |
 | `settings.webp` | Top | Settings home: eight tiles with live sketches |
 | `this-week.webp` | Top | The This week board as a page, Pick of the week highlighted |
-| `plaza.webp` | Top | The Plaza square, Bump on |
-| `plaza-bottom.webp` | Bottom | Your card in the Plaza: character, name, Bumping |
+| `plaza.webp` | Top | The Plaza (the Dock) at dusk with made-up visitors, Bump on |
+| `plaza-bottom.webp` | Bottom | A visitor's card in the Plaza: Duo, name, greeting, games |
 | `start-panel.webp` | Top | The Start panel on Tools (private mode on, so no Plaza row) |
 | `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
 | `screensaver.webp` | Top | The screensaver |
@@ -84,9 +84,9 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |
 | `guide/this-week.webp` | Top | This week as a page, a card in the first row highlighted |
 | `guide/this-week-bottom.webp` | Bottom | A This week pick (Breath of the Wild, Pick it back up) |
-| `guide/me-editor.webp` | Top | Me on the Hats tab |
-| `guide/plaza.webp` | Top | The Plaza square |
-| `guide/plaza-card-bottom.webp` | Bottom | Your card in the Plaza |
+| `guide/me-editor.webp` | Top | Me on the Top tab |
+| `guide/plaza.webp` | Top | The Plaza (the Dock) with made-up visitors |
+| `guide/plaza-card-bottom.webp` | Bottom | A visitor's card in the Plaza |
 | `guide/handbook-home.webp` | Top | The Handbook's home |
 | `guide/handbook-page.webp` | Top | Every setting, opened with Learn more on Swap A and B |
 | `guide/handbook-bottom.webp` | Bottom | The bottom screen while reading: the page's contents |

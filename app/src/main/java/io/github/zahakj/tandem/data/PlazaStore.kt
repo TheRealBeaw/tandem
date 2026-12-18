@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.pass.PassBook
 import io.github.zahakj.tandem.pass.PlazaData
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -34,7 +35,7 @@ object PlazaStore {
     /** Reads plaza.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val s = runCatching { decode(File(d, FILE).readText()) }.getOrDefault(PlazaData())
+        val s = runCatching { decode(File(d, FILE).readText()) }.getOrDefault(PassBook.migrate(PlazaData()))
         synchronized(this) { data = s }
     }
 
@@ -54,8 +55,9 @@ object PlazaStore {
 
     fun encode(s: PlazaData): String = json.encodeToString(s)
 
-    /** Reads a plaza.json; a newer version's unknown fields are ignored, characters out of range are tidied. */
-    fun decode(text: String): PlazaData = json.decodeFromString<PlazaData>(text).let { p ->
-        p.copy(me = p.me.copy(avatar = p.me.avatar.clean()), visitors = p.visitors.map { it.copy(avatar = it.avatar.clean()) })
-    }
+    /**
+     * Reads a plaza.json; a newer version's unknown fields are ignored, an older one is migrated ([PassBook.migrate]),
+     * characters out of range are tidied.
+     */
+    fun decode(text: String): PlazaData = PassBook.migrate(json.decodeFromString<PlazaData>(text))
 }

@@ -284,6 +284,7 @@ Avoid モザイク for "mosaic" (in Japanese it means a censoring blur): Cover m
 | Bump (the feature; code and old builds: Tandem Pass) | ばったり | The everyday "ばったり会う": playful, original, far from any console maker's feature name. 「ばったり」 in brackets inside a sentence, bare as a title, switch or channel name |
 | the Plaza | ひろば | Soft hiragana, a place for everyone; the soundtrack Plaza stays Plaza |
 | Me (the character maker) | わたし | Quoted when it names the screen: 「わたし」を編集 |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | デュオ | Top → あたま、Bottom → からだ、shell → ボディ、glow → 光、crest → トサカ、hinge → ちょうつがい、belly screen → おなか画面、the Dock → 桟橋、finish → 仕上げ、bezel → 画面のふち、decal → シール、charm → ストラップ、Bottom shape → からだの形 |
 | bump into (someone) / bumping | ばったり会う / ばったり受付中 | 「サムさんとばったり！」, 「ばったり 3 回」, 「これまで 12 台の Tandem とばったり」. Never すれちがう / すれちがい: too close to a console maker's feature |
 | card | カード | |
 | Face details (Me: freckles, face paint, a plaster...) | 顔のアクセント | Playful, like a sticker on the cheek |

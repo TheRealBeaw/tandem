@@ -46,4 +46,24 @@
         <item quantity="one">bump</item>
         <item quantity="other">bumps</item>
     </plurals>
+    <!-- Panel of Stats: beside the week against the last ("▲ 25%"). -->
+    <string name="bar_stats_vs_last">vs last week</string>
+    <!-- Panel of Stats: under the average day of play, when there is no last week to compare. -->
+    <string name="bar_stats_usual">A usual day</string>
+    <!-- Panel of Stats: over the game played most in the last seven days. -->
+    <string name="bar_stats_top">Most played this week</string>
+    <!-- Panel of Trophies: under the number earned, in the middle of the ring ("12" over "of 26"). -->
+    <string name="bar_trophies_of">of %1$d</string>
+    <!-- Panel of Up next: the tag on the next game. -->
+    <string name="bar_upnext_next">Next up</string>
+    <!-- Panel of Up next: how far down the list you are. -->
+    <string name="bar_upnext_played">%1$d of %2$d played</string>
+    <!-- Panel of Up next: the heading over the rest of the list. -->
+    <string name="bar_upnext_after">After that</string>
+    <!-- Panel of Up next: the next one is the only one left. -->
+    <string name="bar_upnext_last">That is the last one on your list.</string>
+    <!-- Panel of Settings: Tandem and its version ("Tandem 0.14.6"). -->
+    <string name="bar_settings_version">Tandem %1$s</string>
+    <!-- Panel of Settings: the heading over the tiles that open a page of Settings. -->
+    <string name="bar_settings_jump">Jump straight to</string>
 </resources>

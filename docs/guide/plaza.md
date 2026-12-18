@@ -1,8 +1,8 @@
 # Bump and the Plaza
 
-Make a little character of yourself, carry your handheld about, and meet other Tandems just by bumping into them. Each one
-you bump into leaves their card on your **Plaza**: a cozy square where everyone you met strolls about, waves, and shows
-their name, a greeting and a favourite game. No account, no internet: two Tandems in Bluetooth reach swap a small
+Make your own little Duo, carry your handheld about, and meet other Tandems just by bumping into them. Each one
+you bump into leaves their card on your **Plaza**: a cozy deck above the clouds where everyone you met strolls about, waves,
+and shows their name, a greeting and a favourite game. No account, no internet: two Tandems in Bluetooth reach swap a small
 signed card, and that is all that ever leaves your handheld.
 
 Bump is **off until you turn it on**. Nothing is sent, nothing is listened for, and no permission is asked
@@ -11,8 +11,8 @@ before then.
 ## Getting started
 
 1. Open the **Plaza**: its tile on the icon grid (a pair of friends), <kbd>Start</kbd> › **Plaza**, or **Settings ›
-   Play & system › Bump › Open the Plaza**. The first time it opens **Me**, the character maker.
-2. Make yourself (below). Pip walks you through it in three short steps.
+   Play & system › Bump › Open the Plaza**. The first time it opens **Me**, where you make your Duo.
+2. Make your Duo (below). Pip walks you through it in three short steps.
 3. Switch on **Settings › Play & system › Bump › Bump**. Tandem first says what Bluetooth is used for,
    then Android asks for **Nearby devices**. That is the only permission Bump needs; it never asks for your
    location.
@@ -23,33 +23,48 @@ Bump needs Android 12 or newer (Android 11 would need the location permission ju
 devices, which Tandem won't ask for) and Bluetooth LE. Any such device running Tandem can bump, a phone as well as a
 handheld.
 
-## Me: your character
+## Me: your Duo
 
-![Me on the Hats tab: your character on the left, and a grid of the same character in caps, beanies, a crown, bunny ears, a straw hat, a top hat, a wizard hat and more.](../../site/assets/screenshots/guide/me-editor.webp "Me, on the Hats tab")
+![Me on the Top tab: your Duo on the left on a little lit stage at dusk, and on the right rows of the same Duo with each Top shape, shell colour, screen bezel and finish.](../../site/assets/screenshots/guide/me-editor.webp "Me, on the Top tab")
 
-**Me** is Tandem's own character maker: big soft heads, small bodies, pastel colours, drawn by Tandem, not anyone
-else's characters. The big preview on the left blinks, bobs and hops each time you change something; the choices on
-the right are little drawings of you wearing each one.
+On the Plaza everyone is a **Duo**, Tandem's own little characters, made like your handheld and Tandem's icon: two
+rounded screens, a **Top** and a **Bottom**, joined by a hinge. The Top's dark glass face is where the eyes and mouth
+glow; the Bottom has a screen on its belly showing an emblem. No arms or legs: a Duo floats, hops and tilts, and waves
+by opening its hinge. They are soft and toy-like, drawn by Tandem, and no two come out alike.
+
+**Me** is where you make yours. The big preview on the left stands on a little lit stage; it blinks, bobs and hops each
+time you change something, and the camera moves in on what you are choosing (the glass for faces, the Top for its
+shape and bezel, the Bottom for its screen) and back out for the whole Duo. The choices on the right are little
+drawings of your Duo with each one; shell colours show as little Tops, the glow colours as little glowing faces.
 
 | Button | Does |
 | --- | --- |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | The tabs: Face, Eyes, Hair, Hats, Outfit, Extras, Colour, Card |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | The tabs: Top, Face, Crest, Bottom, Build, Extras, Colour, Card |
 | D-pad, <kbd>A</kbd> | Move, and pick a choice (a tap picks it too) |
-| <kbd>X</kbd> | Surprise me: a random look (your name, greeting and game stay) |
+| <kbd>X</kbd> | Surprise me: a random Duo (your name, greeting and game stay) |
 | <kbd>Y</kbd> | Undo one step |
 | <kbd>B</kbd> | Done. Every change is saved as you make it |
 
-The parts: face shape (6), skin tone (10 everyday tones and 4 storybook ones), eyes (20, from big sparkly ones to
-almond, monolid, heart pupils or peacefully closed), eye colour (16), brows (6), mouth (8), cheeks (blush, freckles), a
-beard or moustache (4), hairstyle (34, bald among them: locs, cornrows, box braids, waves, a mohawk, a hime cut, space buns…)
-and hair colour (12), something on your head (36: caps, beanies, a beret, sun, cowboy and top hats, a hijab, a hood,
-animal ears, a chef's toque, a space helmet, a halo…), an outfit (38: everyday wear, a suit, a thobe, a kaftan, a
-hanbok-inspired jacket and skirt, a wrap jacket, dresses, and a few costumes like a cape, a knight's tunic or a space
-suit) and its colour (12; some outfits take a second colour from it), glasses (14), earrings (9), face details (7:
-freckles across the nose, face paint, a plaster, a sweat drop…), and your card's own colour (10).
+The parts:
 
-A hat sits on your hair the way a real one would: a cap or a beanie hides the hair above its brim (a bun or a top-knot
-too), a hijab or a space helmet all of it. Tall hats are never cut off: the preview steps back a little to fit them.
+- **Top**: its shape (6: round, wide, tall, squat, soft, boxy), its shell colour (18), the bezel round its screen (8:
+  slim, chunky, twin-lined, a wide visor, glowing, LEDs, bolts, or a little camera lens in the corner) and the finish
+  of both shells (6: gloss, matte, frosted see-through, metal, two-tone in the crest colour, confetti speckles).
+- **Face**: eyes (20, from big sparkly ones to sleepy, winking or star-shaped), the colour they glow in (16), mouth
+  (8), brows (6), cheeks (4), and eye size and spacing (5 steps each).
+- **Crest**: what grows on top of the Top (23, or none: an antenna, twin antennae, a star, a spring, a dish, a
+  propeller, a sprout, bunny, cat or bear ears, a fin, a flame…) and its colour (18).
+- **Bottom**: its shell colour (18; Top and Bottom can differ), its shape (rounded, wide, a pill, boxy), the emblem on
+  its belly screen (9: a d-pad, a heart, a star, a bolt, a moon, a leaf, a note, a wave, a level meter) and how the
+  emblem moves (still, pulsing, blinking, scrolling, or a shine sweeping over it).
+- **Build**: size and the Bottom's height (5 steps each), and the hinge between Top and Bottom (8).
+- **Extras**: a decal on the shell (7: spots, a heart, a plaster, a star, stripes, a flower, a bolt) and a charm
+  hanging from the hinge on a little cord (8: a bell, a lantern, a ring, a heart, a pearl, a star, a moon, a gem).
+- **Colour**: your card's own colour (10). The hinge, the glowing bezel and the decals wear it too.
+
+A character made before the Duos keeps its look as closely as a Duo can: the same colours, its hairstyle as a crest,
+its outfit as a belly screen and a Bottom shape, its hat as a finish and its glasses as a bezel (a monocle becomes the
+little camera lens). Nothing is lost; open Me to change anything.
 
 The **Card** tab holds what people see besides your character:
 
@@ -63,25 +78,33 @@ Hidden games never go on a card, even if you picked one as your favourite before
 
 ## The Plaza
 
-![The Plaza: a pastel town square with a fountain, benches and lamps, your character standing by the fountain, and Bumping with 0 people met at the top while no one has been met yet.](../../site/assets/screenshots/guide/plaza.webp "The Plaza")
-![The bottom screen in the Plaza: your character waving, your name, how many Tandems you have bumped into, and Bumping.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "The Plaza on the bottom screen")
+![The Plaza at dusk: a deck above a sea of clouds with string lights and floating islets, the Beacon in the middle, Duos standing about with their reflections on the deck, a constellation in the sky, the highlighted Duo's name card, and a row of name chips along the bottom.](../../site/assets/screenshots/guide/plaza.webp "The Plaza")
+![The bottom screen in the Plaza: the highlighted Duo's card on a dark glass panel, with their greeting, name, favourite game and how often you bumped into each other.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "The Plaza on the bottom screen")
 
-Everyone you've bumped into, newest first, out in a little town square on the top screen, with their cards in a strip
-along the bottom.
+Everyone you've bumped into, out on **the Dock**: a deck above a sea of clouds, with string lights overhead, little
+islets floating by and, in the middle, the **Beacon**, a big Pip-shaped stand that sends out soft rings while Bump is
+on. The sky follows your clock: dawn, a bright day, golden hour, dusk and a starry night with the moon. The deck shines
+a little, so everyone stands on their own reflection.
 
-The square has a fountain in the middle, benches, lamps and planters, and a town and hills behind. The sky follows
-your clock: morning, day, evening, and night with stars, lit windows and fireflies. People walk round the fountain and
-each other, stop to look about, chat in pairs with little picture bubbles, sit on the benches and wave at you.
-Someone new hops, and someone who just arrived walks in from the side. With **Reduce motion** everyone stands still.
+Duos hop about, stop to look round, chat in pairs with little picture bubbles, settle on the benches and wave at you
+by opening their hinge.
+Someone new hops and sparkles, and someone who just arrived walks in from the side. With **Reduce motion** everyone
+stands still.
 
-The one you highlight stops, turns to you and waves, on a soft ring with a marker above. The bottom screen shows their whole card: their
-greeting, name, favourite and recent game (with its art, if you have the game too), "Bumped 3 times · last at 18:40",
-how many Tandems they have bumped into and when you first met.
+Up in the sky is your **constellation**: every Tandem you have bumped into is a star, joined in the order you met, so
+it grows with each new friend. The highlighted one's star shines brighter, with their name beside it.
+
+The one you highlight stops, turns to you and waves, standing in a ring of light, and a name card opens beside them:
+their name, which bump this is ("2nd bump"), their greeting, the game they love, and <kbd>A</kbd> to wave. Along
+the bottom runs the **roll call**, a slim chip with a little portrait for each Duo. The bottom screen shows their
+whole card: their greeting, name, favourite and recent game (with its art, if you have the game too), "Bumped 3 times
+· last at 18:40", how many Tandems they have bumped into and when you first met.
 
 | Button | Does |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | **New** (people you haven't looked at yet) or **Everyone** |
-| <kbd>A</kbd> or <kbd>Y</kbd> on someone | Their options: **Wave back**, **Hide from the Plaza**, **Block** (hold <kbd>A</kbd>) |
+| <kbd>A</kbd> on someone | Wave back (<kbd>A</kbd> again takes it back) |
+| <kbd>Y</kbd>, or hold <kbd>A</kbd> | Their options: **Wave back**, **Hide from the Plaza**, **Block** |
 | <kbd>X</kbd> | Edit Me |
 
 - **Wave back**: the next time you bump into them, your card tells them, and they see "Waved at you!". Their waves show the

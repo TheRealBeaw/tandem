@@ -699,7 +699,7 @@ function homeBody(summaries) {
 <div class="hero__copy">
 <p class="hero__kicker">Documentation</p>
 <h1>Everything Tandem does, <span class="grad">and how.</span></h1>
-<p class="hero__lede">Setting up on your handheld, laying out your games, adding emulators, bringing over your data from other frontends, and building Tandem yourself.</p>
+<p class="hero__lede">Setting up your handheld, laying out your games, the nine layouts and every kind of pack, the bottom screen mid-game, adding emulators, and building Tandem yourself.</p>
 <div class="hero__actions"><a class="btn btn--primary" href="getting-started/">Get started ${ARROW}</a><button class="btn" type="button" data-open-search>${SEARCH_ICON}Search<kbd>/</kbd></button></div>
 </div>
 <div class="hero__pip" role="group" aria-label="Common questions"><img class="hero__mascot" src="../assets/brand/pip.svg" alt="Pip" width="96" height="92">${asks}</div>

@@ -33,6 +33,9 @@ sealed interface Selected {
     data class Bar(val id: String) : Selected
 }
 
+/** The page's selection once [now] is highlighted: a system bar button leaves it as it was (SelectionPageTest). */
+fun pageSelection(page: Selected, now: Selected): Selected = if (now is Selected.Bar) page else now
+
 object Selection {
     private var state by mutableStateOf<Selected>(Selected.Home)
 
@@ -40,9 +43,25 @@ object Selection {
     var setAt = 0L
         private set
 
+    /** What the page under the top bar has highlighted: [current], kept through a visit to the system bar. */
+    private var pageState by mutableStateOf<Selected>(Selected.Home)
+
     var current: Selected
         get() = state
-        set(value) { state = value; setAt = SystemClock.uptimeMillis() }
+        set(value) { state = value; pageState = pageSelection(pageState, value); setAt = SystemClock.uptimeMillis() }
+
+    /**
+     * What the screen's own highlight is on, for what lies behind it (the hero wallpaper, the wallpaper's tint): a
+     * system bar button highlighted above the page doesn't take the background over, so it stays the game's.
+     */
+    val page: Selected get() = pageState
+
+    /** Both, as they are now, to [restore] when the home shows again after a screen opened from it (Nav). */
+    fun keep(): Kept = Kept(state, pageState)
+
+    fun restore(kept: Kept) { state = kept.current; pageState = kept.page; setAt = SystemClock.uptimeMillis() }
+
+    class Kept(val current: Selected, val page: Selected)
 
     /** While the D-pad is held, the details catch up once the highlight has rested this long (ms). */
     const val SETTLE_MS = 150L

@@ -188,7 +188,8 @@ fun appMenuActions(
         })
     }
     val docked = pkg in (HomeStore.settings.dock ?: Dock.pinned(ctx))
-    add(MenuAction("dock", Tx.s(if (docked) R.string.menus_app_dock_unpin else R.string.menus_app_dock_pin), Glyph.Home, Palette.Sky, value = if (docked) "✓" else null) {
+    // Only where this layout has a dock: in Prism there is none, and a system bar button pinned there was lost.
+    if (Dock.shownNow()) add(MenuAction("dock", Tx.s(if (docked) R.string.menus_app_dock_unpin else R.string.menus_app_dock_pin), Glyph.Home, Palette.Sky, value = if (docked) "✓" else null) {
         Dock.togglePin(ctx, pkg)
     })
     if (builtIn) return@buildList
@@ -208,6 +209,13 @@ fun appMenuActions(
     add(MenuAction("info", Tx.s(R.string.menus_app_info), Glyph.Info, Palette.Lavender, more = true) { done(); AppActions.info(ctx, pkg) })
     add(MenuAction("uninstall", Tx.s(R.string.menus_app_uninstall), Glyph.Trash, Palette.Peach, more = true) { done(); AppActions.uninstall(ctx, pkg) })
 }
+
+/**
+ * Whether Y on [pkg] opens its menu. An Android app always has more than Open; one of Tandem's own (a system bar
+ * button, say) may have nothing else where the layout has no dock (Prism) and no grid to put it on, and A already
+ * opens it, so there Y does nothing rather than offer a menu of one.
+ */
+fun hasAppMenu(ctx: Context, pkg: String): Boolean = appMenuActions(ctx, pkg).any { it.id != "open" }
 
 /**
  * Y on an app in the dock, the drawer or the Android apps screen: the app lifts out with [appMenuActions] beside

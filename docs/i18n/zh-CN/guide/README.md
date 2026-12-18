@@ -1,5 +1,7 @@
 # Tandem 用户指南
 
+**装上它，就不用再换前端了。**九种主页布局，各有各的天地；主题、主题包、音效和音乐随你打扮；玩游戏时下屏也不闲着。这份指南把它们都讲清楚。
+
 指南的所有页面，按阅读顺序排列。刚上手的话，先看 **[快速上手](getting-started.md)**：安装、摆放游戏、第一次启动和图片。同样的页面也放在网站上：[zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/)。在掌机上，它们就在 Tandem 的 [玩家手册](handbook.md) 里。
 
 ## 上手

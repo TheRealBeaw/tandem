@@ -54,7 +54,7 @@ import io.github.zahakj.tandem.ui.ButtonHint
 import io.github.zahakj.tandem.ui.FitText
 import io.github.zahakj.tandem.ui.Glyph
 import io.github.zahakj.tandem.ui.GlyphChip
-import io.github.zahakj.tandem.ui.GreetingBubble
+import io.github.zahakj.tandem.ui.SpeechBubble
 import io.github.zahakj.tandem.ui.MoodArt
 import io.github.zahakj.tandem.ui.Palette
 import io.github.zahakj.tandem.ui.Pill
@@ -145,7 +145,7 @@ internal fun PassVisual() {
         }
         // Their hello, once the cards have crossed.
         Box(Modifier.offset(150.dp, 8.dp).width(200.dp).arrive(3).graphicsLayer { alpha = seg(t.value, 0.62f, 0.7f) * (1f - seg(t.value, 0.9f, 0.97f)) }) {
-            GreetingBubble(Tx.s(R.string.plaza_greeting_2), avatarTheme(them), Modifier.align(Alignment.TopEnd))
+            SpeechBubble(Tx.s(R.string.plaza_greeting_2), avatarTheme(them), Modifier.align(Alignment.TopEnd))
         }
         // The ripples between you, and the two cards crossing over them.
         Canvas(Modifier.fillMaxSize().mirroredInRtl().arrive(2)) {
@@ -256,13 +256,13 @@ internal fun MeVisual() {
                 .padding(8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            GreetingBubble(Tx.s(R.string.plaza_greeting_1), theme)
+            SpeechBubble(Tx.s(R.string.plaza_greeting_1), theme)
             AvatarView(worn, Modifier.weight(1f).fillMaxWidth().padding(top = 4.dp), react = at, seed = 5)
         }
         Column(Modifier.offset(144.dp, 8.dp).width(206.dp)) {
             // The tabs, Hair on.
             Row(Modifier.fillMaxWidth().arrive(1), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                listOf(R.string.plaza_tab_face, R.string.plaza_tab_eyes, R.string.plaza_tab_hair, R.string.plaza_tab_hat).forEachIndexed { i, res ->
+                listOf(R.string.plaza_tab_top, R.string.plaza_tab_face, R.string.plaza_tab_crest, R.string.plaza_tab_bottom).forEachIndexed { i, res ->
                     val on = i == 2
                     Box(
                         Modifier.weight(1f).height(24.dp).clip(RoundedCornerShape(50)).background(if (on) Palette.Accent else Palette.Card.copy(alpha = 0.7f)),

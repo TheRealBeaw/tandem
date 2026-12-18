@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">La Place</string>
-    <string name="plaza_app_blurb">Toutes les personnes croisées grâce à Bump, réunies sur une petite place douillette.</string>
+    <string name="plaza_app_blurb">Toutes les personnes croisées grâce à Bump, réunies sur un ponton douillet au-dessus des nuages.</string>
     <string name="plaza_me_title">Moi</string>
     <string name="plaza_unnamed">Ami·e</string>
 
@@ -23,30 +23,30 @@
     <string name="plaza_greeting_16">Que tes sauvegardes restent sauves !</string>
 
     <string name="plaza_tab_face">Visage</string>
-    <string name="plaza_tab_eyes">Yeux</string>
-    <string name="plaza_tab_hair">Cheveux</string>
-    <string name="plaza_tab_hat">Chapeaux</string>
-    <string name="plaza_tab_outfit">Tenue</string>
     <string name="plaza_tab_extras">Extras</string>
     <string name="plaza_tab_colour">Couleur</string>
     <string name="plaza_tab_card">Carte</string>
-    <string name="plaza_part_shape">Forme du visage</string>
-    <string name="plaza_part_skin">Teint</string>
+    <string name="plaza_part_shape">Forme de la tête</string>
+    <string name="plaza_part_skin">Couleur de la coque</string>
     <string name="plaza_part_eyes">Yeux</string>
-    <string name="plaza_part_eye_color">Couleur des yeux</string>
+    <string name="plaza_part_eye_color">Couleur de la lueur</string>
     <string name="plaza_part_brows">Sourcils</string>
     <string name="plaza_part_mouth">Bouche</string>
     <string name="plaza_part_cheeks">Joues</string>
-    <string name="plaza_part_hair">Coiffure</string>
-    <string name="plaza_part_hair_color">Couleur des cheveux</string>
-    <string name="plaza_part_headwear">Sur la tête</string>
-    <string name="plaza_part_top">Haut</string>
-    <string name="plaza_part_top_color">Couleur du haut</string>
-    <string name="plaza_part_glasses">Lunettes</string>
-    <string name="plaza_part_earrings">Boucles d’oreilles</string>
+    <string name="plaza_part_hair">Crête</string>
+    <string name="plaza_part_hair_color">Couleur de la crête</string>
+    <string name="plaza_part_headwear">Finition</string>
+    <string name="plaza_part_top_color">Couleur du corps</string>
+    <string name="plaza_part_glasses">Contour de l\'écran</string>
+    <string name="plaza_part_earrings">Breloque</string>
     <string name="plaza_part_theme">Couleur de la carte</string>
-    <string name="plaza_part_face_extra">Petits détails</string>
-    <string name="plaza_part_beard">Barbe et moustache</string>
+    <string name="plaza_part_face_extra">Autocollant</string>
+    <string name="plaza_part_beard">Animation de l\'écran-ventre</string>
+    <string name="plaza_part_nose">Charnière</string>
+    <string name="plaza_part_height">Taille</string>
+    <string name="plaza_part_build">Hauteur du corps</string>
+    <string name="plaza_part_eye_size">Taille des yeux</string>
+    <string name="plaza_part_eye_gap">Écart des yeux</string>
     <string name="plaza_option_n">Choix %1$d sur %2$d</string>
 
     <string name="plaza_card_name">Prénom</string>
@@ -67,7 +67,7 @@
     <string name="plaza_hint_done">Terminé</string>
     <string name="plaza_undo_none">Rien à annuler pour l’instant.</string>
 
-    <string name="plaza_guide_1">Coucou ! On va te créer. Choisis un visage, des yeux, une coiffure et une tenue ; L1 et R1 changent d’onglet.</string>
+    <string name="plaza_guide_1">Coucou ! On va créer ton Duo. Choisis une tête, un visage, une crête et un écran-ventre ; L1 et R1 changent d’onglet.</string>
     <string name="plaza_guide_2">Envie de hasard ? X invente un look surprise, Y revient d’un pas en arrière.</string>
     <string name="plaza_guide_3">Dans l’onglet Carte, choisis ton nom et ta salutation : c’est ce que verront les personnes que tu croises !</string>
     <string name="plaza_guide_next">Suivant</string>
@@ -228,4 +228,27 @@
     <string name="plaza_note_channel">Bump</string>
     <string name="plaza_note_title">Bump est activé</string>
     <string name="plaza_note_text">Croise d’autres Tandem en Bluetooth pendant que tu joues.</string>
+    <string name="plaza_tab_top">Tête</string>
+    <string name="plaza_tab_crest">Crête</string>
+    <string name="plaza_tab_build">Gabarit</string>
+    <string name="plaza_tab_bottom">Corps</string>
+    <string name="plaza_part_emblem">Écran-ventre</string>
+    <string name="plaza_part_neck">Forme du corps</string>
+    <string name="plaza_part_skin_hint">Tête et corps peuvent différer</string>
+    <string name="plaza_part_theme_hint">La charnière, le contour et les autocollants en profitent aussi</string>
+    <string name="plaza_option_of">%1$d sur %2$d</string>
+    <string name="plaza_me_tip_title">Chaque Duo forme une paire : une tête et un corps.</string>
+    <string name="plaza_me_tip">Mélange coques, finitions, visages, crêtes et écrans. Aucun ne ressemble à un autre.</string>
+    <string name="plaza_bump_first">Premier Bump</string>
+    <string name="plaza_bump_second">2ᵉ Bump</string>
+    <string name="plaza_bump_third">3ᵉ Bump</string>
+    <plurals name="plaza_bump_many">
+        <item quantity="one">%1$d Bump</item>
+        <item quantity="many">%1$d de Bumps</item>
+        <item quantity="other">%1$d Bumps</item>
+    </plurals>
+    <string name="plaza_loves">Adore</string>
+    <string name="plaza_hint_wave">Saluer</string>
+    <string name="plaza_hint_waved">Salué</string>
+    <string name="plaza_part_finish_hint">Le bicolore prend la couleur de la crête</string>
 </resources>

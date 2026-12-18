@@ -90,6 +90,20 @@ object Dock {
     /** The All apps button at the dock's start, as a [io.github.zahakj.tandem.Selected.App] package. */
     const val ALL_APPS = "*"
 
+    /**
+     * Whether the home in [layout] shows the dock's apps anywhere, so pinning one there (or the system bar's button
+     * leaving for it) shows. Prism has no dock; Spotlight and Stage list the pinned apps in their own Apps group,
+     * dock bar or not; the others have the dock bar while it is on (DockLayoutsTest).
+     */
+    fun shownIn(layout: String, showDock: Boolean): Boolean = when (layout) {
+        "prism" -> false
+        "spotlight", "stage" -> true
+        else -> showDock
+    }
+
+    /** [shownIn] for the layout and dock setting in use. */
+    fun shownNow(): Boolean = shownIn(Store.settings.look.homeLayout, HomeStore.settings.showDock)
+
     /** A dock entry that is one of Tandem's own apps ("tandem:settings"), not an Android package. */
     fun builtIn(key: String): BuiltInApp? = if (key.startsWith("tandem:")) BuiltInApps.byId(key.removePrefix("tandem:")) else null
 

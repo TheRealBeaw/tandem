@@ -161,8 +161,15 @@ object Nav {
             slideBy != 0 -> slideBy
             else -> 1
         }
+        // The home is kept composed behind other screens, and what it shows behind and beside its highlight (the
+        // hero wallpaper, the other screen) follows the selection, which the screen in front moves. Shown again, it
+        // starts from what it had, so its first frame is its last one rather than the other screen's leftovers until
+        // its highlight (maybe a system bar button, a few frames later) says it again.
+        if (route == Route.Home && r != Route.Home) homeSelection = io.github.zahakj.tandem.Selection.keep()
+        else if (r == Route.Home && route != Route.Home) homeSelection?.let { io.github.zahakj.tandem.Selection.restore(it) }
         route = r
     }
+    private var homeSelection: io.github.zahakj.tandem.Selection.Kept? = null
 
     /**
      * Opens [r] on top of the current screen. A second press while the first screen is still sliding in (or a
@@ -487,13 +494,6 @@ private fun Main(resumes: Int) {
                 // The Shelf's remembered cover shapes, read once in the background, so the first shelf opened finds them.
                 CoverShapes.load(ctx)
             }
-    }
-    // The parts you and the people you met wear are read from text (AvatarArt.kt) in the background, a little after
-    // the start, so the Plaza's first frame doesn't parse them.
-    if (!guest) LaunchedEffect(Unit) {
-        androidx.compose.runtime.snapshotFlow {
-            io.github.zahakj.tandem.data.PlazaStore.data.let { d -> if (!d.made) emptyList() else listOf(d.me.avatar) + d.visitors.map { it.avatar } }
-        }.collectLatest { delay(3000); warmWorn(it) }
     }
     // Games copied in while Tandem is on screen show up by themselves (FolderWatch.kt); the guest copy watches nothing.
     if (!guest) io.github.zahakj.tandem.FolderWatchHost()

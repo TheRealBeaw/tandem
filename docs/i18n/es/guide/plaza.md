@@ -1,9 +1,9 @@
 # Bump y la Plaza
 
-Crea un personajito tuyo, lleva tu consola a todas partes y conoce otros Tandem con solo cruzarte con ellos. Cada
-persona con la que te cruzas deja su tarjeta en tu **Plaza**: una plaza acogedora donde todos los que conociste pasean,
-saludan y muestran su nombre, un saludo y un juego favorito. Sin cuenta y sin internet: dos Tandem al alcance del
-Bluetooth intercambian una pequeña tarjeta firmada, y eso es todo lo que sale de tu consola.
+Crea tu propio Duo, lleva tu consola a todas partes y conoce otros Tandem con solo cruzarte con ellos. Cada persona
+con la que te cruzas deja su tarjeta en tu **Plaza**: un muelle acogedor sobre las nubes donde todos los que conociste
+pasean, saludan y muestran su nombre, un saludo y un juego favorito. Sin cuenta y sin internet: dos Tandem al alcance
+del Bluetooth intercambian una pequeña tarjeta firmada, y eso es todo lo que sale de tu consola.
 
 Bump está **desactivado hasta que lo actives**. Antes de eso no se envía nada, no se escucha nada y no se pide
 ningún permiso.
@@ -11,8 +11,8 @@ ningún permiso.
 ## Primeros pasos
 
 1. Abre la **Plaza**: su ícono en la cuadrícula de íconos (un par de amigos), <kbd>Start</kbd> › **Plaza**, o **Ajustes ›
-   Juego y sistema › Bump › Abrir la Plaza**. La primera vez abre **Yo**, el creador de personajes.
-2. Créate (más abajo). Pip te guía en tres pasos cortitos.
+   Juego y sistema › Bump › Abrir la Plaza**. La primera vez abre **Yo**, donde creas tu Duo.
+2. Crea tu Duo (más abajo). Pip te guía en tres pasos cortitos.
 3. Activa **Ajustes › Juego y sistema › Bump › Bump**. Primero Tandem te cuenta para qué usa el Bluetooth,
    y luego Android te pide **Dispositivos cercanos**. Es el único permiso que necesita Bump; nunca pide tu
    ubicación.
@@ -23,36 +23,53 @@ Bump necesita Android 12 o más nuevo (Android 11 pediría el permiso de ubicaci
 Bluetooth, y Tandem no lo va a pedir) y Bluetooth LE. Cualquier dispositivo así con Tandem puede hacer Bump, tanto un
 teléfono como una consola.
 
-## Yo: tu personaje
+## Yo: tu Duo
 
-![Yo en la pestaña Gorros: tu personaje a la izquierda y una cuadrícula con el mismo personaje con gorras, gorros de lana, una corona, orejas de conejo, un sombrero de paja, un sombrero de copa, un sombrero de mago y más.](../../site/assets/screenshots/guide/me-editor.webp "Yo, en la pestaña Gorros")
+![Yo en la pestaña Cabeza: tu Duo a la izquierda sobre un pequeño escenario iluminado al atardecer, y a la derecha filas del mismo Duo con cada forma de cabeza, color de casco, marco de la pantalla y acabado.](../../site/assets/screenshots/guide/me-editor.webp "Yo, en la pestaña Cabeza")
 
-**Yo** es el creador de personajes de Tandem: cabezotas suaves, cuerpos pequeños, colores pastel, dibujados por
-Tandem, no personajes de nadie más. La vista previa grande de la izquierda parpadea, se balancea y da un saltito cada
-vez que cambias algo; las opciones de la derecha son dibujitos tuyos con cada una puesta.
+En la Plaza todos son un **Duo**, los personajitos propios de Tandem, hechos como tu consola y como el ícono de
+Tandem: dos pantallas redondeadas, una **cabeza** y un **cuerpo**, unidas por una bisagra. En la cara de cristal oscuro
+de la cabeza brillan los ojos y la boca; el cuerpo lleva en la panza una pantalla con un emblema. Sin brazos ni piernas:
+un Duo flota, da saltitos, se inclina y saluda abriendo su bisagra. Son suaves como juguetes, dibujados por Tandem, y
+no salen dos iguales.
+
+**Yo** es donde creas el tuyo. La vista previa grande de la izquierda está sobre un pequeño escenario iluminado;
+parpadea, se balancea y da un saltito cada vez que cambias algo, y la cámara se acerca a lo que estás eligiendo (al
+cristal para la cara, a la cabeza para su forma y su marco, al cuerpo para su pantalla) y luego se aleja para mostrar el
+Duo entero. Las opciones de la derecha son dibujitos de tu Duo con cada una; los colores del casco aparecen
+como cabecitas, y los del brillo como caritas que brillan.
 
 | Botón | Qué hace |
 | --- | --- |
-| <kbd>L1</kbd> / <kbd>R1</kbd> | Las pestañas: Cara, Ojos, Pelo, Gorros, Ropa, Extras, Color, Tarjeta |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Las pestañas: Cabeza, Cara, Cresta, Cuerpo, Tamaño, Extras, Color, Tarjeta |
 | Cruceta, <kbd>A</kbd> | Moverse y elegir una opción (tocarla también la elige) |
-| <kbd>X</kbd> | Sorpréndeme: un look al azar (tu nombre, tu saludo y tu juego se quedan) |
+| <kbd>X</kbd> | Sorpréndeme: un Duo al azar (tu nombre, tu saludo y tu juego se quedan) |
 | <kbd>Y</kbd> | Deshacer un paso |
 | <kbd>B</kbd> | Listo. Cada cambio se guarda en cuanto lo haces |
 
-Las partes: forma de la cara (6), tono de piel (10 tonos cotidianos y 4 de cuento), ojos (20, desde unos grandes y
-brillantes hasta almendrados, monopárpado, pupilas de corazón o cerrados en paz), color de ojos (16), cejas (6), boca
-(8), mejillas (rubor, pecas), barba o bigote (4), peinado (34, calvo incluido: locs, trenzas pegadas, box braids,
-ondas, un mohicano, un corte hime, moños dobles…) y color de pelo (12), algo en la cabeza (36: gorras, gorros de
-lana, una boina, sombreros de sol, de vaquero y de copa, un hiyab, una capucha, orejas de animal, un gorro de chef, un
-casco espacial, una aureola…), la ropa (38: ropa de diario, un traje, un thobe, un caftán, una chaqueta y una falda
-inspiradas en el hanbok, una chaqueta cruzada, vestidos y unos cuantos disfraces como una capa, una túnica de
-caballero o un traje espacial) y su color (12; algunas prendas toman de ahí un segundo color), lentes (14), aretes
-(9), detalles de la cara (7: pecas sobre la nariz, pintura facial, una curita, una gota de sudor…) y el color de tu
-tarjeta (10).
+Las partes:
 
-Un gorro se acomoda sobre tu pelo como uno de verdad: una gorra o un gorro de lana tapan el pelo por encima del ala
-(también un moño, aunque sea alto), un hiyab o un casco espacial lo tapan todo. Los sombreros altos nunca se cortan:
-la vista previa se aleja un poquito para que quepan.
+- **Cabeza**: su forma (6: redonda, ancha, alta, rechoncha, suave, cuadrada), el color del casco (18), el marco de la
+  pantalla (8: delgado, grueso, de doble línea, un visor ancho, luminoso, con LEDs, con tornillos, o un lentecito de
+  cámara en la esquina) y el acabado de los dos cascos (6: brillante, mate, translúcido esmerilado, metálico, bicolor
+  con el color de la cresta, chispitas de confeti).
+- **Cara**: ojos (20, desde unos grandes y brillantes hasta dormilones, guiñando o con forma de estrella), el color de
+  su brillo (16), boca (8), cejas (6), mejillas (4), y tamaño y separación de ojos (5 niveles cada uno).
+- **Cresta**: lo que le sale encima de la cabeza (23, o nada: una antena, dos antenas, una estrella, un resorte, una
+  antena parabólica, una hélice, un brote, orejas de conejo, de gato o de oso, una aleta, una llama…) y su color (18).
+- **Cuerpo**: el color de su casco (18; cabeza y cuerpo pueden ir distintos), la forma del cuerpo (redondeada, ancha,
+  de píldora, cuadrada), el emblema de la pantalla de la panza (9: una cruceta, un corazón, una estrella, un rayo, una
+  luna, una hoja, una nota musical, una ola, un medidor de nivel) y la animación de la panza, o sea, cómo se mueve el
+  emblema (quieto, latiendo, parpadeando, desplazándose, o con un destello que le pasa por encima).
+- **Tamaño**: el tamaño y la altura del cuerpo (5 niveles cada uno), y la bisagra entre cabeza y cuerpo (8).
+- **Extras**: una pegatina en el casco (7: lunares, un corazón, una curita, una estrella, rayas, una flor, un rayo) y
+  un colgante prendido de la bisagra con un cordoncito (8: una campanita, un farolito, un anillo, un corazón, una
+  perla, una estrella, una luna, una gema).
+- **Color**: el color de tu tarjeta (10). También pinta la bisagra, el marco luminoso y las pegatinas.
+
+Un personaje creado antes de los Duos conserva su look tan fiel como un Duo puede: los mismos colores, su peinado
+como cresta, su ropa como pantalla de la panza y forma del cuerpo, su gorro como acabado y sus lentes como marco de la
+pantalla (un monóculo se vuelve el lentecito de cámara). No se pierde nada; abre Yo para cambiar lo que quieras.
 
 La pestaña **Tarjeta** guarda lo que la gente ve además de tu personaje:
 
@@ -67,27 +84,33 @@ Los juegos ocultos nunca van en una tarjeta, aunque hayas elegido uno como favor
 
 ## La Plaza
 
-![La Plaza: una plaza de pueblo en colores pastel con una fuente, bancas y faroles, tu personaje junto a la fuente, y Bump activo con 0 personas conocidas arriba, mientras todavía no conoces a nadie.](../../site/assets/screenshots/guide/plaza.webp "La Plaza")
-![La pantalla de abajo en la Plaza: tu personaje saludando, tu nombre, con cuántos Tandem te has cruzado y Bump activo.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
+![La Plaza al atardecer: un muelle sobre un mar de nubes con guirnaldas de luces e islotes flotantes, el Faro en el centro, Duos aquí y allá con su reflejo en el piso, una constelación en el cielo, la tarjeta del Duo resaltado y una fila de fichas con nombres abajo.](../../site/assets/screenshots/guide/plaza.webp "La Plaza")
+![La pantalla de abajo en la Plaza: la tarjeta del Duo resaltado sobre un panel de cristal oscuro, con su saludo, su nombre, su juego favorito y cuántas veces se cruzaron.](../../site/assets/screenshots/guide/plaza-card-bottom.webp "La Plaza en la pantalla de abajo")
 
-Todas las personas con las que te cruzaste, las más nuevas primero, paseando por una plaza de pueblo en la pantalla de
-arriba, con sus tarjetas en una franja abajo.
+Todas las personas con las que te cruzaste, reunidas en **el muelle**: una terraza sobre un mar de nubes, con
+guirnaldas de luces arriba, islotes que pasan flotando y, en el centro, **el Faro**, un gran pedestal con forma de Pip
+que lanza aros suaves mientras Bump está activado. El cielo sigue tu reloj: amanecer, un día radiante, la hora dorada,
+el atardecer y una noche estrellada con luna. El piso brilla un poquito, así que cada quien está parado sobre su
+propio reflejo.
 
-La plaza tiene una fuente en el centro, bancas, faroles y maceteros, y detrás un pueblo y colinas. El cielo sigue tu
-reloj: mañana, día, tarde y noche con estrellas, ventanas encendidas y luciérnagas. La gente camina alrededor de la
-fuente y entre sí, se detiene a mirar, conversa en parejas con globitos de dibujos, se sienta en las bancas y te
-saluda. Alguien nuevo da saltitos, y quien acaba de llegar entra caminando por un lado. Con **Reducir movimiento**
-todos se quedan quietos.
+Los Duos brincan por ahí, se detienen a mirar, conversan en parejas con globitos de dibujos, se acomodan en las
+bancas y te saludan abriendo su bisagra. Alguien nuevo da saltitos y destella, y quien acaba de llegar entra caminando por
+un lado. Con **Reducir movimiento** todos se quedan quietos.
 
-La persona que resaltas se detiene, se voltea hacia ti y saluda, sobre un anillo suave con una marca encima. La
-pantalla de abajo muestra su tarjeta completa: su saludo, su nombre, su juego favorito y el reciente (con su arte, si
-tú también tienes el juego), “Se cruzaron 3 veces · la última a las 18:40”, con cuántos Tandem se ha cruzado y cuándo
-se conocieron.
+Allá arriba está tu **constelación**: cada Tandem con el que te cruzaste es una estrella, unidas en el orden en que se
+conocieron, así que crece con cada nuevo amigo. La estrella de quien resaltas brilla más, con su nombre al lado.
+
+La persona que resaltas se detiene, se voltea hacia ti y saluda, parada en un anillo de luz, y a su lado se abre una
+tarjeta: su nombre, qué cruce es este (“2.º cruce”), su saludo, el juego que le encanta y <kbd>A</kbd> para saludar.
+Abajo corre **el pase de lista**, una ficha delgada con un retratito de cada Duo. La pantalla de abajo muestra su
+tarjeta completa: su saludo, su nombre, su juego favorito y el reciente (con su arte, si tú también tienes el juego),
+“Se cruzaron 3 veces · la última a las 18:40”, con cuántos Tandem se ha cruzado y cuándo se conocieron.
 
 | Botón | Qué hace |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | **Nuevos** (gente que todavía no has visto) o **Todos** |
-| <kbd>A</kbd> o <kbd>Y</kbd> sobre alguien | Sus opciones: **Devolver el saludo**, **Ocultar de la Plaza**, **Bloquear** (mantén <kbd>A</kbd>) |
+| <kbd>A</kbd> sobre alguien | Devolver el saludo (<kbd>A</kbd> otra vez lo retira) |
+| <kbd>Y</kbd>, o mantén <kbd>A</kbd> | Sus opciones: **Devolver el saludo**, **Ocultar de la Plaza**, **Bloquear** |
 | <kbd>X</kbd> | Editar Yo |
 
 - **Devolver el saludo**: la próxima vez que te cruces con esa persona, tu tarjeta se lo dice, y ve “¡Te saludó!”. Sus

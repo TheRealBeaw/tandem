@@ -365,6 +365,7 @@ Rainbow road is Route arc-en-ciel, Mario Kart's French name; Tall grass is Haute
 | Bump (the feature; code and old builds: Tandem Pass) | Bump | A name, masculine (« Bump est activé »), and a sound in the toast: « Bump ! Tu es tombé·e sur Léa. » |
 | the Plaza | la Place | « sur la Place », capitalised as a place name; the soundtrack Plaza stays Plaza |
 | Me (the character maker) | Moi | « Modifier mon Moi » |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | Duo (un Duo) | Top → tête, Bottom → corps, shell → coque, glow → lueur, crest → crête, hinge → charnière, belly screen → écran-ventre, the Dock → le ponton, finish → finition, bezel → contour de l’écran, decal → autocollant, charm → breloque, Bottom shape → forme du corps |
 | bump into (someone) | croiser / tomber sur | « croisé·e 3 fois », « Tu as croisé 12 Tandem »; « tomber sur » in the toast; status « En balade » |
 | card | carte | |
 | Face details (Me: freckles, face paint, a plaster...) | Petits détails | In the Extras tab, next to the glasses; « Détails du visage » was stiff |

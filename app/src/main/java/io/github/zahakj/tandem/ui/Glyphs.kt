@@ -628,10 +628,9 @@ private fun GlyphPen.drawSettings(g: Glyph) {
             r(2.5f, 3.5f, 15f, 12f, 2.5f); c(7.5f, 8f, 1.8f); line(11.5f, 7f, 14.5f, 7f); line(11.5f, 10.5f, 13.5f, 10.5f)
             cut(solid = true) { at(8.5f, 9.5f, 0.62f) { eye() } }
         }
-        Glyph.Fountain -> {
-            line(3f, 14.5f, 21f, 14.5f); shape { m(4.5f, 14.5f); q(5.5f, 20f, 12f, 20f); q(18.5f, 20f, 19.5f, 14.5f) }
-            line(12f, 14.5f, 12f, 8f); shape { m(12f, 8f); q(7f, 4f, 5.5f, 11.5f) }; shape { m(12f, 8f); q(17f, 4f, 18.5f, 11.5f) }
-            c(12f, 4f, 1.2f, true)
+        Glyph.Fountain -> { // The Plaza: a Duo, its Top with two eyes, a hinge, its Bottom. (Named for the old Plaza's fountain.)
+            r(4.5f, 2.5f, 15f, 10.5f, 3.5f); c(9.5f, 7.8f, 1.2f, true); c(14.5f, 7.8f, 1.2f, true)
+            line(12f, 13f, 12f, 15f); r(7f, 15f, 10f, 6.5f, 2.5f)
         }
         Glyph.PersonOff -> { // A person with a no-entry badge.
             at(-0.5f, 0f, 0.85f) { person() }

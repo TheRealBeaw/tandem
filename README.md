@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="site/assets/brand/banner.png" alt="Tandem: games up top, Pip down below. A free, open-source game frontend for dual-screen Android handhelds." width="820">
+  <img src="site/assets/brand/banner.png" alt="Tandem: nine layouts, each its own world. Themes, packs, music and widgets to dress them, and a bottom screen that keeps working while you play. Beside it, a two-screen handheld with Console on top and Captain Toad's art and story below." width="820">
 </p>
 
-<h3 align="center">The game frontend made for two screens.<br>Pick on top, see it below, play in the right emulator.</h3>
+<h3 align="center">The last frontend you'll install.</h3>
 
 <p align="center">
   <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel turning through its boxes, Library changing its order, and Spotlight's rail." width="820">
@@ -49,7 +49,7 @@
   <tr>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/game-edit-art.webp" alt="Super Mario 3D Land's edit screen on Art: Find art, and the picture each screen shows, Tandem's pick."><br><b>Pick what each screen shows</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/orbit.webp" alt="The Orbit home: systems on a curved ring of round icons, the Nintendo 3DS in front with Captain Toad and its other games fanned out above."><br><b>Orbit, a ring of systems</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: a pastel town square with a fountain, benches and lamps, and your character by the fountain."><br><b>Bump into other Tandems</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/plaza.webp" alt="The Plaza: Duos on a deck above a sea of clouds at dusk, with string lights, the Beacon and a constellation of friends in the sky."><br><b>Bump into other Tandems</b></td>
   </tr>
 </table>
 
@@ -57,12 +57,18 @@
 
 ## Why Tandem
 
-- **Two screens, one job each.** Browse on top, art and details below. One screen works too.
-- **Resume, not restart.** Leave a game, pick it again, carry on (with Shizuku).
-- **Finds your emulators.** 104 systems; the emulators you have, offered for each.
-- **Nine layouts.** Tried on live, plus themes, art sets, sound packs and original music.
-- **Honest numbers.** [Tandem Monitor](docs/guide/monitor.md) shows the frame rate that really reached the screen.
-- **Private.** No ads, no account, no tracking. Free and open source.
+- **Nine layouts, each its own world.** Console gives every system a home of its own, Carousel turns the box round to
+  read the back, Orbit spins your systems on a ring, Library puts every game in one list. Try them live from
+  **Start › Layout**.
+- **Dress it all the way down.** Themes and theme packs, Android icon packs, drawn art sets, nine UI sound packs, three
+  original grooves or your own music, and 15 widgets. Share the whole look as one file.
+- **The bottom screen keeps working.** Mid-game it holds Pip's companion, your notes, the manual, achievements, a guide
+  or map app of your choosing, or [Tandem Monitor](docs/guide/monitor.md) with the frame rate that really reached the
+  screen. Only one screen? Everything else works the same.
+- **Back where you were, not at the title screen.** Leave a game, pick it again, carry on (with Shizuku).
+- **104 systems.** The emulators you have, found and offered for each.
+- **Bump into people.** Pass another Tandem with Bump on, and their Duo comes to live in your Plaza.
+- **Yours.** No ads, no account, no tracking. Free and open source.
 
 ## Install
 
@@ -173,7 +179,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 - Home-screen mode with an apps drawer, a dock and a screensaver.
 - **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the middle of the
-  top bar, on every layout, and the other screen previews the one you highlight. Files, Notes and the other tools are
+  top bar, on every layout. The other screen shows a live card of the one you highlight (your week, latest
+  trophies, newest pictures, what is up next), and a tap on anything there opens it. Files, Notes and the other tools are
   in **Start › Tools** ([The top bar](docs/guide/controls.md#the-top-bar)).
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
@@ -196,12 +203,14 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 **Bump and the Plaza**
 
-- Make a character of yourself in **Me**: face, eyes and eye colour, hairstyles, hats, outfits, glasses and more.
-  L1 and R1 switch tabs; the Card tab holds your name, a greeting and a favourite game.
+- Make your own **Duo** in **Me**: Tandem's icon come alive, two rounded screens on a hinge, a Top with a glowing
+  glass face and a Bottom with a belly screen. Shapes, finishes, faces, crests, bezels, decals and charms, with a live
+  preview that moves in on what you change.
+  L1 and R1 switch tabs, X picks a random look; the Card tab holds your name, a greeting and a favourite game.
 - Turn on Bump and carry your handheld around. When another Tandem with Bump on comes within Bluetooth range, a
   phone included, you swap a small card.
-- Everyone you met walks around your Plaza, a little town square whose sky follows the clock. Wave back, hide or
-  block anyone.
+- Everyone you met walks around your Plaza, a deck above a sea of clouds whose sky follows the clock, under a
+  constellation that grows with each new friend. Wave back, hide or block anyone.
 - Off until you turn it on; no internet, no account. Android 12 or newer. ([How it works](docs/guide/plaza.md))
 
 </details>

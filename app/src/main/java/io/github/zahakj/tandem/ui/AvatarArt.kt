@@ -1,56 +1,77 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.collection.MutableIntObjectMap
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Stable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.rotate
-import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.pass.AvatarColors
+import io.github.zahakj.tandem.pass.AvatarPart
 import io.github.zahakj.tandem.pass.AvatarSpec
+import io.github.zahakj.tandem.pass.DuoParts
+import io.github.zahakj.tandem.pass.DuoParts.Base
+import io.github.zahakj.tandem.pass.DuoParts.Bezel
+import io.github.zahakj.tandem.pass.DuoParts.Charm
+import io.github.zahakj.tandem.pass.DuoParts.Crest
+import io.github.zahakj.tandem.pass.DuoParts.Decal
+import io.github.zahakj.tandem.pass.DuoParts.Emblem
+import io.github.zahakj.tandem.pass.DuoParts.Eye
+import io.github.zahakj.tandem.pass.DuoParts.Finish
+import io.github.zahakj.tandem.pass.DuoParts.Motion
+import io.github.zahakj.tandem.pass.DuoParts.Mouth
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
+import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /*
- * Tandem Pass characters: Tandem's own friendly people, drawn in vectors from an AvatarSpec (pass/Avatar.kt). Flat
- * colour blocks with a thin outline in a darker shade of the same colour, a soft highlight here and there, a rounded
- * head with its features at natural heights, real hairstyles and a small soft body with mitten hands.
+ * Duos: Tandem Pass's characters, Pip's kin. Each is Tandem's logo come alive: two rounded screens stacked and joined
+ * by a hinge. The Top has a dark glass face whose eyes and mouth glow; the Bottom a belly screen showing an emblem. No
+ * arms or legs: a Duo hops, bobs and tilts, and waves by opening its hinge. Soft vinyl-toy shading, no outlines: each
+ * shell is lit from above, rimmed in light and caught by a highlight, in the finish its owner chose. What a character's
+ * numbers mean is pass/Avatar.kt's DuoParts; everything here is drawn in code, Tandem's own.
  *
- * Everything is drawn in a 100 × 120 box of "units" (scaled to whatever size it is shown at), so one drawing serves the
- * Plaza crowd, the option chips and the big preview alike. Hair and hats are drawn once for the default crown and
- * stretched to each face shape's ([Head.crown]). Characters aren't mirrored in Arabic: they are people, not a layout.
+ * A Duo is drawn in its own units ([DuoRig]): the ground at 0 (the Bottom floats just above it), the Top about 230 up,
+ * 1 unit about 1 px on the Plaza's front row. Callers that place characters in the people's old 100 × 120 box
+ * ([drawAvatar], [avatarTop]) get the Duo scaled into it: the ground at [DUO_GROUND], [DUO_UNIT] box units to a Duo
+ * unit. Glows are radial gradients, never a blur. The Plaza draws each Duo from two pictures kept per look
+ * ([DuoSprites]): the Bottom, and the Top that opens and tilts on its hinge.
  */
 
 /**
- * One moment of a character's life: eyes, glance, a wave, a squash, a cheer, a turn, a walk and a seat, each 0 at rest.
- * Its fields can change: the Plaza keeps one pose per person and fills it in every frame instead of making a new one
+ * One moment of a character's life: eyes, glance, a wave, a squash, a cheer, a turn, a hop along and a seat, each 0 at
+ * rest. Its fields can change: the Plaza keeps one pose per Duo and fills it in every frame instead of making a new one
  * (never change [Rest]).
  */
 @Stable
@@ -60,1597 +81,1158 @@ class AvatarPose(
     /** Where the eyes look, -1..1 each way. */
     var lookX: Float = 0f,
     var lookY: Float = 0f,
-    /** 0 arm down, 1 raised in a wave; [waveSwing] rocks the hand. */
+    /** 0 closed, 1 the hinge opened in a wave; [waveSwing] rocks the Top from side to side. */
     var wave: Float = 0f,
     var waveSwing: Float = 0f,
     /** Positive squashes (landing), negative stretches (a hop). */
     var squash: Float = 0f,
-    /** 0..1: sparkles and a wider smile, for a change in the editor or someone new on the Plaza. */
+    /** 0..1: a wider smile and brighter cheeks, for a change in the editor or someone new on the Plaza. */
     var cheer: Float = 0f,
-    /** -1..1: the head turned towards the left or the right of the screen (a three-quarter view); 0 faces us. */
+    /** -1..1: the Top turned towards the left or the right of the screen; 0 faces us. */
     var turn: Float = 0f,
-    /** 0..1: how much walk is in the stride (0 stands still); [phase] is where in the stride the feet are, in radians. */
+    /** 0..1: how much bounce is in the step (0 stands still); [phase] is where in the hop it is, in radians. */
     var walk: Float = 0f,
     var phase: Float = 0f,
-    /** 0..1: sitting down (on a bench). */
+    /** 0..1: settled down (on a bench). */
     var sit: Float = 0f,
+    /** Seconds on a running clock, for a moving belly emblem (0 holds it still). */
+    var t: Float = 0f,
 ) {
     companion object { val Rest = AvatarPose() }
 }
 
-private fun c(v: Long) = Color(v)
 internal fun Color.deep(f: Float) = lerp(this, Color(0xFF231C2E), f)
 internal fun Color.light(f: Float) = lerp(this, Color.White, f)
 
-/** The outline of a colour: the same hue, darker (a touch cooler, so it reads as a line, not a shadow). */
-internal fun Color.edge(f: Float = 0.36f) = Color(red * (1f - f), green * (1f - f * 1.04f), blue * (1f - f * 0.82f), alpha)
+/** The mockups' two mixes: towards white, and towards the deep ink of the night. */
+private val Ink = Color(0xFF1A1035)
+private fun Color.lite(t: Float) = lerp(this, Color.White, t)
+private fun Color.dark(t: Float) = lerp(this, Ink, t)
 
-private val SIDES = floatArrayOf(-1f, 1f)
-private val Blush = Color(0xFFFF8A9B)
-private val MouthIn = Color(0xFF8E3248)
-private val Tongue = Color(0xFFFF97A8)
-private val Tie = Color(0xFFFF7FA2)
+private val Pupil = Color(0xFF0B0A12)
+private val Blush = Color(0xFFFFB4A2)
+private val Gold = Color(0xFFFFE49A)
+private val Pink = Color(0xFFFF9DB0)
+private val Mint = Color(0xFF8EECC8)
+private val Sky = Color(0xFF8FD3FF)
+private val Lilac = Color(0xFFB8A8FF)
+private val Snow = Color(0xFFF6F3FF)
 
-/** A character's own colour (its card's frame). */
-fun avatarTheme(spec: AvatarSpec): Color = c(AvatarColors.theme[spec.theme])
+/** A character's own colour (its card's frame, its hinge, bezel light and decals). */
+fun avatarTheme(spec: AvatarSpec): Color = Color(AvatarColors.theme[spec.theme.coerceIn(0, AvatarColors.theme.size - 1)])
+
+/** A Duo's Top and Bottom shell colours. */
+fun duoTop(spec: AvatarSpec): Color = Color(AvatarColors.shell[spec[AvatarPart.Skin]])
+fun duoBottom(spec: AvatarSpec): Color = Color(AvatarColors.shell[spec[AvatarPart.TopColor]])
+
+/** Box units (the people's old 100 × 120 box) to one Duo unit, and where the ground is in the box. */
+const val DUO_UNIT = 0.44f
+const val DUO_GROUND = 118f
 
 /**
- * Draws [spec] in this scope, standing on its bottom edge and centred, as large as fits a 5:6 box.
- * [shadow] draws the soft spot it stands on. [box] is the room it has, from the scope's origin (the whole scope by
- * default; the Plaza draws its crowd in one canvas, each in a box of its own). [headroom] is room kept above the
- * character, in its own units, for a tall hat ([avatarHeadroom]).
+ * Draws [spec] in this scope, standing on its bottom edge and centred, as large as fits a 5:6 box. [shadow] draws the
+ * soft spot it floats over. [box] is the room it has, from the scope's origin (the whole scope by default). [headroom]
+ * is room kept above the character, in box units, for a tall crest ([avatarHeadroom]).
  */
 fun DrawScope.drawAvatar(spec: AvatarSpec, pose: AvatarPose = AvatarPose.Rest, shadow: Boolean = true, box: Size = size, headroom: Float = 0f) {
     val u = min(box.width / 100f, box.height / (120f + headroom))
     val ox = (box.width - 100f * u) / 2f
     val oy = box.height - 120f * u
+    val s = u * DUO_UNIT
     withTransform({
-        translate(ox, oy)
-        scale(u, u, Offset.Zero)
-    }) {
-        if (shadow) drawOval(Color.Black.copy(alpha = 0.16f), Offset(29f, 112.5f), Size(42f, 6.5f))
-        val sq = pose.squash.coerceIn(-1f, 1f)
-        // A walk leans a little into where it goes and sways gently from foot to foot.
-        val lean = pose.walk * (pose.turn * 3.4f + sin(pose.phase) * 1.8f)
-        withTransform({
-            scale(1f + 0.06f * sq, 1f - 0.06f * sq, Offset(50f, 117f))
-            if (lean != 0f) rotate(lean, Offset(50f, 117f))
-        }) { character(spec, pose) }
-    }
+        translate(ox + 50f * u, oy + DUO_GROUND * u)
+        scale(s, s, Offset.Zero)
+    }) { drawDuo(DuoRig.of(spec), pose, shadow) }
 }
-
-// --- Shapes, kept -------------------------------------------------------------------------------------------------
 
 /**
- * Every shape here is drawn in the character's own 100 × 120 units, so a path depends only on the parts, never on the
- * size it is shown at: each is built once and kept under a number, instead of a new one per character per frame (the
- * Plaza draws a whole crowd every frame). Drawing happens on the main thread only.
+ * Draws [spec] at the Duo's own scale: its ground at the scope's origin, [px] pixels to a Duo unit. For the Plaza's
+ * crowd and the bottom screen's stages, which place Duos themselves.
  */
-private object Paths {
-    private val made = MutableIntObjectMap<Path>()
+fun DrawScope.drawDuoAt(spec: AvatarSpec, x: Float, y: Float, px: Float, pose: AvatarPose = AvatarPose.Rest, shadow: Boolean = false) {
+    withTransform({ translate(x, y); scale(px, px, Offset.Zero) }) { drawDuo(DuoRig.of(spec), pose, shadow) }
+}
 
-    inline fun of(key: Int, build: Path.() -> Unit): Path = made[key] ?: Path().apply(build).also {
-        if (made.size > 1200) made.clear()
-        made[key] = it
+/**
+ * A portrait of [spec] filling this scope (a round frame): the Top with its crest, down to the top of the belly
+ * screen. [zoom] above 1 comes closer.
+ */
+fun DrawScope.drawDuoBust(spec: AvatarSpec, zoom: Float = 1f, dy: Float = 0f) {
+    val r = DuoRig.of(spec)
+    val z = r.sz
+    val top = max(r.top, (r.ht - 30f) * z)
+    val bottom = (r.bt + 30f) * z
+    val half = (max(r.w, r.bw) / 2f + 16f) * z
+    val px = min(size.width / (half * 2f), size.height / (bottom - top)) * zoom
+    val cx = size.width / 2f
+    val cy = size.height / 2f - ((top + bottom) / 2f) * px + dy * size.height
+    withTransform({ translate(cx, cy); scale(px, px, Offset.Zero) }) { drawDuo(r, AvatarPose.Rest, shadow = false) }
+}
+
+/** How high [spec] reaches in the 100 × 120 box (a Duo's Top is about 20; a tall crest goes above 0). */
+fun avatarTop(spec: AvatarSpec): Float = DUO_GROUND + DuoRig.of(spec).top * DUO_UNIT
+
+/** The room to leave above the 100 × 120 box so all of [spec] shows (0 for most). */
+fun avatarHeadroom(spec: AvatarSpec): Float = max(0f, 1.5f - avatarTop(spec))
+
+// --- The rig: a Duo's measures, colours and shapes, worked out once per look ---------------------------------------
+
+/**
+ * A Duo's measures (in its own units before [sz], the ground at 0, up is negative), colours and the brushes and shapes
+ * that don't change with its pose. Made once per look and kept ([of]), so a frame makes nothing new. Main thread only.
+ * [top] and [reach] are in drawn units (after [sz]).
+ */
+internal class DuoRig private constructor(val spec: AvatarSpec) {
+    val shape = DuoParts.art(spec, AvatarPart.Shape)
+    val base = DuoParts.baseOf(spec[AvatarPart.Top])
+    val finish = DuoParts.art(spec, AvatarPart.Headwear)
+    val bezel = DuoParts.art(spec, AvatarPart.Glasses)
+    val decal = spec[AvatarPart.FaceExtra]
+    val motion = spec[AvatarPart.Beard]
+    /** The Duo's size: 0.88 to 1.12 of the classic. */
+    val sz = 0.88f + 0.06f * spec[AvatarPart.Height]
+
+    // The Top.
+    val w: Float
+    val h: Float
+    val r: Float
+    val ht: Float
+    val x0: Float
+    // The Bottom: its width, height and corner, and its top edge; [yb] is its foot, just off the ground.
+    val bw: Float
+    val bh: Float
+    val br: Float
+    val bt: Float
+    val yb = -6f
+    /** The hinge's top edge; the Top's foot sits on it and turns about it. */
+    val hb: Float
+
+    val c1 = duoTop(spec)
+    val c2 = duoBottom(spec)
+    val accent = avatarTheme(spec)
+    val crestC = Color(AvatarColors.crest[spec[AvatarPart.HairColor]])
+    val glowC = Color(AvatarColors.glow[spec[AvatarPart.EyeColor]])
+
+    val crest = DuoParts.art(spec, AvatarPart.Hair)
+    val charm = DuoParts.art(spec, AvatarPart.Earrings)
+    val emblem = DuoParts.emblemOf(spec[AvatarPart.Top])
+    val eyes = spec[AvatarPart.Eyes]
+    val mouth = spec[AvatarPart.Mouth]
+    val brows = spec[AvatarPart.Brows]
+    val cheeks = spec[AvatarPart.Cheeks]
+    val hinge = spec[AvatarPart.Nose]
+
+    // The glass and the face on it.
+    val gx: Float
+    val gy: Float
+    val gw: Float
+    val gh: Float
+    val gr: Float
+    val fy: Float
+    val k: Float
+    val gap: Float
+    // The belly screen.
+    val px: Float
+    val py: Float
+    val pw: Float
+    val ph: Float
+    val pr: Float
+
+    /** The highest point (the crest), and how far out to the side anything reaches (wings, a charm), drawn units. */
+    val top: Float
+    val reach: Float
+
+    // Brushes.
+    val headBrush: Brush
+    val bodyBrush: Brush
+    val capBrush: Brush
+    val footBrush: Brush
+    val hingeBrush: Brush
+    val glassBrush: Brush
+    val padBrush: Brush
+    val crestBrush: Brush
+    val glowDot: Brush
+
+    // Shapes.
+    val headPath = Path()
+    val bodyPath = Path()
+    val glassPath = Path()
+    val padPath = Path()
+
+    /** A speckled finish's confetti: x and y as fractions of the shell, a radius, a colour (0 crest, 1 card, 2 white). */
+    val speckles = FloatArray(4 * 16)
+
+    init {
+        val d = when (shape) {
+            DuoParts.ROUND -> floatArrayOf(150f, 122f, 58f)
+            DuoParts.TALL -> floatArrayOf(136f, 134f, 44f)
+            DuoParts.SQUAT -> floatArrayOf(178f, 98f, 38f)
+            DuoParts.SOFT -> floatArrayOf(158f, 116f, 50f)
+            DuoParts.BOXY -> floatArrayOf(166f, 110f, 20f)
+            else -> floatArrayOf(170f, 106f, 36f)
+        }
+        w = d[0]; h = d[1]; r = d[2]
+        val b = when (base) {
+            Base.WIDE -> floatArrayOf(160f, 80f, 30f)
+            Base.PILL -> floatArrayOf(118f, 96f, 46f)
+            Base.BOXY -> floatArrayOf(144f, 88f, 14f)
+            else -> floatArrayOf(136f, 90f, 32f)
+        }
+        bw = b[0]; bh = b[1] + (spec[AvatarPart.Build] - 2) * 8f; br = min(b[2], bh / 2f)
+        bt = yb - bh
+        hb = bt - 10f
+        ht = hb - h
+        x0 = -w / 2f
+        // The bezel: how far in the glass sits (sides, top, foot).
+        val inset = when (bezel) {
+            Bezel.SLIM -> floatArrayOf(11f, 11f, 12f)
+            Bezel.CHUNKY -> floatArrayOf(19f, 18f, 19f)
+            Bezel.TWIN -> floatArrayOf(16f, 15f, 16f)
+            Bezel.VISOR -> floatArrayOf(6f, 22f, 24f)
+            Bezel.LEDS -> floatArrayOf(14f, 13f, 24f)
+            else -> floatArrayOf(14f, 13f, 15f)
+        }
+        gx = x0 + inset[0]; gy = ht + inset[1]; gw = w - inset[0] * 2f; gh = h - inset[1] - inset[2]
+        gr = min(gh / 2f, max(12f, r - inset[0] + 1f))
+        fy = gy + gh * 0.47f
+        k = min(1.12f, gh / 76f) * (0.8f + 0.1f * spec[AvatarPart.EyeSize])
+        gap = min(30f, gw * 0.235f) * (0.84f + 0.08f * spec[AvatarPart.EyeGap])
+        headPath.addRoundRect(RoundRect(x0, ht, -x0, ht + h, CornerRadius(r)))
+        bodyPath.addRoundRect(RoundRect(-bw / 2f, bt, bw / 2f, yb, CornerRadius(br)))
+        glassPath.addRoundRect(RoundRect(gx, gy, gx + gw, gy + gh, CornerRadius(gr)))
+        val pi = if (base == Base.PILL) 18f else 14f
+        pw = bw - pi * 2f; ph = bh - 28f; px = -pw / 2f; py = bt + 14f
+        pr = min(ph / 2f, max(10f, br - pi + 2f))
+        padPath.addRoundRect(RoundRect(px, py, px + pw, py + ph, CornerRadius(pr)))
+        headBrush = fill(c1, x0, ht, w, h)
+        bodyBrush = fill(c2, -bw / 2f, bt, bw, bh)
+        capBrush = grad(crestC, ht, ht + h * 0.34f, 0.25f, 0.05f)
+        footBrush = grad(crestC, yb - bh * 0.34f, yb, 0.05f, 0.25f)
+        hingeBrush = grad(accent, hb - 5f, hb + 15f, 0.15f, 0.3f)
+        glassBrush = Brush.verticalGradient(listOf(Color(0xFF1E1B36), Color(0xFF08070E)), gy, gy + gh)
+        padBrush = Brush.verticalGradient(listOf(Color(0xFF1B1930), Color(0xFF0B0A12)), py, py + ph)
+        crestBrush = grad(crestC, ht - 60f, ht + 30f)
+        glowDot = Brush.radialGradient(0f to glowC.copy(alpha = 0.34f), 0.55f to glowC.copy(alpha = 0.12f), 1f to glowC.copy(alpha = 0f), center = Offset.Zero, radius = 1f)
+        val rnd = java.util.Random(spec.hashCode().toLong())
+        for (i in 0 until 16) {
+            speckles[i * 4] = 0.08f + rnd.nextFloat() * 0.84f
+            speckles[i * 4 + 1] = 0.08f + rnd.nextFloat() * 0.84f
+            speckles[i * 4 + 2] = 1.8f + rnd.nextFloat() * 2.2f
+            speckles[i * 4 + 3] = (i % 3).toFloat()
+        }
+        var t = ht - 6f
+        if (crest != Crest.NONE) t = min(t, ht - CREST_RISE.getOrElse(crest) { 30f })
+        top = t * sz
+        var re = max(w, bw) / 2f + 10f
+        if (crest == Crest.WINGS) re = max(re, w / 2f + 40f)
+        if (charm != Charm.NONE) re = max(re, bw / 2f + 40f)
+        reach = re * sz
     }
 
-    /** Paths that change every frame (the arms), reset and refilled instead of made anew. */
-    val armBack = Path()
-    val armFront = Path()
+    /** The shell's fill in this Duo's finish. */
+    private fun fill(c: Color, x: Float, y: Float, w: Float, h: Float): Brush = when (finish) {
+        Finish.MATTE -> grad(c, y, y + h, 0.1f, 0.14f)
+        Finish.FROSTED -> Brush.verticalGradient(0f to c.lite(0.65f).copy(alpha = 0.78f), 0.5f to c.lite(0.4f).copy(alpha = 0.5f), 1f to c.copy(alpha = 0.62f), startY = y, endY = y + h)
+        Finish.METAL -> Brush.linearGradient(
+            0f to c.lite(0.55f), 0.3f to c.dark(0.12f), 0.52f to c.lite(0.35f), 0.75f to c.dark(0.3f), 1f to c.lite(0.05f),
+            start = Offset(x, y), end = Offset(x + w * 0.7f, y + h),
+        )
+        else -> grad(c, y, y + h)
+    }
+
+    companion object {
+        private val kept = LinkedHashMap<AvatarSpec, DuoRig>(32, 0.75f, true)
+
+        fun of(spec: AvatarSpec): DuoRig = kept[spec] ?: DuoRig(spec).also {
+            if (kept.size > 96) kept.remove(kept.keys.first())
+            kept[spec] = it
+        }
+
+        /** How far above the Top's top edge each crest reaches. */
+        private val CREST_RISE = FloatArray(Crest.COUNT).also {
+            it[Crest.TUFT] = 32f; it[Crest.ANTENNA] = 42f; it[Crest.MOP] = 22f; it[Crest.SWOOP] = 31f; it[Crest.LEAF] = 44f; it[Crest.BUNS] = 22f
+            it[Crest.FLUFF] = 34f; it[Crest.SPIKES] = 44f; it[Crest.TWIN] = 36f; it[Crest.BUNNY] = 70f; it[Crest.CAT] = 30f; it[Crest.STAR] = 48f
+            it[Crest.BOW] = 12f; it[Crest.FIN] = 40f; it[Crest.FLAME] = 56f; it[Crest.SPRING] = 46f; it[Crest.SPROUT] = 38f; it[Crest.HORNS] = 30f
+            it[Crest.DISH] = 44f; it[Crest.BEAR] = 18f; it[Crest.WINGS] = 10f; it[Crest.PROPELLER] = 34f; it[Crest.FLOWER] = 18f
+        }
+
+        /** The mockups' shell gradient: lit above, the colour itself in the middle, deepened below. */
+        fun grad(c: Color, y0: Float, y1: Float, a: Float = 0.22f, b: Float = 0.24f): Brush =
+            Brush.verticalGradient(0f to c.lite(a), 0.5f to c, 1f to c.dark(b), startY = y0, endY = y1)
+    }
 }
 
-/** A key for [Paths]: what kind of shape, then up to three small numbers that tell it apart. */
-private fun key(kind: Int, a: Int = 0, b: Int = 0, d: Int = 0) = ((kind * 64 + a) * 64 + b) * 128 + d
+// --- Drawing ---------------------------------------------------------------------------------------------------------
 
-private object K {
-    const val Head = 1; const val HairFront = 2; const val HairBack = 3; const val HairLine = 4; const val Torso = 5
-    const val Mouth = 6; const val Brow = 7; const val Hat = 9; const val Top = 10; const val Star = 11
-}
-
-/** Strokes, made once per width (in tenths of a unit). */
+/** Kept pens and a scratch path (main thread only), so a frame makes nothing new. */
 private object Pens {
-    private val made = arrayOfNulls<Stroke>(64)
+    private val made = arrayOfNulls<Stroke>(256)
     fun of(w: Float): Stroke {
-        val i = (w * 10f).toInt().coerceIn(1, 63)
+        val i = (w * 10f).roundToInt().coerceIn(1, 255)
         return made[i] ?: Stroke(i / 10f, cap = StrokeCap.Round, join = StrokeJoin.Round).also { made[i] = it }
     }
+    val path = Path()
+    val path2 = Path()
 }
 
-private fun DrawScope.oval(color: Color, cx: Float, cy: Float, rx: Float, ry: Float) = drawOval(color, Offset(cx - rx, cy - ry), Size(rx * 2, ry * 2))
+private fun DrawScope.oval(c: Color, cx: Float, cy: Float, rx: Float, ry: Float, alpha: Float = 1f) = drawOval(c, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), alpha)
+private fun DrawScope.oval(b: Brush, cx: Float, cy: Float, rx: Float, ry: Float, alpha: Float = 1f) = drawOval(b, Offset(cx - rx, cy - ry), Size(rx * 2f, ry * 2f), alpha)
+private fun DrawScope.rrect(c: Color, x: Float, y: Float, w: Float, h: Float, r: Float, alpha: Float = 1f) = drawRoundRect(c, Offset(x, y), Size(w, h), CornerRadius(r), alpha = alpha)
+private fun DrawScope.rrect(b: Brush, x: Float, y: Float, w: Float, h: Float, r: Float, alpha: Float = 1f) = drawRoundRect(b, Offset(x, y), Size(w, h), CornerRadius(r), alpha = alpha)
+private fun DrawScope.rline(c: Color, x: Float, y: Float, w: Float, h: Float, r: Float, pen: Float, alpha: Float = 1f) =
+    drawRoundRect(c, Offset(x, y), Size(w, h), CornerRadius(r), alpha = alpha, style = Pens.of(pen))
 
-private fun DrawScope.line(color: Color, x1: Float, y1: Float, x2: Float, y2: Float, w: Float) =
-    drawLine(color, Offset(x1, y1), Offset(x2, y2), w, StrokeCap.Round)
-
-/** A filled shape with its outline. */
-private fun DrawScope.shape(p: Path, fill: Color, edge: Color = fill.edge(), w: Float = 1.1f) {
-    drawPath(p, fill)
-    drawPath(p, edge, style = Pens.of(w))
+/** A soft glow of [b] (a radial brush at the origin, radius 1) round [x], [y]. */
+private fun DrawScope.glow(b: Brush, x: Float, y: Float, rx: Float, ry: Float = rx) {
+    withTransform({ translate(x, y); scale(rx, ry, Offset.Zero) }) { drawCircle(b, 1f, Offset.Zero) }
 }
 
-/** A filled circle with its outline. */
-private fun DrawScope.dot(fill: Color, x: Float, y: Float, r: Float, edge: Color = fill.edge(), w: Float = 1.1f) {
-    drawCircle(edge, r + w / 2f, Offset(x, y))
-    drawCircle(fill, r - w / 2f + 0.01f, Offset(x, y))
+/** Radial glows in the few colours a Duo's lights come in, made once each. */
+private object Glows {
+    private val made = HashMap<Color, Brush>()
+    fun of(c: Color): Brush = made.getOrPut(c) {
+        Brush.radialGradient(0f to c.copy(alpha = 0.5f), 0.45f to c.copy(alpha = 0.16f), 1f to c.copy(alpha = 0f), center = Offset.Zero, radius = 1f)
+    }
 }
 
-private fun Path.star(cx: Float, cy: Float, r: Float, inner: Float, points: Int) {
-    for (i in 0 until points * 2) {
-        val rr = if (i % 2 == 0) r else r * inner
-        val a = (-90f + i * 180f / points) * PI.toFloat() / 180f
-        val x = cx + cos(a) * rr
-        val y = cy + sin(a) * rr
+private fun Path.star(cx: Float, cy: Float, outer: Float, inner: Float, n: Int = 5, rot: Float = -90f) {
+    for (i in 0 until n * 2) {
+        val a = (rot + i * 180f / n) * PI.toFloat() / 180f
+        val q = if (i % 2 == 1) inner else outer
+        val x = cx + q * cos(a)
+        val y = cy + q * sin(a)
         if (i == 0) moveTo(x, y) else lineTo(x, y)
     }
     close()
 }
 
-/** A sparkle or star, centred on (0, 0) with radius 1: draw it with a translate and a scale. */
-private fun starPath(points: Int, inner: Float): Path = Paths.of(key(K.Star, points, (inner * 20).toInt())) { star(0f, 0f, 1f, inner, points) }
-
-private fun DrawScope.starAt(x: Float, y: Float, r: Float, color: Color, points: Int = 5, inner: Float = 0.45f, edge: Color? = null) {
-    if (r <= 0.05f) return
-    withTransform({ translate(x, y); scale(r, r, Offset.Zero) }) {
-        drawPath(starPath(points, inner), color)
-        if (edge != null) drawPath(starPath(points, inner), edge, style = Stroke(1.1f / r, join = StrokeJoin.Round))
-    }
-}
-
-// --- The head -----------------------------------------------------------------------------------------------------
-
-/**
- * A face shape: the crown's half width [hw] (its widest, at [mid]), its [top], the jaw's half width [jawW] at [jawY], how
- * broad the chin is ([chinW]) and where it ends ([chin]). The six differ mostly below the eyes, where a face's shape shows.
- */
-private class Head(val shape: Int, val hw: Float, val top: Float, val mid: Float, val jawW: Float, val jawY: Float, val chinW: Float, val chin: Float) {
-    val cx = 50f
-    val left get() = cx - hw
-    val right get() = cx + hw
-    val eyeY get() = top + (chin - top) * 0.545f
-    val dx get() = 8.6f + hw * 0.07f
-    val mouthY get() = eyeY + (chin - eyeY) * 0.6f
-    val noseY get() = eyeY + (mouthY - eyeY) * 0.5f
-
-    /** Hair and hats are drawn for the default crown (top 16, widest 25 each side at 41) and stretched to this one. */
-    inline fun crown(scope: DrawScope, block: DrawScope.() -> Unit) = scope.withTransform({
-        translate(0f, top - 16f)
-        scale(hw / 25f, (mid - top) / 25f, Offset(50f, 16f))
-    }, block)
-
-    fun path(): Path = Paths.of(key(K.Head, shape)) {
-        // The right half from the crown down to the chin, three curves meeting smoothly; the left is its mirror.
-        val w = hw
-        val t = top
-        var dX = chinW - jawW
-        var dY = chin - jawY + 5f
-        val n = sqrt(dX * dX + dY * dY)
-        dX /= n; dY /= n
-        val a = (jawY - mid) * 0.38f
-        val b = (chin - jawY) * 0.62f
-        val p = floatArrayOf(
-            cx, t,
-            cx + w * 0.56f, t, cx + w, t + 0.44f * (mid - t), cx + w, mid,
-            cx + w, mid + (jawY - mid) * 0.42f, cx + jawW - dX * a, jawY - dY * a, cx + jawW, jawY,
-            cx + jawW + dX * b, jawY + dY * b, cx + chinW, chin, cx, chin,
-        )
-        fun x(i: Int) = p[i * 2]
-        fun y(i: Int) = p[i * 2 + 1]
-        fun mx(i: Int) = 2 * cx - p[i * 2]
-        moveTo(x(0), y(0))
-        cubicTo(x(1), y(1), x(2), y(2), x(3), y(3))
-        cubicTo(x(4), y(4), x(5), y(5), x(6), y(6))
-        cubicTo(x(7), y(7), x(8), y(8), x(9), y(9))
-        cubicTo(mx(8), y(8), mx(7), y(7), mx(6), y(6))
-        cubicTo(mx(5), y(5), mx(4), y(4), mx(3), y(3))
-        cubicTo(mx(2), y(2), mx(1), y(1), x(0), y(0))
-        close()
-    }
-
-    companion object {
-        private val all = arrayOf(
-            Head(0, 25f, 16f, 41f, 20.5f, 60.5f, 9f, 69f), // round
-            Head(1, 23f, 14.5f, 40f, 17f, 61.5f, 5.5f, 71f), // oval
-            Head(2, 25.5f, 16f, 41f, 24.5f, 62f, 14.5f, 69f), // soft square
-            Head(3, 26.5f, 15.5f, 39.5f, 15.5f, 61f, 2f, 70.5f), // heart
-            Head(4, 22f, 12.5f, 39f, 19.5f, 65f, 8f, 74f), // long
-            Head(5, 28.5f, 18f, 42f, 25.5f, 59.5f, 12f, 67.5f), // wide
-        )
-        fun of(shape: Int): Head = all[shape.coerceIn(0, all.size - 1)]
-    }
-}
-
-private fun DrawScope.character(s: AvatarSpec, pose: AvatarPose) {
-    val head = Head.of(s.shape)
-    val skin = c(AvatarColors.skin[s.skin])
-    val hair = c(AvatarColors.hair[s.hairColor])
-    val cloth = c(AvatarColors.top[s.topColor])
-    // Lines a shade of the skin, so they belong to the face; the deepest tones get a darker line to still show.
-    val ink = if (skin.luminance() < 0.1f) Color(0xFF12090E) else lerp(Color(0xFF2A1D2A), skin, 0.12f)
-    Wardrobe.ink.apply {
-        this.cloth = cloth; this.hair = hair; this.skin = skin; this.ink = ink
-        iris = c(AvatarColors.eyes[s.eyeColor]); topColor = s.topColor
-    }
-
-    // The feet stay on the ground; everything above them rises a little as one foot passes the other (a walk's bob),
-    // and sinks onto the seat when sitting.
-    legs(s, pose, cloth, skin)
-    val rise = pose.walk * kotlin.math.abs(sin(pose.phase)) * 1.8f - pose.sit.coerceIn(0f, 1f) * 7f
-    translate(0f, -rise) { upper(s, pose, head, skin, hair, cloth, ink) }
-    if (pose.sit > 0.3f) knees(s, pose, cloth, skin)
-}
-
-private fun DrawScope.upper(s: AvatarSpec, pose: AvatarPose, head: Head, skin: Color, hair: Color, cloth: Color, ink: Color) {
-    // A turned head: the face slides towards where it looks (the nose a little further), the hair follows a little,
-    // and the ears slip round the sides (the far one behind the head).
-    val turn = pose.turn.coerceIn(-1f, 1f)
-    val tx = turn * 3.2f
-    val hat = Wardrobe.hats[s.headwear, head.shape]
-    val hairPart = Wardrobe.hair[s.hair]
-    val top = Wardrobe.tops[s.top]
-    // A hat may hide the hair above its brim (and what sits up there: a bun, a top-knot), or all of it.
-    val hides = hat?.hidesHair == true
-    val clipY = hat?.clipY ?: Float.NaN
-
-    // Behind everything: a cape, a big brim, long hair, tails, a bun.
-    top?.draw(this, WL.Back)
-    head.crown(this) {
-        hat?.draw(this, WL.Back)
-        if (!hides) underHat(clipY) { if (hairPart != null) hairPart.draw(this, WL.Back) else backHair(s.hair, hair, skin) }
-    }
-
-    // The body, the arms behind it, the hands in front.
-    body(s, pose, cloth, skin)
-    head.crown(this) {
-        if (!hides) { if (hairPart != null) hairPart.draw(this, WL.Hanging) else hangingHair(s.hair, hair) }
-        hat?.draw(this, WL.BehindHead)
-    }
-    hat?.draw(this, WL.BehindHeadBody)
-
-    // Ears, the head, a soft light on the brow.
-    val skinEdge = skin.edge(0.3f)
-    for (side in SIDES) {
-        val ex = head.cx + side * (head.hw - 0.8f - kotlin.math.abs(turn) * (if (side * turn > 0f) 4.6f else 1.4f))
-        dot(skin, ex, head.eyeY + 2.6f, 4.4f, skinEdge)
-        drawArc(skin.deep(0.16f), if (side < 0) 110f else -70f, 140f, false, Offset(ex - 2.2f, head.eyeY + 0.2f), Size(4.4f, 5f), style = Pens.of(1.1f))
-    }
-    val hp = head.path()
-    drawPath(hp, skin)
-    clipPath(hp) {
-        // The hair's soft shadow on the brow, and a little light on the cheeks.
-        if (!hides) head.crown(this) {
-            underHat(clipY) {
-                val sh = hairPart?.shadow
-                if (sh != null) translate(0f, 1.8f) { drawPath(sh, skin.edge(0.2f).copy(alpha = 0.45f)) }
-                else if (hairPart == null) hairShadow(s.hair, skin)
-            }
-        }
-        oval(Color.White.copy(alpha = 0.10f), head.cx + tx * 0.5f, head.eyeY - 12f, head.hw * 0.6f, 6f)
-    }
-    drawPath(hp, skinEdge, style = Pens.of(1.2f))
-    translate(tx * 0.3f, 0f) { earrings(s.earrings, head) }
-
-    // The face.
-    val ey = head.eyeY
-    val dx = head.dx
-    val extra = Wardrobe.extras[s.faceExtra, head.shape]
-    translate(tx, 0f) {
-        // Eyes first: the smiling ones push the cheek up, and the blush sits on it.
-        eyes(s.eyes, head, c(AvatarColors.eyes[s.eyeColor]), ink, skin, pose)
-        // The far cheek keeps inside the face's edge when it turns.
-        val cheekIn = kotlin.math.abs(tx) * 0.45f
-        if (s.cheeks == 1 || s.cheeks == 3) for (side in SIDES) {
-            oval(Blush.copy(alpha = 0.38f), head.cx + side * (dx + 4.2f - if (side * turn > 0f) cheekIn else 0f), ey + 6.2f, 3.9f, 2.3f)
-        }
-        if (s.cheeks == 2 || s.cheeks == 3) for (side in SIDES) {
-            val fx = head.cx + side * (dx + 3.4f - if (side * turn > 0f) cheekIn else 0f)
-            drawCircle(skin.edge(0.32f), 0.62f, Offset(fx - 1.9f, ey + 5.4f))
-            drawCircle(skin.edge(0.32f), 0.62f, Offset(fx + 0.2f, ey + 6.6f))
-            drawCircle(skin.edge(0.32f), 0.62f, Offset(fx + 2.1f, ey + 5.3f))
-        }
-        if (extra != null && !extra.last) extra.draw(this, WL.Face)
-        brows(s.brows, head, if (s.hair == 0) lerp(hair, ink, 0.4f) else lerp(hair.deep(0.3f), ink, 0.15f), pose.cheer)
-        // A small, simple nose.
-        drawArc(skin.edge(0.28f), 25f, 130f, false, Offset(head.cx - 1.9f + tx * 0.3f, head.noseY - 1.8f), Size(3.8f, 3f), style = Pens.of(1.2f))
-        Wardrobe.beards[s.beard, head.shape]?.draw(this, WL.Face)
-        mouth(s.mouth, head, ink, pose.cheer)
-        glasses(s.glasses, head)
-    }
-
-    // On top: the hair, then whatever is worn on the head.
-    translate(tx * 0.35f, 0f) {
-        head.crown(this) {
-            if (!hides) underHat(clipY) { if (hairPart != null) hairPart.draw(this, WL.Front) else frontHair(s.hair, hair, skin) }
-            if (hat != null) hat.draw(this, WL.Front) else headwear(s.headwear)
-        }
-    }
-    if (extra != null && extra.last) translate(tx, 0f) { extra.draw(this, WL.Face) }
-    // A waving hand comes in front of everything.
-    if (pose.wave > 0.02f) hand(armWrist(pose, front = true), skin, open = pose.wave > 0.5f)
-
-    if (pose.cheer > 0.01f) {
-        val a = pose.cheer
-        val spark = Color(0xFFFFE27A).copy(alpha = a)
-        starAt(head.left - 4f, head.top + 10f - 6f * a, 4.2f * a, spark, 4, 0.4f)
-        starAt(head.right + 5f, head.top + 18f - 4f * a, 3.2f * a, spark, 4, 0.4f)
-        starAt(head.right - 3f, head.top - 4f - 5f * a, 2.4f * a, Color.White.copy(alpha = a), 4, 0.4f)
-    }
-}
-
-// --- Body ---------------------------------------------------------------------------------------------------------
-
-/** The first outfits, drawn here; the rest (from 5 on: the blazer, the scarf...) come from the wardrobe. */
-private object Top { const val Tee = 0; const val Hoodie = 1; const val Stripes = 2; const val Overalls = 3; const val Dress = 4 }
-
-private val Denim = Color(0xFF55618A)
-private val Shirt = Color(0xFFF7F3EA)
-private val Shoe = Color(0xFF3F3752)
-
-private fun torsoPath(dress: Boolean): Path = Paths.of(key(K.Torso, if (dress) 1 else 0)) {
-    moveTo(41f, 70.5f)
-    cubicTo(36f, 71f, 33.2f, 73.4f, 32.8f, 78f)
-    if (dress) {
-        cubicTo(32.6f, 83f, 34f, 87f, 34.6f, 89.5f)
-        cubicTo(31.4f, 95f, 27.6f, 101f, 27f, 104.6f)
-        quadraticTo(27f, 107.6f, 30.6f, 107.6f)
-        lineTo(69.4f, 107.6f)
-        quadraticTo(73f, 107.6f, 73f, 104.6f)
-        cubicTo(72.4f, 101f, 68.6f, 95f, 65.4f, 89.5f)
-        cubicTo(66f, 87f, 67.4f, 83f, 67.2f, 78f)
-    } else {
-        cubicTo(32.5f, 86f, 33.6f, 95f, 34.6f, 100.6f)
-        quadraticTo(35f, 103.6f, 38.2f, 103.6f)
-        lineTo(61.8f, 103.6f)
-        quadraticTo(65f, 103.6f, 65.4f, 100.6f)
-        cubicTo(66.4f, 95f, 67.5f, 86f, 67.2f, 78f)
-    }
-    cubicTo(66.8f, 73.4f, 64f, 71f, 59f, 70.5f)
-    quadraticTo(50f, 69.6f, 41f, 70.5f)
+private fun Path.heart(cx: Float, cy: Float, s: Float) {
+    moveTo(cx, cy + s * 0.9f)
+    cubicTo(cx - s * 1.6f, cy - s * 0.2f, cx - s * 0.7f, cy - s * 1.3f, cx, cy - s * 0.4f)
+    cubicTo(cx + s * 0.7f, cy - s * 1.3f, cx + s * 1.6f, cy - s * 0.2f, cx, cy + s * 0.9f)
     close()
 }
 
+private fun Path.bolt(cx: Float, cy: Float, s: Float) {
+    moveTo(cx + 0.25f * s, cy - s); lineTo(cx - 0.62f * s, cy + 0.12f * s); lineTo(cx, cy + 0.12f * s); lineTo(cx - 0.25f * s, cy + s)
+    lineTo(cx + 0.68f * s, cy - 0.25f * s); lineTo(cx + 0.06f * s, cy - 0.25f * s); close()
+}
+
+private inline fun DrawScope.shape(fill: Color, alpha: Float = 1f, build: Path.() -> Unit) {
+    val p = Pens.path
+    p.reset(); p.build(); drawPath(p, fill, alpha)
+}
+
+private inline fun DrawScope.shape(fill: Brush, alpha: Float = 1f, build: Path.() -> Unit) {
+    val p = Pens.path
+    p.reset(); p.build(); drawPath(p, fill, alpha)
+}
+
+private inline fun DrawScope.line(c: Color, w: Float, alpha: Float = 1f, build: Path.() -> Unit) {
+    val p = Pens.path
+    p.reset(); p.build(); drawPath(p, c, alpha, Pens.of(w))
+}
+
+/** A die-cut sticker: [build]'s shape with a white margin round it, then in [fill]. */
+private inline fun DrawScope.sticker(fill: Color, margin: Float = 3.2f, build: Path.() -> Unit) {
+    val p = Pens.path
+    p.reset(); p.build()
+    drawPath(p, Color.Black, 0.12f, Pens.of(margin * 2f + 1.6f))
+    drawPath(p, Snow, 1f, Pens.of(margin * 2f))
+    drawPath(p, fill)
+}
+
+private val SIDES = floatArrayOf(-1f, 1f)
+
+/** How far the hinge is open (units) and how far the Top leans (degrees) in [pose]. */
+private fun openOf(pose: AvatarPose) = 11f * pose.wave.coerceIn(0f, 1f) + 5f * pose.cheer.coerceIn(0f, 1f)
+private fun leanOf(pose: AvatarPose) = pose.turn * 5f + pose.wave.coerceIn(0f, 1f) * pose.waveSwing * 9f
 
 /**
- * How far an arm swings forward in a walk (-1 back .. 1 forward), opposite to the leg on its side: the front arm is on
- * the right, like the right leg.
+ * Draws a Duo at the origin (the ground under it), in its own units: the hop of its step, its squash, its seat, then
+ * the Bottom and the Top on its hinge.
  */
-private fun armSwing(pose: AvatarPose, front: Boolean): Float = pose.walk * cos(pose.phase) * (if (front) 1f else -1f)
-
-/** Where a hand is: hanging at the side, swinging when walking, or up in a wave ([front] is the waving one). */
-private fun armWrist(pose: AvatarPose, front: Boolean): Offset {
-    val side = if (front) 1f else -1f
-    // Forward is the way the character faces: sideways on screen when turned, towards us (a little up) when not.
-    val swing = armSwing(pose, front)
-    val turn = pose.turn.coerceIn(-1f, 1f)
-    val rest = Offset(50f + side * 18.6f + swing * (turn * 5.6f + side * 0.6f), 97.2f - kotlin.math.abs(swing) * (0.6f + 0.8f * (1f - kotlin.math.abs(turn))))
-    if (!front) return rest
-    val raise = pose.wave.coerceIn(0f, 1f)
-    if (raise <= 0f) return rest
-    // The forearm rocks about the elbow.
-    val a = (8f + pose.waveSwing * 12f) * PI.toFloat() / 180f
-    val ex = 79f
-    val ey = 85f
-    val wx = ex + sin(a) * 21f
-    val wy = ey - cos(a) * 21f
-    return Offset(rest.x + (wx - rest.x) * raise, rest.y + (wy - rest.y) * raise)
+internal fun DrawScope.drawDuo(r: DuoRig, pose: AvatarPose, shadow: Boolean) {
+    if (shadow) {
+        withTransform({ translate(0f, 2f); scale(r.bw * 0.46f * r.sz, 10f * r.sz, Offset.Zero) }) { drawCircle(ShadowBrush, 1f, Offset.Zero) }
+    }
+    carried(r, pose) {
+        withTransform({ scale(r.sz, r.sz, Offset.Zero) }) {
+            duoBottom(r, pose)
+            val open = openOf(pose)
+            val lean = leanOf(pose)
+            withTransform({
+                if (open != 0f) translate(0f, -open)
+                if (lean != 0f) rotate(lean, Offset(0f, r.hb))
+            }) { duoTop(r, pose) }
+        }
+    }
 }
 
-private fun armElbow(pose: AvatarPose, front: Boolean): Offset {
-    val side = if (front) 1f else -1f
-    val swing = armSwing(pose, front)
-    val rest = Offset(50f + side * 17.8f + swing * pose.turn.coerceIn(-1f, 1f) * 2f, 87.5f)
-    if (!front) return rest
-    val raise = pose.wave.coerceIn(0f, 1f)
-    return Offset(rest.x + (79f - rest.x) * raise, rest.y + (85f - rest.y) * raise)
+/** The hop along, the squash and the seat that move a whole Duo. */
+private inline fun DrawScope.carried(r: DuoRig, pose: AvatarPose, crossinline draw: DrawScope.() -> Unit) {
+    val step = abs(sin(pose.phase))
+    val hop = pose.walk * step * 9f * r.sz
+    val sq = (pose.squash + pose.walk * (0.3f - step) * 0.8f).coerceIn(-1f, 1f)
+    val sit = pose.sit.coerceIn(0f, 1f)
+    val lean = pose.walk * sin(pose.phase) * 4f
+    withTransform({
+        if (sit > 0f) translate(0f, 5f * sit)
+        if (hop != 0f) translate(0f, -hop)
+        scale(1f + 0.07f * sq + 0.03f * sit, 1f - 0.07f * sq - 0.05f * sit, Offset.Zero)
+        if (lean != 0f) rotate(lean, Offset(0f, r.yb * r.sz))
+    }) { draw() }
 }
 
-/** An arm as one soft curve from inside the shoulder, through the elbow, to the wrist; [sleeve] 1 is a long sleeve. */
-private fun DrawScope.arm(p: Path, front: Boolean, pose: AvatarPose, cloth: Color, skin: Color, sleeve: Float) {
-    val sx = if (front) 60f else 40f
-    val sy = 76.5f
-    val e = armElbow(pose, front)
-    val w = armWrist(pose, front)
-    // The control point that sends the curve through the elbow.
-    val qx = 2f * e.x - (sx + w.x) / 2f
-    val qy = 2f * e.y - (sy + w.y) / 2f
-    p.reset()
-    p.moveTo(sx, sy)
-    p.quadraticTo(qx, qy, w.x, w.y)
-    if (sleeve >= 1f) {
-        drawPath(p, cloth.edge(), style = Pens.of(9.2f))
-        drawPath(p, cloth, style = Pens.of(7f))
+/**
+ * [drawDuo] from [sprite] (a [DuoSprites] pair of pictures): the same hop, squash and seat, the Top's picture opened
+ * and leaned on its hinge live.
+ */
+internal fun DrawScope.drawDuoSprite(r: DuoRig, pose: AvatarPose, sprite: DuoSprites.Sprite, alpha: Float = 1f) {
+    carried(r, pose) {
+        val k = 1f / sprite.px
+        val open = openOf(pose) * r.sz
+        val lean = leanOf(pose)
+        withTransform({ scale(k, k, Offset.Zero) }) {
+            picture(sprite.bottom, sprite.left, sprite.bottomTop, sprite.px, alpha)
+            withTransform({
+                if (open != 0f) translate(0f, -open * sprite.px)
+                if (lean != 0f) rotate(lean, Offset(0f, r.hb * r.sz * sprite.px))
+            }) { picture(sprite.top, sprite.left, sprite.topTop, sprite.px, alpha) }
+        }
+    }
+}
+
+private fun DrawScope.picture(img: ImageBitmap, left: Float, top: Float, px: Float, alpha: Float) {
+    drawImage(
+        img, IntOffset.Zero, IntSize(img.width, img.height),
+        IntOffset((left * px).roundToInt(), (top * px).roundToInt()), IntSize(img.width, img.height),
+        alpha = alpha, filterQuality = FilterQuality.Low,
+    )
+}
+
+private val ShadowBrush = Brush.radialGradient(0f to Color(0xFF05040A).copy(alpha = 0.42f), 0.6f to Color(0xFF05040A).copy(alpha = 0.2f), 1f to Color.Transparent, center = Offset.Zero, radius = 1f)
+
+// --- Shells ----------------------------------------------------------------------------------------------------------
+
+/**
+ * One shell ([path], the rounded rect at [x], [y], [w] × [h] with corner [rad]) in the Duo's finish: the fill, what the
+ * finish adds (a second tone, confetti, the works seen through frosting, a sheen), then vinyl's light: a rim, a soft
+ * highlight on the shoulder and a glint.
+ */
+private fun DrawScope.shell(r: DuoRig, path: Path, fill: Brush, x: Float, y: Float, w: Float, h: Float, rad: Float, c: Color, upper: Boolean) {
+    drawPath(path, fill)
+    when (r.finish) {
+        Finish.TWO_TONE -> clipPath(path) {
+            if (upper) {
+                drawRect(r.capBrush, Offset(x, y), Size(w, h * 0.34f))
+                drawRect(Color.White, Offset(x, y + h * 0.34f - 1.2f), Size(w, 2.4f), alpha = 0.45f)
+            } else {
+                drawRect(r.footBrush, Offset(x, y + h * 0.66f), Size(w, h * 0.34f))
+                drawRect(Color.White, Offset(x, y + h * 0.66f - 1.2f), Size(w, 2.4f), alpha = 0.45f)
+            }
+        }
+        Finish.SPECKLE -> clipPath(path) {
+            val sp = r.speckles
+            for (i in 0 until 16) {
+                val col = when (sp[i * 4 + 3].toInt()) { 0 -> r.crestC; 1 -> r.accent; else -> Snow }
+                drawCircle(col, sp[i * 4 + 2], Offset(x + sp[i * 4] * w, y + sp[i * 4 + 1] * h), alpha = 0.9f)
+            }
+        }
+        Finish.FROSTED -> clipPath(path) {
+            // The works inside, softly seen: a board, a chip and its traces.
+            val ink = c.dark(0.45f)
+            rrect(ink, x + w * 0.1f, y + h * 0.12f, w * 0.8f, h * 0.76f, 10f, 0.22f)
+            rrect(Gold, x + w * 0.8f, y + h * 0.08f, w * 0.1f, h * 0.1f, 2f, 0.55f)
+            line(ink, 2.2f, 0.45f) {
+                moveTo(x + w * 0.2f, y + h * 0.72f); lineTo(x + w * 0.42f, y + h * 0.72f); lineTo(x + w * 0.5f, y + h * 0.6f); lineTo(x + w * 0.66f, y + h * 0.6f)
+                moveTo(x + w * 0.26f, y + h * 0.3f); lineTo(x + w * 0.26f, y + h * 0.5f); lineTo(x + w * 0.36f, y + h * 0.56f)
+            }
+            rline(Color.White, x + 3f, y + 3f, w - 6f, h - 6f, max(2f, rad - 3f), 3.4f, 0.5f)
+        }
+        Finish.METAL -> clipPath(path) {
+            drawRect(Color.White, Offset(x, y + h * 0.2f), Size(w, h * 0.06f), alpha = 0.22f)
+            for (i in 1 until 9) drawRect(Color.White, Offset(x, y + h * i / 9f), Size(w, 0.8f), alpha = 0.05f)
+        }
+    }
+    // The light: a rim, the shoulder's soft highlight and a glint, all but gone on matte.
+    val matte = r.finish == Finish.MATTE
+    rline(Color.White, x + 0.8f, y + 0.8f, w - 1.6f, h - 1.6f, max(1f, rad - 0.8f), 1.6f, if (matte) 0.12f else 0.28f)
+    if (!matte) {
+        line(Color.White, 5f, if (r.finish == Finish.METAL) 0.7f else 0.5f) {
+            moveTo(x + max(rad * 0.6f, 14f), y + 7f); quadraticTo(x + 8f, y + 9f, x + 7f, y + max(rad * 0.85f, 18f))
+        }
+        oval(Color.White, x + w * 0.78f, y + 8f, w * 0.06f, 2.6f, 0.35f)
     } else {
-        drawPath(p, skin.edge(0.3f), style = Pens.of(7.6f))
-        drawPath(p, skin, style = Pens.of(5.4f))
-        if (sleeve <= 0f) return
-        // The sleeve: the first part of the same curve.
-        val t = sleeve
-        val cx = sx + (qx - sx) * t
-        val cy = sy + (qy - sy) * t
-        val bx = (1 - t) * (1 - t) * sx + 2 * (1 - t) * t * qx + t * t * w.x
-        val by = (1 - t) * (1 - t) * sy + 2 * (1 - t) * t * qy + t * t * w.y
-        p.reset()
-        p.moveTo(sx, sy)
-        p.quadraticTo(cx, cy, bx, by)
-        drawPath(p, cloth.edge(), style = Pens.of(10f))
-        drawPath(p, cloth, style = Pens.of(7.8f))
+        line(Color.White, 6f, 0.14f) { moveTo(x + max(rad * 0.6f, 14f), y + 7f); quadraticTo(x + 8f, y + 9f, x + 7f, y + max(rad * 0.85f, 18f)) }
     }
 }
 
-/** A mitten hand: a soft round palm and a thumb; [open] is a waving palm, a little larger, thumb out. */
-private fun DrawScope.hand(at: Offset, skin: Color, open: Boolean = false) {
-    val edge = skin.edge(0.3f)
-    if (open) {
-        oval(edge, at.x, at.y - 1f, 4.4f, 5.1f)
-        oval(edge, at.x - 4f, at.y + 0.8f, 2.6f, 1.75f)
-        oval(skin, at.x, at.y - 1f, 3.8f, 4.5f)
-        oval(skin, at.x - 4f, at.y + 0.8f, 2f, 1.15f)
-        line(edge.copy(alpha = 0.5f), at.x - 1.2f, at.y - 4.4f, at.x - 1.2f, at.y - 2f, 0.6f)
-        line(edge.copy(alpha = 0.5f), at.x + 1.2f, at.y - 4.4f, at.x + 1.2f, at.y - 2f, 0.6f)
-        return
-    }
-    val tx = if (at.x < 50f) at.x + 2.6f else at.x - 2.6f
-    drawCircle(edge, 4.15f, Offset(at.x, at.y + 0.6f))
-    drawCircle(edge, 2.05f, Offset(tx, at.y - 2f))
-    drawCircle(skin, 3.55f, Offset(at.x, at.y + 0.6f))
-    drawCircle(skin, 1.45f, Offset(tx, at.y - 2f))
-}
+// --- The Bottom ------------------------------------------------------------------------------------------------------
 
-private fun legColor(s: AvatarSpec, cloth: Color, skin: Color): Color {
-    Wardrobe.tops[s.top]?.let { return it.legs?.of(Wardrobe.ink) ?: Denim }
-    return when (s.top) { Top.Dress -> skin; Top.Overalls -> cloth; else -> Denim }
-}
-
-/**
- * Legs and shoes. Walking, each foot in turn lifts and swings forward (sideways on screen when the character is turned,
- * a touch down towards us when not) while the other pushes back, so the feet never slide over the ground.
- */
-private fun DrawScope.legs(s: AvatarSpec, pose: AvatarPose, cloth: Color, skin: Color) {
-    val legs = legColor(s, cloth, skin)
-    val turn = pose.turn.coerceIn(-1f, 1f)
-    val sn = sin(pose.phase)
-    val cs = cos(pose.phase)
-    val sitting = pose.sit.coerceIn(0f, 1f)
-    // An outfit's own legs (boots, shorts and socks, paws...): each side moves with its foot.
-    val drawn = Wardrobe.tops[s.top]?.takeIf { it.has(WL.Legs) }
-    if (drawn != null) {
-        fun stepX(side: Float) = side * sitting * 1.6f + (-side * cs * pose.walk) * turn * 4f
-        fun stepY(side: Float) = (-side * cs * pose.walk) * (1f - kotlin.math.abs(turn)) * 0.9f - pose.walk * kotlin.math.max(0f, side * sn) * 4.8f
-        Shift.set(stepX(-1f), stepY(-1f), stepX(1f), stepY(1f), 0f, 0f)
-        drawn.draw(this, WL.Legs)
-        return
-    }
-    for (side in SIDES) {
-        val lift = pose.walk * kotlin.math.max(0f, side * sn) * 4.8f
-        val fwd = -side * cs * pose.walk
-        val x = 50f + side * (4.6f + sitting * 1.6f) + fwd * turn * 4f
-        val y = fwd * (1f - kotlin.math.abs(turn)) * 0.9f - lift
-        val top = 99f + sitting * 4f
-        drawRoundRect(legs.edge(0.3f), Offset(x - 4.1f, top + y), Size(8.2f, 112.6f - top), CornerRadius(3f))
-        drawRoundRect(legs, Offset(x - 3.1f, top + y), Size(6.2f, 111.8f - top), CornerRadius(2.4f))
-        val toe = side * 0.9f * (1f - kotlin.math.abs(turn)) + turn * 1.6f
-        oval(Shoe, x + toe, 113.4f + y, 5.2f + kotlin.math.abs(turn) * 0.6f, 3.3f)
-        oval(Color.White.copy(alpha = 0.22f), x + toe * 0.3f, 112.2f + y, 2.4f, 1f)
-    }
-}
-
-/** Sitting: the lap, the thighs coming towards us over the seat (under a dress, its skirt). */
-private fun DrawScope.knees(s: AvatarSpec, pose: AvatarPose, cloth: Color, skin: Color) {
-    val a = pose.sit.coerceIn(0f, 1f)
-    if (a < 0.3f) return
-    val lap = Wardrobe.tops[s.top]?.lap?.of(Wardrobe.ink) ?: if (s.top == Top.Dress) cloth else legColor(s, cloth, skin)
-    val top = 112f - 7.6f * a
-    drawRoundRect(lap.edge(0.3f), Offset(36.2f, top - 0.8f), Size(27.6f, 112.6f - top), CornerRadius(4f))
-    drawRoundRect(lap, Offset(37f, top), Size(26f, 111.6f - top), CornerRadius(3.4f))
-    line(lap.edge(0.3f).copy(alpha = 0.7f), 50f, top + 1.6f, 50f, 111f, 0.9f)
-    oval(Color.White.copy(alpha = 0.16f), 43f, top + 1.8f, 4f, 1.2f)
-    oval(Color.White.copy(alpha = 0.16f), 57f, top + 1.8f, 4f, 1.2f)
-}
-
-/** An outfit from the wardrobe: its sleeves, its own torso and what is drawn inside and over it, then the neck and hands. */
-private fun DrawScope.worn(top: WPart, pose: AvatarPose, skin: Color) {
-    val k = Wardrobe.ink
-    val sleeveColor = top.sleeveColor?.of(k) ?: k.cloth
-    arm(Paths.armBack, false, pose, sleeveColor, skin, top.sleeve)
-    arm(Paths.armFront, true, pose, sleeveColor, skin, top.sleeve)
-    armCurve(pose)
-
-    val torso = top.torso ?: torsoPath(false)
-    val base = top.base?.of(k) ?: k.cloth
-    drawPath(torso, base)
-    clipPath(torso) {
-        top.draw(this, WL.Inside)
-        oval(Color.White.copy(alpha = 0.13f), 41f, 76f, 7f, 3.2f)
-    }
-    drawPath(torso, base.edge(), style = Pens.of(1.1f))
-    top.draw(this, WL.OverTorso)
-    top.draw(this, WL.BehindNeck)
-    drawRoundRect(skin.edge(0.3f), Offset(44.6f, 62f), Size(10.8f, 12.6f), CornerRadius(5f))
-    drawRoundRect(skin, Offset(45.4f, 62f), Size(9.2f, 11.8f), CornerRadius(4.4f))
-    oval(skin.edge(0.25f).copy(alpha = 0.35f), 50f, 68.5f, 4.6f, 1.8f)
-    top.draw(this, WL.Neck)
-    hand(armWrist(pose, front = false), skin)
-    if (pose.wave <= 0.02f) hand(armWrist(pose, front = true), skin)
-    top.draw(this, WL.Front)
-}
-
-private fun DrawScope.body(s: AvatarSpec, pose: AvatarPose, cloth: Color, skin: Color) {
-    Wardrobe.tops[s.top]?.let { worn(it, pose, skin); return }
-    val dress = s.top == Top.Dress
-    val long = s.top == Top.Hoodie || s.top == Top.Stripes
-    val sleeveColor = if (s.top == Top.Overalls) Shirt else cloth
-    val sleeve = if (long) 1f else 0.34f
-
-    // Arms first, so the body hides where they join it.
-    arm(Paths.armBack, false, pose, sleeveColor, skin, sleeve)
-    arm(Paths.armFront, true, pose, sleeveColor, skin, sleeve)
-
-    val torso = torsoPath(dress)
-    val base = if (s.top == Top.Overalls) Shirt else cloth
-    drawPath(torso, base)
-    clipPath(torso) {
-        when (s.top) {
-            Top.Tee -> {
-                drawRect(cloth.deep(0.1f), Offset(30f, 100.4f), Size(40f, 4f))
-                starAt(55.5f, 85f, 3.2f, cloth.light(0.55f), 5, 0.5f)
-            }
-            Top.Hoodie -> {
-                drawPath(Paths.of(key(K.Top, 1)) { addRoundRect(androidx.compose.ui.geometry.RoundRect(40f, 91f, 60f, 101f, CornerRadius(4.5f))) }, cloth.deep(0.1f))
-                line(cloth.edge(0.25f), 40.5f, 92f, 59.5f, 92f, 0.8f)
-                drawRect(cloth.deep(0.12f), Offset(30f, 101f), Size(40f, 4f))
-            }
-            Top.Stripes -> {
-                for (i in 0 until 4) drawRect(cloth.light(0.6f), Offset(30f, 79f + i * 6.4f), Size(40f, 2.8f))
-                drawRect(cloth.deep(0.12f), Offset(30f, 100.4f), Size(40f, 4f))
-            }
-            Top.Overalls -> {
-                drawPath(Paths.of(key(K.Top, 3)) {
-                    moveTo(39.5f, 85f); lineTo(60.5f, 85f); lineTo(62f, 92f); quadraticTo(66f, 92f, 67f, 98f); lineTo(67f, 106f); lineTo(33f, 106f); lineTo(33f, 98f)
-                    quadraticTo(34f, 92f, 38f, 92f); close()
-                }, cloth)
-                drawRoundRect(cloth.deep(0.12f), Offset(45f, 88.5f), Size(10f, 6f), CornerRadius(2f))
-                line(cloth, 38.5f, 71.5f, 40.5f, 86f, 3.4f)
-                line(cloth, 61.5f, 71.5f, 59.5f, 86f, 3.4f)
-                dot(Color(0xFFF2CF5B), 40.6f, 86f, 1.3f, Color(0xFFB98F2E), 0.7f)
-                dot(Color(0xFFF2CF5B), 59.4f, 86f, 1.3f, Color(0xFFB98F2E), 0.7f)
-                drawPath(Paths.of(key(K.Top, 3)) { }, cloth.edge(), style = Pens.of(0.9f))
-            }
-            Top.Dress -> {
-                drawRect(cloth.light(0.45f), Offset(30f, 87.6f), Size(40f, 3f))
-                for (i in 0 until 3) drawCircle(cloth.light(0.5f), 1.3f, Offset(40f + i * 10f, 99f + (i % 2) * 2.5f))
-            }
+/** The Bottom: its shell, its decal, the belly screen and emblem, the hinge on top and a charm hanging from it. */
+internal fun DrawScope.duoBottom(r: DuoRig, pose: AvatarPose) {
+    val bw = r.bw
+    val bt = r.bt
+    if (r.charm != Charm.NONE) charmCord(r, pose)
+    shell(r, r.bodyPath, r.bodyBrush, -bw / 2f, bt, bw, r.bh, r.br, r.c2, upper = false)
+    if (r.decal == Decal.STRIPES) clipPath(r.bodyPath) {
+        for (i in 0 until 2) shape(r.accent, 0.85f) {
+            val x = bw / 2f - 30f + i * 12f
+            moveTo(x, bt); lineTo(x + 7f, bt); lineTo(x + 19f, r.yb); lineTo(x + 12f, r.yb); close()
         }
-        // A soft light across the shoulders.
-        oval(Color.White.copy(alpha = 0.13f), 41f, 76f, 7f, 3.2f)
     }
-    drawPath(torso, base.edge(), style = Pens.of(1.1f))
-
-    // The hood behind the neck, then the neck.
-    if (s.top == Top.Hoodie) {
-        oval(cloth.edge(), 50f, 71.6f, 12.6f, 5.4f)
-        oval(cloth.deep(0.12f), 50f, 71.6f, 11.6f, 4.5f)
+    // Its belly screen and emblem.
+    drawPath(r.padPath, r.padBrush)
+    rline(Color.White, r.px + 0.7f, r.py + 0.7f, r.pw - 1.4f, r.ph - 1.4f, r.pr - 0.7f, 1.4f, 0.1f)
+    clipPath(r.padPath) { belly(r, pose.t) }
+    when (r.decal) {
+        Decal.HEART -> { val x = -bw / 2f + 18f; val y = r.yb - 17f; sticker(Pink) { heart(x, y, 10f) } }
+        Decal.BOLT -> { val x = -bw / 2f + 18f; val y = r.yb - 19f; sticker(Gold) { bolt(x, y, 13f) } }
     }
-    drawRoundRect(skin.edge(0.3f), Offset(44.6f, 62f), Size(10.8f, 12.6f), CornerRadius(5f))
-    drawRoundRect(skin, Offset(45.4f, 62f), Size(9.2f, 11.8f), CornerRadius(4.4f))
-    oval(skin.edge(0.25f).copy(alpha = 0.35f), 50f, 68.5f, 4.6f, 1.8f)
-    when (s.top) {
-        Top.Tee, Top.Dress, Top.Stripes -> drawArc(if (s.top == Top.Stripes) cloth.light(0.6f) else cloth.deep(0.15f), 15f, 150f, false, Offset(44f, 67f), Size(12f, 7.4f), style = Pens.of(1.6f))
-        Top.Hoodie -> {
-            line(Color.White.copy(alpha = 0.9f), 46.6f, 76f, 46f, 84f, 0.9f)
-            line(Color.White.copy(alpha = 0.9f), 53.4f, 76f, 54f, 84f, 0.9f)
-            drawCircle(Color.White, 0.9f, Offset(46f, 84.4f))
-            drawCircle(Color.White, 0.9f, Offset(54f, 84.4f))
-        }
-        Top.Overalls -> drawArc(Shirt.deep(0.12f), 15f, 150f, false, Offset(44f, 67f), Size(12f, 7.4f), style = Pens.of(1.4f))
-    }
-
-    // Hands in front of the body (a waving one is drawn last of all).
-    hand(armWrist(pose, front = false), skin)
-    if (pose.wave <= 0.02f) hand(armWrist(pose, front = true), skin)
+    hinge(r)
+    if (r.charm != Charm.NONE) charm(r, pose)
 }
 
-// --- Face ---------------------------------------------------------------------------------------------------------
+private val EmblemColors = arrayOf(Lilac, Pink, Gold, Gold, Gold, Mint, Sky, Mint, Mint)
 
-private fun DrawScope.eyes(style: Int, h: Head, iris: Color, ink: Color, skin: Color, pose: AvatarPose) {
-    val open = (1f - pose.blink).coerceIn(0f, 1f)
-    val lx = pose.lookX.coerceIn(-1f, 1f) * 1.1f
-    val ly = pose.lookY.coerceIn(-1f, 1f) * 0.8f
-    val y = h.eyeY
-    val drawn = Wardrobe.eyes[style]
-    if (drawn != null) {
-        if (!drawn.closed && open < 0.22f) {
-            for (side in SIDES) drawArc(ink, 25f, 130f, false, Offset(h.cx + side * h.dx - 3.6f, y - 2.6f), Size(7.2f, 4.4f), style = Pens.of(1.6f))
-            return
-        }
-        // Drawn for the default face: each eye moves to this face's spacing and height, and with the glance.
-        val gx = if (drawn.closed) 0f else lx * 0.45f
-        val gy = (if (drawn.closed) 0f else ly * 0.45f) + y - Wardrobe.EYE_Y0
-        val spread = h.dx - Wardrobe.DX0
-        Shift.set(gx - spread, gy, gx + spread, gy, gx, gy, if (drawn.closed) 1f else open, Wardrobe.EYE_Y0 + 1f)
-        drawn.draw(this, WL.Face)
-        return
+/** The belly screen's emblem, moving as its owner chose ([t] in seconds; 0 holds it where it rests). */
+private fun DrawScope.belly(r: DuoRig, t: Float) {
+    val es = min(1f, min(r.pw / 64f, r.ph / 42f))
+    val cy = r.py + r.ph / 2f
+    var dx = 0f
+    var s = es
+    when (r.motion) {
+        Motion.PULSE -> s = es * (1f + 0.1f * sin(t * 4f))
+        Motion.BLINK -> if (t % 1.6f > 1.38f) return
+        Motion.SCROLL -> { val span = r.pw + 60f; dx = -(((t * 30f + span / 2f) % span) - span / 2f) }
     }
-    for (side in SIDES) {
-        val ex = h.cx + side * h.dx
-        val happy = style == 2 || (style == 7 && side > 0)
-        if (happy) {
-            drawArc(ink, 205f, 130f, false, Offset(ex - 3.8f, y - 2.2f), Size(7.6f, 6f), style = Pens.of(1.8f))
-            continue
+    withTransform({ translate(dx, cy); scale(s, s, Offset.Zero) }) { emblem(r) }
+    if (r.motion == Motion.SHINE) {
+        val f = ((t * 0.55f) % 1.6f) - 0.3f
+        val x = r.px + f * r.pw
+        shape(Color.White, 0.16f) { moveTo(x, r.py); lineTo(x + 16f, r.py); lineTo(x - 4f, r.py + r.ph); lineTo(x - 20f, r.py + r.ph); close() }
+    }
+}
+
+private fun DrawScope.emblem(r: DuoRig) {
+    val e = r.emblem
+    val a = r.accent
+    val c = if (e == Emblem.PAD) a else EmblemColors[e]
+    glow(Glows.of(c), 0f, 0f, 30f, 22f)
+    when (e) {
+        Emblem.PAD -> {
+            rrect(a, -22f, -3.6f, 19f, 7.2f, 2.4f)
+            rrect(a, -16.1f, -9.5f, 7.2f, 19f, 2.4f)
+            drawCircle(Color(0xFFFFB4A2), 5f, Offset(11f, -4f))
+            drawCircle(Gold, 5f, Offset(20.5f, 4f))
         }
-        if (open < 0.22f) {
-            // A blink: the lid, a gentle curve.
-            drawArc(ink, 25f, 130f, false, Offset(ex - 3.6f, y - 2.6f), Size(7.2f, 4.4f), style = Pens.of(1.6f))
-            continue
+        Emblem.HEART -> shape(Pink) { heart(0f, -1f, 11f) }
+        Emblem.STAR -> { shape(Gold) { star(0f, 1f, 14f, 6.4f) }; line(Gold, 3f) { star(0f, 1f, 14f, 6.4f) } }
+        Emblem.BOLT -> {
+            shape(Gold) { moveTo(4f, -16f); lineTo(-10f, 2f); lineTo(0f, 2f); lineTo(-4f, 16f); lineTo(11f, -4f); lineTo(1f, -4f); close() }
+            line(Gold, 2.5f) { moveTo(4f, -16f); lineTo(-10f, 2f); lineTo(0f, 2f); lineTo(-4f, 16f); lineTo(11f, -4f); lineTo(1f, -4f); close() }
         }
-        withTransform({ scale(1f, open, Offset(ex, y + 1f)) }) {
-            when (style) {
-                0 -> {
-                    oval(ink, ex + lx * 0.5f, y + ly * 0.5f, 2.3f, 3f)
-                    drawCircle(Color.White, 0.8f, Offset(ex + lx * 0.5f + 0.7f, y + ly * 0.5f - 1.1f))
-                }
-                3 -> {
-                    // Sleepy: a heavy lid over the top half.
-                    clipRect(ex - 6f, y - 0.4f, ex + 6f, y + 6f) { bright(ex, y, 3.4f, 4.1f, iris, ink, lx, ly, 0f) }
-                    drawArc(ink, 190f, 160f, false, Offset(ex - 4f, y - 2.4f), Size(8f, 4.8f), style = Pens.of(1.5f))
-                }
-                4 -> {
-                    bright(ex, y, 3.9f, 4.7f, iris, ink, lx, ly, side)
-                    starAt(ex + lx + 1.2f, y + ly - 1.4f, 1.9f, Color.White, 4, 0.38f)
-                    drawCircle(Color.White, 0.75f, Offset(ex + lx - 1.5f, y + ly + 1.9f))
-                }
-                5 -> {
-                    // Smiling eyes: the cheeks push up from below.
-                    bright(ex, y, 3.6f, 4.2f, iris, ink, lx, ly, side)
-                    oval(skin, ex, y + 5.6f, 5.4f, 3.2f)
-                    drawArc(ink, 205f, 130f, false, Offset(ex - 3.4f, y + 2.6f), Size(6.8f, 3.6f), style = Pens.of(0.9f))
-                }
-                6 -> {
-                    bright(ex, y, 3.5f, 4.3f, iris, ink, lx, ly, side)
-                    line(ink, ex + side * 3.1f, y - 2.4f, ex + side * 5.1f, y - 4.2f, 1.1f)
-                    line(ink, ex + side * 1.8f, y - 3.9f, ex + side * 3.1f, y - 6f, 1.1f)
-                }
-                else -> bright(ex, y, 3.5f, 4.3f, iris, ink, lx, ly, side)
-            }
+        Emblem.BARS -> {
+            val hs = floatArrayOf(10f, 18f, 13f, 22f, 8f)
+            val cs = arrayOf(a, Mint, Gold, Color(0xFFFFB4A2), Sky)
+            for (i in 0 until 5) rrect(cs[i], -22f + i * 9.6f, 10f - hs[i], 6f, hs[i], 3f)
+        }
+        Emblem.MOON -> {
+            shape(Gold) { moveTo(5f, -14f); arcTo(androidx.compose.ui.geometry.Rect(-17f, -14f, 11f, 14f), -78f, -250f, false); quadraticTo(-2f, 2f, 5f, -14f); close() }
+            drawCircle(Color.White, 2f, Offset(-13f, -8f))
+        }
+        Emblem.LEAF -> {
+            shape(Mint) { moveTo(-12f, 11f); quadraticTo(-14f, -12f, 13f, -13f); quadraticTo(14f, 12f, -12f, 11f); close() }
+            line(Color(0xFF0B0A12), 2.4f, 0.45f) { moveTo(-10f, 9f); lineTo(7f, -7f) }
+        }
+        Emblem.NOTE -> {
+            line(Sky, 4f) { moveTo(-5f, 8f); lineTo(-5f, -12f); lineTo(12f, -15f); lineTo(12f, 4f) }
+            oval(Sky, -9.5f, 8.5f, 6f, 4.6f)
+            oval(Sky, 7.5f, 4.5f, 6f, 4.6f)
+        }
+        else -> line(Mint, 4.5f) {
+            moveTo(-22f, 0f)
+            for (i in 0 until 4) { relativeQuadraticTo(2.75f, if (i % 2 == 0) -14f else 14f, 5.5f, 0f); relativeQuadraticTo(2.75f, if (i % 2 == 0) 14f else -14f, 5.5f, 0f) }
         }
     }
 }
 
-/** The round, bright eye most styles build on: a coloured iris with a dark rim, a pupil and two catchlights. */
-private fun DrawScope.bright(ex: Float, ey: Float, rx: Float, ry: Float, iris: Color, ink: Color, lx: Float, ly: Float, side: Float) {
-    val x = ex + lx * 0.45f
-    val y = ey + ly * 0.45f
-    oval(ink, x, y, rx + 0.55f, ry + 0.55f)
-    oval(iris.deep(0.18f), x, y, rx - 0.1f, ry - 0.1f)
-    oval(iris.light(0.18f), x, y + ry * 0.32f, rx * 0.72f, ry * 0.5f)
-    oval(ink, x, y + 0.2f, rx * 0.46f, ry * 0.48f)
-    drawCircle(Color.White, rx * 0.36f, Offset(x + rx * 0.32f, y - ry * 0.36f))
-    drawCircle(Color.White.copy(alpha = 0.85f), rx * 0.16f, Offset(x - rx * 0.36f, y + ry * 0.42f))
-    // The upper lid, a little heavier than the rim.
-    drawArc(ink, 200f, 140f, false, Offset(x - rx - 0.5f, y - ry - 0.5f), Size(rx * 2 + 1f, ry * 2 + 1f), style = Pens.of(1.3f))
-}
+// --- The hinge and its charm -----------------------------------------------------------------------------------------
 
-private fun DrawScope.brows(style: Int, h: Head, color: Color, cheer: Float) {
-    if (style == 0) return
-    val y = h.eyeY - 7.4f - cheer * 1.2f
-    for (side in SIDES) {
-        val bx = h.cx + side * (h.dx + 0.4f)
-        val sideI = if (side < 0) 0 else 1
-        val p = Paths.of(key(K.Brow, style, sideI, (h.eyeY * 2).toInt())) {
-            val by = h.eyeY - 7.4f
-            when (style) {
-                2 -> { moveTo(bx - 3f, by); lineTo(bx + 3f, by) }
-                3 -> { moveTo(bx - 3f, by + 0.6f); quadraticTo(bx, by - 1f, bx + 3f, by + 0.6f) }
-                4 -> { moveTo(bx - 3.4f, by - 0.2f); quadraticTo(bx, by - 3.2f, bx + 3.4f, by - 0.2f) }
-                5 -> { moveTo(bx - side * 3.4f, by + 0.5f); quadraticTo(bx, by - 0.8f, bx + side * 3.4f, by - 0.6f) }
-                else -> { moveTo(bx - 3.4f, by + 0.7f); quadraticTo(bx, by - 1.9f, bx + 3.4f, by + 0.5f) }
-            }
+private fun DrawScope.hinge(r: DuoRig) {
+    val y = r.hb - 5f
+    val a = r.accent
+    // The soft shade it casts on the Bottom.
+    oval(Color.Black, 0f, r.bt + 3f, 34f, 5f, 0.12f)
+    when (r.hinge) {
+        1 -> { rrect(r.hingeBrush, -25f, y - 1f, 50f, 10f, 5f); rrect(r.hingeBrush, -25f, y + 11f, 50f, 10f, 5f) }
+        4 -> for (i in 0 until 4) {
+            oval(a.dark(0.25f), 0f, y + 3f + i * 5f, 22f, 4.6f)
+            oval(a.lite(0.1f), 0f, y + 2f + i * 5f, 21f, 3.6f)
         }
-        val w = when (style) { 3 -> 2.5f; 4 -> 1.2f; else -> 1.5f }
-        translate(0f, y - (h.eyeY - 7.4f)) { drawPath(p, color, style = Pens.of(w)) }
-    }
-}
-
-private fun DrawScope.mouth(style: Int, h: Head, ink: Color, cheer: Float) {
-    // A cheer opens any smile into a grin for a moment.
-    val m = if (cheer > 0.4f && style in SMILES) 1 else style
-    val cx = h.cx
-    val y = h.mouthY
-    when (m) {
-        1, 6 -> {
-            val w = if (m == 6) 5.6f else 4.6f
-            val d = if (m == 6) 5.2f else 5f
-            val p = mouthPath(m, h.shape) {
-                moveTo(cx - w, y - 1.2f)
-                quadraticTo(cx, y - 0.2f, cx + w, y - 1.2f)
-                cubicTo(cx + w * 0.95f, y + d * 0.7f, cx + w * 0.5f, y + d, cx, y + d)
-                cubicTo(cx - w * 0.5f, y + d, cx - w * 0.95f, y + d * 0.7f, cx - w, y - 1.2f)
-                close()
-            }
-            drawPath(p, MouthIn)
-            clipPath(p) {
-                oval(Tongue, cx, y + d + 0.4f, w * 0.62f, d * 0.48f)
-                if (m == 6) drawRect(Color.White, Offset(cx - w, y - 2f), Size(w * 2, 2.6f))
-            }
-            drawPath(p, ink, style = Pens.of(1.1f))
-        }
-        2 -> drawPath(mouthPath(m, h.shape) {
-            moveTo(cx - 4.2f, y - 0.6f)
-            quadraticTo(cx - 2.1f, y + 2.8f, cx, y + 0.1f)
-            quadraticTo(cx + 2.1f, y + 2.8f, cx + 4.2f, y - 0.6f)
-        }, ink, style = Pens.of(1.4f))
-        3 -> {
-            oval(ink, cx, y + 1f, 2.3f, 2.8f)
-            oval(MouthIn, cx, y + 1f, 1.5f, 2f)
-        }
-        4 -> {
-            drawPath(mouthPath(m, h.shape) { addRoundRect(androidx.compose.ui.geometry.RoundRect(cx - 0.4f, y + 0.6f, cx + 3.8f, y + 5.2f, CornerRadius(2.1f))) }, Tongue)
-            line(Color(0xFFE06A80), cx + 1.7f, y + 1.6f, cx + 1.7f, y + 3.6f, 0.6f)
-            drawPath(Paths.of(key(K.Mouth, 0, h.shape)) { moveTo(cx - 4.4f, y - 0.8f); quadraticTo(cx, y + 3.4f, cx + 4.4f, y - 0.8f) }, ink, style = Pens.of(1.5f))
-        }
-        5 -> drawPath(mouthPath(m, h.shape) { moveTo(cx - 2.6f, y + 0.2f); quadraticTo(cx, y + 1.9f, cx + 2.6f, y + 0.2f) }, ink, style = Pens.of(1.5f))
-        7 -> {
-            drawPath(mouthPath(m, h.shape) { moveTo(cx - 4f, y + 0.4f); quadraticTo(cx + 1.4f, y + 2.8f, cx + 4.4f, y - 1.4f) }, ink, style = Pens.of(1.5f))
-            drawCircle(ink.copy(alpha = 0.5f), 0.55f, Offset(cx + 5.4f, y - 1.8f))
-        }
-        else -> drawPath(mouthPath(m, h.shape) { moveTo(cx - 4.4f, y - 0.8f); quadraticTo(cx, y + 3.4f, cx + 4.4f, y - 0.8f) }, ink, style = Pens.of(1.5f))
-    }
-}
-
-private val SMILES = setOf(0, 2, 5, 7)
-
-private fun DrawScope.glasses(style: Int, h: Head) {
-    if (style == 0) return
-    Wardrobe.glasses[style, h.shape]?.let { it.draw(this, WL.Face); return }
-    val frame = Color(0xFF3A3346)
-    val y = h.eyeY
-    val dx = h.dx
-    val cx = h.cx
-    when (style) {
-        1 -> {
-            for (side in SIDES) {
-                drawCircle(Color.White.copy(alpha = 0.14f), 5.4f, Offset(cx + side * dx, y))
-                drawCircle(frame, 5.4f, Offset(cx + side * dx, y), style = Pens.of(1.3f))
-            }
-            drawArc(frame, 200f, 140f, false, Offset(cx - dx + 5f, y - 2.4f), Size(2 * dx - 10f, 3f), style = Pens.of(1.2f))
-        }
-        2 -> {
-            for (side in SIDES) {
-                drawRoundRect(Color.White.copy(alpha = 0.14f), Offset(cx + side * dx - 5.8f, y - 4.4f), Size(11.6f, 8.8f), CornerRadius(2.6f))
-                drawRoundRect(frame, Offset(cx + side * dx - 5.8f, y - 4.4f), Size(11.6f, 8.8f), CornerRadius(2.6f), style = Pens.of(1.4f))
-            }
-            line(frame, cx - dx + 5.8f, y - 1.4f, cx + dx - 5.8f, y - 1.4f, 1.3f)
-        }
-        3 -> {
-            for (side in SIDES) {
-                drawRoundRect(Color(0xFF2B2433), Offset(cx + side * dx - 6f, y - 4f), Size(12f, 8.6f), CornerRadius(4.2f))
-                line(Color.White.copy(alpha = 0.45f), cx + side * dx - 3.4f, y - 1.8f, cx + side * dx - 0.8f, y - 1.8f, 1.1f)
-            }
-            line(Color(0xFF2B2433), cx - dx + 5f, y - 1.6f, cx + dx - 5f, y - 1.6f, 1.5f)
-        }
-        4 -> {
-            for (side in SIDES) starAt(cx + side * dx, y + 0.4f, 6.8f, Color(0xFFFF8FC0).copy(alpha = 0.9f), 5, 0.56f, Color(0xFFD9558F))
-            line(Color(0xFFD9558F), cx - dx + 5.4f, y - 1f, cx + dx - 5.4f, y - 1f, 1.2f)
-        }
-    }
-}
-
-private fun DrawScope.earrings(style: Int, h: Head) {
-    if (style == 0) return
-    Wardrobe.earrings[style, h.shape]?.let { it.draw(this, WL.Face); return }
-    val gold = Color(0xFFF2C14E)
-    for (side in SIDES) {
-        val x = h.cx + side * (h.hw - 0.2f)
-        val y = h.eyeY + 7f
-        when (style) {
-            1 -> dot(gold, x, y, 1.3f, gold.edge(), 0.6f)
-            2 -> drawCircle(gold, 2.8f, Offset(x, y + 2.6f), style = Pens.of(1.1f))
-            3 -> starAt(x, y + 2.2f, 2.8f, Color(0xFFFFE27A), 5, 0.45f, Color(0xFFD9A63A))
-        }
-    }
-}
-
-// --- Hair ---------------------------------------------------------------------------------------------------------
-// Drawn on the default crown: top 16, sides 25 to 75 at their widest (y 41), eyes about y 44, brows 37, ears 21..29.
-
-/**
- * The crown of the head, grown by [pad], from the left side at [y0] over the top to the right side at [y0]. [taper]
- * rounds the sides' ends in, as short hair meets the sideburns (the path then starts and ends that far in).
- */
-private fun Path.dome(pad: Float, y0: Float, taper: Float = 0f) {
-    val w = 25f + pad
-    val t = 16f - pad
-    val m = min(41f, y0 - taper * 1.6f)
-    val c = t + 0.44f * (41f - t)
-    if (taper > 0f) {
-        moveTo(50f - w + taper, y0)
-        quadraticTo(50f - w, y0, 50f - w, m)
-    } else {
-        moveTo(50f - w, y0)
-        lineTo(50f - w, m)
-    }
-    cubicTo(50f - w, c, 50f - w * 0.56f, t, 50f, t)
-    cubicTo(50f + w * 0.56f, t, 50f + w, c, 50f + w, m)
-    if (taper > 0f) quadraticTo(50f + w, y0, 50f + w - taper, y0) else lineTo(50f + w, y0)
-}
-
-private object Hair {
-    const val Buzz = 0; const val Crop = 1; const val Swept = 2; const val Bob = 3; const val Long = 4; const val Ponytail = 5; const val Bun = 6
-    const val Curly = 7; const val Spiky = 8; const val SidePart = 9; const val Braids = 10; const val Afro = 11; const val Wavy = 12; const val Twins = 13
-}
-
-/** The hair over the brow and around the face, as one shape (null for the curly styles, drawn as curls). */
-private fun frontPath(style: Int): Path? = when (style) {
-    Hair.Curly, Hair.Afro -> null
-    else -> Paths.of(key(K.HairFront, style)) {
-        when (style) {
-            Hair.Buzz -> {
-                dome(0.9f, 41f, 1.4f)
-                lineTo(74f, 41f)
-                cubicTo(73.8f, 32.5f, 70.5f, 26.5f, 64f, 25.2f)
-                quadraticTo(50f, 22f, 36f, 25.2f)
-                cubicTo(29.5f, 26.5f, 26.2f, 32.5f, 26f, 41f)
-            }
-            Hair.Crop -> {
-                dome(2.6f, 44f, 2.6f)
-                lineTo(73.8f, 44f)
-                cubicTo(74f, 35f, 71.5f, 29.5f, 67f, 27.6f)
-                quadraticTo(63.5f, 28.4f, 61f, 31.2f)
-                quadraticTo(58.5f, 28.6f, 55f, 28.4f)
-                quadraticTo(52f, 29f, 49.5f, 31.6f)
-                quadraticTo(47f, 28.8f, 43.5f, 28.4f)
-                quadraticTo(40.5f, 28.8f, 38.2f, 31f)
-                quadraticTo(36f, 28.4f, 33f, 27.8f)
-                cubicTo(28.5f, 29.5f, 26.2f, 35f, 26.2f, 44f)
-            }
-            Hair.Swept -> {
-                dome(3f, 45f, 2.8f)
-                lineTo(73.6f, 45f)
-                cubicTo(74.2f, 36f, 73f, 30f, 69f, 27f)
-                cubicTo(63f, 30.5f, 57.4f, 32.6f, 52.4f, 33.8f)
-                quadraticTo(52f, 31.8f, 50.2f, 31.4f)
-                cubicTo(43f, 33.6f, 35.4f, 36.6f, 30.2f, 40.8f)
-                quadraticTo(28.2f, 40.2f, 27.4f, 38f)
-                cubicTo(26.6f, 40f, 26.3f, 42.5f, 26.4f, 45f)
-            }
-            Hair.Bob -> {
-                dome(3.6f, 41f)
-                lineTo(78.6f, 63f)
-                quadraticTo(78.6f, 66.6f, 75f, 66.4f)
-                cubicTo(74f, 58f, 74.6f, 46f, 73.6f, 38f)
-                cubicTo(73f, 35f, 72f, 33.4f, 70.6f, 32.4f)
-                quadraticTo(50f, 35.6f, 29.4f, 32.4f)
-                cubicTo(28f, 33.4f, 27f, 35f, 26.4f, 38f)
-                cubicTo(25.4f, 46f, 26f, 58f, 25f, 66.4f)
-                quadraticTo(21.4f, 66.6f, 21.4f, 63f)
-            }
-            Hair.Long -> {
-                dome(3f, 41f)
-                lineTo(78f, 86f)
-                quadraticTo(77f, 89f, 74.4f, 88f)
-                cubicTo(73.4f, 75f, 74.4f, 56f, 73.6f, 44f)
-                cubicTo(72f, 30f, 62f, 21.4f, 50.6f, 19.6f)
-                lineTo(49.4f, 19.6f)
-                cubicTo(38f, 21.4f, 28f, 30f, 26.4f, 44f)
-                cubicTo(25.6f, 56f, 26.6f, 75f, 25.6f, 88f)
-                quadraticTo(23f, 89f, 22f, 86f)
-            }
-            Hair.Ponytail, Hair.Bun -> {
-                dome(2.4f, 43f, 2.2f)
-                lineTo(73.6f, 43f)
-                cubicTo(73.6f, 33f, 69.5f, 26.5f, 62.5f, 25f)
-                if (style == Hair.Ponytail) {
-                    cubicTo(56f, 25f, 46f, 28.5f, 38.5f, 32.4f)
-                    quadraticTo(35f, 33.6f, 32.4f, 31.8f)
-                } else {
-                    quadraticTo(56f, 24.4f, 50f, 26.6f)
-                    quadraticTo(44f, 24.4f, 37.5f, 25f)
-                }
-                cubicTo(29f, 28f, 26.4f, 34f, 26.4f, 43f)
-            }
-            Hair.Spiky -> {
-                moveTo(22.6f, 42f)
-                lineTo(22.6f, 33f)
-                quadraticTo(19f, 26f, 15.6f, 21.6f)
-                quadraticTo(21f, 22f, 25.6f, 23.4f)
-                quadraticTo(24.6f, 15f, 26.6f, 8.6f)
-                quadraticTo(31.6f, 12.6f, 35.6f, 16f)
-                quadraticTo(38f, 8.4f, 42.4f, 3.6f)
-                quadraticTo(45f, 9f, 47f, 13.6f)
-                quadraticTo(52f, 6.4f, 58.4f, 3.4f)
-                quadraticTo(59f, 9f, 60.2f, 14.2f)
-                quadraticTo(66f, 9f, 72.4f, 7.4f)
-                quadraticTo(70.6f, 13f, 71.4f, 18.6f)
-                quadraticTo(78f, 17.6f, 84.4f, 19.4f)
-                quadraticTo(80f, 23.6f, 77.4f, 30f)
-                lineTo(77.4f, 42f)
-                lineTo(73.8f, 42f)
-                cubicTo(74f, 35f, 71.6f, 30.4f, 68f, 28.6f)
-                quadraticTo(65.4f, 30.4f, 63.4f, 33.4f)
-                quadraticTo(61.4f, 30.2f, 58.2f, 29.4f)
-                quadraticTo(55.2f, 31f, 52.4f, 34.4f)
-                quadraticTo(50.4f, 30.6f, 47.2f, 29.6f)
-                quadraticTo(44f, 31f, 41.4f, 33.8f)
-                quadraticTo(39.6f, 30.6f, 36.4f, 29.6f)
-                quadraticTo(33.4f, 30.8f, 31.6f, 33.2f)
-                cubicTo(28.4f, 32.6f, 26.2f, 37f, 26.2f, 42f)
-            }
-            Hair.SidePart -> {
-                dome(3f, 44f, 2.8f)
-                lineTo(73.6f, 44f)
-                cubicTo(74f, 38f, 73.2f, 35.6f, 71.6f, 34.6f)
-                quadraticTo(69f, 35.8f, 65.6f, 35f)
-                cubicTo(58f, 33.4f, 50f, 29f, 44f, 24.6f)
-                quadraticTo(41f, 22.6f, 38.6f, 22.2f)
-                cubicTo(31f, 24.4f, 26.4f, 32f, 26.4f, 44f)
-            }
-            Hair.Braids -> {
-                dome(3f, 41f)
-                lineTo(78f, 50f)
-                quadraticTo(76f, 53f, 74f, 50f)
-                cubicTo(74f, 36f, 64f, 21.6f, 50.6f, 19.8f)
-                lineTo(49.4f, 19.8f)
-                cubicTo(36f, 21.6f, 26f, 36f, 26f, 50f)
-                quadraticTo(24f, 53f, 22f, 50f)
-            }
-            Hair.Wavy -> {
-                moveTo(21f, 41f)
-                cubicTo(19f, 52f, 23.6f, 60f, 21.4f, 70f)
-                cubicTo(19.6f, 77f, 24f, 81f, 22.6f, 86f)
-                quadraticTo(24.8f, 89f, 27f, 86.4f)
-                cubicTo(28.4f, 80f, 25f, 74f, 27f, 66f)
-                cubicTo(28.4f, 58f, 25.6f, 50f, 26.6f, 42f)
-                cubicTo(27f, 37f, 28.6f, 33.4f, 31f, 31.4f)
-                cubicTo(40f, 35.4f, 52f, 33f, 60.6f, 25.4f)
-                cubicTo(67f, 27f, 72.6f, 33f, 73.6f, 42f)
-                cubicTo(74.4f, 50f, 71.6f, 58f, 73f, 66f)
-                cubicTo(75f, 74f, 71.6f, 80f, 73f, 86.4f)
-                quadraticTo(75.2f, 89f, 77.4f, 86f)
-                cubicTo(76f, 81f, 80.4f, 77f, 78.6f, 70f)
-                cubicTo(76.4f, 60f, 81f, 52f, 79f, 41f)
-                cubicTo(79f, 25f, 66f, 13f, 50f, 13f)
-                cubicTo(34f, 13f, 21f, 25f, 21f, 41f)
-            }
-            Hair.Twins -> {
-                dome(2.6f, 41f)
-                lineTo(77.6f, 46f)
-                quadraticTo(75.6f, 48.4f, 74f, 45.6f)
-                cubicTo(74f, 38f, 72.6f, 33f, 70f, 31f)
-                quadraticTo(66.4f, 35.2f, 62.4f, 33.2f)
-                quadraticTo(56.4f, 35.8f, 50f, 33.6f)
-                quadraticTo(43.6f, 35.8f, 37.6f, 33.2f)
-                quadraticTo(33.6f, 35.2f, 30f, 31f)
-                cubicTo(27.4f, 33f, 26f, 38f, 26f, 45.6f)
-                quadraticTo(24.4f, 48.4f, 22.4f, 46f)
-            }
-        }
-        close()
-    }
-}
-
-/** Curls: x, y, radius each, front (over the brow) and back (behind the head). */
-private val CurlFront = floatArrayOf(
-    23.4f, 37f, 6.4f, 25.6f, 28f, 7f, 31f, 20.6f, 7.4f, 40f, 15.6f, 7.6f, 50f, 14f, 7.6f, 60f, 15.6f, 7.6f, 69f, 20.6f, 7.4f, 74.4f, 28f, 7f, 76.6f, 37f, 6.4f,
-    33.6f, 27.6f, 5.6f, 42f, 28.6f, 5.8f, 50.6f, 28.8f, 5.8f, 59f, 28.4f, 5.8f, 66.6f, 27.4f, 5.4f, 23.6f, 44f, 5.4f, 76.4f, 44f, 5.4f,
-)
-private val CurlBack = floatArrayOf(21.4f, 50f, 5.8f, 78.6f, 50f, 5.8f, 23f, 56f, 5f, 77f, 56f, 5f)
-
-private fun DrawScope.curls(list: FloatArray, color: Color, texture: Boolean, filler: Boolean = false) {
-    val edge = color.edge()
-    var i = 0
-    while (i < list.size) { drawCircle(edge, list[i + 2] + 0.6f, Offset(list[i], list[i + 1])); i += 3 }
-    i = 0
-    if (filler) oval(color, 50f, 23f, 21f, 9f)
-    while (i < list.size) { drawCircle(color, list[i + 2] - 0.5f, Offset(list[i], list[i + 1])); i += 3 }
-    if (!texture) return
-    val swirl = color.deep(0.22f)
-    i = 0
-    while (i < list.size) {
-        val r = list[i + 2] * 0.5f
-        drawArc(swirl, 150f, 150f, false, Offset(list[i] - r, list[i + 1] - r), Size(r * 2, r * 2), style = Pens.of(0.9f))
-        i += 3
-    }
-}
-
-private val AfroBack: FloatArray = FloatArray(16 * 3).also { a ->
-    for (i in 0 until 16) {
-        val ang = (140f + i * 260f / 15f) * PI.toFloat() / 180f
-        a[i * 3] = 50f + cos(ang) * 28f
-        a[i * 3 + 1] = 32f + sin(ang) * 22f
-        a[i * 3 + 2] = 9f
-    }
-}
-
-private fun DrawScope.backHair(style: Int, color: Color, skin: Color) {
-    val back = color.deep(0.14f)
-    val edge = color.edge()
-    when (style) {
-        Hair.Bob -> shape(backPath(style) {
-            moveTo(50f, 11.6f)
-            cubicTo(71f, 11.6f, 81.4f, 22f, 81.4f, 40f)
-            lineTo(81.4f, 60f)
-            quadraticTo(81.4f, 67.4f, 74f, 67.4f)
-            lineTo(26f, 67.4f)
-            quadraticTo(18.6f, 67.4f, 18.6f, 60f)
-            lineTo(18.6f, 40f)
-            cubicTo(18.6f, 22f, 29f, 11.6f, 50f, 11.6f)
-            close()
-        }, back, edge)
-        Hair.Long -> shape(backPath(style) {
-            moveTo(50f, 12f)
-            cubicTo(70f, 12f, 80.4f, 22f, 80.8f, 40f)
-            lineTo(82f, 92f)
-            quadraticTo(82f, 96f, 77.6f, 96f)
-            lineTo(22.4f, 96f)
-            quadraticTo(18f, 96f, 18f, 92f)
-            lineTo(19.2f, 40f)
-            cubicTo(19.6f, 22f, 30f, 12f, 50f, 12f)
-            close()
-        }, back, edge)
-        Hair.Wavy -> shape(backPath(style) {
-            moveTo(50f, 12f)
-            cubicTo(71f, 12f, 81f, 23f, 81f, 40f)
-            cubicTo(81f, 52f, 85f, 60f, 83f, 70f)
-            cubicTo(81f, 78f, 86f, 85f, 83f, 93f)
-            quadraticTo(80f, 97.4f, 74f, 95.4f)
-            quadraticTo(68f, 98.6f, 62f, 95.6f)
-            quadraticTo(56f, 98.6f, 50f, 95.6f)
-            quadraticTo(44f, 98.6f, 38f, 95.6f)
-            quadraticTo(32f, 98.6f, 26f, 95.4f)
-            quadraticTo(20f, 97.4f, 17f, 93f)
-            cubicTo(14f, 85f, 19f, 78f, 17f, 70f)
-            cubicTo(15f, 60f, 19f, 52f, 19f, 40f)
-            cubicTo(19f, 23f, 29f, 12f, 50f, 12f)
-            close()
-        }, back, edge)
-        Hair.Ponytail -> {
-            shape(backPath(style) {
-                moveTo(68f, 19f)
-                cubicTo(84f, 15f, 92f, 30f, 89f, 46f)
-                cubicTo(87.4f, 56f, 89f, 63f, 92.6f, 68f)
-                quadraticTo(84.6f, 67.6f, 82.4f, 57f)
-                cubicTo(80.6f, 46f, 81f, 35f, 72f, 30f)
-                close()
-            }, color.deep(0.06f), edge)
-            dot(Tie, 75.4f, 22.4f, 3.4f)
-        }
-        Hair.Bun -> {
-            dot(color.deep(0.04f), 50f, 8.6f, 8.4f, edge)
-            drawArc(color.deep(0.25f), 150f, 140f, false, Offset(45f, 3.6f), Size(10f, 10f), style = Pens.of(0.9f))
-            drawRoundRect(Tie.edge(), Offset(44.4f, 14.2f), Size(11.2f, 4.4f), CornerRadius(2.2f))
-            drawRoundRect(Tie, Offset(45f, 14.8f), Size(10f, 3.2f), CornerRadius(1.6f))
-        }
-        Hair.Twins -> {
-            for (side in SIDES) {
-                val p = Paths.of(key(K.HairBack, style, if (side < 0) 0 else 1)) {
-                    fun x(v: Float) = 50f + side * (v - 50f)
-                    moveTo(x(26f), 24f)
-                    cubicTo(x(11f), 20f, x(5f), 38f, x(8.6f), 54f)
-                    cubicTo(x(10.4f), 63f, x(14f), 70f, x(19.6f), 72.4f)
-                    quadraticTo(x(15f), 64f, x(16f), 54f)
-                    cubicTo(x(17f), 42f, x(20f), 34f, x(27f), 32f)
-                    close()
-                }
-                shape(p, color.deep(0.06f), edge)
-                dot(Tie, 50f + side * 25.4f, 27.6f, 3.4f)
-            }
-        }
-        Hair.Curly -> curls(CurlBack, back, false)
-        Hair.Afro -> {
-            curls(AfroBack, color, false)
-            drawCircle(color, 28f, Offset(50f, 33f))
-            var i = 0
-            val tex = color.deep(0.2f)
-            while (i < AfroBack.size) {
-                drawArc(tex, 160f, 140f, false, Offset(AfroBack[i] - 3f, AfroBack[i + 1] - 3f), Size(6f, 6f), style = Pens.of(0.9f))
-                i += 3
-            }
-        }
-    }
-}
-
-/** Hair that hangs in front of the shoulders, over the body but behind the head (braids). */
-private fun DrawScope.hangingHair(style: Int, color: Color) {
-    if (style != Hair.Braids) return
-    val edge = color.edge()
-    for (side in SIDES) {
-        val x = 50f + side * 26.6f
-        for (i in 5 downTo 0) {
-            val y = 53f + i * 5.4f
-            val w = 4.4f - i * 0.18f
-            oval(edge, x, y, w + 0.6f, 3.6f)
-            oval(if (i % 2 == 0) color else color.deep(0.1f), x, y, w - 0.2f, 2.9f)
-            drawArc(color.deep(0.25f), 200f, 140f, false, Offset(x - w * 0.6f, y - 1.6f), Size(w * 1.2f, 3f), style = Pens.of(0.7f))
-        }
-        dot(Tie, x, 86.6f, 1.9f)
-        shape(Paths.of(key(K.HairBack, style, if (side < 0) 0 else 1)) {
-            moveTo(x - 2f, 88f); quadraticTo(x - 3.4f, 92.6f, x, 93.8f); quadraticTo(x + 3.4f, 92.6f, x + 2f, 88f); close()
-        }, color, edge, 0.9f)
-    }
-}
-
-/** The fringe's soft shadow on the brow (drawn inside the head, under the hair). */
-private fun DrawScope.hairShadow(style: Int, skin: Color) {
-    val p = frontPath(style) ?: return
-    translate(0f, 1.8f) { drawPath(p, skin.edge(0.2f).copy(alpha = 0.45f)) }
-}
-
-private fun DrawScope.frontHair(style: Int, color: Color, skin: Color) {
-    val edge = color.edge()
-    when (style) {
-        Hair.Curly -> { curls(CurlFront, color, true, filler = true); return }
-        Hair.Afro -> {
-            // The front of the cloud: the hairline, and the curls' grain.
-            val p = Paths.of(key(K.HairFront, style)) {
-                dome(4.6f, 40f)
-                lineTo(74.6f, 40f)
-                cubicTo(74.6f, 31f, 67f, 25f, 50f, 24.4f)
-                cubicTo(33f, 25f, 25.4f, 31f, 25.4f, 40f)
-                close()
-            }
-            drawPath(p, color)
-            drawPath(Paths.of(key(K.HairLine, style)) {
-                moveTo(74.6f, 40f)
-                cubicTo(74.6f, 31f, 67f, 25f, 50f, 24.4f)
-                cubicTo(33f, 25f, 25.4f, 31f, 25.4f, 40f)
-            }, edge, style = Pens.of(1.1f))
-            drawArc(Color.White.copy(alpha = 0.2f), 205f, 50f, false, Offset(26f, 8f), Size(40f, 30f), style = Pens.of(2.4f))
-            return
-        }
-    }
-    val p = frontPath(style) ?: return
-    val fill = if (style == Hair.Buzz) lerp(color, skin, 0.3f) else color
-    shape(p, fill, if (style == Hair.Buzz) fill.edge(0.25f) else edge)
-    val shine = Color.White.copy(alpha = if (style == Hair.Buzz) 0.12f else 0.24f)
-    val grain = color.deep(0.22f)
-    when (style) {
-        Hair.Swept -> {
-            line(grain, 63.4f, 18.6f, 66.4f, 25f, 0.9f)
-            drawArc(grain, 200f, 50f, false, Offset(44f, 22f), Size(30f, 20f), style = Pens.of(0.8f))
-        }
-        Hair.Bob, Hair.Twins -> for (i in 0 until 3) line(grain, 40f + i * 10f, 28f, 40.6f + i * 10f, 32.6f, 0.7f)
-        Hair.Long, Hair.Braids -> line(grain, 50f, 12.4f, 50f, 19.4f, 0.9f)
-        Hair.Ponytail, Hair.Bun -> {
-            drawArc(grain, 220f, 60f, false, Offset(36f, 18f), Size(28f, 22f), style = Pens.of(0.7f))
-            drawArc(grain, 230f, 60f, false, Offset(30f, 20f), Size(28f, 22f), style = Pens.of(0.7f))
-        }
-        Hair.SidePart -> {
-            line(grain, 38.6f, 22.2f, 36.6f, 13.6f, 0.9f)
-            drawArc(grain, 215f, 60f, false, Offset(42f, 18f), Size(34f, 24f), style = Pens.of(0.8f))
-        }
-        Hair.Wavy -> line(grain, 60.6f, 25.4f, 61.8f, 13.4f, 0.9f)
-    }
-    if (style != Hair.Spiky) drawArc(shine, 200f, 56f, false, Offset(29f, 15f), Size(38f, 26f), style = Pens.of(2.4f))
-    else drawArc(shine, 210f, 50f, false, Offset(30f, 14f), Size(36f, 24f), style = Pens.of(2f))
-}
-
-// --- Headwear -----------------------------------------------------------------------------------------------------
-
-/** The two first hats the wardrobe didn't redraw: a flower clip and a star clip (the rest come from the wardrobe). */
-private fun DrawScope.headwear(style: Int) {
-    when (style) {
         5 -> {
-            val x = 33f
-            val y = 22f
+            rrect(a.dark(0.2f), -18f, y, 36f, 20f, 8f)
+            drawCircle(DuoRig.grad(a, y - 4f, y + 24f, 0.3f, 0.2f), 13f, Offset(0f, y + 10f))
+            drawCircle(Color.White.copy(alpha = 0.45f), 3.4f, Offset(-4f, y + 5f))
+        }
+        6 -> rrect(r.hingeBrush, -14f, y, 28f, 20f, 8f)
+        else -> rrect(r.hingeBrush, -26f, y, 52f, 20f, 9f)
+    }
+    when (r.hinge) {
+        2 -> for (sx in SIDES) {
+            drawCircle(a.dark(0.35f), 4.2f, Offset(sx * 16f, y + 10f))
+            drawCircle(a.lite(0.5f), 1.6f, Offset(sx * 16f - 1f, y + 9f))
+        }
+        3 -> for (i in -1..1) rrect(a.dark(0.22f), i * 13f - 2.5f, y + 2f, 5f, 16f, 2.5f)
+        7 -> {
+            glow(Glows.of(Snow), 0f, y + 10f, 14f)
+            shape(Snow) { moveTo(0f, y + 2f); lineTo(7f, y + 10f); lineTo(0f, y + 18f); lineTo(-7f, y + 10f); close() }
+            shape(Color.White, 0.8f) { moveTo(0f, y + 4f); lineTo(3.5f, y + 9f); lineTo(0f, y + 9f); close() }
+        }
+    }
+    // A soft line of light along its top.
+    if (r.hinge != 4 && r.hinge != 5) line(Color.White, 2f, 0.28f) { moveTo(-16f, y + 3.5f); lineTo(12f, y + 3.5f) }
+}
+
+/** Where the charm's cord leaves the Bottom's shoulder, and where the charm hangs (swinging a little with [pose]). */
+private fun charmAt(r: DuoRig, pose: AvatarPose, out: FloatArray) {
+    val ax = r.bw / 2f - min(10f, r.br * 0.4f)
+    val ay = r.bt + 4f
+    val sway = (pose.wave * pose.waveSwing * 0.5f + pose.walk * sin(pose.phase) * 0.35f - pose.turn * 0.15f).coerceIn(-0.8f, 0.8f)
+    val len = 36f
+    out[0] = ax; out[1] = ay
+    out[2] = ax + 16f + sin(sway) * len * 0.5f
+    out[3] = ay + len * cos(sway * 0.5f)
+}
+
+private val CharmPts = FloatArray(4)
+
+private fun DrawScope.charmCord(r: DuoRig, pose: AvatarPose) {
+    charmAt(r, pose, CharmPts)
+    val ax = CharmPts[0]; val ay = CharmPts[1]
+    val cx = CharmPts[2]; val cy = CharmPts[3]
+    line(r.accent.dark(0.15f), 2.8f) { moveTo(ax, ay); quadraticTo(ax + 16f, ay - 2f, cx, cy - 11f) }
+}
+
+private fun DrawScope.charm(r: DuoRig, pose: AvatarPose) {
+    charmAt(r, pose, CharmPts)
+    val ax = CharmPts[0]; val ay = CharmPts[1]
+    // The little loop it's tied to on the shoulder.
+    drawCircle(r.accent.dark(0.15f), 4f, Offset(ax, ay), style = Pens.of(2.6f))
+    withTransform({ translate(CharmPts[2], CharmPts[3]); scale(1.5f, 1.5f, Offset.Zero) }) { charmItself(r) }
+}
+
+private fun DrawScope.charmItself(r: DuoRig) {
+    val x = 0f
+    val y = 0f
+    when (r.charm) {
+        Charm.BELL -> {
+            shape(DuoRig.grad(Gold, y - 8f, y + 8f)) { moveTo(x - 8f, y + 6f); quadraticTo(x - 7f, y - 9f, x, y - 9f); quadraticTo(x + 7f, y - 9f, x + 8f, y + 6f); close() }
+            drawCircle(Gold.dark(0.3f), 2.4f, Offset(x, y + 7f))
+            drawCircle(Color.White, 1.8f, Offset(x - 3f, y - 4f), alpha = 0.7f)
+        }
+        Charm.LANTERN -> {
+            glow(Glows.of(r.crestC), x, y, 16f)
+            rrect(r.accent.dark(0.3f), x - 4f, y - 10f, 8f, 3f, 1.5f)
+            drawCircle(r.crestC, 6.5f, Offset(x, y))
+            drawCircle(Color.White, 2.2f, Offset(x - 2f, y - 2f), alpha = 0.8f)
+        }
+        Charm.RING -> drawCircle(Gold, 7f, Offset(x, y), style = Pens.of(3f))
+        Charm.HEART -> { shape(Pink) { heart(x, y, 7f) }; drawCircle(Color.White, 1.6f, Offset(x - 3f, y - 3f), alpha = 0.7f) }
+        Charm.PEARL -> { drawCircle(Snow, 6.6f, Offset(x, y)); drawCircle(Color.White, 2f, Offset(x - 2f, y - 2.2f)) }
+        Charm.STAR -> shape(Gold) { star(x, y + 1f, 9f, 3.8f) }
+        Charm.MOON -> { drawCircle(Gold, 8f, Offset(x, y)); drawCircle(r.c2, 6.6f, Offset(x + 4f, y - 1.6f)) }
+        else -> {
+            shape(Color(0xFF8FD3FF)) { moveTo(x, y - 7f); lineTo(x + 6.5f, y + 1f); lineTo(x, y + 10f); lineTo(x - 6.5f, y + 1f); close() }
+            shape(Color.White, 0.6f) { moveTo(x, y - 4f); lineTo(x + 3f, y); lineTo(x, y); close() }
+        }
+    }
+}
+
+// --- The Top ---------------------------------------------------------------------------------------------------------
+
+/** The Top: its crest, its shell, the glass with the face, the bezel and a decal. */
+internal fun DrawScope.duoTop(r: DuoRig, pose: AvatarPose) {
+    val crest = r.crest
+    if (crest != Crest.NONE) backCrest(r, crest)
+    shell(r, r.headPath, r.headBrush, r.x0, r.ht, r.w, r.h, r.r, r.c1, upper = true)
+    bezelUnder(r)
+    // The glass: dark, with two soft bands of reflected light and the face's glow pooling at its foot.
+    drawPath(r.glassPath, r.glassBrush)
+    clipPath(r.glassPath) {
+        val gx = r.gx; val gy = r.gy; val gw = r.gw; val gh = r.gh
+        shape(Color.White, 0.05f) { moveTo(gx + gw * 0.52f, gy); lineTo(gx + gw * 0.78f, gy); lineTo(gx + gw * 0.46f, gy + gh); lineTo(gx + gw * 0.2f, gy + gh); close() }
+        shape(Color.White, 0.035f) { moveTo(gx + gw * 0.84f, gy); lineTo(gx + gw * 0.92f, gy); lineTo(gx + gw * 0.6f, gy + gh); lineTo(gx + gw * 0.52f, gy + gh); close() }
+        oval(r.glowC, gx + gw / 2f, gy + gh + 14f, gw * 0.5f, 26f, 0.06f)
+        val shift = (pose.lookX * 3f + pose.turn * 7f).coerceIn(-9f, 9f)
+        withTransform({ translate(shift, r.fy - 2f) }) { face(r, pose) }
+    }
+    rline(Color.Black, r.gx + 0.8f, r.gy + 0.8f, r.gw - 1.6f, r.gh - 1.6f, r.gr - 0.8f, 1.6f, 0.35f)
+    bezelOver(r)
+    topDecal(r)
+    if (crest != Crest.NONE) frontCrest(r, crest)
+}
+
+/** What a bezel puts round the glass before it is drawn: a deeper frame, a second line. */
+private fun DrawScope.bezelUnder(r: DuoRig) {
+    when (r.bezel) {
+        Bezel.CHUNKY -> rrect(r.c1.dark(0.45f), r.gx - 7f, r.gy - 7f, r.gw + 14f, r.gh + 14f, r.gr + 7f)
+        Bezel.TWIN -> rline(r.c1.lite(0.6f), r.gx - 6f, r.gy - 6f, r.gw + 12f, r.gh + 12f, r.gr + 6f, 2.2f, 0.85f)
+        Bezel.GLOW -> {
+            rline(r.accent, r.gx - 3f, r.gy - 3f, r.gw + 6f, r.gh + 6f, r.gr + 3f, 7f, 0.25f)
+            rline(r.accent.lite(0.3f), r.gx - 2f, r.gy - 2f, r.gw + 4f, r.gh + 4f, r.gr + 2f, 2.6f)
+        }
+    }
+}
+
+/** What a bezel puts on top: LEDs, bolts, a camera lens. */
+private fun DrawScope.bezelOver(r: DuoRig) {
+    when (r.bezel) {
+        Bezel.LEDS -> {
+            val y = r.gy + r.gh + 6f
+            val cols = arrayOf(r.accent, r.glowC, Mint)
+            for (i in 0 until 3) {
+                val x = -10f + i * 10f
+                glow(Glows.of(cols[i]), x, y, 7f)
+                drawCircle(cols[i], 2.6f, Offset(x, y))
+            }
+        }
+        Bezel.BOLTS -> {
+            val m = max(8f, r.r * 0.32f)
+            for (sx in SIDES) for (sy in SIDES) {
+                val x = sx * (r.w / 2f - m)
+                val y = r.ht + r.h / 2f + sy * (r.h / 2f - m)
+                drawCircle(r.c1.dark(0.4f), 3.6f, Offset(x, y))
+                drawCircle(r.c1.lite(0.55f), 3.6f, Offset(x - 0.6f, y - 0.6f), style = Pens.of(1f))
+                line(r.c1.dark(0.6f), 1.2f) { moveTo(x - 2f, y - 2f); lineTo(x + 2f, y + 2f) }
+            }
+        }
+        Bezel.LENS -> {
+            // A little camera lens on the frame's top corner (the people's monocle, now a Duo's).
+            val x = -r.x0 - max(15f, r.r * 0.42f)
+            val y = r.ht + max(14f, r.r * 0.36f)
+            drawCircle(r.accent.dark(0.15f), 9.5f, Offset(x, y))
+            drawCircle(DuoRig.grad(r.accent, y - 10f, y + 10f, 0.35f, 0.1f), 8f, Offset(x, y))
+            drawCircle(Color(0xFF0B0A12), 5f, Offset(x, y))
+            drawCircle(Color(0xFF3A3570), 2.6f, Offset(x + 0.8f, y + 0.8f))
+            drawCircle(Color.White, 1.6f, Offset(x - 1.6f, y - 1.6f), alpha = 0.9f)
+        }
+    }
+}
+
+/** A decal on the Top's frame (the Bottom has its own, [duoBottom]). */
+private fun DrawScope.topDecal(r: DuoRig) {
+    val cx = -r.x0 - max(14f, r.r * 0.38f)
+    val cy = r.ht + max(14f, r.r * 0.36f)
+    when (r.decal) {
+        Decal.STAR -> sticker(Gold) { star(cx, cy, 13f, 5.6f) }
+        Decal.FLOWER -> {
+            val x = r.x0 + max(15f, r.r * 0.4f)
+            val p = Pens.path2
+            p.reset()
             for (i in 0 until 5) {
                 val a = (i * 72f - 90f) * PI.toFloat() / 180f
-                dot(Color(0xFFFFB3D1), x + cos(a) * 4f, y + sin(a) * 4f, 3.4f, Color(0xFFE07FA6), 0.8f)
+                p.addOval(androidx.compose.ui.geometry.Rect(x + cos(a) * 6.8f - 5.6f, cy + sin(a) * 6.8f - 5.6f, x + cos(a) * 6.8f + 5.6f, cy + sin(a) * 6.8f + 5.6f))
             }
-            dot(Color(0xFFFFD86B), x, y, 2.6f, Color(0xFFD9A63A), 0.8f)
+            drawPath(p, Color.Black, 0.12f, Pens.of(7.6f))
+            drawPath(p, Snow, 1f, Pens.of(6f))
+            drawPath(p, r.accent.lite(0.35f))
+            drawCircle(Gold, 4.4f, Offset(x, cy))
         }
-        11 -> starAt(66f, 23f, 5.4f, Color(0xFFFFD86B), 5, 0.45f, Color(0xFFD99A2E))
+        Decal.SPOTS -> for (i in 0 until 3) drawCircle(r.accent.lite(0.2f), 4.2f - i * 0.7f, Offset(r.x0 + 6.5f, r.ht + r.h * (0.38f + i * 0.15f)))
+        Decal.PLASTER -> withTransform({ translate(cx - 2f, cy); rotate(40f, Offset.Zero); scale(1.3f, 1.3f, Offset.Zero) }) {
+            rrect(Color(0xFFF3D2B0), -15f, -6f, 30f, 12f, 6f)
+            rrect(Color(0xFFE6B994), -5f, -4f, 10f, 8f, 2f)
+            for (i in -1..1) drawCircle(Color(0xFFD9A57E), 0.9f, Offset(i * 3f, 0f))
+        }
     }
 }
 
-private inline fun mouthPath(style: Int, shape: Int, build: Path.() -> Unit) = Paths.of(key(K.Mouth, style, shape), build)
-private inline fun backPath(style: Int, build: Path.() -> Unit) = Paths.of(key(K.HairBack, style), build)
+// --- The face ------------------------------------------------------------------------------------------------------
 
-// --- The wardrobe -------------------------------------------------------------------------------------------------
-// Most hats, outfits, hairstyles and the newer face parts are drawn from small display lists (WardrobeData.kt,
-// generated from the wardrobe kit): fills and outlines in the user's colours, read once into paths and kept.
-
-/** The colours the wardrobe's parts take from a character: one, filled in per character as it is drawn. */
-internal class WardrobeInk {
-    var cloth = Color.Unspecified
-    var hair = Color.Unspecified
-    var skin = Color.Unspecified
-    var iris = Color.Unspecified
-    var ink = Color.Unspecified
-    var topColor = 0
-
-    /** A second colour that follows the outfit's: the palette entry [step] places on. */
-    fun accent(step: Int) = Color(AvatarColors.top[(topColor + step) % AvatarColors.top.size])
-
-    /** The kaftan's trim: two places on, or four from the reds and the orange it would clash with. */
-    fun kaftanAccent() = accent(if (topColor == 0 || topColor == 1 || topColor == 11) 4 else 2)
+/** The face at the eye line's middle: eyes, brows, cheeks and mouth, glowing in the Duo's colour. */
+private fun DrawScope.face(r: DuoRig, pose: AvatarPose) {
+    val k = r.k
+    val gap = r.gap
+    val col = r.glowC
+    val look = (pose.lookX * 0.8f).coerceIn(-1f, 1f)
+    val cheer = pose.cheer > 0.5f
+    val blink = when {
+        Eye.closed(r.eyes) -> 0
+        pose.blink > 0.75f -> 2
+        pose.blink > 0.3f -> 1
+        else -> 0
+    }
+    // The glow: soft pools behind the eyes and the mouth.
+    for (sx in SIDES) glow(r.glowDot, sx * gap, 0f, 22f * k, 20f * k)
+    glow(r.glowDot, 0f, 19f * k, 16f * k, 11f * k)
+    // Cheeks.
+    val cheekA = if (cheer) 1f else 0.8f
+    for (sx in SIDES) {
+        val cx = sx * (gap + 15f * k)
+        when (r.cheeks) {
+            1 -> oval(Blush, cx, 11f * k, 7.5f * k, 5.2f * k, cheekA)
+            2 -> drawCircle(Pink, 6.6f * k, Offset(cx, 10f * k), alpha = 0.8f * cheekA)
+            3 -> for (i in -1..1) line(Blush, 2f * k, cheekA) { moveTo(cx + i * 4.5f * k - 1.5f * k, 14f * k); lineTo(cx + i * 4.5f * k + 1.5f * k, 8f * k) }
+        }
+    }
+    // Eyes.
+    for (sx in SIDES) {
+        val x = sx * gap
+        if (blink == 2) {
+            line(col, 4.6f * k) { moveTo(x - 9f * k, 0f); quadraticTo(x, 6f * k, x + 9f * k, 0f) }
+        } else if (blink == 1) {
+            withTransform({ scale(1f, 0.4f, Offset(x, 0f)) }) { eye(r, sx, x, k, col, look) }
+        } else eye(r, sx, x, k, col, look)
+    }
+    brows(r, k, gap, col, cheer)
+    mouth(r, k, col, cheer)
 }
 
-/** A part's layers, in the order [character] draws them. */
-private object WL {
-    const val Back = 0; const val BehindHead = 1; const val BehindHeadBody = 2; const val Front = 3; const val Hanging = 4
-    const val Inside = 5; const val OverTorso = 6; const val BehindNeck = 7; const val Neck = 8; const val Legs = 9; const val Face = 10
-    const val COUNT = 11
-    fun of(name: String) = when (name) {
-        "back" -> Back; "behind_head" -> BehindHead; "behind_head_body" -> BehindHeadBody; "front" -> Front
-        "hanging" -> Hanging; "inside" -> Inside; "over_torso" -> OverTorso; "behind_neck" -> BehindNeck; "neck" -> Neck
-        "legs" -> Legs; else -> Face
+private fun DrawScope.eye(r: DuoRig, sx: Float, x: Float, k: Float, col: Color, look: Float) {
+    val sw = 4.6f * k
+    val style = if (r.eyes == Eye.WINK) (if (sx < 0) Eye.HAPPY else Eye.ROUND) else r.eyes
+    when (style) {
+        Eye.ROUND -> {
+            oval(col, x, 0f, 10.5f * k, 10.5f * k)
+            drawCircle(Pupil, 5f * k, Offset(x + (2.2f + look * 2.5f) * k, -1.6f * k))
+            drawCircle(col, 2.3f * k, Offset(x + (4.4f + look * 2.5f) * k, -4.2f * k))
+        }
+        Eye.SPARKLE -> {
+            oval(col, x, 0f, 12.5f * k, 13.5f * k)
+            oval(Pupil, x + look * 2f * k, k, 8f * k, 9.5f * k)
+            drawCircle(col, 3.6f * k, Offset(x + (3.5f + look * 2f) * k, -4f * k))
+            drawCircle(col, 1.8f * k, Offset(x + (-3f + look * 2f) * k, 4.5f * k))
+        }
+        Eye.HAPPY -> line(col, sw) { moveTo(x - 10f * k, 4f * k); quadraticTo(x, -11f * k, x + 10f * k, 4f * k) }
+        Eye.SLEEPY -> line(col, sw) { moveTo(x - 10f * k, -2f * k); quadraticTo(x, 9f * k, x + 10f * k, -2f * k) }
+        Eye.OVAL -> oval(col, x + look * 1.5f * k, 0f, 6.6f * k, 11f * k)
+        Eye.DOT -> drawCircle(col, 6.4f * k, Offset(x + look * 2f * k, 0f))
+        Eye.PIXEL -> rrect(col, x - 7f * k + look * 2f * k, -9f * k, 14f * k, 18f * k, 4f * k)
+        Eye.STAR -> { shape(col) { star(x, 0f, 12.5f * k, 5.2f * k, 4) }; line(col, 2f * k) { star(x, 0f, 12.5f * k, 5.2f * k, 4) } }
+        Eye.HEART -> shape(col) { heart(x, -k, 9f * k) }
+        Eye.HALF -> {
+            shape(col) { moveTo(x - 11f * k, -k); arcTo(androidx.compose.ui.geometry.Rect(x - 11f * k, -12f * k, x + 11f * k, 10f * k), 180f, -180f, false); close() }
+            line(col, sw * 0.8f) { moveTo(x - 12f * k, -2f * k); lineTo(x + 12f * k, -2f * k) }
+            drawCircle(Pupil, 4f * k, Offset(x + look * 2f * k, 2.5f * k))
+        }
+        Eye.LASH -> {
+            oval(col, x, 0f, 9.5f * k, 10.5f * k)
+            drawCircle(Pupil, 5.2f * k, Offset(x + (1.5f + look * 2f) * k, 0f))
+            drawCircle(col, 2.2f * k, Offset(x + 3.6f * k, -3.4f * k))
+            line(col, 2.6f * k) {
+                moveTo(x + sx * 8f * k, -8f * k); relativeLineTo(sx * 6f * k, -5f * k)
+                moveTo(x + sx * 10.5f * k, -3f * k); relativeLineTo(sx * 6.5f * k, -1.5f * k)
+            }
+        }
+        Eye.LINE -> line(col, sw) { moveTo(x - 9f * k, 0f); lineTo(x + 9f * k, 0f) }
+        Eye.SQUINT -> line(col, sw) { moveTo(x - sx * 8f * k, -7f * k); lineTo(x + sx * 6f * k, 0f); lineTo(x - sx * 8f * k, 7f * k) }
+        Eye.DIAMOND -> {
+            shape(col) { moveTo(x, -12f * k); lineTo(x + 8.5f * k, 0f); lineTo(x, 12f * k); lineTo(x - 8.5f * k, 0f); close() }
+            shape(Pupil, 0.85f) { moveTo(x + look * 2f * k, -5f * k); lineTo(x + (3.6f + look * 2f) * k, 0f); lineTo(x + look * 2f * k, 5f * k); lineTo(x + (-3.6f + look * 2f) * k, 0f); close() }
+        }
+        Eye.RING -> {
+            drawCircle(col, 8.5f * k, Offset(x, 0f), style = Pens.of(3.8f * k))
+            drawCircle(col, 2.6f * k, Offset(x + look * 2.5f * k, 0f))
+        }
+        Eye.PLUS -> {
+            rrect(col, x - 9f * k, -3f * k, 18f * k, 6f * k, 3f * k)
+            rrect(col, x - 3f * k, -9f * k, 6f * k, 18f * k, 3f * k)
+        }
+        Eye.MOON -> {
+            drawCircle(col, 10f * k, Offset(x, 0f))
+            drawCircle(Pupil, 8.6f * k, Offset(x + sx * 4.6f * k, -3.8f * k))
+        }
+        Eye.GLOSSY -> {
+            oval(col, x, 0f, 11f * k, 12.5f * k)
+            oval(Pupil, x + look * 2f * k, 1.5f * k, 7.5f * k, 9f * k)
+            drawCircle(col, 3.4f * k, Offset(x + (3f + look * 2f) * k, -3.5f * k))
+            drawCircle(col, 1.6f * k, Offset(x + (-3.5f + look * 2f) * k, 3.8f * k))
+            drawCircle(col, 1f * k, Offset(x + (3.6f + look * 2f) * k, 4.4f * k))
+        }
+        else -> {
+            drawCircle(col, 9f * k, Offset(x, 0f))
+            drawCircle(Pupil, 6.4f * k, Offset(x + look * 2.4f * k, 0.6f * k))
+            drawCircle(col, 2.2f * k, Offset(x + (2.6f + look * 2.4f) * k, -2.4f * k))
+        }
     }
 }
 
-/** A colour of a part: a fixed one, or one of the user's ([wardrobeColor]), at an opacity. */
-private class WPaint(val expr: Int, val fixed: Color, val alpha: Float) {
-    fun of(k: WardrobeInk): Color {
-        val c = if (expr < 0) fixed else wardrobeColor(expr, k)
-        return if (alpha < 1f) c.copy(alpha = c.alpha * alpha) else c
-    }
-
-    companion object {
-        fun parse(token: String, alpha: Float = 1f): WPaint =
-            if (token.startsWith("#")) WPaint(-1, Color(0xFF000000 or token.substring(1).toLong(16)), alpha)
-            else WPaint(token.substring(1).toInt(), Color.Unspecified, alpha)
+private fun DrawScope.brows(r: DuoRig, k: Float, gap: Float, col: Color, cheer: Boolean) {
+    val style = r.brows
+    if (style == DuoParts.BROWS_NONE) return
+    val by = -19f * k - (if (cheer) 2f * k else 0f)
+    for (sx in SIDES) {
+        val x = sx * gap
+        line(col, 3.4f * k, 0.92f) {
+            when (style) {
+                0 -> { moveTo(x - 8f * k, by + 2f * k); quadraticTo(x, by - 3f * k, x + 8f * k, by + 2f * k) }
+                2 -> { moveTo(x - 8f * k, by); lineTo(x + 8f * k, by) }
+                3 -> { moveTo(x - 8f * k, by - 2f * k); quadraticTo(x, by - 8f * k, x + 8f * k, by - 2f * k) }
+                4 -> { moveTo(x + sx * 8f * k, by - 3f * k); lineTo(x - sx * 8f * k, by + 3f * k) }
+                else -> { moveTo(x + sx * 8f * k, by + 2f * k); lineTo(x - sx * 8f * k, by - 4f * k) }
+            }
+        }
     }
 }
+
+private fun DrawScope.mouth(r: DuoRig, k: Float, col: Color, cheer: Boolean) {
+    val my = 18f * k
+    val sw = 4.6f * k * 0.82f
+    var style = r.mouth
+    if (cheer && (style == Mouth.SMILE || style == Mouth.CAT || style == Mouth.FLAT || style == Mouth.SMIRK || style == Mouth.O)) style = Mouth.BIG
+    when (style) {
+        Mouth.SMILE -> line(col, sw) { moveTo(-8f * k, my - 2f * k); quadraticTo(0f, my + 7f * k, 8f * k, my - 2f * k) }
+        Mouth.BIG -> line(col, sw) { moveTo(-11f * k, my - 3f * k); quadraticTo(0f, my + 11f * k, 11f * k, my - 3f * k) }
+        Mouth.OPEN -> {
+            shape(col) { moveTo(-9f * k, my - 3f * k); lineTo(9f * k, my - 3f * k); quadraticTo(8f * k, my + 10f * k, 0f, my + 10f * k); quadraticTo(-8f * k, my + 10f * k, -9f * k, my - 3f * k); close() }
+            oval(Blush, 0f, my + 6.5f * k, 4.5f * k, 2.8f * k)
+        }
+        Mouth.CAT -> line(col, sw) { moveTo(-9f * k, my - 2f * k); quadraticTo(-4.5f * k, my + 5f * k, 0f, my - k); quadraticTo(4.5f * k, my + 5f * k, 9f * k, my - 2f * k) }
+        Mouth.O -> drawOval(col, Offset(-4.2f * k, my - 3f * k), Size(8.4f * k, 10f * k), style = Pens.of(sw))
+        Mouth.FLAT -> line(col, sw) { moveTo(-6f * k, my + k); lineTo(6f * k, my + k) }
+        Mouth.SMIRK -> line(col, sw) { moveTo(-6f * k, my + k); quadraticTo(2f * k, my + 5f * k, 9f * k, my - 3f * k) }
+        else -> {
+            line(col, sw) { moveTo(-8f * k, my - 2f * k); quadraticTo(0f, my + 6f * k, 8f * k, my - 2f * k) }
+            shape(Blush) {
+                moveTo(0f, my + 2f * k); lineTo(6.5f * k, my + 2f * k); lineTo(6.5f * k, my + 5f * k)
+                arcTo(androidx.compose.ui.geometry.Rect(0f, my + 1.75f * k, 6.5f * k, my + 8.25f * k), 0f, 180f, false); close()
+            }
+        }
+    }
+}
+
+// --- Crests --------------------------------------------------------------------------------------------------------
+
+private fun DrawScope.backCrest(r: DuoRig, crest: Int) {
+    val ht = r.ht
+    val w = r.w
+    val cc = r.crestC
+    val g = r.crestBrush
+    when (crest) {
+        Crest.CAT -> for (sx in SIDES) withTransform({ translate(sx * (w / 2f - 34f), ht + 12f); scale(sx, 1f, Offset.Zero) }) {
+            shape(g) { moveTo(-26f, 6f); quadraticTo(-24f, -34f, -6f, -40f); quadraticTo(4f, -42f, 12f, -30f); lineTo(30f, 2f); close() }
+            shape(cc.lite(0.45f), 0.8f) { moveTo(-14f, 0f); quadraticTo(-13f, -22f, -4f, -27f); quadraticTo(2f, -27f, 7f, -20f); lineTo(16f, 0f); close() }
+        }
+        Crest.BEAR -> for (sx in SIDES) {
+            drawCircle(g, 24f, Offset(sx * (w / 2f - 24f), ht + 8f))
+            drawCircle(cc.lite(0.4f), 12f, Offset(sx * (w / 2f - 24f), ht + 8f), alpha = 0.8f)
+        }
+        Crest.BUNNY -> for (sx in SIDES) withTransform({ translate(sx * 28f, ht + 14f); rotate(if (sx < 0) -12f else 16f, Offset.Zero) }) {
+            oval(g, 0f, -34f, 15f, 44f)
+            oval(cc.lite(0.45f), 0f, -32f, 7f, 30f, 0.8f)
+        }
+        Crest.BUNS -> for (sx in SIDES) {
+            drawCircle(g, 26f, Offset(sx * (w / 2f - 22f), ht + 6f))
+            line(Color.White, 4f, 0.4f) {
+                val cx = sx * (w / 2f - 22f)
+                moveTo(cx - 12f, ht - 4f); quadraticTo(cx - 4f, ht - 16f, cx + 8f, ht - 13f)
+            }
+        }
+        Crest.HORNS -> for (sx in SIDES) shape(g) {
+            moveTo(sx * (-w / 2f + 26f), ht + 14f); relativeQuadraticTo(-sx * 10f, -34f, sx * 12f, -42f); relativeQuadraticTo(sx * 2f, 22f, sx * 18f, 34f); close()
+        }
+        Crest.WINGS -> for (sx in SIDES) shape(g) {
+            moveTo(sx * (w / 2f - 8f), ht + 44f); relativeQuadraticTo(sx * 44f, -14f, sx * 40f, -52f); relativeQuadraticTo(-sx * 22f, 4f, -sx * 30f, 22f)
+            relativeQuadraticTo(sx * 2f, -20f, -sx * 18f, -26f); close()
+        }
+    }
+}
+
+private fun DrawScope.frontCrest(r: DuoRig, crest: Int) {
+    val ht = r.ht
+    val x0 = r.x0
+    val w = r.w
+    val cc = r.crestC
+    val g = r.crestBrush
+    val stem = r.c1.dark(0.35f)
+    when (crest) {
+        Crest.ANTENNA -> {
+            line(stem, 6f) { moveTo(0f, ht + 2f); lineTo(0f, ht - 24f) }
+            bulb(cc, 0f, ht - 30f, 10.5f)
+        }
+        Crest.TWIN -> {
+            line(stem, 5.5f) { moveTo(-24f, ht + 3f); lineTo(-36f, ht - 22f); moveTo(24f, ht + 3f); lineTo(36f, ht - 22f) }
+            bulb(cc, -37.5f, ht - 26f, 8.5f)
+            bulb(cc, 37.5f, ht - 26f, 8.5f)
+        }
+        Crest.STAR -> {
+            line(stem, 5.5f) { moveTo(0f, ht + 2f); lineTo(0f, ht - 26f) }
+            glow(Glows.of(cc), 0f, ht - 34f, 26f)
+            shape(cc) { star(0f, ht - 34f, 14f, 6f) }
+            line(cc, 3f) { star(0f, ht - 34f, 14f, 6f) }
+        }
+        Crest.SPRING -> {
+            line(stem, 4f) {
+                moveTo(0f, ht + 2f)
+                for (i in 0 until 5) { lineTo(if (i % 2 == 0) 7f else -7f, ht - 3f - i * 5.5f) }
+                lineTo(0f, ht - 30f)
+            }
+            bulb(cc, 0f, ht - 35f, 10f)
+        }
+        Crest.DISH -> {
+            line(stem, 5f) { moveTo(0f, ht + 2f); lineTo(4f, ht - 16f) }
+            withTransform({ translate(6f, ht - 24f); rotate(-24f, Offset.Zero) }) {
+                shape(DuoRig.grad(Color(0xFFE8E4F6), -16f, 4f)) { moveTo(-18f, -6f); quadraticTo(0f, 18f, 18f, -6f); close() }
+                line(Color(0xFFB9B3DC), 2.4f) { moveTo(0f, 2f); lineTo(0f, -14f) }
+            }
+            bulb(cc, 0f, ht - 40f, 5f)
+        }
+        Crest.PROPELLER -> {
+            line(stem, 5f) { moveTo(0f, ht + 2f); lineTo(0f, ht - 18f) }
+            oval(DuoRig.grad(cc, ht - 30f, ht - 18f), -17f, ht - 24f, 17f, 5.5f)
+            oval(DuoRig.grad(cc.lite(0.15f), ht - 30f, ht - 18f), 17f, ht - 24f, 17f, 5.5f)
+            drawCircle(Gold, 5f, Offset(0f, ht - 24f))
+        }
+        Crest.LEAF -> {
+            line(cc.dark(0.3f), 5.5f) { moveTo(0f, ht + 3f); lineTo(0f, ht - 16f) }
+            shape(DuoRig.grad(cc, ht - 42f, ht - 8f, 0.25f, 0.2f)) { moveTo(0f, ht - 14f); quadraticTo(-8f, ht - 42f, -40f, ht - 36f); quadraticTo(-36f, ht - 8f, 0f, ht - 14f); close() }
+            shape(DuoRig.grad(cc.lite(0.12f), ht - 36f, ht - 10f, 0.25f, 0.2f)) { moveTo(0f, ht - 14f); quadraticTo(4f, ht - 36f, 30f, ht - 34f); quadraticTo(30f, ht - 12f, 0f, ht - 14f); close() }
+        }
+        Crest.SPROUT -> {
+            line(cc.dark(0.3f), 5f) { moveTo(0f, ht + 3f); lineTo(0f, ht - 10f) }
+            for (a in floatArrayOf(-38f, 0f, 38f)) withTransform({ translate(0f, ht - 8f); rotate(a, Offset.Zero) }) {
+                oval(DuoRig.grad(cc, -35f, -1f, 0.25f, 0.15f), 0f, -18f, 9f, 17f)
+            }
+        }
+        Crest.FLOWER -> withTransform({ translate(-w / 2f + 34f, ht + 4f) }) {
+            for (i in 0 until 5) withTransform({ rotate(i * 72f, Offset.Zero) }) { oval(cc, 0f, -11f, 8f, 10f) }
+            drawCircle(Gold, 7f, Offset.Zero)
+        }
+        Crest.TUFT -> shape(g) {
+            moveTo(-30f, ht + 6f); quadraticTo(-34f, ht - 22f, -6f, ht - 30f); quadraticTo(-16f, ht - 14f, -2f, ht - 12f)
+            quadraticTo(4f, ht - 34f, 34f, ht - 30f); quadraticTo(16f, ht - 20f, 22f, ht + 6f); close()
+        }
+        Crest.SPIKES -> shape(g) {
+            moveTo(-44f, ht + 8f); quadraticTo(-46f, ht - 20f, -28f, ht - 26f); quadraticTo(-22f, ht - 14f, -18f, ht - 6f)
+            quadraticTo(-18f, ht - 34f, 0f, ht - 42f); quadraticTo(16f, ht - 34f, 18f, ht - 6f); quadraticTo(22f, ht - 14f, 28f, ht - 26f)
+            quadraticTo(46f, ht - 20f, 44f, ht + 8f); close()
+        }
+        Crest.FLAME -> {
+            glow(Glows.of(cc), 0f, ht - 18f, 40f)
+            shape(g) {
+                moveTo(-20f, ht + 6f); quadraticTo(-30f, ht - 20f, -6f, ht - 30f); quadraticTo(-8f, ht - 46f, 8f, ht - 54f)
+                quadraticTo(4f, ht - 34f, 22f, ht - 22f); quadraticTo(30f, ht - 8f, 18f, ht + 6f); close()
+            }
+            shape(cc.lite(0.45f)) { moveTo(-8f, ht + 5f); quadraticTo(-12f, ht - 12f, 2f, ht - 22f); quadraticTo(2f, ht - 12f, 10f, ht - 6f); quadraticTo(12f, ht, 8f, ht + 5f); close() }
+        }
+        Crest.FIN -> {
+            shape(g) { moveTo(-30f, ht + 6f); quadraticTo(-24f, ht - 34f, 4f, ht - 38f); quadraticTo(24f, ht - 34f, 30f, ht + 6f); close() }
+            line(Color.White, 4f, 0.35f) { moveTo(-16f, ht - 10f); quadraticTo(-12f, ht - 28f, 2f, ht - 31f) }
+        }
+        Crest.FLUFF -> {
+            drawCircle(g, 18f, Offset(-24f, ht - 4f))
+            drawCircle(g, 22f, Offset(0f, ht - 12f))
+            drawCircle(g, 17f, Offset(25f, ht - 3f))
+            drawCircle(Color.White, 7f, Offset(-6f, ht - 22f), alpha = 0.3f)
+        }
+        Crest.MOP -> {
+            shape(g) {
+                moveTo(x0 - 4f, ht + 34f); quadraticTo(x0 - 8f, ht - 14f, -20f, ht - 20f); quadraticTo(-x0 + 10f, ht - 22f, -x0 + 4f, ht + 34f)
+                quadraticTo(-x0 - 6f, ht + 18f, -x0 - 18f, ht + 16f); quadraticTo(-x0 - 34f, ht + 30f, -x0 - 48f, ht + 14f)
+                quadraticTo(-x0 - 66f, ht + 30f, -x0 - 84f, ht + 14f); quadraticTo(x0 + 40f, ht + 30f, x0 + 20f, ht + 14f)
+                quadraticTo(x0 + 8f, ht + 18f, x0 - 4f, ht + 34f); close()
+            }
+            line(Color.White, 5f, 0.4f) { moveTo(x0 + 20f, ht + 2f); quadraticTo(x0 + 40f, ht - 12f, x0 + 70f, ht - 12f) }
+        }
+        Crest.SWOOP -> {
+            shape(g) {
+                moveTo(x0 - 2f, ht + 30f); quadraticTo(x0 - 6f, ht - 10f, -10f, ht - 22f); quadraticTo(-x0 - 4f, ht - 30f, -x0 + 6f, ht + 4f)
+                quadraticTo(-x0 - 20f, ht - 4f, -x0 - 50f, ht + 20f); quadraticTo(x0 + 36f, ht + 20f, x0 - 2f, ht + 30f); close()
+            }
+            line(Color.White, 5f, 0.4f) { moveTo(x0 + 26f, ht); quadraticTo(x0 + 50f, ht - 12f, x0 + 86f, ht - 10f) }
+        }
+        Crest.BOW -> withTransform({ translate(w / 2f - 34f, ht + 4f); rotate(14f, Offset.Zero) }) {
+            shape(DuoRig.grad(cc, -15f, 15f)) { moveTo(0f, 0f); lineTo(-26f, -15f); lineTo(-26f, 15f); close(); moveTo(0f, 0f); lineTo(26f, -15f); lineTo(26f, 15f); close() }
+            drawCircle(cc.lite(0.3f), 8f, Offset.Zero)
+        }
+    }
+}
+
+/** A glowing bulb: a crest's light. */
+private fun DrawScope.bulb(c: Color, x: Float, y: Float, rad: Float) {
+    glow(Glows.of(c), x, y, rad * 2.6f)
+    drawCircle(c, rad, Offset(x, y))
+    drawCircle(Color.White, rad * 0.29f, Offset(x - rad * 0.29f, y - rad * 0.33f), alpha = 0.8f)
+}
+
+// --- The Plaza's pictures of Duos ------------------------------------------------------------------------------------
 
 /**
- * Where a part's sides go: the eyes follow each face's spacing and the glance, the legs their stride. Set before a
- * layer with sides is drawn; side -1 is the screen's left, 1 its right, 0 the middle.
+ * Each Duo on the Plaza drawn once into two pictures per look (its blink, where its face points, a cheer) and kept:
+ * the Bottom, and the Top, which a frame opens and leans on its hinge. A frame draws the pictures and its reflection
+ * from the same pictures. A pair is made the first time its look shows, at most [PER_FRAME] a frame (the rest draw from
+ * vectors for that frame); about 40 MB of them are kept. Main thread only.
  */
-private object Shift {
-    var leftX = 0f; var leftY = 0f; var rightX = 0f; var rightY = 0f; var midX = 0f; var midY = 0f
-    /** A squash of each side about [pivot] (a blink). */
-    var scaleY = 1f; var pivot = 0f
+internal object DuoSprites {
+    private const val PER_FRAME = 2
 
-    fun set(lx: Float, ly: Float, rx: Float, ry: Float, mx: Float, my: Float, sy: Float = 1f, py: Float = 0f) {
-        leftX = lx; leftY = ly; rightX = rx; rightY = ry; midX = mx; midY = my; scaleY = sy; pivot = py
+    private data class Key(val spec: AvatarSpec, val blink: Int, val face: Int, val cheer: Boolean, val px: Int)
+
+    /** The pictures at [px] pixels to a drawn unit: both [left] wide; the Top's from [topTop], the Bottom's from [bottomTop]. */
+    class Sprite(val top: ImageBitmap, val bottom: ImageBitmap, val left: Float, val topTop: Float, val bottomTop: Float, val px: Float)
+
+    private val made = object : android.util.LruCache<Key, Sprite>(40 * 1024 * 1024) {
+        override fun sizeOf(key: Key, value: Sprite) = (value.top.width * value.top.height + value.bottom.width * value.bottom.height) * 4
     }
-}
+    private val scope = CanvasDrawScope()
+    private val density = androidx.compose.ui.unit.Density(1f)
+    private var frame = 0L
+    private var madeThisFrame = 0
+    private val still = AvatarPose()
 
-private abstract class WOp { abstract fun draw(s: DrawScope, k: WardrobeInk) }
-
-private class WPath(val paint: WPaint, val path: Path, val pen: Stroke?) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) = if (pen == null) s.drawPath(path, paint.of(k)) else s.drawPath(path, paint.of(k), style = pen)
-}
-
-private class WOval(val paint: WPaint, val x: Float, val y: Float, val w: Float, val h: Float, val pen: Stroke?) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) = s.drawOval(paint.of(k), Offset(x, y), Size(w, h), style = pen ?: androidx.compose.ui.graphics.drawscope.Fill)
-}
-
-private class WRect(val paint: WPaint, val x: Float, val y: Float, val w: Float, val h: Float, val r: Float, val pen: Stroke?) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) =
-        s.drawRoundRect(paint.of(k), Offset(x, y), Size(w, h), CornerRadius(r), style = pen ?: androidx.compose.ui.graphics.drawscope.Fill)
-}
-
-/** A group: moved by a matrix, clipped to a shape, or one side of a part that moves with [Shift]. */
-private class WGroup(val matrix: androidx.compose.ui.graphics.Matrix?, val clip: Path?, val side: Int, val kids: Array<WOp>) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) {
-        when {
-            side != NO_SIDE -> {
-                val dx = when (side) { -1 -> Shift.leftX; 1 -> Shift.rightX; else -> Shift.midX }
-                val dy = when (side) { -1 -> Shift.leftY; 1 -> Shift.rightY; else -> Shift.midY }
-                s.withTransform({
-                    translate(dx, dy)
-                    if (Shift.scaleY != 1f) scale(1f, Shift.scaleY, Offset(50f, Shift.pivot))
-                }) { for (op in kids) op.draw(this, k) }
-            }
-            matrix != null -> s.withTransform({ transform(matrix) }) { for (op in kids) op.draw(this, k) }
-            clip != null -> s.clipPath(clip) { for (op in kids) op.draw(this, k) }
-            else -> for (op in kids) op.draw(s, k)
-        }
-    }
-
-    companion object { const val NO_SIDE = 99 }
-}
-
-/** The arms' curves for the pose being drawn: shoulder, control, wrist, for the back (0) and front (6) arm. */
-private val ArmNow = FloatArray(12)
-private val ArmPart = Path()
-
-private fun armCurve(pose: AvatarPose) {
-    for (i in 0..1) {
-        val front = i == 1
-        val e = armElbow(pose, front)
-        val w = armWrist(pose, front)
-        val sx = if (front) 60f else 40f
-        val o = i * 6
-        ArmNow[o] = sx; ArmNow[o + 1] = 76.5f
-        ArmNow[o + 2] = 2f * e.x - (sx + w.x) / 2f; ArmNow[o + 3] = 2f * e.y - (76.5f + w.y) / 2f
-        ArmNow[o + 4] = w.x; ArmNow[o + 5] = w.y
-    }
-}
-
-/** The piece of an arm's curve from [t0] to [t1] (a quadratic's piece is a quadratic), moved [dx] across, in [ArmPart]. */
-private fun armPiece(front: Boolean, t0: Float, t1: Float, dx: Float = 0f): Path {
-    val o = if (front) 6 else 0
-    fun at(t: Float, i: Int) = (1 - t) * (1 - t) * ArmNow[o + i] + 2 * (1 - t) * t * ArmNow[o + 2 + i] + t * t * ArmNow[o + 4 + i]
-    // The piece's control point: the curve's blossom at (t0, t1).
-    fun ctl(i: Int) = (1 - t0) * (1 - t1) * ArmNow[o + i] + ((1 - t0) * t1 + t0 * (1 - t1)) * ArmNow[o + 2 + i] + t0 * t1 * ArmNow[o + 4 + i]
-    ArmPart.reset()
-    ArmPart.moveTo(at(t0, 0) + dx, at(t0, 1))
-    ArmPart.quadraticTo(ctl(0) + dx, ctl(1), at(t1, 0) + dx, at(t1, 1))
-    return ArmPart
-}
-
-private val CuffEdge = Stroke(9.6f, cap = StrokeCap.Butt, join = StrokeJoin.Round)
-private val CuffFill = Stroke(8.2f, cap = StrokeCap.Butt, join = StrokeJoin.Round)
-
-/** A long sleeve's cuff, just above the hand, wherever the arm is (and its knit stripes, if it has them). */
-private class WCuff(val paint: WPaint, val stripe: WPaint?) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) {
-        val c = paint.of(k)
-        for (front in booleanArrayOf(false, true)) {
-            s.drawPath(armPiece(front, 0.71f, 0.9f), c.edge(), style = CuffEdge)
-            s.drawPath(armPiece(front, 0.725f, 0.9f), c, style = CuffFill)
-            if (stripe != null) {
-                val st = stripe.of(k)
-                s.drawPath(armPiece(front, 0.78f, 0.795f), st, style = CuffFill)
-                s.drawPath(armPiece(front, 0.83f, 0.845f), st, style = CuffFill)
-            }
-        }
-    }
-}
-
-/** A stripe down the outer side of a long sleeve (a tracksuit's), following the arm. */
-private class WStripe(val paint: WPaint, val side: Int, val off: Float, val pen: Stroke, val t0: Float, val t1: Float) : WOp() {
-    override fun draw(s: DrawScope, k: WardrobeInk) = s.drawPath(armPiece(side > 0, t0, t1, side * off), paint.of(k), style = pen)
-}
-
-/** One part read from its text (see the wardrobe kit's gen.py): its layers and what it says about itself. */
-private class WPart(text: String) {
-    val layers = arrayOfNulls<Array<WOp>>(WL.COUNT)
-    /** A hat: the hair is hidden above this line (crown units), or all of it. */
-    var clipY = Float.NaN
-    var hidesHair = false
-    /** Hair: its front's shape, for the soft shadow on the brow. */
-    var shadow: Path? = null
-    /** An outfit: sleeve length (0 none, 1 long), sleeve, body and leg colours, its own torso shape, the lap's colour. */
-    var sleeve = 0.34f
-    var sleeveColor: WPaint? = null
-    var base: WPaint? = null
-    var torso: Path? = null
-    var legs: WPaint? = null
-    var lap: WPaint? = null
-    /** Eyes drawn closed (they don't blink). */
-    var closed = false
-    /** A face detail drawn over everything (a sweat drop over the hair's edge). */
-    var last = false
-    /** The highest point drawn on the head (the smallest y), in the part's own units. */
-    var top = Float.POSITIVE_INFINITY
-
-    init {
-        val stack = ArrayList<ArrayList<WOp>>()
-        val groups = ArrayList<WGroup>()
-        // The transforms the parse is inside, so the part knows how high it reaches.
-        val mats = ArrayList<FloatArray>()
-        var layer = -1
-        var ops = ArrayList<WOp>()
-        fun reach(x0: Float, y0: Float, x1: Float, y1: Float) {
-            if (layer == WL.BehindHeadBody) return
-            var ymin = Float.POSITIVE_INFINITY
-            for (cx in floatArrayOf(x0, x1)) for (cy in floatArrayOf(y0, y1)) {
-                var x = cx
-                var y = cy
-                for (i in mats.indices.reversed()) {
-                    val m = mats[i]
-                    val nx = m[0] * x + m[2] * y + m[4]
-                    y = m[1] * x + m[3] * y + m[5]
-                    x = nx
-                }
-                ymin = min(ymin, y)
-            }
-            top = min(top, ymin)
-        }
-        fun path(d: String, evenOdd: Boolean = false): Path =
-            androidx.compose.ui.graphics.vector.PathParser().parsePathString(d).toPath().also {
-                if (evenOdd) it.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
-            }
-        fun close() { if (layer >= 0) layers[layer] = ops.toTypedArray() }
-        for (line in text.lineSequence()) {
-            if (line.isEmpty()) continue
-            val f = line.split(' ', limit = 2)
-            val rest = f.getOrElse(1) { "" }
-            when (f[0]) {
-                "L" -> { close(); layer = WL.of(rest); ops = ArrayList() }
-                "M" -> {
-                    val kv = rest.split(' ', limit = 2)
-                    val v = kv[1]
-                    when (kv[0]) {
-                        "clip" -> clipY = v.toFloat()
-                        "hides" -> hidesHair = true
-                        "shadow" -> shadow = path(v)
-                        "sleeve" -> sleeve = v.toFloat()
-                        "sleeveColor" -> sleeveColor = WPaint.parse(v)
-                        "base" -> base = WPaint.parse(v)
-                        "torso" -> torso = path(v)
-                        "legs" -> legs = WPaint.parse(v)
-                        "lap" -> lap = WPaint.parse(v)
-                        "closed" -> closed = true
-                        "last" -> last = true
-                    }
-                }
-                "G", "C", "H" -> {
-                    stack.add(ops)
-                    ops = ArrayList()
-                    when (f[0]) {
-                        "G" -> {
-                            val v = rest.split(' ').map { it.toFloat() }
-                            mats.add(v.toFloatArray())
-                            val m = androidx.compose.ui.graphics.Matrix()
-                            m.values[androidx.compose.ui.graphics.Matrix.ScaleX] = v[0]
-                            m.values[androidx.compose.ui.graphics.Matrix.SkewY] = v[1]
-                            m.values[androidx.compose.ui.graphics.Matrix.SkewX] = v[2]
-                            m.values[androidx.compose.ui.graphics.Matrix.ScaleY] = v[3]
-                            m.values[androidx.compose.ui.graphics.Matrix.TranslateX] = v[4]
-                            m.values[androidx.compose.ui.graphics.Matrix.TranslateY] = v[5]
-                            groups.add(WGroup(m, null, WGroup.NO_SIDE, emptyArray()))
-                        }
-                        "C" -> groups.add(WGroup(null, path(rest), WGroup.NO_SIDE, emptyArray()))
-                        else -> groups.add(WGroup(null, null, rest.toInt(), emptyArray()))
-                    }
-                }
-                "}" -> {
-                    val g = groups.removeAt(groups.size - 1)
-                    if (g.matrix != null) mats.removeAt(mats.size - 1)
-                    val kids = ops.toTypedArray()
-                    ops = stack.removeAt(stack.size - 1)
-                    ops.add(WGroup(g.matrix, g.clip, g.side, kids))
-                }
-                "F", "E" -> {
-                    val a = rest.split(' ', limit = 3)
-                    val p = path(a[2], f[0] == "E")
-                    val b = p.getBounds()
-                    reach(b.left, b.top, b.right, b.bottom)
-                    ops.add(WPath(WPaint.parse(a[0], a[1].toFloat()), p, null))
-                }
-                "S", "D" -> {
-                    val a = rest.split(' ', limit = 4)
-                    val w = a[2].toFloat()
-                    val p = path(a[3])
-                    val b = p.getBounds()
-                    reach(b.left, b.top - w / 2f, b.right, b.bottom)
-                    val pen = if (f[0] == "S") Pens.of(w)
-                    else Stroke(w, cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(1.3f, 1.3f)))
-                    ops.add(WPath(WPaint.parse(a[0], a[1].toFloat()), p, pen))
-                }
-                "O", "P" -> {
-                    val a = rest.split(' ')
-                    val stroked = f[0] == "P"
-                    val n = if (stroked) 3 else 2
-                    val cx = a[n].toFloat(); val cy = a[n + 1].toFloat(); val rx = a[n + 2].toFloat(); val ry = a[n + 3].toFloat()
-                    val w = if (stroked) a[2].toFloat() else 0f
-                    reach(cx - rx, cy - ry - w / 2f, cx + rx, cy + ry)
-                    ops.add(WOval(WPaint.parse(a[0], a[1].toFloat()), cx - rx, cy - ry, rx * 2, ry * 2, if (stroked) Pens.of(w) else null))
-                }
-                "R", "Q" -> {
-                    val a = rest.split(' ')
-                    val stroked = f[0] == "Q"
-                    val n = if (stroked) 3 else 2
-                    val x = a[n].toFloat(); val y = a[n + 1].toFloat(); val w = a[n + 2].toFloat(); val h = a[n + 3].toFloat()
-                    reach(x, y, x + w, y + h)
-                    ops.add(WRect(WPaint.parse(a[0], a[1].toFloat()), x, y, w, h, a[n + 4].toFloat(), if (stroked) Pens.of(a[2].toFloat()) else null))
-                }
-                "X" -> {
-                    val a = rest.split(' ')
-                    if (a[0] == "cuff") ops.add(WCuff(WPaint.parse(a[1]), if (a[2] == "-") null else WPaint.parse(a[2])))
-                    else ops.add(WStripe(WPaint.parse(a[1]), a[2].toInt(), a[3].toFloat(), Pens.of(a[4].toFloat()), a[5].toFloat(), a[6].toFloat()))
-                }
-            }
-        }
-        close()
-    }
-
-    fun has(layer: Int) = layers[layer] != null
-
-    fun draw(s: DrawScope, layer: Int) {
-        val list = layers[layer] ?: return
-        for (op in list) op.draw(s, Wardrobe.ink)
-    }
-}
-
-/**
- * One kind of part, by choice number: read when first worn, then kept (a face part has one per face shape). Reading
- * one parses tens of paths, so [Wardrobe.warm] reads them ahead on a background thread: the slots are atomic, so a
- * part read there shows whole on the main thread (two threads reading the same one at once both get a good one).
- */
-private class Shelf(private val data: Array<Array<String>?>) {
-    private val parts = java.util.concurrent.atomic.AtomicReferenceArray<java.util.concurrent.atomic.AtomicReferenceArray<WPart?>>(data.size)
-
-    operator fun get(choice: Int, shape: Int = 0): WPart? {
-        val texts = data.getOrNull(choice) ?: return null
-        val row = parts.get(choice) ?: java.util.concurrent.atomic.AtomicReferenceArray<WPart?>(texts.size).let { made ->
-            if (parts.compareAndSet(choice, null, made)) made else parts.get(choice)
-        }
-        val v = if (texts.size == 1) 0 else shape.coerceIn(0, texts.size - 1)
-        return row.get(v) ?: WPart(texts[v]).let { made -> if (row.compareAndSet(v, null, made)) made else row.get(v) }
-    }
-
-    /** Reads every choice for [shape] ahead. */
-    fun warm(shape: Int) { for (i in data.indices) get(i, shape) }
-}
-
-private object Wardrobe {
-    val hats = Shelf(WardrobeData.hats)
-    val tops = Shelf(WardrobeData.tops)
-    val hair = Shelf(WardrobeData.hair)
-    val eyes = Shelf(WardrobeData.eyes)
-    val glasses = Shelf(WardrobeData.glasses)
-    val earrings = Shelf(WardrobeData.earrings)
-    val extras = Shelf(WardrobeData.extras)
-    val beards = Shelf(WardrobeData.beards)
-    val ink = WardrobeInk()
-
-    /** The default face's eye spacing and height, which the eyes are drawn for. */
-    const val DX0 = 10.35f
-    const val EYE_Y0 = 44.885f
+    /** The look a pose is drawn in: its blink in three steps, where the face points in five. */
+    fun blinkOf(p: AvatarPose) = when { p.blink > 0.75f -> 2; p.blink > 0.3f -> 1; else -> 0 }
+    fun faceOf(p: AvatarPose) = ((p.lookX * 0.4f + p.turn) * 2f).roundToInt().coerceIn(-2, 2)
 
     /**
-     * Reads every part for a face [shape] ahead (call it off the main thread): in the order Me's tabs show them, so the
-     * next tab's choices are ready first. Parsing a part was the cost of a tab's first visit and the Plaza's first frame.
+     * The pictures of [spec] in [pose] at [px] pixels to a unit (rounded to a few sizes), or null when none is ready
+     * and this frame has made its share ([now] is the frame's time, to count them).
      */
-    fun warm(shape: Int) {
-        for (shelf in arrayOf(eyes, hair, hats, tops, glasses, earrings, extras, beards)) shelf.warm(shape)
+    fun of(spec: AvatarSpec, pose: AvatarPose, px: Float, now: Long): Sprite? {
+        if (now != frame) { frame = now; madeThisFrame = 0 }
+        val bucket = (px * 8f).roundToInt().coerceAtLeast(2)
+        val key = Key(spec, blinkOf(pose), faceOf(pose), pose.cheer > 0.5f, bucket)
+        made.get(key)?.let { return it }
+        if (madeThisFrame >= PER_FRAME) return null
+        madeThisFrame++
+        val r = DuoRig.of(spec)
+        val scale = bucket / 8f
+        val z = r.sz
+        val left = -r.reach
+        val iw = ((r.reach * 2f) * scale).toInt().coerceAtLeast(1)
+        // The Top from above its crest to a little below the hinge's top; the Bottom from just above the hinge down.
+        val topTop = r.top - 8f
+        val topFoot = (r.hb + 6f) * z
+        val bottomTop = (r.hb - 8f) * z
+        still.blink = if (key.blink == 2) 1f else if (key.blink == 1) 0.5f else 0f
+        still.lookX = 0f
+        still.turn = key.face * 0.5f
+        still.cheer = if (key.cheer) 1f else 0f
+        val top = paint(iw, ((topFoot - topTop) * scale).toInt().coerceAtLeast(1), scale, left, topTop, z) { duoTop(r, still) }
+        val bottom = paint(iw, ((2f - bottomTop) * scale).toInt().coerceAtLeast(1), scale, left, bottomTop, z) { duoBottom(r, still) }
+        return Sprite(top, bottom, left, topTop, bottomTop, scale).also { made.put(key, it) }
     }
-}
 
-/** The face shapes [warmWardrobe] has read the parts for. */
-private val warmed = java.util.concurrent.ConcurrentHashMap.newKeySet<Int>()
-
-/**
- * Reads the wardrobe's parts for [shapes] on a background thread, once per face shape and process, so drawing a
- * character (Me's choices, the Plaza's crowd) never parses them on the main thread.
- */
-suspend fun warmWardrobe(shapes: Collection<Int>) {
-    val todo = shapes.filter { it !in warmed }
-    if (todo.isEmpty()) return
-    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        for (s in todo) { Wardrobe.warm(s); warmed += s }
-    }
-}
-
-/** Reads, on a background thread, just the parts [specs] wear (the Plaza's crowd and its strip). */
-suspend fun warmWorn(specs: Collection<AvatarSpec>) {
-    if (specs.isEmpty()) return
-    kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-        for (s in specs) {
-            val shape = Head.of(s.shape).shape
-            Wardrobe.hats[s.headwear, shape]; Wardrobe.hair[s.hair]; Wardrobe.tops[s.top]; Wardrobe.eyes[s.eyes]
-            Wardrobe.glasses[s.glasses, shape]; Wardrobe.earrings[s.earrings, shape]
-            Wardrobe.extras[s.faceExtra, shape]; Wardrobe.beards[s.beard, shape]
+    private inline fun paint(iw: Int, ih: Int, scale: Float, left: Float, top: Float, z: Float, crossinline draw: DrawScope.() -> Unit): ImageBitmap {
+        val img = ImageBitmap(iw, ih)
+        scope.draw(density, LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(img), Size(iw.toFloat(), ih.toFloat())) {
+            withTransform({ scale(scale, scale, Offset.Zero); translate(-left, -top); scale(z, z, Offset.Zero) }) { draw() }
         }
+        return img
     }
+
+    fun clear() = made.evictAll()
 }
-
-/** Draws [block] with the hair hidden above [clipY] (crown units; NaN shows it all). */
-private inline fun DrawScope.underHat(clipY: Float, crossinline block: DrawScope.() -> Unit) {
-    if (clipY.isNaN()) block() else clipRect(-40f, clipY, 140f, 240f) { block() }
-}
-
-/** How high each of the first hairstyles reaches (crown units), for [avatarTop]. */
-private val LegacyHairTop = floatArrayOf(15f, 13.4f, 13f, 11.6f, 12f, 13f, 0.2f, 6.4f, 3.4f, 13f, 13f, 1f, 12f, 13.4f)
-
-/**
- * How high [spec] reaches in its 100 × 120 box (the top of the head is about 16; a top hat goes above 0). Screens that
- * show a character in a fixed window use it to leave room for what is on its head.
- */
-fun avatarTop(spec: AvatarSpec): Float {
-    val head = Head.of(spec.shape)
-    val hat = Wardrobe.hats[spec.headwear, spec.shape]
-    var y = 16f
-    if (hat?.hidesHair != true) {
-        var h = Wardrobe.hair[spec.hair]?.top ?: LegacyHairTop.getOrElse(spec.hair) { 16f }
-        if (hat != null && !hat.clipY.isNaN()) h = kotlin.math.max(h, hat.clipY)
-        y = min(y, h)
-    }
-    if (hat != null) y = min(y, hat.top)
-    return head.top + (y - 16f) * (head.mid - head.top) / 25f
-}
-
-/** The room to leave above the 100 × 120 box so all of [spec] shows (0 for most). */
-fun avatarHeadroom(spec: AvatarSpec): Float = kotlin.math.max(0f, 1.5f - avatarTop(spec))
 
 // --- Living characters -------------------------------------------------------------------------------------------
 
 /**
- * A character that lives: it bobs on the ambient clock, blinks now and then, glances about, and when [react] changes
- * (a part picked in the editor, a newcomer on the Plaza) it hops, cheers and waves. [waving] keeps a wave going.
- * With Reduce motion, or animations off, it simply stands still with its eyes open. [headroom] keeps room above it
- * for a tall hat ([avatarHeadroom]).
+ * A Duo that lives: it floats and bobs on the ambient clock with a little tilt, blinks now and then, glances about,
+ * its belly emblem moves if its owner chose, and when [react] changes (a part picked in the editor, a newcomer) it
+ * hops and cheers. [waving] keeps a wave going: the hinge opens and the Top rocks. With Reduce motion, or animations
+ * off, it simply stands still with its eyes open. [headroom] keeps room above it for a tall crest ([avatarHeadroom]).
  */
 @Composable
 fun AvatarView(
@@ -1699,28 +1281,27 @@ fun AvatarView(
     }
     LaunchedEffect(waving, still) { wave.animateTo(if (waving) 1f else 0f, if (still) tween(0) else spring(0.6f, 260f)) }
     val bobbing = ambient && !still
+    val pose = remember { AvatarPose() }
     Canvas(
         modifier.graphicsLayer {
-            // The gentle idle bob, and the hop of a reaction, in the layer only.
+            // The gentle float and tilt, and the hop of a reaction, in the layer only.
             val bob = if (bobbing) Ambient.pingPong(1300 + (seed and 0xff) * 2, lively = true) else 0f
+            val sway = if (bobbing) Ambient.pingPong(2300 + (seed and 0xff) * 3, lively = true) - 0.5f else 0f
             val lift = if (hop.value < 0f) -hop.value else 0f
             translationY = -(bob * 0.025f + lift * 0.1f) * size.height
+            rotationZ = sway * 3f
+            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0.95f)
         },
     ) {
-        // A soft, unhurried wave (about one rock a second and a quarter).
-        val swing = if (ambient) kotlin.math.sin(Ambient.ms / 200.0).toFloat() else 0f
-        drawAvatar(
-            spec,
-            AvatarPose(
-                blink = blink.value,
-                lookX = lookX + look.value,
-                wave = wave.value,
-                waveSwing = if (wave.value > 0.5f) swing else 0f,
-                squash = hop.value,
-                cheer = cheer.value,
-            ),
-            shadow = shadow,
-            headroom = headroom,
-        )
+        // A soft, unhurried rock while waving (about one a second and a quarter).
+        val swing = if (ambient) sin(Ambient.ms / 200.0).toFloat() else 0f
+        pose.blink = blink.value
+        pose.lookX = lookX + look.value
+        pose.wave = wave.value
+        pose.waveSwing = if (wave.value > 0.5f) swing else 0f
+        pose.squash = hop.value
+        pose.cheer = cheer.value
+        pose.t = if (bobbing && DuoRig.of(spec).motion != Motion.STILL) (Ambient.ms % 3_600_000L) / 1000f else 0f
+        drawAvatar(spec, pose, shadow = shadow, headroom = headroom)
     }
 }

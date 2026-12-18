@@ -68,6 +68,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -571,9 +572,10 @@ fun FocusCard(
  * Tapped, it presses its button through the same path as the controller ([HintPress], Touch.kt), or runs
  * [onClick] when given (for a hint whose button isn't routed the usual way). Not [tappable] (a legend), or inside
  * a [FocusCard], it leaves taps alone. The hit area grows to Android's minimum touch target (48 dp) on its own.
+ * [textColor] and [labelStyle] set the label's colour and type where the theme's won't do (the Plaza's dark glass).
  */
 @Composable
-fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true) {
+fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null) {
     val press = remember(button) { HintPress.of(button) }
     val active = tappable && !LocalInFocusCard.current && (onClick != null || press != null)
     val own by rememberUpdatedState(onClick)
@@ -618,7 +620,7 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
         }
         if (label.isNotEmpty()) {
             Spacer(Modifier.width(5.dp))
-            FitText(label, MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false), color = Palette.Text)
+            FitText(label, labelStyle ?: MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false), color = textColor.takeOrElse { Palette.Text })
         }
     }
 }

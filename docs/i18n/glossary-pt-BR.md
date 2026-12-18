@@ -84,6 +84,7 @@ Wi-Fi, Bluetooth, USB, PIN, QR, file paths and formats (`ROMs/…`, `.nup`, CSV)
 | Surprise me | Surpreenda-me | |
 | Bump (the Bluetooth feature) | Esbarrão (verb: esbarrar) | |
 | Me (the character maker) | Eu | |
+| Duo (a Plaza character: a Top and a Bottom joined by a hinge) | Duo (o Duo) | Top → cabeça, Bottom → corpo, shell → carcaça, glow → brilho, crest → crista, hinge → dobradiça, belly screen → telinha da barriga, the Dock → o píer, finish → acabamento, bezel → moldura da tela, decal → adesivo, charm → pingente, Bottom shape → formato do corpo |
 | Plaza | Plaza | a name |
 | Companion | Companheiro | the bottom screen while a game plays |
 | Handbook | Guia | the in-app guide, capitalised as a name; « Buscar no Guia » |

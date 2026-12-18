@@ -26,4 +26,14 @@
     <plurals name="bar_plaza_passes_label">
         <item quantity="other">次偶遇</item>
     </plurals>
+    <string name="bar_stats_vs_last">对比上周</string>
+    <string name="bar_stats_usual">平常的一天</string>
+    <string name="bar_stats_top">本周最常玩</string>
+    <string name="bar_trophies_of">共 %1$d 个</string>
+    <string name="bar_upnext_next">下一个就它了</string>
+    <string name="bar_upnext_played">已玩 %1$d / %2$d</string>
+    <string name="bar_upnext_after">接着是</string>
+    <string name="bar_upnext_last">这是清单上的最后一个了。</string>
+    <string name="bar_settings_version">Tandem %1$s</string>
+    <string name="bar_settings_jump">直达</string>
 </resources>

@@ -1,5 +1,7 @@
 # Guide d’utilisation de Tandem
 
+**Le dernier frontend que tu installeras.** Neuf dispositions de l’accueil, chacune avec son univers ; des thèmes, des packs, des sons et de la musique pour les habiller ; et un écran du bas qui ne chôme pas pendant que tu joues. Ce guide raconte tout ça.
+
 Toutes les pages du guide, dans l’ordre de lecture. Si tu débutes, commence par **[Bien démarrer](getting-started.md)** : installation, tes jeux, le premier lancement et les visuels. Les mêmes pages sont sur le site, à l’adresse [zahakj.github.io/tandem/docs](https://zahakj.github.io/tandem/docs/). Sur la console, elles sont dans le [Guide](handbook.md) de Tandem.
 
 ## Démarrer

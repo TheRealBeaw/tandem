@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plaza_app_title">广场</string>
-    <string name="plaza_app_blurb">偶遇过的人，都聚在这个温馨的小广场。</string>
+    <string name="plaza_app_blurb">偶遇过的人，都聚在云海上这座温馨的小码头。</string>
     <string name="plaza_me_title">我</string>
     <string name="plaza_unnamed">朋友</string>
 
@@ -23,30 +23,30 @@
     <string name="plaza_greeting_16">愿你的存档平平安安！</string>
 
     <string name="plaza_tab_face">脸</string>
-    <string name="plaza_tab_eyes">眼睛</string>
-    <string name="plaza_tab_hair">头发</string>
-    <string name="plaza_tab_hat">帽子</string>
-    <string name="plaza_tab_outfit">衣服</string>
     <string name="plaza_tab_extras">配饰</string>
     <string name="plaza_tab_colour">颜色</string>
     <string name="plaza_tab_card">名片</string>
-    <string name="plaza_part_shape">脸型</string>
-    <string name="plaza_part_skin">肤色</string>
+    <string name="plaza_part_shape">头部形状</string>
+    <string name="plaza_part_skin">外壳颜色</string>
     <string name="plaza_part_eyes">眼睛</string>
-    <string name="plaza_part_eye_color">瞳色</string>
+    <string name="plaza_part_eye_color">光芒颜色</string>
     <string name="plaza_part_brows">眉毛</string>
     <string name="plaza_part_mouth">嘴巴</string>
     <string name="plaza_part_cheeks">脸颊</string>
-    <string name="plaza_part_hair">发型</string>
-    <string name="plaza_part_hair_color">发色</string>
-    <string name="plaza_part_headwear">头饰</string>
-    <string name="plaza_part_top">上衣</string>
-    <string name="plaza_part_top_color">上衣颜色</string>
-    <string name="plaza_part_glasses">眼镜</string>
-    <string name="plaza_part_earrings">耳饰</string>
+    <string name="plaza_part_hair">头冠</string>
+    <string name="plaza_part_hair_color">头冠颜色</string>
+    <string name="plaza_part_headwear">外壳质感</string>
+    <string name="plaza_part_top_color">身体颜色</string>
+    <string name="plaza_part_glasses">屏幕边框</string>
+    <string name="plaza_part_earrings">挂件</string>
     <string name="plaza_part_theme">名片颜色</string>
-    <string name="plaza_part_face_extra">脸部小点缀</string>
-    <string name="plaza_part_beard">胡子</string>
+    <string name="plaza_part_face_extra">贴纸</string>
+    <string name="plaza_part_beard">肚皮屏动效</string>
+    <string name="plaza_part_nose">转轴</string>
+    <string name="plaza_part_height">大小</string>
+    <string name="plaza_part_build">身体高度</string>
+    <string name="plaza_part_eye_size">眼睛大小</string>
+    <string name="plaza_part_eye_gap">眼距</string>
     <string name="plaza_option_n">第 %1$d 个，共 %2$d 个</string>
 
     <string name="plaza_card_name">名字</string>
@@ -67,7 +67,7 @@
     <string name="plaza_hint_done">完成</string>
     <string name="plaza_undo_none">还没有可以撤销的。</string>
 
-    <string name="plaza_guide_1">嗨！来捏一个你吧。选好脸、眼睛、头发和衣服，按 L1 和 R1 切换分类。</string>
+    <string name="plaza_guide_1">嗨！来捏一个你的双子仔吧。选好头部、表情、头冠和肚皮屏，按 L1 和 R1 切换分类。</string>
     <string name="plaza_guide_2">想碰碰运气？按 X 随机搭配，按 Y 撤销一步。</string>
     <string name="plaza_guide_3">在“名片”里写下名字和招呼语，偶遇你的人看到的就是它！</string>
     <string name="plaza_guide_next">下一步</string>
@@ -214,4 +214,25 @@
     <string name="plaza_note_channel">偶遇</string>
     <string name="plaza_note_title">“偶遇”已开启</string>
     <string name="plaza_note_text">你玩游戏时，也在通过蓝牙等待和其他 Tandem 偶遇。</string>
+    <string name="plaza_tab_top">头部</string>
+    <string name="plaza_tab_crest">头冠</string>
+    <string name="plaza_tab_build">体型</string>
+    <string name="plaza_tab_bottom">身体</string>
+    <string name="plaza_part_emblem">肚皮屏</string>
+    <string name="plaza_part_neck">身体形状</string>
+    <string name="plaza_part_skin_hint">头部和身体可以不同色</string>
+    <string name="plaza_part_theme_hint">转轴、边框和贴纸也会用这个颜色</string>
+    <string name="plaza_option_of">%1$d / %2$d</string>
+    <string name="plaza_me_tip_title">每个双子仔都是一对：一个头部，一个身体。</string>
+    <string name="plaza_me_tip">外壳、质感、表情、头冠、肚皮屏随你搭，绝不撞款。</string>
+    <string name="plaza_bump_first">初次偶遇</string>
+    <string name="plaza_bump_second">第 2 次偶遇</string>
+    <string name="plaza_bump_third">第 3 次偶遇</string>
+    <plurals name="plaza_bump_many">
+        <item quantity="other">第 %1$d 次偶遇</item>
+    </plurals>
+    <string name="plaza_loves">最爱</string>
+    <string name="plaza_hint_wave">打招呼</string>
+    <string name="plaza_hint_waved">已打招呼</string>
+    <string name="plaza_part_finish_hint">双色款会用上头冠的颜色</string>
 </resources>

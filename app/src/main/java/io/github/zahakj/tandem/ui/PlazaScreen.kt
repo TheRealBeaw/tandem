@@ -1,8 +1,12 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -11,7 +15,12 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -19,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -34,31 +44,43 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.Game
+import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.Privacy
 import io.github.zahakj.tandem.R
@@ -75,9 +97,9 @@ import kotlinx.coroutines.delay
 
 /*
  * The Plaza (Route.Tool("plaza")): everyone you passed with Tandem Pass, strolling about a little square on the top
- * screen, with a strip of their cards along the bottom. The one highlighted gets a spotlight and waves; the bottom
- * screen shows their whole card. L1 / R1 switch New and Everyone, A (or Y) on someone opens Wave back, Hide and
- * Block, X opens Me. Newcomers are greeted with the Passby jingle.
+ * screen, with a strip of their cards along the bottom. The one highlighted gets a pool of light, waves, and a name
+ * card floats over them; the bottom screen shows their whole card. L1 / R1 switch New and Everyone, A (or Y) on
+ * someone opens Wave back, Hide and Block, X opens Me. Newcomers are greeted with the Passby jingle.
  */
 
 /** What the bottom screen shows for Tandem Pass: someone's card on the Plaza, or yours while you make it. */
@@ -109,6 +131,48 @@ private const val ROUTE = "tool:plaza"
 /** The most people strolling about at once (the newest); everyone is in the strip. */
 private const val CROWD = 14
 
+/**
+ * The Dock's own colours: the dark glass of its pills and cards and the light text on them. The Plaza keeps them
+ * whatever Tandem's theme, the way a game's world keeps its own look.
+ */
+internal object DockInk {
+    val Glass = Color(0xFF141130)
+    val Ink = Color(0xFF1A1636)
+    val CardTop = Color(0xFF2A2452)
+    val CardBottom = Color(0xFF151230)
+    val Chip = Color(0xFF2A2552)
+    val Text = Color(0xFFFFFFFF)
+    val Soft = Color(0xFFE4DFFA)
+    val Muted = Color(0xFFC9C5DD)
+    val Faint = Color(0xFF9D98BA)
+    val Snow = Color(0xFFF6F3FF)
+    val Pink = Color(0xFFFF9DB0)
+    val PinkSoft = Color(0xFFFFC2CF)
+    val Mint = Color(0xFF8EECC8)
+    val Butter = Color(0xFFFFE49A)
+    val Peach = Color(0xFFFFB4A2)
+    val Sky = Color(0xFF8FD3FF)
+    val Lilac = Color(0xFFB8A8FF)
+
+    /** A card's fine rim: pink at the top left, fading through white to mint at the bottom right. */
+    val rim = Brush.linearGradient(listOf(PinkSoft.copy(alpha = 0.9f), Color.White.copy(alpha = 0.12f), Mint.copy(alpha = 0.5f)))
+    val card = Brush.verticalGradient(listOf(CardTop.copy(alpha = 0.96f), CardBottom.copy(alpha = 0.96f)))
+}
+
+/**
+ * The Dock's dark glass, for the pills and cards that float over it: deep ink, a little see-through, a fine light rim
+ * and a soft shadow under it. [tint] and [alpha] change the ink.
+ */
+internal fun Modifier.plazaGlass(shape: Shape, tint: Color = DockInk.Glass, alpha: Float = 0.8f): Modifier = this
+    .shadow(10.dp, shape, clip = false, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
+    .background(tint.copy(alpha = alpha), shape)
+    .border(1.dp, Color.White.copy(alpha = 0.14f), shape)
+
+/** The light text the Dock's glass carries, as the default for what's inside. */
+@Composable
+internal fun OnDock(content: @Composable () -> Unit) =
+    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides DockInk.Text, content = content)
+
 @Composable
 fun PlazaScreen() {
     val ctx = LocalContext.current
@@ -124,6 +188,7 @@ fun PlazaScreen() {
     val keys = shown.map { it.key }
     val target = rememberFocusTarget(ROUTE, keys)
     var menuFor by remember { mutableStateOf<Visitor?>(null) }
+    SideEffect { PlazaMenus.open = { menuFor = it } }
     val focused = PlazaBottom.visitor?.key?.takeIf { it in keys }
 
     DisposableEffect(Unit) {
@@ -151,35 +216,47 @@ fun PlazaScreen() {
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
-        PlazaScene(shown.take(CROWD), focused, data.me.avatar, Modifier.fillMaxSize())
-        PlazaHeader(onlyNew, data.visitors.count { !it.hidden }, Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 6.dp)) { onlyNew = it; FocusMemory.forget(ROUTE); Nav.focusTick++ }
-        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(136.dp)) {
-            when {
-                shown.isNotEmpty() -> VisitorStrip(shown, target) { menuFor = it }
-                data.visitors.none { !it.hidden } -> {
-                    val off = TandemPass.status == TandemPass.Status.Off
-                    PlazaNote(
-                        Tx.s(if (off) R.string.plaza_empty_off else R.string.plaza_empty_none),
-                        Tx.s(if (off) R.string.plaza_empty_off_action else R.string.plaza_empty_none_action),
-                        Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = if (off) 2 else 0,
-                    ) { if (off) PassSwitch.turnOn(ctx) else MeEditor.open() }
+    OnDock {
+        Box(Modifier.fillMaxSize()) {
+            PlazaScene(shown.take(CROWD), focused, data, Modifier.fillMaxSize())
+            PlazaHeader(onlyNew, data.visitors.count { !it.hidden }, Modifier.align(Alignment.TopStart).padding(start = 20.dp, top = 10.dp)) { onlyNew = it; FocusMemory.forget(ROUTE); Nav.focusTick++ }
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(min = 80.dp)) {
+                when {
+                    shown.isNotEmpty() -> RollCall(shown, target) { wave(it) }
+                    data.visitors.none { !it.hidden } -> {
+                        val off = TandemPass.status == TandemPass.Status.Off
+                        PlazaNote(
+                            Tx.s(if (off) R.string.plaza_empty_off else R.string.plaza_empty_none),
+                            Tx.s(if (off) R.string.plaza_empty_off_action else R.string.plaza_empty_none_action),
+                            Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = if (off) 2 else 0,
+                        ) { if (off) PassSwitch.turnOn(ctx) else MeEditor.open() }
+                    }
+                    else -> PlazaNote(
+                        Tx.s(R.string.plaza_empty_new), Tx.s(R.string.plaza_empty_new_action),
+                        Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 0,
+                    ) { onlyNew = false; Nav.focusTick++ }
                 }
-                else -> PlazaNote(
-                    Tx.s(R.string.plaza_empty_new), Tx.s(R.string.plaza_empty_new_action),
-                    Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 0,
-                ) { onlyNew = false; Nav.focusTick++ }
             }
-        }
-        Row(
-            Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 6.dp).clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.88f)).padding(horizontal = 12.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (shown.isNotEmpty()) ButtonHint("Y", Tx.s(R.string.plaza_hint_options), Palette.Peach)
-            ButtonHint("X", Tx.s(R.string.plaza_hint_me), Palette.Butter)
+            Row(
+                Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 10.dp).height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(horizontal = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
+                if (shown.isNotEmpty()) ButtonHint("Y", Tx.s(R.string.plaza_hint_options), DockInk.Peach, textColor = DockInk.Text, labelStyle = bold)
+                ButtonHint("X", Tx.s(R.string.plaza_hint_me), DockInk.Butter, textColor = DockInk.Text, labelStyle = bold)
+            }
         }
     }
     VisitorMenu(menuFor) { menuFor = null }
+}
+
+/** Waves at [v] (A on the Plaza), or takes the wave back. */
+private fun wave(v: Visitor) {
+    val live = PlazaStore.data.visitors.firstOrNull { it.key == v.key } ?: v
+    val on = !live.waved
+    PlazaStore.update { PassBook.setWave(it, live.key, on) }
+    Sounds.toggle(on)
+    Toasts.show(if (on) Tx.s(R.string.plaza_waved_done, displayName(live.name)) else Tx.s(R.string.plaza_unwaved_done))
 }
 
 // --- The header ----------------------------------------------------------------------------------------------------
@@ -188,114 +265,182 @@ fun PlazaScreen() {
 private fun PlazaHeader(onlyNew: Boolean, everyone: Int, modifier: Modifier, pick: (Boolean) -> Unit) {
     val status = TandemPass.status
     val (line, color) = statusLine(status)
-    // On soft pills of their own, so they read clearly over the sky at any hour.
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // On dark glass of their own, so they read clearly over the sky at any hour.
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.88f)).padding(horizontal = 14.dp, vertical = 6.dp),
+            Modifier.height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(start = 10.dp, end = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Box(Modifier.size(9.dp).clip(CircleShape).background(color))
-            Text(line, style = MaterialTheme.typography.labelLarge.onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text("·", style = MaterialTheme.typography.labelLarge.onArt(), color = Palette.Muted) // tx-ok: a separator
-            Text(Tx.p(R.plurals.plaza_met_count, everyone, everyone), style = MaterialTheme.typography.labelLarge.onArt(), color = Palette.Muted, maxLines = 1)
+            StatusDot(color, live = status == TandemPass.Status.Passing)
+            Text(line, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Box(Modifier.size(4.dp).clip(CircleShape).background(Color(0xFF8D89A6)))
+            Text(Tx.p(R.plurals.plaza_met_count, everyone, everyone), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Muted, maxLines = 1)
         }
         val rtl = isRtl
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.88f)).padding(horizontal = 6.dp, vertical = 4.dp),
+            Modifier.height(32.dp).plazaGlass(RoundedCornerShape(50)).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            ButtonHint(if (rtl) "R1" else "L1", "", Palette.Muted)
-            for ((on, res) in listOf(true to R.string.plaza_filter_new, false to R.string.plaza_filter_all)) {
-                val sel = on == onlyNew
-                Box(
-                    Modifier.height(28.dp).clip(RoundedCornerShape(50))
-                        .background(if (sel) Palette.Accent else Color.Transparent)
-                        .pointerInput(on) { detectTapGestures { pick(on); Sounds.page() } }
-                        .padding(horizontal = 14.dp),
-                    contentAlignment = Alignment.Center,
-                ) { FitText(Tx.s(res), MaterialTheme.typography.labelLarge, color = if (sel) Palette.OnAccent else Palette.Text) }
-            }
-            ButtonHint(if (rtl) "L1" else "R1", "", Palette.Muted)
+            BumperKey(if (rtl) "R1" else "L1")
+            SegmentToggle(listOf(Tx.s(R.string.plaza_filter_new), Tx.s(R.string.plaza_filter_all)), if (onlyNew) 0 else 1) { pick(it == 0); Sounds.page() }
+            BumperKey(if (rtl) "L1" else "R1")
         }
+    }
+}
+
+/** A shoulder button's name on a dim little pill, as the switch's ends. */
+@Composable
+private fun BumperKey(label: String) {
+    Box(Modifier.height(22.dp).clip(RoundedCornerShape(50)).background(Color(0xFF2C2658)).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+        Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Muted, maxLines = 1) // tx-ok: a button's name
+    }
+}
+
+/**
+ * Two or more choices on one track, the chosen one on a white pill that slides across when it changes (it jumps with
+ * Reduce motion). Every choice is as wide as the widest.
+ */
+@Composable
+private fun SegmentToggle(labels: List<String>, selected: Int, pick: (Int) -> Unit) {
+    val still = Themes.still || Store.settings.reduceMotion
+    val at by androidx.compose.animation.core.animateFloatAsState(
+        selected.toFloat(), if (still) tween(0) else spring(dampingRatio = 0.72f, stiffness = 520f), label = "segment",
+    )
+    val rtl = isRtl
+    Row(
+        Modifier.width(IntrinsicSize.Max).height(24.dp).drawBehind {
+            val w = size.width / labels.size
+            val i = if (rtl) labels.size - 1 - at else at
+            drawRoundRect(DockInk.Snow, Offset(i * w, 0f), Size(w, size.height), CornerRadius(size.height / 2f))
+        },
+    ) {
+        labels.forEachIndexed { i, label ->
+            val sel = i == selected
+            Box(
+                Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(50))
+                    .pointerInput(i) { detectTapGestures { pick(i) } }
+                    .padding(horizontal = 14.dp),
+                contentAlignment = Alignment.Center,
+            ) { FitText(label, MaterialTheme.typography.labelLarge.copy(fontWeight = if (sel) FontWeight.Black else FontWeight.ExtraBold), color = if (sel) DockInk.Ink else Color(0xFFB0ABC9)) }
+        }
+    }
+}
+
+/** A status light; while Bump is listening a soft ring breathes out from it (still with Reduce motion). */
+@Composable
+private fun StatusDot(color: Color, live: Boolean) {
+    val still = Themes.still || Store.settings.reduceMotion
+    val loop = rememberIdleLoop(1800, still || !live, stillValue = 0f)
+    Canvas(Modifier.size(16.dp)) {
+        val r = size.minDimension / 2f
+        drawCircle(color.copy(alpha = 0.4f), r * 0.92f, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+        if (live) {
+            val p = loop.value
+            drawCircle(color.copy(alpha = 0.45f * (1f - p)), r * (0.5f + 0.42f * p))
+        }
+        drawCircle(Brush.radialGradient(listOf(color.copy(alpha = 0.6f), Color.Transparent), center, r * 0.9f), r * 0.9f)
+        drawCircle(color, r * 0.48f)
     }
 }
 
 /** A short line and a colour for what Tandem Pass is doing. */
 @Composable
 internal fun statusLine(s: TandemPass.Status): Pair<String, Color> = when (s) {
-    TandemPass.Status.Passing -> Tx.s(if (TandemPass.findable) R.string.plaza_status_passing else R.string.plaza_status_find_only) to Palette.Mint
-    TandemPass.Status.Paused -> Tx.s(R.string.plaza_status_paused) to Palette.Butter
-    TandemPass.Status.Off -> Tx.s(R.string.plaza_status_off) to Palette.Muted
-    TandemPass.Status.NotMade -> Tx.s(R.string.plaza_status_not_made) to Palette.Butter
-    TandemPass.Status.NeedsPermission -> Tx.s(R.string.plaza_status_needs) to Palette.Peach
-    TandemPass.Status.BluetoothOff -> Tx.s(R.string.plaza_status_bt_off) to Palette.Peach
-    TandemPass.Status.Private -> Tx.s(R.string.plaza_status_private) to Palette.Lavender
-    TandemPass.Status.OldAndroid -> Tx.s(R.string.plaza_status_old) to Palette.Muted
-    TandemPass.Status.NoBluetooth -> Tx.s(R.string.plaza_status_no_bt) to Palette.Muted
+    TandemPass.Status.Passing -> Tx.s(if (TandemPass.findable) R.string.plaza_status_passing else R.string.plaza_status_find_only) to DockInk.Mint
+    TandemPass.Status.Paused -> Tx.s(R.string.plaza_status_paused) to DockInk.Butter
+    TandemPass.Status.Off -> Tx.s(R.string.plaza_status_off) to DockInk.Faint
+    TandemPass.Status.NotMade -> Tx.s(R.string.plaza_status_not_made) to DockInk.Butter
+    TandemPass.Status.NeedsPermission -> Tx.s(R.string.plaza_status_needs) to DockInk.Peach
+    TandemPass.Status.BluetoothOff -> Tx.s(R.string.plaza_status_bt_off) to DockInk.Peach
+    TandemPass.Status.Private -> Tx.s(R.string.plaza_status_private) to DockInk.Lilac
+    TandemPass.Status.OldAndroid -> Tx.s(R.string.plaza_status_old) to DockInk.Faint
+    TandemPass.Status.NoBluetooth -> Tx.s(R.string.plaza_status_no_bt) to DockInk.Faint
 }
 
-// --- The strip of cards ----------------------------------------------------------------------------------------
+// --- The roll call -------------------------------------------------------------------------------------------------
 
+/** Everyone shown, as a row of slim pills along the bottom: A waves at the one highlighted, holding it opens their menu. */
 @Composable
-private fun BoxScope.VisitorStrip(shown: List<Visitor>, target: String?, open: (Visitor) -> Unit) {
+private fun BoxScope.RollCall(shown: List<Visitor>, target: String?, wave: (Visitor) -> Unit) {
     val state = rememberLazyListState()
     val keys = shown.map { it.key }
     KeepInView(state, keys.indexOf(target ?: keys.firstOrNull()))
     LazyRow(
         Modifier.align(Alignment.BottomCenter).fillMaxWidth().fadingEdges(state, horizontal = true),
         state = state,
-        contentPadding = PaddingValues(horizontal = 22.dp, vertical = FocusRoom),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(start = 24.dp, end = 24.dp, top = FocusRoom, bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
     ) {
         itemsIndexed(shown, key = { _, v -> v.key }) { i, v ->
             val wanted = v.key == (target ?: keys.firstOrNull())
-            VisitorChip(v, Modifier.takesFocus(ROUTE, v.key, wanted).riseIn(v.key, i.coerceAtMost(8), 14.dp)) { open(v) }
+            VisitorChip(v, Modifier.takesFocus(ROUTE, v.key, wanted).riseIn(v.key, i.coerceAtMost(8), 14.dp)) { wave(v) }
         }
     }
 }
-
-@Composable
-private fun VisitorChip(v: Visitor, modifier: Modifier, open: () -> Unit) {
-    val theme = avatarTheme(v.avatar)
-    FocusCard(
-        modifier.width(84.dp).height(104.dp), glow = theme, shape = RoundedCornerShape(18.dp), entry = true,
-        onFocus = { PlazaBottom.visitor = v; Selection.current = Selected.Home },
-        onLongPress = open,
-        onClick = open,
-    ) {
-        Column(Modifier.fillMaxSize().background(Palette.Card)) {
-            // The character, head and shoulders, kept inside its own window: the name below is on its own band.
-            Box(Modifier.weight(1f).fillMaxWidth().clipToBounds().background(Brush.verticalGradient(listOf(theme.copy(alpha = 0.7f), theme.copy(alpha = 0.18f))))) {
-                Canvas(Modifier.fillMaxSize()) {
-                    // Zoomed out a little when a tall hat (a top hat, bunny ears) would leave the window.
-                    val reach = 78f - (avatarTop(v.avatar) - 1f)
-                    val u = kotlin.math.min(kotlin.math.min(size.width / 100f, size.height / 120f) * 1.55f, size.height * 0.98f / reach)
-                    withTransform({ translate(size.width / 2f - 50f * u, size.height * 0.98f - 78f * u); scale(u, u, Offset.Zero) }) {
-                        drawAvatar(v.avatar, shadow = false, box = Size(100f, 120f))
-                    }
-                }
-                if (v.fresh) Box(
-                    Modifier.align(Alignment.TopEnd).padding(5.dp).clip(RoundedCornerShape(50)).background(Palette.Peach).padding(horizontal = 6.dp, vertical = 1.dp),
-                ) { Text(Tx.s(R.string.plaza_new_badge), style = MaterialTheme.typography.labelSmall, color = Palette.OnAccent, maxLines = 1) }
-                if (v.wavedAtMe) Text("👋", Modifier.align(Alignment.TopStart).padding(5.dp), style = MaterialTheme.typography.labelLarge) // tx-ok: an emoji
-            }
-            Text(
-                displayName(v.name), Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-            )
-        }
-    }
-}
-
-// --- The square ----------------------------------------------------------------------------------------------------
 
 /**
- * The square itself (PlazaArt.kt) with the crowd living on it (PlazaWorld.kt). One frame clock steps the world and
- * redraws the canvas, about 60 times a second however fast the screen refreshes; it rests while something covers the
- * screen or nobody has used Tandem for a while, and with Reduce motion everyone simply stands about, still.
+ * Someone in the roll call: their portrait in a little round window, their name, a mint dot when they are new and a
+ * butter one when they waved at you. Highlighted, the pill turns white with a pink rim.
  */
 @Composable
-private fun PlazaScene(crowd: List<Visitor>, focused: String?, me: AvatarSpec, modifier: Modifier) {
+private fun VisitorChip(v: Visitor, modifier: Modifier, wave: () -> Unit) {
+    val top = duoTop(v.avatar)
+    val bottom = duoBottom(v.avatar)
+    val menu = PlazaMenus.open
+    FocusCard(
+        modifier.width(92.dp).height(36.dp), glow = DockInk.Pink, shape = RoundedCornerShape(50), entry = true, lifts = false,
+        onFocus = { PlazaBottom.visitor = v; Selection.current = Selected.Home },
+        onLongPress = { menu(v) },
+        onClick = wave,
+    ) { focused ->
+        Box(
+            Modifier.fillMaxSize()
+                .background(if (focused) DockInk.Snow else DockInk.Glass.copy(alpha = 0.86f), RoundedCornerShape(50))
+                .border(if (focused) 1.5.dp else 1.dp, if (focused) DockInk.Pink else Color.White.copy(alpha = 0.14f), RoundedCornerShape(50)),
+        ) {
+            Row(Modifier.fillMaxSize().padding(start = 4.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                DuoPortrait(v.avatar, Modifier.size(28.dp), Brush.linearGradient(listOf(lerp(top, Color.White, 0.1f), lerp(bottom, Color(0xFF1A1035), 0.1f))))
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    displayName(v.name), Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black),
+                    color = if (focused) DockInk.Ink else DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                val dot = when {
+                    v.fresh -> DockInk.Mint
+                    v.wavedAtMe -> DockInk.Butter
+                    else -> null
+                }
+                if (dot != null) Box(Modifier.padding(start = 4.dp).size(6.dp).clip(CircleShape).background(dot))
+            }
+        }
+    }
+}
+
+/** A Duo's head and shoulders in a round window lit by [backdrop]. */
+@Composable
+internal fun DuoPortrait(spec: AvatarSpec, modifier: Modifier, backdrop: Brush, zoom: Float = 1f) {
+    Canvas(modifier.clip(CircleShape)) {
+        drawRect(backdrop)
+        drawCircle(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.35f), Color.Transparent), Offset(size.width * 0.35f, size.height * 0.3f), size.width * 0.6f))
+        drawDuoBust(spec, zoom = 1.08f * zoom, dy = 0.04f)
+    }
+}
+
+/** The Plaza's menu for someone, opened by a long press in the roll call (set by [PlazaScreen]). */
+private object PlazaMenus {
+    var open: (Visitor) -> Unit = {}
+}
+
+// --- The Dock ------------------------------------------------------------------------------------------------------
+
+/**
+ * The Dock itself (PlazaArt.kt) with the crowd living on it (PlazaWorld.kt), the highlighted Duo's name card floating
+ * beside them and its star's name in the sky. One frame clock steps the world and redraws the canvas, about 60 times a
+ * second however fast the screen refreshes; it rests while something covers the screen or nobody has used Tandem for
+ * a while, and with Reduce motion everyone simply stands about, still.
+ */
+@Composable
+private fun PlazaScene(crowd: List<Visitor>, focused: String?, data: io.github.zahakj.tandem.pass.PlazaData, modifier: Modifier) {
     val still = Themes.still || Store.settings.reduceMotion
     val on = rememberAmbient(!still)
     val world = remember { PlazaWorld(System.nanoTime()) }
@@ -306,11 +451,18 @@ private fun PlazaScene(crowd: List<Visitor>, focused: String?, me: AvatarSpec, m
     val frame = remember { mutableLongStateOf(0L) }
     val time = remember { floatArrayOf(0f) }
     var hour by remember { mutableFloatStateOf(hourNow()) }
+    val me = data.me.avatar
+    // Every Duo met, oldest first: the constellation.
+    val met = remember(data.visitors) { data.visitors.filter { !it.hidden }.sortedBy { it.firstMet } }
+    val starKeys = remember(met) { met.map { it.key } }
+    val starColors = remember(met) { met.map { lerp(duoTop(it.avatar), Color.White, 0.3f) } }
+    val bumping = TandemPass.status == TandemPass.Status.Passing
 
     SideEffect {
         world.sync(me, crowd.map { it.key }, crowd.map { it.avatar }, crowd.map { it.fresh })
         world.focus(focused)
         if (still) world.arrange()
+        painter.constellation(starKeys, starColors, focused)
         frame.longValue++
     }
     // The light follows the clock.
@@ -332,10 +484,175 @@ private fun PlazaScene(crowd: List<Visitor>, focused: String?, me: AvatarSpec, m
             }
         }
     }
-    Canvas(modifier) {
-        frame.longValue
-        painter.draw(this, world, time[0], hour, look, still)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val starName = met.firstOrNull { it.key == focused }?.let { displayName(it.name) }
+    val label = remember(starName) {
+        starName?.let {
+            measurer.measure(
+                it, androidx.compose.ui.text.TextStyle(color = DockInk.Text, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, shadow = androidx.compose.ui.graphics.Shadow(Color(0xCC05040A), Offset(0f, 2f), 6f)),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
+    val starAt = remember { FloatArray(3) }
+    Box(modifier) {
+        Canvas(Modifier.fillMaxSize()) {
+            frame.longValue
+            painter.draw(this, world, time[0], hour, look, still, bumping)
+            // The highlighted Duo's star wears their name.
+            if (label != null && painter.focusStar(size.width, size.height, starAt)) {
+                val x = (starAt[0] - label.size.width / 2f).coerceIn(8f, size.width - label.size.width - 8f)
+                drawText(label, topLeft = Offset(x, starAt[1] + starAt[2] * 2.6f))
+            }
+        }
+        val v = crowd.firstOrNull { it.key == focused }
+        if (v != null) androidx.compose.runtime.key(v.key) { NameCard(v, still, painter, world, frame) }
+    }
+}
+
+/** "First bump", "2nd bump", "3rd bump", then "7 bumps". */
+@Composable
+internal fun bumpTag(times: Int): String = when {
+    times <= 1 -> Tx.s(R.string.plaza_bump_first)
+    times == 2 -> Tx.s(R.string.plaza_bump_second)
+    times == 3 -> Tx.s(R.string.plaza_bump_third)
+    else -> Tx.p(R.plurals.plaza_bump_many, times, times)
+}
+
+/**
+ * The highlighted Duo's name card, beside their head: their portrait, name and how many times you bumped into each
+ * other, their greeting, the game they love and what A does, on dark glass with a fine rim, its tail pointing at them.
+ * It goes on the side with more room and moves with them (placed every frame from the world, so it never trails). It
+ * pops in with a spring when the highlight moves (it simply shows with Reduce motion), and keeps clear of the header,
+ * the roll call, your own Duo's face and the Beacon.
+ */
+@Composable
+private fun NameCard(v: Visitor, still: Boolean, painter: PlazaPainter, world: PlazaWorld, frame: androidx.compose.runtime.MutableLongState) {
+    val live = PlazaStore.data.visitors.firstOrNull { it.key == v.key } ?: v
+    val pop = remember { Animatable(if (still) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!still) pop.animateTo(1f, spring(dampingRatio = 0.55f, stiffness = 420f)) }
+    val anchor = remember { FloatArray(4) }
+    val me = remember { FloatArray(4) }
+    val beacon = remember { FloatArray(4) }
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val gap = with(density) { 14.dp.toPx() }
+    val edge = with(density) { 12.dp.toPx() }
+    // The header's pills sit along the top, the roll call along the bottom: the card stays between them.
+    val clearTop = with(density) { 88.dp.toPx() }
+    val clearBottom = with(density) { 84.dp.toPx() }
+    val left = remember { booleanArrayOf(false) }
+    val tail = with(density) { 16.dp.toPx() }
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier
+            .layout { m, c ->
+                val p = m.measure(c.copy(minWidth = 0, minHeight = 0))
+                layout(c.maxWidth, c.maxHeight) {
+                    frame.longValue // placed again every frame the Dock moves
+                    if (!painter.focusAnchor(world, c.maxWidth.toFloat(), c.maxHeight.toFloat(), anchor)) return@layout
+                    val half = anchor[3]
+                    val maxX = (c.maxWidth - p.width - edge).coerceAtLeast(edge)
+                    val bottom = c.maxHeight - clearBottom - p.height
+                    // Beside the Top, on the side with more room; its foot level with the Top's glass.
+                    val roomRight = c.maxWidth - (anchor[0] + half)
+                    val roomLeft = anchor[0] - half
+                    left[0] = roomRight < p.width + gap + edge && roomLeft > roomRight
+                    fun xOn(l: Boolean) = (if (l) anchor[0] - half - gap - p.width else anchor[0] + half + gap).coerceIn(edge, maxX)
+                    var x = xOn(left[0])
+                    var y = (anchor[1] + anchor[2] * 0.42f - p.height).coerceIn(clearTop, bottom.coerceAtLeast(clearTop))
+                    // Never over your own Duo's face: the other side if it fits there, else up above your Top.
+                    val mine = painter.ownerAnchor(world, c.maxWidth.toFloat(), c.maxHeight.toFloat(), me)
+                    fun covers(cx: Float, cy: Float) = mine && cx < me[0] + me[3] && cx + p.width > me[0] - me[3] && cy < me[1] + me[2] * 0.7f && cy + p.height > me[1]
+                    if (covers(x, y)) {
+                        val other = xOn(!left[0])
+                        val fits = if (left[0]) roomRight >= p.width + gap + edge else roomLeft >= p.width + gap + edge
+                        if (fits && !covers(other, y)) { left[0] = !left[0]; x = other }
+                        else y = (me[1] - gap - p.height).coerceAtLeast(clearTop)
+                    }
+                    // Nor over the Beacon: slid off it, to the side the highlighted Duo is on, where that is clear.
+                    painter.beaconBox(c.maxWidth.toFloat(), c.maxHeight.toFloat(), beacon)
+                    if (x < beacon[2] && x + p.width > beacon[0] && y < beacon[3] && y + p.height > beacon[1]) {
+                        val toLeft = beacon[0] - gap - p.width
+                        val toRight = beacon[2] + gap
+                        val first = if (anchor[0] < (beacon[0] + beacon[2]) / 2f) toLeft else toRight
+                        val second = if (first == toLeft) toRight else toLeft
+                        for (cand in floatArrayOf(first, second)) if (cand >= edge && cand <= maxX && !covers(cand, y)) { x = cand; break }
+                    }
+                    p.place(x.toInt(), y.toInt())
+                }
+            }
+            .graphicsLayer {
+                val s = 0.7f + 0.3f * pop.value
+                scaleX = s; scaleY = s
+                alpha = pop.value.coerceIn(0f, 1f)
+                transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (left[0]) 1f else 0f, 1f)
+            }
+            .drawBehind {
+                // The tail, from the card's foot towards the Duo.
+                frame.longValue
+                val sx = if (left[0]) -1f else 1f
+                val x0 = if (left[0]) size.width - 3.dp.toPx() else 3.dp.toPx()
+                val y0 = size.height * 0.72f
+                val path = Path().apply {
+                    moveTo(x0, y0)
+                    lineTo(x0 - sx * tail * 1.3f, y0 + tail)
+                    lineTo(x0 + sx * 2.dp.toPx(), y0 + tail * 0.88f)
+                    close()
+                }
+                drawPath(path, DockInk.Ink.copy(alpha = 0.94f))
+            }
+            .widthIn(min = 200.dp, max = 270.dp)
+            .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.4f), spotColor = Color.Black.copy(alpha = 0.45f))
+            .background(DockInk.card, shape)
+            .border(1.dp, DockInk.rim, shape)
+            .padding(start = 12.dp, end = 14.dp, top = 10.dp, bottom = 8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(44.dp).border(1.dp, Color.White.copy(alpha = 0.5f), CircleShape).padding(1.dp)) {
+                DuoPortrait(live.avatar, Modifier.fillMaxSize(), Brush.linearGradient(listOf(lerp(duoTop(live.avatar), Color.White, 0.15f), lerp(duoBottom(live.avatar), Color.White, 0.15f))))
+            }
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f, fill = false)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(displayName(live.name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    Spacer(Modifier.width(8.dp))
+                    Box(Modifier.clip(RoundedCornerShape(50)).background(DockInk.Pink.copy(alpha = 0.18f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+                        Text(if (live.fresh) Tx.s(R.string.plaza_new_badge) else bumpTag(live.times), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.PinkSoft, maxLines = 1)
+                    }
+                }
+                Text(Tx.s(greetingRes(live.greeting)), style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Soft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Box(Modifier.padding(top = 8.dp, bottom = 6.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.09f)))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            val fav = live.favorite
+            if (fav != null) {
+                Box(Modifier.size(width = 20.dp, height = 16.dp).clip(RoundedCornerShape(5.dp)).background(Color(0xFF0B0A12)), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.size(9.dp)) { drawHeart(DockInk.Pink) }
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(Tx.s(R.string.plaza_loves), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Faint, maxLines = 1)
+                Spacer(Modifier.width(4.dp))
+                Text(fav, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            } else Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            val bold = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold)
+            ButtonHint("A", Tx.s(if (live.waved) R.string.plaza_hint_waved else R.string.plaza_hint_wave), DockInk.Mint, tappable = false, textColor = DockInk.Text, labelStyle = bold)
+        }
+    }
+}
+
+/** A small heart filling this scope. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHeart(c: Color) {
+    val w = size.width
+    val h = size.height
+    val p = Path().apply {
+        moveTo(w / 2f, h * 0.95f)
+        cubicTo(-w * 0.3f, h * 0.35f, w * 0.18f, -h * 0.25f, w / 2f, h * 0.25f)
+        cubicTo(w * 0.82f, -h * 0.25f, w * 1.3f, h * 0.35f, w / 2f, h * 0.95f)
+        close()
+    }
+    drawPath(p, c)
 }
 
 /**
@@ -365,8 +682,16 @@ private object PainterKeeper {
     fun look(accents: List<Color>): PlazaLook = look?.takeIf { it.accents == accents } ?: PlazaLook(accents).also { look = it }
 }
 
-/** The hour of the day now, with its minutes (14.5 is half past two in the afternoon). */
-private fun hourNow(): Float = java.time.LocalTime.now().let { it.hour + it.minute / 60f }
+/**
+ * The hour of the day now, with its minutes (14.5 is half past two in the afternoon). For checking the light at other
+ * hours, `adb shell setprop debug.tandem.plaza_hour 14.5` sets it (an empty value goes back to the clock).
+ */
+private fun hourNow(): Float {
+    val forced = runCatching {
+        Class.forName("android.os.SystemProperties").getMethod("get", String::class.java).invoke(null, "debug.tandem.plaza_hour") as String
+    }.getOrNull()?.toFloatOrNull()
+    return forced ?: java.time.LocalTime.now().let { it.hour + it.minute / 60f }
+}
 
 // --- Someone's menu ------------------------------------------------------------------------------------------------
 
@@ -381,18 +706,11 @@ private fun VisitorMenu(v: Visitor?, close: () -> Unit) {
         val target = rememberFocusTarget(route, listOf("wave", "hide", "block"))
         val name = displayName(live.name)
         PanelSurface(Modifier.width(420.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
-                Box(Modifier.size(52.dp).clip(CircleShape).background(avatarTheme(live.avatar).copy(alpha = 0.5f))) {
-                    Canvas(Modifier.fillMaxSize()) {
-                        val u = kotlin.math.min(kotlin.math.min(size.width / 100f, size.height / 120f) * 1.7f, size.height / (80f - (avatarTop(live.avatar) - 1f)))
-                        withTransform({ translate(size.width / 2f - 50f * u, size.height - 80f * u); scale(u, u, Offset.Zero) }) {
-                            drawAvatar(live.avatar, shadow = false, box = Size(100f, 120f))
-                        }
-                    }
-                }
-                Spacer(Modifier.width(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 12.dp)) {
+                DuoPortrait(live.avatar, Modifier.size(60.dp), Brush.linearGradient(listOf(lerp(duoTop(live.avatar), Color.White, 0.15f), lerp(duoBottom(live.avatar), Color.White, 0.15f))))
+                Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(name, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(Tx.s(greetingRes(live.greeting)), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
@@ -434,27 +752,30 @@ fun PlazaBottomView() {
     val v = PlazaBottom.visitor?.let { f -> PlazaStore.data.visitors.firstOrNull { it.key == f.key } ?: f }
     AnimatedContent(
         if (PlazaBottom.showMe) "me" else v?.key ?: "none", label = "plaza-bottom",
-        transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(160)) },
+        transitionSpec = { (fadeIn(Motion.fade(220)) + scaleIn(tween(260), initialScale = 0.96f)) togetherWith fadeOut(Motion.fade(160)) },
     ) { which ->
         Box(Modifier.fillMaxSize().padding(18.dp), contentAlignment = Alignment.Center) {
             when (which) {
                 "me" -> MyCard(Modifier.fillMaxSize())
-                "none" -> PlazaIdle()
+                "none" -> PlazaIdle(Modifier.fillMaxSize())
                 else -> v?.let { VisitorCard(it, Modifier.fillMaxSize()) }
             }
         }
     }
 }
 
+/** The bottom screen on the Plaza with nobody highlighted: you, waving, with your passes and what Bump is doing. */
 @Composable
-private fun PlazaIdle() {
+private fun PlazaIdle(modifier: Modifier) {
     val d = PlazaStore.data
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AvatarView(d.me.avatar, Modifier.size(160.dp, 190.dp), waving = true, headroom = avatarHeadroom(d.me.avatar))
-        Text(displayName(d.me.name), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(Tx.p(R.plurals.plaza_your_passes, d.passes, d.passes), style = MaterialTheme.typography.bodyLarge, color = Palette.Muted, maxLines = 1)
-        val (line, color) = statusLine(TandemPass.status)
-        Pill(line, color)
+    val (line, color) = statusLine(TandemPass.status)
+    CardShell(avatarTheme(d.me.avatar), modifier) { compact ->
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            AvatarView(d.me.avatar, Modifier.fillMaxSize().padding(top = 8.dp), waving = true, headroom = avatarHeadroom(d.me.avatar))
+        }
+        NameLine(displayName(d.me.name), avatarTheme(d.me.avatar))
+        Spacer(Modifier.height(8.dp))
+        FactRow(listOf(Fact(line, color), Fact(Tx.p(R.plurals.plaza_your_passes, d.passes, d.passes), Palette.Sky)), compact)
     }
 }
 
@@ -492,8 +813,99 @@ private fun lastLine(ms: Long): String {
 }
 
 /**
- * A Tandem Pass card, big: the character waving in its own colour, the greeting in a bubble, the name, the games
- * (with their art when the game is in your library too), and a few lines about the passes.
+ * A card's shell, in the Dock's look: dark glass with a fine rim, its top a little stage at dusk (a sky with a few
+ * stars, a deck with a mint ring where the Duo stands). [content] gets whether the card is small (Settings' 300 dp
+ * preview), to drop what doesn't fit; its text is light by default.
+ */
+@Composable
+private fun CardShell(theme: Color, modifier: Modifier, content: @Composable ColumnScope.(compact: Boolean) -> Unit) {
+    BoxWithConstraints(modifier) {
+        val compact = maxHeight < 380.dp
+        val shape = RoundedCornerShape(if (compact) 22.dp else 30.dp)
+        Column(
+            Modifier.fillMaxSize()
+                .shadow(14.dp, shape, ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
+                .clip(shape)
+                .background(Brush.verticalGradient(listOf(DockInk.CardTop, DockInk.CardBottom)))
+                .drawBehind { cardStage(theme, compact) }
+                .border(1.5.dp, DockInk.rim, shape)
+                .padding(horizontal = if (compact) 12.dp else 18.dp, vertical = if (compact) 10.dp else 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) { OnDock { content(compact) } }
+    }
+}
+
+/** The stage behind a card's Duo: a dusk sky fading into the card, a few stars, the deck and a ring of light. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.cardStage(theme: Color, compact: Boolean) {
+    val stage = size.height * (if (compact) 0.7f else 0.62f)
+    drawRect(
+        Brush.verticalGradient(
+            0f to Color(0xFF1D1647), 0.45f to Color(0xFF4A2C78), 0.78f to Color(0xFF9A5288).copy(alpha = 0.85f), 1f to Color(0x002A2452),
+            startY = 0f, endY = stage,
+        ),
+        size = Size(size.width, stage),
+    )
+    // A few stars, the same every time.
+    val u = size.minDimension
+    for (i in 0 until 14) {
+        val x = ((i * 0.618f + 0.11f) % 1f) * size.width
+        val y = ((i * 0.377f + 0.07f) % 1f) * stage * 0.5f
+        drawCircle(Color.White.copy(alpha = 0.35f + 0.4f * ((i * 7) % 5) / 4f), u * (0.0035f + 0.003f * (i % 3)), Offset(x, y))
+    }
+    // The deck: a wide oval rising into the stage, polished, with the Duo's ring of light.
+    val deckY = stage * 0.92f
+    drawOval(
+        Brush.verticalGradient(listOf(Color(0xFF4A3F8F), Color(0xFF2C2560), Color(0x00161230)), deckY - u * 0.1f, deckY + u * 0.3f),
+        Offset(-size.width * 0.3f, deckY - u * 0.1f), Size(size.width * 1.6f, u * 0.5f),
+    )
+    drawOval(
+        Brush.horizontalGradient(listOf(Color(0x00FFB0C0), Color(0xFFFFB0C0).copy(alpha = 0.6f), Color(0x00B8A8FF))),
+        Offset(-size.width * 0.3f, deckY - u * 0.1f), Size(size.width * 1.6f, u * 0.5f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
+    )
+}
+
+/** The ring of light a card's Duo stands in, at the foot of this scope (the Duo's box). */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.duoRing() {
+    val u = size.height * 0.5f
+    val ring = Offset(size.width / 2f, size.height - 5.dp.toPx())
+    drawOval(Brush.radialGradient(listOf(DockInk.Mint.copy(alpha = 0.35f), Color.Transparent), ring, u * 0.5f), Offset(ring.x - u * 0.5f, ring.y - u * 0.11f), Size(u, u * 0.22f))
+    drawOval(DockInk.Mint.copy(alpha = 0.8f), Offset(ring.x - u * 0.36f, ring.y - u * 0.07f), Size(u * 0.72f, u * 0.14f), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
+}
+
+/** A name in black type with a short bar of the person's colour under it. */
+@Composable
+private fun NameLine(name: String, theme: Color, compact: Boolean = false) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(name, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(fontWeight = FontWeight.Black), color = DockInk.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Box(Modifier.padding(top = 3.dp).width(36.dp).height(4.dp).clip(RoundedCornerShape(50)).background(lerp(theme, Color.White, 0.2f)))
+    }
+}
+
+private class Fact(val text: String, val color: Color)
+
+/** Small facts as dark chips with a glowing dot, wrapping onto a second line when they must. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FactRow(facts: List<Fact>, compact: Boolean) {
+    FlowRow(
+        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(6.dp), maxLines = if (compact) 1 else 3,
+    ) {
+        for (f in facts) Row(
+            Modifier.clip(RoundedCornerShape(50)).background(DockInk.Chip).border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(50))
+                .padding(start = 8.dp, end = 10.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(7.dp).clip(CircleShape).background(f.color))
+            Spacer(Modifier.width(6.dp))
+            Text(f.text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/**
+ * A Tandem Pass card, big: the Duo waving on a little stage at dusk, the greeting in a speech bubble, the name, a few
+ * facts about the bumps as chips, and the games (with their art when the game is in your library too).
  */
 @Composable
 fun PassCardView(
@@ -501,44 +913,74 @@ fun PassCardView(
     lines: List<String> = emptyList(), badge: String? = null, header: String? = null, react: Any? = null,
 ) {
     val theme = avatarTheme(avatar)
-    Column(
-        modifier.clip(RoundedCornerShape(28.dp))
-            .background(Brush.verticalGradient(listOf(theme.copy(alpha = 0.6f), Palette.Card, Palette.Card)))
-            .border(2.dp, theme.copy(alpha = 0.8f), RoundedCornerShape(28.dp))
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        if (header != null) Text(header, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        GreetingBubble(Tx.s(greetingRes(greeting)), theme, Modifier.padding(top = 4.dp))
-        Box(Modifier.weight(1f).fillMaxWidth()) {
-            AvatarView(avatar, Modifier.fillMaxSize().padding(vertical = 4.dp), react = react, waving = true, headroom = avatarHeadroom(avatar))
-            if (badge != null) Box(Modifier.align(Alignment.TopEnd).clip(RoundedCornerShape(50)).background(Palette.Butter).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                FitText(badge, MaterialTheme.typography.labelMedium, color = Palette.OnAccent)
-            }
+    CardShell(theme, modifier) { compact ->
+        if (header != null) Text(
+            header.uppercase(Lang.locale), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.2.sp),
+            color = DockInk.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        SpeechBubble(Tx.s(greetingRes(greeting)), theme, Modifier.padding(top = 4.dp))
+        Box(Modifier.weight(1f).fillMaxWidth().drawBehind { duoRing() }) {
+            AvatarView(avatar, Modifier.fillMaxSize().padding(vertical = 2.dp), react = react, waving = true, headroom = avatarHeadroom(avatar))
+            if (badge != null) Box(
+                Modifier.align(Alignment.TopEnd).shadow(4.dp, RoundedCornerShape(50)).clip(RoundedCornerShape(50))
+                    .background(DockInk.Butter).padding(horizontal = 10.dp, vertical = 3.dp),
+            ) { FitText(badge, MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black), color = DockInk.Ink) }
         }
-        Text(displayName(name), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        for (l in lines) Text(l, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (favorite != null || recent != null) {
+        NameLine(displayName(name), theme, compact)
+        if (lines.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
+            val dots = listOf(DockInk.Mint, DockInk.Sky, DockInk.Lilac)
+            FactRow(lines.mapIndexed { i, l -> Fact(l, dots[i % dots.size]) }, compact)
+        }
+        if (!compact && (favorite != null || recent != null)) {
+            Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (favorite != null) GameLine(Tx.s(R.string.plaza_fav_label), favorite, Palette.Peach, Modifier.weight(1f))
-                if (recent != null) GameLine(Tx.s(R.string.plaza_recent_label), recent, Palette.Sky, Modifier.weight(1f))
+                if (favorite != null) GameLine(Tx.s(R.string.plaza_fav_label), favorite, DockInk.Pink, Modifier.weight(1f))
+                if (recent != null) GameLine(Tx.s(R.string.plaza_recent_label), recent, DockInk.Sky, Modifier.weight(1f))
             }
         }
     }
+}
+
+/** A greeting in a speech bubble of dark glass, its tail pointing down at whoever says it. */
+@Composable
+internal fun SpeechBubble(text: String, color: Color, modifier: Modifier = Modifier) {
+    val fill = DockInk.Ink
+    val rim = lerp(color, Color.White, 0.35f).copy(alpha = 0.7f)
+    Box(
+        modifier
+            .drawBehind {
+                val t = 7.dp.toPx()
+                val path = Path().apply {
+                    moveTo(size.width / 2f - t, size.height - 1f)
+                    lineTo(size.width / 2f, size.height + t)
+                    lineTo(size.width / 2f + t, size.height - 1f)
+                    close()
+                }
+                drawPath(path, fill)
+                drawPath(path, rim, style = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx()))
+            }
+            .widthIn(max = 280.dp)
+            .shadow(8.dp, RoundedCornerShape(18.dp), ambientColor = Color.Black.copy(alpha = 0.35f), spotColor = Color.Black.copy(alpha = 0.4f))
+            .clip(RoundedCornerShape(18.dp)).background(Brush.verticalGradient(listOf(DockInk.CardTop, fill)))
+            .border(1.dp, rim, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp, vertical = 7.dp),
+    ) { Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = DockInk.Soft, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
 }
 
 /** A game on a card: its art when you have it, its title, and what it is to them. */
 @Composable
 private fun GameLine(label: String, title: String, color: Color, modifier: Modifier) {
     val game = remember(title, Libraries.all) { PlazaGames.find(title) }
-    Row(modifier.clip(RoundedCornerShape(14.dp)).background(color.copy(alpha = 0.16f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(9.dp)).background(Palette.CardHigh)) {
+    Row(
+        modifier.clip(RoundedCornerShape(16.dp)).background(DockInk.Chip).border(1.dp, color.copy(alpha = 0.25f), RoundedCornerShape(16.dp)).padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp).shadow(3.dp, RoundedCornerShape(11.dp)).clip(RoundedCornerShape(11.dp)).background(Color(0xFF0B0A12))) {
             if (game != null) GameArt(game) else TandemIconTile(TIcon.Controller, color)
         }
-        Column(Modifier.padding(start = 8.dp).weight(1f)) {
-            Text(label, style = MaterialTheme.typography.labelSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.padding(start = 9.dp).weight(1f)) {
+            Text(label, style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = DockInk.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -606,16 +1048,42 @@ fun PlazaArrivals() {
  */
 @Composable
 private fun PlazaNote(line: String, action: String, focus: Modifier, modifier: Modifier, mood: Int, onAction: () -> Unit) {
-    Box(modifier.padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
-        LegibleSurface(Modifier.widthIn(max = 560.dp), RoundedCornerShape(24.dp), padding = 14.dp) { l ->
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Pip(52.dp, mood = mood)
-                Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(line, style = MaterialTheme.typography.titleMedium, color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    PillButton(action, Palette.Mint, focus, onClick = onAction)
-                }
-            }
+    // A dark glass card on one line: Pip, the note, and what to do about it.
+    Box(modifier.padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = 640.dp).shadow(14.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(DockInk.card)
+                .border(1.dp, DockInk.rim, RoundedCornerShape(22.dp)).padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Pip(44.dp, mood = mood)
+            Spacer(Modifier.width(12.dp))
+            Text(line, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = DockInk.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(14.dp))
+            PillButton(action, DockInk.Mint, focus, onClick = onAction)
         }
     }
+}
+
+/**
+ * A corner of the Dock at dusk, filling this scope: the sky with a few stars, the cloud sea's glow, and the deck with its
+ * rim of light along the bottom. For small stages of Duos (the Plaza's panel).
+ */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.dockCorner() {
+    val w = size.width
+    val h = size.height
+    drawRect(Brush.verticalGradient(0f to Color(0xFF0C0A20), 0.4f to Color(0xFF1D1647), 0.7f to Color(0xFF4A2C78), 0.86f to Color(0xFFB85A8C), 1f to Color(0xFFFF9F8A), endY = h * 0.78f))
+    for (i in 0 until 18) {
+        val x = ((i * 0.618034f + 0.21f) % 1f) * w
+        val y = ((i * 0.414213f + 0.09f) % 1f) * h * 0.45f
+        drawCircle(Color.White, 0.8f + (i % 3) * 0.5f, Offset(x, y), alpha = 0.3f + 0.5f * ((i * 7) % 5) / 4f)
+    }
+    val deckTop = h * 0.72f
+    drawOval(
+        Brush.verticalGradient(listOf(Color(0xFF4A3F8F), Color(0xFF2C2560), Color(0xFF161230)), deckTop, h * 1.4f),
+        Offset(-w * 0.3f, deckTop), Size(w * 1.6f, h * 0.9f),
+    )
+    drawOval(
+        Brush.horizontalGradient(listOf(Color(0xFFFFB0C0), Color(0xFFB8A8FF).copy(alpha = 0.5f), Color(0x00B8A8FF))),
+        Offset(-w * 0.3f, deckTop), Size(w * 1.6f, h * 0.9f), style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()),
+    )
 }

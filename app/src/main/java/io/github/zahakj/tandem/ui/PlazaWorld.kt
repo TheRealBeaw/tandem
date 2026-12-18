@@ -16,11 +16,11 @@ import kotlin.math.sqrt
  *
  * The square is seen from the front and a little above: x runs across it (-1 left .. 1 right at the front), z from
  * the back (0) to the front (1). Distances on the ground are in x units with z counted as [DEPTH] of one, so a circle on
- * the ground is round, not as squashed as it looks from the camera. The fountain stands at the back in the middle;
+ * the ground is round, not as squashed as it looks from the camera. The Beacon stands at the back in the middle;
  * the owner's own character stands at the front a little to the left, and everyone keeps clear of both.
  *
  * Walking is steering, not tweening: each walker heads for a spot, slows as it gets there, eases into its turns and
- * goes round the fountain and round other people, so paths curve and nobody slides through anyone. The stride follows
+ * goes round the Beacon and round other people, so paths curve and nobody slides through anyone. The stride follows
  * the ground covered, so feet never skate.
  */
 class PlazaWorld(seed: Long = 7L) {
@@ -141,7 +141,7 @@ class PlazaWorld(seed: Long = 7L) {
             if (!started) {
                 placeFree(w)
                 w.act = Act.Idle
-                w.timer = 0.3f + rnd.nextFloat() * 2.5f
+                w.timer = 1.5f + rnd.nextFloat() * 4f
                 w.turn = (rnd.nextFloat() - 0.5f) * 0.8f
                 w.turnTo = w.turn
             } else {
@@ -189,7 +189,7 @@ class PlazaWorld(seed: Long = 7L) {
     }
 
     /**
-     * A calm, still arrangement (Reduce motion): everyone standing in loose rows in front of the fountain, facing us,
+     * A calm, still arrangement (Reduce motion): everyone standing in loose rows in front of the Beacon, facing us,
      * the highlighted one waving. Nothing moves until [step] runs again.
      */
     fun arrange() {
@@ -215,7 +215,7 @@ class PlazaWorld(seed: Long = 7L) {
         sortOrder()
     }
 
-    /** Spots for the still arrangement: two loose arcs round the front of the fountain, clear of the owner. */
+    /** Spots for the still arrangement: two loose arcs round the front of the Beacon, clear of the owner. */
     private fun stillSpot(i: Int, n: Int): Pair<Float, Float> {
         val spots = STILL_SPOTS
         if (i < spots.size / 2) return spots[i * 2] to spots[i * 2 + 1]
@@ -283,8 +283,8 @@ class PlazaWorld(seed: Long = 7L) {
                         w.act = Act.Idle
                         w.timer = 1.2f + rnd.nextFloat() * 2.8f
                     }
-                } else if (w.stuck > 2.5f) {
-                    // Hemmed in: try somewhere else.
+                } else if (w.stuck > 2.5f || list.any { it.focused && it !== w && dist(it.x, it.z, w.tx, w.tz) < ME_ROOM }) {
+                    // Hemmed in, or headed where the highlighted one stands: try somewhere else.
                     w.stuck = 0f
                     pickSpot(w, w.x)
                 }
@@ -343,8 +343,8 @@ class PlazaWorld(seed: Long = 7L) {
             }
             Act.Focus -> {
                 w.focusAge += dt
-                // A step out from behind the owner, if needed; jostled about, it simply stops where it is.
-                if (w.focusAge > 1.2f && !behindMe(w.x, w.z)) { w.tx = w.x; w.tz = w.z }
+                // A step out from behind the owner, if needed; jostled about, it simply stops where it is, once mostly in sight.
+                if (w.focusAge > 1.2f && (!behindMe(w.x, w.z) || abs(w.x - OWNER_X) > ME_COLUMN * 0.82f)) { w.tx = w.x; w.tz = w.z }
                 val stepping = dist(w.x, w.z, w.tx, w.tz) > 0.02f
                 if (!stepping) { w.turnTo = 0f; w.lookTo = 0f }
                 w.waveTo = if (w.focusAge > 0.25f && !stepping) 1f else 0f
@@ -449,7 +449,7 @@ class PlazaWorld(seed: Long = 7L) {
         var best = -9f
         for (tries in 0 until 12) {
             val x = (fromX + (rnd.nextFloat() - 0.5f) * 1.5f).coerceIn(-X_MAX, X_MAX)
-            val z = Z_MIN + rnd.nextFloat() * (Z_MAX - Z_MIN)
+            val z = frontish()
             if (blockedBy(x, z, ROOM) || behindMe(x, z)) continue
             val far = dist(x, z, w.x, w.z)
             if (far < 0.16f) continue
@@ -461,22 +461,46 @@ class PlazaWorld(seed: Long = 7L) {
     }
 
 
+    /** A depth for a new spot, more often towards the front: the back of the deck crowds on screen sooner. */
+    private fun frontish(): Float = rnd.nextFloat().let { u -> Z_MIN + (1f - (1f - u) * (1f - u)) * (Z_MAX - Z_MIN) }
+
+    /**
+     * Places [w] for the opening scene: of thirty spots, the one with the most room around it, so the crowd starts
+     * spread over the deck instead of in a clump (the front a little more often: the back crowds on screen sooner).
+     */
     private fun placeFree(w: Walker) {
-        for (tries in 0 until 40) {
+        var bx = 0f
+        var bz = 0.5f
+        var best = -9f
+        for (tries in 0 until 30) {
             val x = (rnd.nextFloat() * 2f - 1f) * X_MAX
-            val z = Z_MIN + rnd.nextFloat() * (Z_MAX - Z_MIN)
-            w.x = x; w.z = z
-            if (free(x, z, w, null)) break
+            val z = frontish()
+            if (blockedBy(x, z, ROOM) || behindMe(x, z)) continue
+            val score = room(x, z, w, null) + z * 0.04f
+            if (score > best) { best = score; bx = x; bz = z }
         }
+        w.x = bx; w.z = bz
         w.tx = w.x; w.tz = w.z
     }
 
     /** Stays where [w] is, or, if that is behind the owner, steps just clear of them, to the nearer side. */
     private fun stepClear(w: Walker) {
         if (!behindMe(w.x, w.z)) { w.tx = w.x; w.tz = w.z; return }
-        val side = if (w.x < OWNER_X) -1f else 1f
-        var x = OWNER_X + side * (ME_COLUMN + 0.03f)
-        if (abs(x) > X_MAX) x = OWNER_X - side * (ME_COLUMN + 0.03f)
+        val near = if (w.x < OWNER_X) -1f else 1f
+        // The nearer side first, then the other; level with where they are, or a little behind, wherever there is room.
+        for (side in floatArrayOf(near, -near)) for (dz in DODGE_Z) {
+            val x = OWNER_X + side * (ME_COLUMN + 0.05f)
+            val z = (w.z + dz).coerceIn(Z_MIN, Z_MAX)
+            if (abs(x) <= X_MAX && free(x, z, w, null)) { setTarget(w, x, z); return }
+        }
+        // No room anywhere beside them: then just clear of the Beacon and the lamps, a little nearer us if need be.
+        for (side in floatArrayOf(near, -near)) for (dz in CLEAR_Z) {
+            val x = OWNER_X + side * (ME_COLUMN + 0.05f)
+            val z = (w.z + dz).coerceIn(Z_MIN, Z_MAX)
+            if (abs(x) <= X_MAX && !blockedBy(x, z, BODY)) { setTarget(w, x, z); return }
+        }
+        var x = OWNER_X + near * (ME_COLUMN + 0.05f)
+        if (abs(x) > X_MAX) x = OWNER_X - near * (ME_COLUMN + 0.05f)
         setTarget(w, x, w.z)
     }
 
@@ -496,7 +520,7 @@ class PlazaWorld(seed: Long = 7L) {
         for (o in list) {
             if (o === self || o === other) continue
             val moving = o.act == Act.Walk || o.act == Act.ToChat || o.act == Act.ToSeat || o.act == Act.Enter
-            val d = sepDist(x, z, if (moving) o.tx else o.x, if (moving) o.tz else o.z) - (if (o.isMe) ME_ROOM - ROOM else 0f)
+            val d = sepDist(x, z, if (moving) o.tx else o.x, if (moving) o.tz else o.z) - (if (o.isMe || o.focused) ME_ROOM - ROOM else 0f)
             if (d < near) near = d
         }
         return near
@@ -506,7 +530,7 @@ class PlazaWorld(seed: Long = 7L) {
     private fun behindMe(x: Float, z: Float): Boolean = abs(x - OWNER_X) < ME_COLUMN && z < OWNER_Z + 0.08f
 
 
-    /** Inside (or within [pad] of) the fountain, a planter or the owner's spot. */
+    /** Inside (or within [pad] of) the Beacon, a lamp or the owner's spot. */
     private fun blockedBy(x: Float, z: Float, pad: Float): Boolean {
         for (i in 0 until OBSTACLES.size / 3) {
             if (dist(x, z, OBSTACLES[i * 3], OBSTACLES[i * 3 + 1]) < OBSTACLES[i * 3 + 2] + pad) return true
@@ -539,7 +563,7 @@ class PlazaWorld(seed: Long = 7L) {
             val bend = sin(clock * 0.55f + (w.seed and 0xff) * 0.1f) * 0.32f * min(1f, d / 0.3f)
             desX += -dz * speed * bend
             desZ += dx * speed * bend
-            // Round the fountain, planters and the owner: when one is ahead, bear away from it to the nearer side.
+            // Round the Beacon, the lamps and the owner: when one is ahead, bear away from it to the nearer side.
             for (i in 0 until OBSTACLES.size / 3) {
                 val ox = OBSTACLES[i * 3]
                 val oz = OBSTACLES[i * 3 + 1] * DEPTH
@@ -550,21 +574,22 @@ class PlazaWorld(seed: Long = 7L) {
             avoidX = 0f; avoidZ = 0f
             for (o in list) {
                 if (o === w) continue
-                val r = (if (o.isMe) ME_ROOM else ROOM) + ROOM * 0.6f
+                val r = (if (o.isMe || o.focused) ME_ROOM else ROOM) + ROOM * 0.6f
                 avoid(w, o.x, o.z * DEPTH, r, dx, dz, d, speed)
             }
             desX += avoidX * 0.7f; desZ += avoidZ * 0.7f
             avoidX = 0f; avoidZ = 0f
         }
-        // Keep a little room from everyone (standing or walking).
+        // Keep a little room from everyone (standing or walking), and more from the owner and the one highlighted, who
+        // stands its ground (the others go round it).
         for (o in list) {
             if (o === w) continue
-            val room = if (o.isMe) ME_ROOM else ROOM
+            val room = if (o.isMe || o.focused) ME_ROOM else ROOM
             val ex = w.x - o.x
             val ez = (w.z - o.z) * SEP_DEPTH
             val e = sqrt(ex * ex + ez * ez)
             if (e < room * 1.5f && e > 0.0001f) {
-                val push = (1f - e / (room * 1.5f)).let { it * it } * MAX_SPEED * (if (going) 1.6f else 0.9f)
+                val push = (1f - e / (room * 1.5f)).let { it * it } * MAX_SPEED * (if (going) 1.6f else if (w.focused) 0.25f else 0.9f)
                 desX += ex / e * push
                 desZ += ez / e * push
             }
@@ -610,7 +635,7 @@ class PlazaWorld(seed: Long = 7L) {
         avoidZ += dx * side * speed * k
     }
 
-    /** Nobody stands inside anybody or the fountain: whatever overlaps is pushed apart, on the ground. */
+    /** Nobody stands inside anybody or the Beacon: whatever overlaps is pushed apart, on the ground. */
     private fun separate() {
         for (pass in 0 until 2) {
             for (i in list.indices) {
@@ -765,28 +790,27 @@ class PlazaWorld(seed: Long = 7L) {
         const val OWNER_X = -0.3f
         const val OWNER_Z = 0.9f
 
-        /** The fountain: its centre and radius on the ground (z 0 is its middle, at the back). */
-        const val FOUNTAIN_X = 0f
-        const val FOUNTAIN_Z = 0f
-        const val FOUNTAIN_R = 0.25f
+        /** The Beacon: where it stands on the ground (at the back, in the middle) and the room kept clear round it. */
+        const val BEACON_X = 0f
+        const val BEACON_Z = 0f
+        const val BEACON_R = 0.16f
 
-        /** Where the benches stand (centre x, z) and how wide they are; people sit just in front. */
-        val BENCHES = floatArrayOf(-0.68f, 0.03f, 0.68f, 0.03f)
-        const val BENCH_W = 0.26f
+        /** Spots by the planters at the back where a Duo sits down for a while: x, z of each. */
+        /** Depth steps to try, stepping clear of the owner past everything else (level, nearer us, then back). */
+        private val CLEAR_Z = floatArrayOf(0f, 0.08f, 0.16f, 0.24f, -0.12f)
 
-        /** Seats: x, z of each (two to a bench). */
-        val SEATS = floatArrayOf(-0.74f, 0.1f, -0.62f, 0.1f, 0.62f, 0.1f, 0.74f, 0.1f)
+        val SEATS = floatArrayOf(-0.82f, 0.14f, -0.64f, 0.14f, 0.64f, 0.14f, 0.82f, 0.14f)
 
-        /** Round things in the way: x, z, radius (the fountain first, then the planters at the front corners). */
-        val OBSTACLES = floatArrayOf(FOUNTAIN_X, FOUNTAIN_Z + 0.12f, FOUNTAIN_R + 0.05f, -1.0f, 1.0f, 0.16f, 1.0f, 1.0f, 0.16f)
+        /** Round things in the way: x, z, radius (the Beacon first, then the lamp at the left and the planter at the right). */
+        val OBSTACLES = floatArrayOf(BEACON_X, BEACON_Z + 0.06f, BEACON_R + 0.04f, -1.06f, 0.2f, 0.14f, 0.93f, -0.17f, 0.12f)
 
         /** A body's own radius, the room each likes around them, and the larger room round the owner. */
-        const val BODY = 0.052f
-        const val ROOM = 0.085f
-        const val ME_ROOM = 0.16f
+        const val BODY = 0.075f
+        const val ROOM = 0.12f
+        const val ME_ROOM = 0.2f
 
         /** Half the width of the strip behind the owner where nobody stands still. */
-        const val ME_COLUMN = 0.15f
+        const val ME_COLUMN = 0.17f
 
         const val MAX_SPEED = 0.15f
         const val MAX_ACCEL = 0.42f
@@ -798,10 +822,13 @@ class PlazaWorld(seed: Long = 7L) {
         const val HOP_V = 1.25f
         const val GRAVITY = 9f
 
-        const val CHAT_GAP = 0.2f
+        const val CHAT_GAP = 0.27f
+
+        /** How far back or forward a Duo stepping out from behind the owner may go to find room. */
+        private val DODGE_Z = floatArrayOf(0f, -0.12f, 0.08f, -0.24f, -0.36f)
         const val CHAT_MIN = 4f
 
-        /** The still arrangement's spots (x, z pairs), front row first, clear of the owner and the fountain. */
+        /** The still arrangement's spots (x, z pairs), front row first, clear of the owner and the Beacon. */
         private val STILL_SPOTS = floatArrayOf(
             0.05f, 0.8f, 0.38f, 0.88f, 0.7f, 0.76f, -0.66f, 0.74f,
             -0.62f, 0.46f, 0.5f, 0.5f, -0.84f, 0.3f, 0.84f, 0.36f,
