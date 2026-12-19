@@ -405,8 +405,9 @@
     },
     {
      "name": "DSnes",
-     "component": "com.sebappz.dsnes/com.sebappz.dsnes.MainActivity",
-     "game": "none",
+     "component": "com.sebappz.dsnes/com.sebappz.dsnes.OpenRomActivity",
+     "action": "android.intent.action.VIEW",
+     "game": "data",
      "store": "https://github.com/zhelon/DSnes/releases"
     }
    ]
