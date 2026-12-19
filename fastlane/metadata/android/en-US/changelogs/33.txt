@@ -1,0 +1,3 @@
+Tandem 0.14.10
+- A highlighted card no longer shows a dark band inside it with Frosted glass or see-through console art.
+- System heroes show whole: no more zoom cropping the edges when motion is off, and much less when it's on.

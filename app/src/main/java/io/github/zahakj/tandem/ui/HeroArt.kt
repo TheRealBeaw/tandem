@@ -232,6 +232,31 @@ fun Modifier.heroFade(style: String = Hero.gradient): Modifier = when (style) {
     else -> fadeMask(0.45f to 1f, 1f to 0f)
 }
 
+/**
+ * Where a Ken Burns picture is at a point of its drift: its scale and its shift in px. A still picture (motion off) is
+ * not enlarged at all, so ContentScale.Crop trims only what its shape needs: a hero the size of the screen shows whole.
+ * A moving one is enlarged just enough that its shift never shows an edge, plus a gentle zoom (at most ~6 %): it was a
+ * fixed 8 to 24 %, which cut the sides off a 1080p hero made for a 1080p screen (issue #57).
+ */
+internal object KenBurnsFrame {
+    class Frame(val scale: Float, val dx: Float, val dy: Float)
+
+    val Still = Frame(1f, 0f, 0f)
+
+    /**
+     * [v] runs 0 to 1 and back; [amount] is Flair's 0.6 to 1.5; [dirX] and [dirY] are -1, 0 or 1; [density] turns dp to
+     * px; [w] x [h] is the picture's space in px.
+     */
+    fun at(v: Float, amount: Float, dirX: Float, dirY: Float, density: Float, w: Float, h: Float): Frame {
+        if (w <= 0f || h <= 0f) return Still
+        val dx = (v - 0.5f) * 22f * amount * dirX * density
+        val dy = (v - 0.5f) * 10f * amount * dirY * density
+        // Scaled about its centre, a picture shifted by d needs 2d more width (or height) to keep the space covered.
+        val cover = 1f + 2f * maxOf(kotlin.math.abs(dx) / w, kotlin.math.abs(dy) / h)
+        return Frame(cover + v * 0.04f * amount, dx, dy)
+    }
+}
+
 /** Hero art that slowly drifts and zooms, like a living poster. [alignment] picks the part a crop keeps. */
 @Composable
 fun KenBurns(
@@ -239,8 +264,9 @@ fun KenBurns(
 ) {
     // A file by its path: loaded again when a new picture is saved over it (a hero changed in Edit game).
     val shown = if (model is java.io.File) Images.fresh(model) else model
+    val drifts = moving && !Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
     // On the shared ambient clock (Ambient.kt), read only in the layer: ~30 fps once idle, stopped while covered.
-    val animate = rememberAmbient(moving && !Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion)
+    val animate = rememberAmbient(drifts)
     // Each picture drifts its own way (left, right, up or down), a little further with livelier motion.
     val seed = (model.hashCode() and 0x7fffffff)
     val dirX = if (seed % 2 == 0) 1f else -1f
@@ -249,10 +275,12 @@ fun KenBurns(
     AsyncImage(
         shown, null,
         modifier.graphicsLayer {
-            val v = if (animate) Ambient.pingPong(16_000) else 0.5f
-            scaleX = 1.08f + v * 0.08f * amount; scaleY = scaleX
-            translationX = (v - 0.5f) * 22f * amount * dirX * density
-            translationY = (v - 0.5f) * 10f * amount * dirY * density
+            // Paused (covered, the screensaver) it holds the middle of its drift; with motion off it isn't framed at all.
+            val f = if (!drifts) KenBurnsFrame.Still
+            else KenBurnsFrame.at(if (animate) Ambient.pingPong(16_000) else 0.5f, amount, dirX, dirY, density, size.width, size.height)
+            scaleX = f.scale; scaleY = f.scale
+            translationX = f.dx
+            translationY = f.dy
         },
         onSuccess = onShown?.let { f -> { _ -> f() } },
         alignment = alignment, contentScale = ContentScale.Crop,

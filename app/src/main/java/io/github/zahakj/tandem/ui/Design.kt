@@ -66,6 +66,10 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.layer.drawLayer
+import androidx.compose.ui.graphics.layer.setOutline
+import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
@@ -521,10 +525,9 @@ fun FocusCard(
                 translationY = -l * liftDp * this.density
                 this.shape = shape
                 clip = false
-                shadowElevation = l * shadowDp * this.density
-                ambientShadowColor = glowColor.copy(alpha = 0.35f)
-                spotShadowColor = glowColor.copy(alpha = 0.9f)
             }
+            // Inside the lift, so the shadow rises and grows with the card; only outside it (issue #56).
+            .outerShadow(shape, { lift.value * shadowDp * density.density }, glowColor.copy(alpha = 0.35f), glowColor.copy(alpha = 0.9f))
             .drawWithCache {
                 // Shapes and brushes are built once per size or colour change, never per frame.
                 val edge = shape.createOutline(size, layoutDirection, this)
@@ -572,6 +575,36 @@ fun FocusCard(
             }
             .clip(shape),
     ) { CompositionLocalProvider(LocalInFocusCard provides true) { content(focused) } }
+}
+
+/**
+ * A lift shadow cast by [shape] that is drawn only outside it. Android draws an elevation shadow under the whole caster,
+ * so on a see-through card (the Frosted surface, art with clear or soft parts) it showed through the card as a dark
+ * band along the inside of its edge, with square inner corners: it looked like an inner shadow or artifacting (issue
+ * #56). Here an empty layer with the shape's outline casts the shadow, clipped out of the shape, and the card's own
+ * content draws over it with no elevation. [elevation] (px) is read only while drawing, so a lift never recomposes.
+ */
+@Composable
+fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, spot: Color): Modifier {
+    val layer = rememberGraphicsLayer()
+    return drawWithCache {
+        val outline = shape.createOutline(size, layoutDirection, this)
+        val hole = Path().apply { addOutline(outline) }
+        onDrawWithContent {
+            val e = elevation()
+            if (e > 0.01f && size.minDimension > 0f) {
+                layer.setOutline(outline)
+                layer.shadowElevation = e
+                layer.ambientShadowColor = ambient
+                layer.spotShadowColor = spot
+                // A layer with nothing recorded is skipped, shadow and all: a fill too faint to see keeps it drawn
+                // (and it lies under the clip anyway).
+                layer.record { drawPath(hole, Color.Black, alpha = 0.004f) }
+                clipPath(hole, ClipOp.Difference) { drawLayer(layer) }
+            }
+            drawContent()
+        }
+    }
 }
 
 /**

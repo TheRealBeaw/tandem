@@ -1757,15 +1757,11 @@ fun IconTile(
                     }
                 },
         ) {
+            // The glow only outside the tile, so art with see-through parts doesn't show it inside (issue #56).
             Box(
-                Modifier.fillMaxSize().graphicsLayer {
-                    val l = lift.value
-                    this.shape = shape
-                    clip = true
-                    shadowElevation = (l + raise.value * 1.2f) * glowDp * this.density
-                    ambientShadowColor = glow.copy(alpha = 0.5f)
-                    spotShadowColor = glow
-                },
+                Modifier.fillMaxSize()
+                    .outerShadow(shape, { (lift.value + raise.value * 1.2f) * glowDp * density.density }, glow.copy(alpha = 0.5f), glow)
+                    .graphicsLayer { this.shape = shape; clip = true },
             ) { TileArtView(item.art, tile) }
             if (item.kind == TileKind.Now) NowBadge(Modifier.align(Alignment.BottomEnd).padding(tile * 0.06f))
             if (item.hidden) HiddenBadge(Modifier.align(Alignment.TopStart))
