@@ -151,6 +151,8 @@
     <string name="look_games_card_shape_help">圆角、方形、圆形、竖版封面卡片，或适合截图和横幅的宽幅卡片。</string>
     <string name="look_games_shelf_look">书架样式</string>
     <string name="look_games_shelf_look_help">文件夹书架视图后面的书柜：温暖的木纹、主题色的哑光隔板，或开放式，卡带盒直接立在壁纸上，只留一道细细的隔板线。</string>
+    <string name="look_games_keep_ratio">保持封面比例</string>
+    <string name="look_games_keep_ratio_help">每张卡片采用其封面的形状，不裁剪任何封面。</string>
     <string name="look_games_titles">游戏标题</string>
     <string name="look_games_titles_help">在每张卡片下方写上游戏名称。</string>
     <string name="look_home_system_tiles">平台图块</string>

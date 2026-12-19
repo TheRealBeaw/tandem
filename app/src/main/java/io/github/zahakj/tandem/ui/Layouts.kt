@@ -423,6 +423,10 @@ fun Coverflow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             itemsIndexed(items, key = { _, it -> it.key }) { i, item ->
+                // Keep cover proportions: the card is its cover's shape (as wide as it can be in the slot), not the slot's.
+                val ctx = LocalContext.current
+                val kept = if (Store.settings.keepCoverRatio) item.game?.let { g -> CoverArts.of(ctx, g)?.let { CoverArts.shapeOf(it) } } else null
+                val (itemWidth, itemHeight) = kept?.fit(cardWidth, cardHeight)?.let { it.width to it.height } ?: (cardWidth to cardHeight)
                 val layer = Modifier.graphicsLayer {
                     val info = state.layoutInfo
                     val me = info.visibleItemsInfo.firstOrNull { it.index == i } ?: return@graphicsLayer
@@ -454,12 +458,12 @@ fun Coverflow(
                     if (a > 0.05f) drawRoundRect(
                         night, alpha = (a * 0.22f).coerceAtMost(0.5f),
                         cornerRadius = androidx.compose.ui.geometry.CornerRadius(Themes.live.corner.dp.toPx()),
-                        topLeft = androidx.compose.ui.geometry.Offset((size.width - cardWidth.toPx()) / 2f, (size.height - cardHeight.toPx()) / 2f),
-                        size = androidx.compose.ui.geometry.Size(cardWidth.toPx(), cardHeight.toPx()),
+                        topLeft = androidx.compose.ui.geometry.Offset((size.width - itemWidth.toPx()) / 2f, (size.height - itemHeight.toPx()) / 2f),
+                        size = androidx.compose.ui.geometry.Size(itemWidth.toPx(), itemHeight.toPx()),
                     )
                 }
                 Box(layer.then(veil)) {
-                    val focusMe = Modifier.size(cardWidth, cardHeight).remembersFocus(routeKey, item.key, i == start)
+                    val focusMe = Modifier.size(itemWidth, itemHeight).remembersFocus(routeKey, item.key, i == start)
                     val onFocus = {
                         FocusMemory.remember(routeKey, item.key)
                         if (routeKey == Route.Home.key) GroupPaging.last = item.key

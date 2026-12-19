@@ -123,6 +123,16 @@ object CoverRule {
         }
     }
 
+    /**
+     * The picture a card keeping its cover's proportions takes its shape from, as an index into [cands]: the best
+     * box-like one (a heavier kind beats a lighter, then a bigger copy beats a smaller), or the best of the rest when
+     * the game has no box. Null when there is none.
+     */
+    fun shapeIndex(cands: List<CoverCandidate>): Int? {
+        val boxes = cands.indices.filter { cands[it].source.boxLike }.ifEmpty { cands.indices.toList() }
+        return boxes.maxWithOrNull(compareBy<Int>({ cands[it].source.weight }, { cands[it].width.toLong() * cands[it].height }))
+    }
+
     /** The size, in px, an [sw] x [sh] picture is drawn at whole in a [w] x [h] block: fitted, enlarged at most [SOFT]. */
     fun containSize(sw: Int, sh: Int, w: Int, h: Int): Pair<Int, Int> {
         if (sw <= 0 || sh <= 0) return 0 to 0

@@ -142,6 +142,8 @@
     <string name="look_games_card_shape_help">Arredondados, quadrados, círculos, cartões altos de capa, ou cartões largos para capturas de tela e banners.</string>
     <string name="look_games_shelf_look">Aparência da estante</string>
     <string name="look_games_shelf_look_help">A estante por trás da exibição Estante de uma pasta: madeira quente, tábuas foscas nas cores do tema, ou aberta, com os estojos sobre o seu papel de parede e só uma linha fina de prateleira.</string>
+    <string name="look_games_keep_ratio">Manter proporção das capas</string>
+    <string name="look_games_keep_ratio_help">Cada cartão toma o formato da capa dele, e nenhuma capa é cortada.</string>
     <string name="look_games_titles">Títulos dos jogos</string>
     <string name="look_games_titles_help">Escreve o nome de cada jogo sob o cartão dele.</string>
     <string name="look_home_system_tiles">Blocos de sistemas</string>

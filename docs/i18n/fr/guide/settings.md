@@ -133,6 +133,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Forme des cartes | Arrondie | Arrondie, Carrée, Ronde, Jaquette (haute) ou Large. |
 | Style de l’étagère | Bois | Le meuble derrière la vue Étagère : Bois, Mate (les couleurs du thème) ou Ouverte (juste un fin trait d’étagère). |
 | Titres des jeux | Désactivé | Le nom de chaque jeu sous sa carte. |
+| Garder les proportions des jaquettes | Désactivé | Chaque carte prend la forme de sa jaquette (une jaquette 4 : 5 reste en 4 : 5), et aucune jaquette n’est recadrée. |
 | Choix de la semaine | Activé | La collection **Cette semaine** : des jeux choisis pour toi chaque semaine, chacun avec sa raison (voir [Cette semaine](library.md#this-week)). Calculé sur la console. |
 | Réinitialiser les suggestions | | Oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine. |
 

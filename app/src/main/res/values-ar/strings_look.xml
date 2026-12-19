@@ -177,6 +177,8 @@
     <string name="look_games_card_shape_help">مستديرة الزوايا، أو مربعة، أو دائرية، أو طويلة بحجم الغلاف، أو عريضة للقطات الشاشة واللافتات.</string>
     <string name="look_games_shelf_look">شكل الرف</string>
     <string name="look_games_shelf_look_help">خزانة الرفوف خلف عرض «الرف» في المجلد: خشب دافئ، أو ألواح غير لامعة بألوان السمة، أو مفتوحة تقف فيها العلب على خلفيتك مع خط رف رفيع فقط.</string>
+    <string name="look_games_keep_ratio">الحفاظ على أبعاد الأغلفة</string>
+    <string name="look_games_keep_ratio_help">تتخذ كل بطاقة شكل غلافها، فلا يُقصّ أي غلاف.</string>
     <string name="look_games_titles">أسماء الألعاب</string>
     <string name="look_games_titles_help">اسم كل لعبة مكتوبًا تحت بطاقتها.</string>
     <string name="look_home_system_tiles">مربعات المنصّات</string>

@@ -26,6 +26,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -43,11 +44,12 @@ import java.util.concurrent.ConcurrentHashMap
 /**
  * A game's cover filling its block edge to edge, in every view and for every system: the best of its real pictures
  * for the block's shape and size, cropped to it ([CoverRule], the rule and why). No case, band or title is drawn
- * round it. [size] is the block's size when it can't be measured (an unbounded parent). [onShown] runs once the
+ * round it. [size] is the block's size when it can't be measured (an unbounded parent). [only]: a picture the block
+ * was already shaped to (Keep cover proportions), drawn as it is instead of choosing one. [onShown] runs once the
  * picture is drawn (or there is none).
  */
 @Composable
-fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, onShown: (() -> Unit)? = null) {
+fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverArts.Art? = null, onShown: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -59,6 +61,13 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, onShown: (()
         val bw = bucket(w); val bh = bucket(h)
         val fit = remember(arts, bw, bh, fill) { arts?.let { a -> CoverRule.choose(a.map { CoverCandidate(it.source, it.width, it.height) }, w, h, if (fill) Float.MAX_VALUE else CoverRule.MAX_FILL) } }
         when {
+            only != null -> {
+                Box(Modifier.fillMaxSize().background(coverGround(game)))
+                AsyncImage(
+                    coverRequest(ctx, only.file, bw, bh), game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    onSuccess = { onShown?.invoke() }, onError = { onShown?.invoke() },
+                )
+            }
             // Still reading the pictures' sizes (a moment, once per session): the box art, as before the rule knew more.
             arts == null -> {
                 val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
@@ -149,7 +158,17 @@ private fun coverRequest(ctx: Context, file: File, w: Int, h: Int): ImageRequest
  * loading) and piled up until the app ran out of memory (#47).
  */
 object CoverArts {
-    class Art(val file: File, val source: CoverSource, val width: Int, val height: Int)
+    class Art(val file: File, val source: CoverSource, val width: Int, val height: Int) {
+        /** Width over height, held between [MIN_RATIO] and [MAX_RATIO] so a banner or a strip never makes a card absurd. */
+        val ratio: Float get() = (width.toFloat() / height).coerceIn(MIN_RATIO, MAX_RATIO)
+
+        /** The largest block of this picture's [ratio] that fits inside [maxW] x [maxH]. */
+        fun fit(maxW: Dp, maxH: Dp): DpSize =
+            if (ratio > maxW / maxH) DpSize(maxW, maxW / ratio) else DpSize(maxH * ratio, maxH)
+    }
+
+    private const val MIN_RATIO = 0.5f
+    private const val MAX_RATIO = 1.8f
 
     private class Size(val modified: Long, val length: Long, val dims: IntArray)
 
@@ -172,6 +191,12 @@ object CoverArts {
         return g.key + "\u0000" + m.box + "\u0000" + m.hero + "\u0000" + m.titleScreen + "\u0000" + m.screenshot + "\u0000" +
             System.identityHashCode(Libraries.of(g))
     }
+
+    /**
+     * The picture a card keeping its cover's proportions takes its shape from: the best box-like one (a box beats key
+     * art, a bigger copy beats a smaller one), or the best of the rest when the game has no box.
+     */
+    fun shapeOf(arts: List<Art>): Art? = CoverRule.shapeIndex(arts.map { CoverCandidate(it.source, it.width, it.height) })?.let { arts[it] }
 
     /** [g]'s pictures, or null while they are being read. */
     fun of(ctx: Context, g: Game): List<Art>? {

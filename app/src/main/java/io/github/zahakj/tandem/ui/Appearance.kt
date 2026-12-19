@@ -527,6 +527,11 @@ fun appearanceSections(): List<SettingSection> {
                 look = { on -> GridPreview(titles = on) },
                 en = "Game titles",
             ) { on -> Store.updateSettings { it.copy(showTitles = on) } },
+            toggle(
+                Tx.s(R.string.look_games_keep_ratio), Glyph.Image, Palette.Butter, Tx.s(R.string.look_games_keep_ratio_help), settings.keepCoverRatio,
+                look = { on -> GridPreview(whole = on) },
+                en = "Keep cover proportions",
+            ) { on -> Store.updateSettings { it.copy(keepCoverRatio = on) } },
             choice(
                 Tx.s(R.string.look_home_rows), Glyph.Home, Palette.Butter, Tx.s(R.string.look_home_rows_help),
                 HomeRowOrders.map { it.joinToString(",") to homeLabel(it) }, look.homeSections.joinToString(","),
@@ -976,10 +981,14 @@ private fun AppIconsPreview() {
     }
 }
 
-/** A few game cards in a grid [size] and card [shape], with or without [titles] (the settings in use by default). */
+/** The 4 : 5 box art the preview's whole covers are drawn at. */
+private const val PreviewCoverRatio = 0.8f
+
+/** A few game cards in a grid [size] and card [shape], with or without [titles] and covers kept [whole] (the settings in use by default). */
 @Composable
 private fun GridPreview(
     size: String = Store.settings.look.gridSize, shape: String = Store.settings.look.cardShape, titles: Boolean = Store.settings.showTitles,
+    whole: Boolean = Store.settings.keepCoverRatio,
 ) {
     val art = when (shape) { "portrait" -> 0.7f; "landscape" -> 1.45f; else -> 1f }
     val cols = size.removePrefix("cols:").toIntOrNull() ?: when (size) { "small" -> 6; "large" -> 4; "huge" -> 3; else -> 5 }
@@ -990,10 +999,11 @@ private fun GridPreview(
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 repeat(cols.coerceAtMost(8)) { i ->
                     Column(Modifier.weight(1f)) {
-                        Box(
-                            Modifier.fillMaxWidth().aspectRatio(art).clip(clip)
-                                .background(Brush.linearGradient(listOf(colors[(i + r) % colors.size], Palette.CardHigh))),
-                        )
+                        val cover = Brush.linearGradient(listOf(colors[(i + r) % colors.size], Palette.CardHigh))
+                        Box(Modifier.fillMaxWidth().aspectRatio(art), contentAlignment = Alignment.Center) {
+                            val shaped = if (!whole) Modifier.fillMaxSize() else if (art >= PreviewCoverRatio) Modifier.fillMaxHeight().aspectRatio(PreviewCoverRatio) else Modifier.fillMaxWidth().aspectRatio(PreviewCoverRatio)
+                            Box(shaped.clip(clip).background(cover))
+                        }
                         if (titles) {
                             Spacer(Modifier.height(3.dp))
                             Box(Modifier.fillMaxWidth(0.7f).height(3.dp).clip(CircleShape).background(Palette.Muted).align(Alignment.CenterHorizontally))

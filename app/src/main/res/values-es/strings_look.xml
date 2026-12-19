@@ -142,6 +142,8 @@
     <string name="look_games_card_shape_help">Redondeadas, cuadradas, círculos, tarjetas altas tipo portada, o tarjetas anchas para capturas y banners.</string>
     <string name="look_games_shelf_look">Aspecto del estante</string>
     <string name="look_games_shelf_look_help">El librero detrás de la vista Estante de una carpeta: madera cálida, tablas mate con los colores del tema, o abierto, con los estuches sobre tu fondo y solo una línea fina de estante.</string>
+    <string name="look_games_keep_ratio">Mantener proporción de las portadas</string>
+    <string name="look_games_keep_ratio_help">Cada tarjeta toma la forma de su portada, y ninguna portada se recorta.</string>
     <string name="look_games_titles">Títulos de juegos</string>
     <string name="look_games_titles_help">Escribe el nombre de cada juego bajo su tarjeta.</string>
     <string name="look_home_system_tiles">Íconos de sistemas</string>

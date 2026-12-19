@@ -133,6 +133,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Forma de tarjeta | Redondeada | Redondeada, Cuadrada, Círculo, Portada (alta) o Ancha. |
 | Aspecto del estante | Madera | El librero detrás de la vista Estante: Madera, Mate (los colores del tema) o Abierto (solo una línea fina de estante). |
 | Títulos de juegos | Desactivado | El nombre de cada juego bajo su tarjeta. |
+| Mantener proporción de las portadas | Desactivado | Cada tarjeta toma la forma de su portada (una portada 4 : 5 sigue siendo 4 : 5), y ninguna portada se recorta. |
 | Elecciones semanales | Activado | La colección **Esta semana**: juegos elegidos para ti cada semana, cada uno con su porqué (mira [Esta semana](library.md#this-week)). Se calcula en la consola. |
 | Restablecer sugerencias | | Olvida los juegos que dijiste que no son para ti, lo que el tablero mostró hace poco y los cambios de esta semana. |
 

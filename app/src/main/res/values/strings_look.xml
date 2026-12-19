@@ -177,6 +177,8 @@
     <string name="look_games_card_shape_help">Rounded, square, circle, tall box-art cards, or wide cards for screenshots and banners.</string>
     <string name="look_games_shelf_look">Shelf look</string>
     <string name="look_games_shelf_look_help">The bookcase behind the Shelf view of a folder: warm wood, matte boards in the theme\'s colours, or open, with the cases on your wallpaper and only a thin shelf line.</string>
+    <string name="look_games_keep_ratio">Keep cover proportions</string>
+    <string name="look_games_keep_ratio_help">Each card takes the shape of its cover, so no cover is cropped.</string>
     <string name="look_games_titles">Game titles</string>
     <string name="look_games_titles_help">Write each game\'s name under its card.</string>
     <string name="look_home_system_tiles">System tiles</string>

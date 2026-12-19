@@ -177,6 +177,8 @@
     <string name="look_games_card_shape_help">Arrondies, carrées, rondes, hautes comme des jaquettes, ou larges pour les captures et les bannières.</string>
     <string name="look_games_shelf_look">Style de l’étagère</string>
     <string name="look_games_shelf_look_help">Le meuble derrière la vue Étagère d’un dossier : bois chaleureux, planches mates aux couleurs du thème, ou ouvert, avec les boîtiers posés sur ton fond d’écran et juste une fine ligne d’étagère.</string>
+    <string name="look_games_keep_ratio">Garder les proportions des jaquettes</string>
+    <string name="look_games_keep_ratio_help">Chaque carte prend la forme de sa jaquette, et aucune jaquette n’est recadrée.</string>
     <string name="look_games_titles">Titres des jeux</string>
     <string name="look_games_titles_help">Écrit le nom de chaque jeu sous sa carte.</string>
     <string name="look_home_system_tiles">Vignettes des systèmes</string>

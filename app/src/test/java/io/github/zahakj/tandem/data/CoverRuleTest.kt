@@ -142,4 +142,23 @@ class CoverRuleTest {
         assertNull(CoverSource.ofFolder("box2dside"))
         assertNull(CoverSource.ofFolder("videos"))
     }
+
+    @Test
+    fun aBoxShapesTheCardBeforeKeyArt() {
+        val cands = listOf(CoverCandidate(CoverSource.Key, 2560, 826), CoverCandidate(CoverSource.Box, 633, 1024))
+        assertEquals(1, CoverRule.shapeIndex(cands))
+    }
+
+    @Test
+    fun ofTwoBoxesTheHeavierKindThenTheBiggerCopyShapesTheCard() {
+        val box = CoverCandidate(CoverSource.Box, 633, 1024)
+        assertEquals(1, CoverRule.shapeIndex(listOf(box, CoverCandidate(CoverSource.Scan, 557, 900))))
+        assertEquals(1, CoverRule.shapeIndex(listOf(box, CoverCandidate(CoverSource.Box, 1266, 2048))))
+    }
+
+    @Test
+    fun aGameWithOnlyKeyArtIsShapedByItAndOneWithNoArtByNothing() {
+        assertEquals(0, CoverRule.shapeIndex(listOf(CoverCandidate(CoverSource.Key, 1920, 1080))))
+        assertNull(CoverRule.shapeIndex(emptyList()))
+    }
 }

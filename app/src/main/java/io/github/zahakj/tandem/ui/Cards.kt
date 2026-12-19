@@ -28,6 +28,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
@@ -55,10 +56,10 @@ import java.io.File
 
 /** The game's cover filling the space ([GameCover]), or a soft gradient with the title when it has no art yet. */
 @Composable
-fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false) {
+fun GameArt(game: Game, modifier: Modifier = Modifier, fill: Boolean = false, only: CoverArts.Art? = null) {
     val art = Libraries.of(game)?.box(game)
     Box(modifier.fillMaxSize()) {
-        GameCover(game, fill = fill)
+        GameCover(game, fill = fill, only = only)
         // A theme pack's cover frame for this system (Cocoon icon overlays), when switched on in Theme packs.
         if (art != null) ThemePacks.coverFrame(game.platform.id)?.let { (_, frame) ->
             AsyncImage(frame, null, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds)
@@ -115,7 +116,18 @@ fun GameCard(
     badge: (@Composable androidx.compose.foundation.layout.BoxScope.() -> Unit)? = null,
 ) {
     Column(modifier) {
-        FocusCard(
+        if (Store.settings.keepCoverRatio) {
+            // The card itself takes its cover's shape, centred in the room the layout gives it.
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                val arts = CoverArts.of(LocalContext.current, game)
+                val shape = remember(arts) { arts?.let { CoverArts.shapeOf(it) } }
+                val fitted = shape?.fit(maxWidth, maxHeight)?.let { Modifier.size(it) } ?: Modifier.fillMaxSize()
+                FocusCard(
+                    fitted, shape = Grid.gameShape,
+                    glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
+                ) { GameArt(game, fill = fill, only = shape); badge?.invoke(this) }
+            }
+        } else FocusCard(
             Modifier.fillMaxWidth().weight(1f), shape = Grid.gameShape,
             glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
         ) { GameArt(game, fill = fill); badge?.invoke(this) }

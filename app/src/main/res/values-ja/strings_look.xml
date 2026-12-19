@@ -152,6 +152,8 @@
     <string name="look_games_card_shape_help">角丸、四角、丸、縦長のパッケージ型、スクリーンショットやバナー向けの横長。</string>
     <string name="look_games_shelf_look">本棚のデザイン</string>
     <string name="look_games_shelf_look_help">フォルダを本棚表示にしたときの本棚：あたたかい木目、テーマの色のマットな板、または棚なしで、壁紙の上にケースと細い棚の線だけ。</string>
+    <string name="look_games_keep_ratio">カバーの縦横比を維持</string>
+    <string name="look_games_keep_ratio_help">カードがカバーの形になり、カバーはトリミングされません。</string>
     <string name="look_games_titles">ゲームのタイトル</string>
     <string name="look_games_titles_help">カードの下にゲームの名前を表示します。</string>
     <string name="look_home_system_tiles">機種のタイル</string>

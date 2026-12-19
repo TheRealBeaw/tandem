@@ -120,7 +120,7 @@ object BackupFiles {
     /** A file (or, with [fields], some top-level fields of it) that belongs to a category. */
     class Part(val file: String, val fields: Set<String>? = null)
 
-    private val lookFields = setOf("look", "reduceMotion", "bottomMode", "showTitles", "sort")
+    private val lookFields = setOf("look", "reduceMotion", "bottomMode", "showTitles", "keepCoverRatio", "sort")
     private val gameFields = setOf("hiddenFolders")
 
     val parts: Map<BackupCategory, List<Part>> = mapOf(

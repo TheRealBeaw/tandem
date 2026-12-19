@@ -238,7 +238,7 @@ object SettingsPlan {
         ),
         "home/grid" to listOf(Group("Grid shape", R.string.settings_group_grid_shape, grid("Icon grid", "Rows of icons", "Icon roundness", "Space between icons", "Hero split", "Animated icons") + grid("Extras", "Continue card", "Flip through recent games"))),
         "home/games" to listOf(
-            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Grid size", "Card shape", "Shelf look", "Game titles")),
+            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Grid size", "Card shape", "Shelf look", "Game titles", "Keep cover proportions")),
             Group("This week", R.string.week_settings_group, p("This week", "Weekly picks", "Reset suggestions")),
         ),
         "home/dock" to listOf(
@@ -339,7 +339,7 @@ object SettingsPlan {
         "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver,
         "Rows of icons" to Glyph.GridRows, "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
         "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
-        "Games view" to Glyph.Views, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Shelf look" to Glyph.Shelf,
+        "Games view" to Glyph.Views, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
         "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Reset suggestions" to Glyph.Undo,
         "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle,
         "Auto-hide dock" to Glyph.EyeOff, "Customize widgets" to Glyph.Widgets, "Widgets on the home screen" to Glyph.Home,
@@ -411,6 +411,7 @@ private val Synonyms = mapOf(
     "Grid size" to "bigger smaller cards columns",
     "Games view" to "list grid coverflow",
     "Card shape" to "box art portrait square circle",
+    "Keep cover proportions" to "box art whole fit crop cut aspect ratio stretch 4x5",
     "Shelf look" to "bookcase wood matte open spines shelves wallpaper",
     "Swap screens" to "bottom touch library details flip",
     "Swap animation" to "flip scatter push depth fade instant transition",

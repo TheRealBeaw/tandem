@@ -225,6 +225,7 @@ One rule for a game's cover, on every system and in every view; new views draw `
   wallpaper. A row or rail takes one shape for all its covers (`SpotlightSteps.groupShape`, `Grid.rowCard`): a row of
   Switch and Switch 2 games stands at the real case's shape (`Packaging.frontRatio`), a mixed one is even. The Shelf
   draws each case at its shape and system marks on spines only.
+- With **Keep cover proportions** (Settings, how games show) a game card takes the shape of its cover instead of its block's: `GameCard` and the coverflow size it from `CoverRule.shapeIndex` (the best box-like picture) and `CoverArts.Art.fit`, and `GameCover(only = art)` draws that picture uncropped.
 
 ## Screens and features
 

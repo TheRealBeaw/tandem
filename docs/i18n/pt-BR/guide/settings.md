@@ -133,6 +133,7 @@ Do que a tela inicial é feita, e como os jogos aparecem dentro de um sistema. A
 | Formato dos cartões | Arredondado | Arredondado, Quadrado, Círculo, Capa (alta) ou Largo. |
 | Aparência da estante | Madeira | A estante atrás da visualização Estante: Madeira, Fosco (as cores do tema) ou Aberta (só uma linha fina de prateleira). |
 | Títulos dos jogos | Desativado | O nome de cada jogo embaixo do cartão. |
+| Manter proporção das capas | Desativado | Cada cartão toma o formato da capa dele (uma capa 4 : 5 continua 4 : 5), e nenhuma capa é cortada. |
 | Sugestões semanais | Ativado | A coleção **Esta semana**: jogos escolhidos para você a cada semana, cada um com o motivo (veja [Esta semana](library.md#this-week)). Calculada no próprio portátil. |
 | Redefinir sugestões | | Esquece os jogos que você disse que não são para você, o que o quadro mostrou ultimamente e os novos sorteios desta semana. |
 

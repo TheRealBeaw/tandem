@@ -113,6 +113,8 @@ data class Settings(
     val favoritesFirst: Boolean = false,
     val showHidden: Boolean = false,
     val showTitles: Boolean = false,
+    /** Covers shown whole, shrunk to the card with their own proportion, instead of cropped to fill it. */
+    val keepCoverRatio: Boolean = false,
     val autoImportDone: Boolean = false,
     /** Bottom screen while browsing: "details", "art" (animated art only), "both" (art with info on top) or "clock". */
     val bottomMode: String = "details",
