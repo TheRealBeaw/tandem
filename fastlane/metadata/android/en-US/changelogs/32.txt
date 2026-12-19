@@ -1,7 +1,8 @@
 Tandem 0.14.9
-- The Plaza is reborn: Duos, little living icons, meet on a night deck above the clouds, with a star for every friend.
-- A new Me editor: shells, finishes, faces, crests, belly screens, decals and charms.
+- The Plaza is reborn: Duos, little living icons, meet on a deck high above the clouds, with a star for every friend.
+- A new Me editor for your Duo.
 - Live tool panels on the bottom screen.
-- Stage's highlight stays sharp and clear of its neighbours.
-- Top tools: the dock only where there is one, and menus land back on the tool.
-- Prism keeps the game's art behind the top tools.
+- Keep cover proportions: each card takes its cover's shape.
+- DSnes opens the game you pick.
+- Stage's highlight stays sharp, and the focus ring hugs the card's corner.
+- Top tools and Prism fixes.
