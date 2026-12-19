@@ -11,7 +11,7 @@ import kotlin.math.roundToInt
  * Of every picture the game has, the one that fills the block best is shown, cropped to it:
  *   - Its kind: a real box scan first, then box art (the box picked in its details, store icons, 600 × 900 grids),
  *     then key art (hero, fan art, title screens, screenshots), which only wins where nothing box-like fits (a wide
- *     card). A box the player picked themselves (not one of the icons Cocoon or a scrape filed) leads its kind.
+ *     card) and never in a tall or square block while the game has a box. A box the player picked themselves (not one of the icons Cocoon or a scrape filed) leads its kind.
  *   - How much of it the crop keeps: a picture whose shape is far off the block's (a 3 : 1 banner in a portrait card)
  *     is not cropped into it at all.
  *   - How sharp it stays: enlarged past [SOFT] it counts for much less, so a 256 px icon never wins over a 1024 px one.
@@ -89,9 +89,11 @@ object CoverRule {
      */
     fun choose(cands: List<CoverCandidate>, w: Int, h: Int, maxFill: Float = MAX_FILL): Fit? {
         if (cands.isEmpty() || w <= 0 || h <= 0) return null
+        val boxOnly = keyArtBeatenByABox(cands, w, h)
         var at = -1
         var top = 0f
         cands.forEachIndexed { i, c ->
+            if (boxOnly && !c.source.boxLike) return@forEachIndexed
             val s = score(c, w, h)
             if (s <= 0f) return@forEachIndexed
             // Near-equal (within 2 %): the bigger copy, so a 256 px icon never stands in for the 1024 px one beside it.
@@ -103,12 +105,21 @@ object CoverRule {
         var best = -1
         var most = 0f
         cands.forEachIndexed { i, c ->
+            if (boxOnly && !c.source.boxLike) return@forEachIndexed
             val (cw, ch) = containSize(c.width, c.height, w, h)
             val s = (cw.toFloat() * ch) / (w.toFloat() * h) * c.source.weight.pow(0.5f)
             if (s > most) { most = s; best = i }
         }
         return if (best < 0) null else fitted(cands, best, w, h, true)
     }
+
+    /*
+     * A tall or square block never shows a screenshot or title screen while the game has a box: a landscape box (SNES,
+     * NES, N64) cropped to a tall card falls under its kind's limit, and the 4:3 print would take the cover. The box
+     * is shown whole over its blur instead. Wide blocks keep taking key art, which is what they are for.
+     */
+    private fun keyArtBeatenByABox(cands: List<CoverCandidate>, w: Int, h: Int): Boolean =
+        w <= h && cands.any { it.source.boxLike }
 
     private fun fitted(cands: List<CoverCandidate>, i: Int, w: Int, h: Int, whole: Boolean): Fit {
         val c = cands[i]

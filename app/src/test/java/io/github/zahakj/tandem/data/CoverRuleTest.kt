@@ -99,6 +99,19 @@ class CoverRuleTest {
         assertEquals(0, CoverRule.choose(windows, View.Portrait.w, View.Portrait.h)!!.index)
     }
 
+    @Test fun aLandscapeBoxBeatsAScreenshotInTallAndSquareBlocks() {
+        // A SNES game: its box is 1.37 : 1 and its title screen and screenshot are 256 x 224 prints.
+        val snes = listOf(box(1024, 746), scan(680, 500), key(256, 224), key(256, 224), key(1280, 720))
+        for (v in listOf(View.Portrait, View.Square, View.BigSquare, View.SwitchCase, View.ListRow)) {
+            assertTrue("$v", snes[CoverRule.choose(snes, v.w, v.h)!!.index].source.boxLike)
+        }
+        // Cropped to a tall card it would lose most of the box, so the box is shown whole.
+        assertTrue(CoverRule.choose(snes, View.Portrait.w, View.Portrait.h)!!.whole)
+        // Without a box, a print still stands in for the cover.
+        val prints = snes.filter { !it.source.boxLike }
+        assertEquals(CoverSource.Key, prints[CoverRule.choose(prints, View.Portrait.w, View.Portrait.h)!!.index].source)
+    }
+
     @Test fun aTinyPictureIsShownWholeOverItsBlurNotBlownUp() {
         val tiny = listOf(scan(140, 134))
         val big = CoverRule.choose(tiny, View.Portrait.w, View.Portrait.h)!!
