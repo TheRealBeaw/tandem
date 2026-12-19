@@ -65,6 +65,9 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
@@ -525,12 +528,10 @@ fun FocusCard(
             .drawWithCache {
                 // Shapes and brushes are built once per size or colour change, never per frame.
                 val edge = shape.createOutline(size, layoutDirection, this)
-                val ring = shape.createOutline(Size(size.width - thickness, size.height - thickness), layoutDirection, this)
                 val hair = shape.createOutline(Size(size.width - hairline, size.height - hairline), layoutDirection, this)
                 val ringBrush: Brush = if (style == HighlightStyle.Outline || style == HighlightStyle.Lift) SolidColor(ringColor)
                 else Brush.linearGradient(listOf(text, ringColor, text))
-                val inner = shape.createOutline(Size(size.width - thickness * 2f, size.height - thickness * 2f), layoutDirection, this)
-                val innerStroke = Stroke(hairline)
+                val edgePath = Path().apply { addOutline(edge) }
                 val surface: Brush = when (material) {
                     SurfaceMaterial.Solid -> SolidColor(surfaceColor)
                     SurfaceMaterial.Frosted -> Brush.verticalGradient(listOf(surfaceColor.copy(alpha = 0.8f), surfaceColor.copy(alpha = 0.55f)))
@@ -541,7 +542,12 @@ fun FocusCard(
                     SurfaceMaterial.Frosted -> text.copy(alpha = 0.14f)
                     SurfaceMaterial.Outlined -> muted.copy(alpha = 0.55f)
                 }
-                val ringStroke = Stroke(thickness)
+                /*
+                 * Both strokes are centred on the card's own edge and clipped to it, so only their inner halves show: the
+                 * ring's outer curve is the card's corner at any radius (an inset copy of the shape would leave a gap).
+                 */
+                val ringStroke = Stroke(thickness * 2f)
+                val inkStroke = Stroke((thickness + hairline) * 2f)
                 val hairStroke = Stroke(hairline)
                 onDrawWithContent {
                     drawOutline(edge, surface, alpha = if (bare) lift.value else 1f)
@@ -557,8 +563,10 @@ fun FocusCard(
                         ))
                     }
                     if (f > 0.01f && thickness > 0f) {
-                        translate(thickness / 2f, thickness / 2f) { drawOutline(ring, ringBrush, alpha = f.coerceAtMost(1f), style = ringStroke) }
-                        translate(thickness, thickness) { drawOutline(inner, edgeInk, alpha = f.coerceAtMost(1f), style = innerStroke) }
+                        clipPath(edgePath) {
+                            drawOutline(edge, edgeInk, alpha = f.coerceAtMost(1f), style = inkStroke)
+                            drawOutline(edge, ringBrush, alpha = f.coerceAtMost(1f), style = ringStroke)
+                        }
                     }
                 }
             }
