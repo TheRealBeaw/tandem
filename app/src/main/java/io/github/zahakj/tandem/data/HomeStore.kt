@@ -18,6 +18,9 @@ data class HomeSettings(
     val closePrevious: Boolean? = null,
     /** Ask first when starting a game would close one still running (ui/CloseAsk.kt). Needs Shizuku to see them. */
     val askBeforeClosing: Boolean = true,
+    /** Keep the original Basic opt-in. Only the matching external watcher gets a launch signal. */
+    val wakeAynRamBasic: Boolean = false,
+    val wakeAynRamPlus: Boolean = false,
     /** Package names pinned to the dock, in order. null until the user changes it, so a sensible default shows. */
     val dock: List<String>? = null,
     val showDock: Boolean = true,

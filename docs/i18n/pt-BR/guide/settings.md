@@ -327,6 +327,8 @@ O que acontece quando você inicia um jogo, além de privacidade, os seus dados 
 | Configuração | Padrão | O que faz |
 | --- | --- | --- |
 | Modo de desempenho, Modo da ventoinha, Taxa de atualização <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Manter | Portáteis da AYN: os modos enquanto qualquer jogo roda; Manter não mexe neles. Requer Shizuku. Nos outros, uma única linha **Perfis de desempenho** diz por que eles não aparecem. Veja [Perfis de desempenho](ayn-thor.md#performance-profiles). |
+| Prepare AynRamScript | — | Escolha a pasta oficial 9.3 descompactada. O Tandem verifica os arquivos e cria uma cópia em Download/Tandem-AynRam. Usa a lista configurada ou Peanuts Native por padrão. Revise os arquivos antes de executá-los como root. |
+| Wake AynRamScript | Desativado | Escolha o modo do AynRamScript 9.3 com o patch que já está em execução como root. Basic verifica o cache de arquivos. Plus (experimental) também pode mover memória em dispositivos compatíveis. Desativar interrompe apenas os sinais. |
 | Pausar jogos ao dormir | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Requer o Shizuku em execução como root. |
 
 **Jogo e sistema › Esbarrão**

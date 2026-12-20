@@ -327,6 +327,8 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Modo de rendimiento, Modo del ventilador, Frecuencia de refresco <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Conservar | Consolas AYN: los modos mientras corre cualquier juego; Conservar no los toca. Requiere Shizuku. En otras consolas, una sola fila **Perfiles de rendimiento** explica por qué no están. Mira [Perfiles de rendimiento](ayn-thor.md#performance-profiles). |
+| Prepare AynRamScript | — | Elige la carpeta oficial 9.3 descomprimida. Tandem verifica los archivos y crea una copia en Download/Tandem-AynRam. Usa la lista configurada o Peanuts Native por defecto. Revisa los archivos antes de ejecutarlos como root. |
+| Wake AynRamScript | Desactivado | Elige el modo de AynRamScript 9.3 con el parche que ya se ejecuta como root. Basic comprueba la caché de archivos. Plus (experimental) también puede mover memoria en dispositivos compatibles. Desactivarlo solo detiene los avisos. |
 | Pausar juegos en suspensión | Activado | Un minuto después de que se apaga la pantalla, los juegos abiertos se pausan para que la consola duerma de verdad. Requiere Shizuku con root. |
 
 **Juego y sistema › Bump**

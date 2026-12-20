@@ -327,6 +327,8 @@ Tandem 设置里的每一行，逐页列出：用大白话说清它做什么，�
 | 设置 | 默认值 | 作用 |
 | --- | --- | --- |
 | 性能模式、风扇模式、刷新率 <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | 保持 | AYN 掌机：任何游戏运行时使用的模式；“保持”表示不去动它们。需要 Shizuku。在其他设备上，只有一行 **性能配置** 告诉你它们为什么不在。详见 [性能配置](ayn-thor.md#performance-profiles)。 |
+| Prepare AynRamScript | — | 选择官方 9.3 解压后的文件夹。Tandem 会验证文件并在 Download/Tandem-AynRam 创建副本。使用已配置的应用列表，默认使用 Peanuts Native。以 root 身份运行前请检查文件。 |
+| Wake AynRamScript | 关 | 选择已用 root 权限运行的补丁版 AynRamScript 9.3 的模式。Basic 检查文件缓存。Plus（实验性）还可以在支持的设备上移动内存。关闭后仅停止发送信号。 |
 | 休眠时暂停游戏 | 开 | 屏幕关闭一分钟后，暂停还开着的游戏，让掌机真正进入休眠。需要以 root 方式运行的 Shizuku。 |
 
 **游玩与系统 › 偶遇**

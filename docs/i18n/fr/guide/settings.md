@@ -327,6 +327,8 @@ Ce qui se passe quand tu lances un jeu, plus la confidentialité, tes données e
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | Mode performance, Mode du ventilateur, Fréquence d’actualisation <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Inchangé | Consoles AYN : les modes pendant n’importe quel jeu ; Inchangé n’y touche pas. Il faut Shizuku. Ailleurs, une seule ligne **Profils de performance** explique pourquoi ils manquent. Voir [Profils de performance](ayn-thor.md#performance-profiles). |
+| Prepare AynRamScript | — | Choisis le dossier officiel 9.3 décompressé. Tandem vérifie les fichiers et crée une copie dans Download/Tandem-AynRam. La copie utilise ta liste d’applications ou Peanuts Native par défaut. Vérifie les fichiers avant de les lancer en root. |
+| Wake AynRamScript | Désactivé | Choisis le mode du script AynRamScript 9.3 modifié déjà lancé en root. Basic vérifie le cache des fichiers. Plus (expérimental) peut aussi déplacer la mémoire sur les appareils compatibles. Désactiver cette option coupe uniquement les signaux. |
 | Pause des jeux en veille | Activé | Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause pour que la console dorme vraiment. Il faut Shizuku lancé en root. |
 
 **Jeu et système › Bump**

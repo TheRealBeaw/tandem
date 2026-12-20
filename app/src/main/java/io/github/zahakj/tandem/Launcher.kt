@@ -169,6 +169,7 @@ object Launcher {
             GameCompanion.show(ctx, game, pkg, bottom = options != null)
             CompanionApps.startFor(ctx, game, pkg, bottom = options != null)
             if (!AndroidApps.open(ctx, pkg, options)) { GameCompanion.dismiss(); CompanionApps.release(); return LaunchProblem.AppMissing(game) }
+            if (!wasRunning) AynRamWake.onLaunch(ctx)
             onMain { Sessions.start(ctx, game, newPlay = !wasRunning) }
             return null
         }
@@ -233,6 +234,7 @@ object Launcher {
         return try {
             ctx.startActivity(intent, options ?: io.github.zahakj.tandem.ui.ScreenRoles.gameLaunchOptions(ctx))
             if (!anyApp) {
+                AynRamWake.onLaunch(ctx)
                 prefs.edit().putString(pkg, key).apply()
                 RunningGames.onStarted(ctx, pkg)
             }

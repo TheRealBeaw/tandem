@@ -38,6 +38,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,10 +61,14 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Immersion
 import io.github.zahakj.tandem.Shell
+import io.github.zahakj.tandem.AynRamWake
+import io.github.zahakj.tandem.AynRamPrepare
+import io.github.zahakj.tandem.AynRamPrepare.Result
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import androidx.compose.ui.draw.clip
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** Tandem as the Android Home app. */
@@ -442,6 +447,57 @@ fun toggleShowHidden() {
 
 private val SCREENSAVER_STEPS = listOf(0, 2, 5, 10, 15, 30)
 
+@Composable
+private fun prepareAynRamRow(): SettingRow {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var busy by remember { mutableStateOf(false) }
+    var result by remember { mutableStateOf<Result?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null || busy) return@rememberLauncherForActivityResult
+        busy = true
+        scope.launch {
+            try {
+                val outcome = withContext(Dispatchers.IO) {
+                    try {
+                        val folder = treePath(uri) ?: return@withContext Result.UNSUPPORTED
+                        val downloads = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+                        val hook = ctx.assets.open("aynram-wake.sh").bufferedReader().use { it.readText() }
+                        AynRamPrepare.prepare(java.io.File(folder), downloads, ctx.packageName, hook)
+                    } catch (_: java.io.IOException) { Result.IO_ERROR }
+                    catch (_: SecurityException) { Result.IO_ERROR }
+                }
+                result = outcome
+                Toasts.show(Tx.s(prepareMessage(outcome)), ms = 6500L)
+            } finally {
+                busy = false
+            }
+        }
+    }
+    val ready = result == Result.READY || result == Result.ALREADY_READY
+    return SettingRow(
+        Tx.s(R.string.home_play_prepare_ram),
+        when {
+            busy -> Tx.s(R.string.home_play_ram_busy)
+            ready -> Tx.s(R.string.home_play_ram_ready)
+            else -> ""
+        }, Palette.Sky, Glyph.Folder,
+        Tx.s(result?.let(::prepareMessage) ?: R.string.home_play_prepare_help),
+        opens = true, keywords = "aynram script root prepare folder basic plus", en = "Prepare AynRamScript",
+    ) {
+        if (!busy) try { picker.launch(null) }
+        catch (_: android.content.ActivityNotFoundException) { Toasts.show(Tx.s(R.string.home_play_ram_io)) }
+    }
+}
+
+private fun prepareMessage(result: Result) = when (result) {
+    Result.READY, Result.ALREADY_READY -> R.string.home_play_ram_done
+    Result.CONFLICT -> R.string.home_play_ram_conflict
+    Result.UNSUPPORTED -> R.string.home_play_ram_unsupported
+    Result.BAD_CONFIG -> R.string.home_play_ram_config
+    Result.IO_ERROR -> R.string.home_play_ram_io
+}
+
 /** Settings for running games, the Home screen, the screensaver and privacy. */
 @Composable
 fun homeSettings(): SettingSection {
@@ -480,6 +536,17 @@ fun homeSettings(): SettingSection {
                 if (!shizuku) Toasts.show(Tx.s(R.string.home_play_needs_shizuku_toast))
                 else HomeStore.updateSettings { it.copy(askBeforeClosing = !it.askBeforeClosing) }
             },
+            prepareAynRamRow(),
+            choice(
+                Tx.s(R.string.home_play_aynram), Glyph.Memory, Palette.Mint, Tx.s(R.string.home_play_aynram_help),
+                listOf(
+                    AynRamWake.OFF.name to Tx.s(R.string.common_off),
+                    AynRamWake.BASIC.name to Tx.s(R.string.home_play_aynram_basic),
+                    AynRamWake.PLUS.name to Tx.s(R.string.home_play_aynram_plus),
+                ),
+                AynRamWake.selected(s).name, en = "Wake AynRamScript",
+            ) { mode -> HomeStore.updateSettings { AynRamWake.valueOf(mode).applyTo(it) } }
+                .copy(keywords = "aynram basic plus ram cache launch memory retroid peanuts"),
             SettingRow(
                 Tx.s(R.string.home_play_immersion), if (!quietAllowed) Tx.s(R.string.home_play_immersion_needs) else onOff(s.immersion), Palette.Mint, Glyph.Bell,
                 Tx.s(R.string.home_play_immersion_help),
