@@ -199,6 +199,7 @@ Quel écran montre quoi, quand tu navigues et quand tu joues.
 | Aperçus vidéo | Équilibré | Lance la vidéo d’un jeu depuis `ROMs/downloaded_media/<system>/videos` quand tu restes dessus : Désactivé, Rapide, Équilibré ou Économe (attend le plus longtemps). Toujours sans le son, arrêtée pendant que tu joues. |
 | Visuels animés | Activé | Les visuels des jeux défilent et zooment lentement. |
 | Taille du logo, Fondu du visuel | 70 %, Fondu doux | La taille du logo sur le visuel ; comment le visuel se fond dans le fond (Fondu doux, Fondu marqué, Vignettage, Aucun). |
+| Carte du nom | Activé | La carte avec le nom, le type et le nombre de jeux d’un système ou d’un dossier sous son logo, sur l’autre écran. La **Carte du nom** d’une tuile (**Modifier › Allure**) peut en décider autrement. |
 
 ## Son et musique
 
@@ -371,7 +372,7 @@ Ce qui se passe quand tu lances un jeu, plus la confidentialité, tes données e
 | Nouveautés de la 0.14 | | <kbd>A</kbd> ouvre le tour de ce qu’a apporté cette version, diapo par diapo (le panneau latéral en montre les images). Voir [Les nouveautés après une mise à jour](getting-started.md#whats-new-after-an-update). |
 | Afficher les nouveautés | Activé | Après une mise à jour vers une nouvelle version, le tour s’ouvre une fois tout seul. Désactivé, jamais ; **Nouveautés de la …** le montre quand même. |
 | Vérifier automatiquement | Activé | Cherche une nouvelle version de Tandem une fois par jour quand il est ouvert, le signale une fois et l’affiche dans le panneau Start. Désactivé, seul <kbd>A</kbd> sur **Mises à jour** va voir. |
-| Envoyer un rapport de bug | | Enregistre `ROMs/tandem/reports/tandem-report-<date>.zip` : `report.txt` (la version de Tandem, l’appareil, Android, les réglages qui changent le comportement, le nombre de jeux et l’émulateur de chaque système) et `logcat.txt` (les lignes de journal de Tandem lui-même). Expurgé d’abord : clés et identifiants de comptes, mots de passe, jetons, adresses e-mail et IP, noms des jeux masqués, et tout nom de dossier ou de fichier dans un chemin, sauf ceux de Tandem et des systèmes. Puis **Partager…** ouvre le menu de partage d’Android ; rien n’est jamais envoyé tout seul. Voir [Signaler un bug](faq.md#reporting-a-bug). |
+| Envoyer un rapport de bug | | Crée `tandem-report-<date>.zip` dans le stockage privé de Tandem (les trois derniers sont gardés) : `report.txt` (la version de Tandem, l’appareil, Android, les réglages qui changent le comportement, le nombre de jeux et l’émulateur de chaque système) et `logcat.txt` (les lignes de journal de Tandem lui-même). Expurgé d’abord : clés et identifiants de comptes, mots de passe, jetons, adresses e-mail et IP, noms des jeux masqués, clé et nom de fichier de chaque jeu, liens `file://` et `content://`, et tout nom de dossier ou de fichier dans un chemin, sauf ceux de Tandem et des systèmes. Aucune autre appli ne peut le lire ; **Partager…** ouvre le menu de partage d’Android, et rien n’est jamais envoyé tout seul. Voir [Signaler un bug](faq.md#reporting-a-bug). |
 
 **Jeu et système › Pour les bidouilleurs**
 

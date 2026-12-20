@@ -277,7 +277,7 @@ python3 udpprobe.py down PC-ADDRESS 47555 40 10
 python3 udpprobe.py up   PC-ADDRESS 47555 40 10
 ```
 
-It prints how late packets arrived, compared with the fastest one. Measured here, on an Xfinity XB7 gateway with a MediaTek MT7922 card in the PC, the PC idle:
+It prints how late packets arrived, compared with the fastest one. Measured here, on an ISP's Wi-Fi 6 gateway with a MediaTek MT7922 card in the PC, the PC idle:
 
 | Sender | Typical delay | Packets later than 16 ms | Stalls over 30 ms in 10 s | Worst |
 | --- | --- | --- | --- | --- |

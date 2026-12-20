@@ -197,11 +197,26 @@ fun StartPanelHost() {
         if (!open || StartMenu.page != "hidden") StartMenu.leftHidden()
     }
     BackHandler(open) { if (StartMenu.page != null) StartMenu.page = null else StartMenu.close() }
-    // Composed in the same frame as the press (not a frame later, after the effect above runs).
-    if (!visible && !open) return
+    // Composed ahead once Tandem has been idle 4 s, kept hidden (measured, never placed, so it is neither drawn
+    // nor reachable by focus): the press that opens it only slides it in. Composing the panel in that frame took 25 to
+    // 30 ms, two frames dropped at the start of its slide. Let go while layouts are tried on (each one put on is a new
+    // look its rows name) and composed again once that is over and Tandem is idle.
+    var warm by remember { mutableStateOf(false) }
+    val trying = LayoutSwitch.open
+    if (!LocalLibraryGuest.current) LaunchedEffect(trying) {
+        if (trying) { warm = false; return@LaunchedEffect }
+        // Later than Settings (1.5 s), so the two are never built in the same frame.
+        do delay(1000) while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last <= 4000 || Nav.overlayOpen)
+        warm = true
+    }
+    // Memory and storage, read on a background thread as the panel opens (or is composed ahead).
+    LaunchedEffect(open, warm) { if (open || warm) SystemUi.refreshStartLine() }
+    // Otherwise composed in the same frame as the press (not a frame later, after the effect above runs).
+    if (!visible && !open && !warm) return
+    val hidden = !visible && !open
     val layer = rememberLayer(open)
     val sign = startSign
-    ProvideLayer(layer) {
+    androidx.compose.ui.layout.Layout(content = { ProvideLayer(layer) {
         Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { alpha = slide.value.coerceIn(0f, 1f) }
@@ -243,6 +258,10 @@ fun StartPanelHost() {
                 StartHints(unfold::value)
             }
         }
+    } }) { measurables, c ->
+        // Hidden (composed ahead, closed): measured but not placed, so it is not drawn and focus search can't reach it.
+        val placeables = measurables.map { it.measure(c) }
+        layout(c.maxWidth, c.maxHeight) { if (!hidden) placeables.forEach { it.place(0, 0) } }
     }
 }
 
@@ -444,7 +463,7 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
                 StartMenu.go { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
             })
             // Memory and storage: what runs, what fills the handheld (SystemApp.kt).
-            add(MenuAction("system", Tx.s(R.string.system_start_row), null, Palette.Sky, icon = TIcon.System, sub = SystemUi.startLine()) {
+            add(MenuAction("system", Tx.s(R.string.system_start_row), null, Palette.Sky, icon = TIcon.System, sub = SystemUi.startLineShown) {
                 StartMenu.go { SystemUi.open(SystemUi.tab) }
             })
             // The Plaza, with how many people are new there (PassSettings.kt).

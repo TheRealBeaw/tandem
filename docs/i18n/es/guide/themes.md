@@ -248,7 +248,7 @@ Consola es un tablero. Las pestañas de arriba nombran las secciones del inicio:
 
 ### Diseño de carpetas
 
-Dale a cualquier carpeta, sistema, colección o género de la cuadrícula de íconos un aspecto propio: <kbd>Y</kbd> sobre él › **Editar** › **Aspecto**, y luego **Arte**, **Color**, **Imagen destacada** o **Logo**. Cada uno abre el estudio de arte directo en esa página; **Forma**, **Esquinas** y **Marco de portada** se cambian ahí mismo, en la pantalla de edición (mira [Controles](controls.md#the-edit-screen)).
+Dale a cualquier carpeta, sistema, colección o género de la cuadrícula de íconos un aspecto propio: <kbd>Y</kbd> sobre él › **Editar** › **Aspecto**, y luego **Arte**, **Color**, **Imagen destacada** o **Logo**. Cada uno abre el estudio de arte directo en esa página; **Tarjeta del nombre**, **Forma**, **Esquinas** y **Marco de portada** se cambian ahí mismo, en la pantalla de edición (mira [Controles](controls.md#the-edit-screen)).
 
 1. Las páginas del estudio (**Ícono**, **Color**, **Imagen destacada**, **Título**) están como pestañas arriba; <kbd>L1</kbd> / <kbd>R1</kbd> pasan de una a otra.
 2. **Sube tu propia imagen** va primero, como una tarjeta a lo ancho con todos los tipos de imagen que acepta y de qué tamaño; luego, las opciones en grupos: lo que se arma con el contenido de la carpeta, portadas e íconos (o arte de juegos), los glifos de Tandem, emojis y tus imágenes.

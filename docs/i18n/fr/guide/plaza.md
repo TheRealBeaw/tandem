@@ -168,7 +168,7 @@ compte.
 - **Les enfants** : Bump est désactivé tant que personne ne l’active, les salutations sont toutes faites, les noms sont
   nettoyés des caractères de contrôle, et Bloquer ne demande qu’un appui long.
 - **Ta clé** est créée sur la console la première fois que Bump tourne, et gardée scellée par le keystore d’Android dans
-  le stockage de Tandem exclu des sauvegardes : jamais dans une sauvegarde ni nulle part ailleurs.
+  le stockage de Tandem exclu des sauvegardes : jamais dans une sauvegarde ni nulle part ailleurs. Celles et ceux qui échangent avec toi gardent ta carte, et sa clé est toujours la même : la prochaine fois que tu seras à portée, ils sauront que c’est toi.
 - **Vider la Place** oublie toutes les personnes croisées (ta carte, les blocages et ton compteur restent).
 
 Plus de détails dans [Confidentialité et scraping](privacy.md#bump).

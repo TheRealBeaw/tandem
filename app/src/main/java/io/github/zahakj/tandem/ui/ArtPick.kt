@@ -102,6 +102,9 @@ object ArtPick {
      * middle. Wide banners often keep their characters to one side over a plain colour; a centred crop would
      * show mostly the plain part. Reads a thumbnail of about 96 pixels.
      */
+    /** [cropAlignment] when it is already known, without reading anything. */
+    fun knownAlignment(f: File, aspect: Float): Alignment? = aligns[fileKey(f) + "@" + (aspect * 20).roundToInt()]
+
     fun cropAlignment(f: File, aspect: Float): Alignment {
         val k = fileKey(f) + "@" + (aspect * 20).roundToInt()
         aligns[k]?.let { return it }

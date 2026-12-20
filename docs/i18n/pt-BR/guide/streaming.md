@@ -277,7 +277,7 @@ python3 udpprobe.py down PC-ADDRESS 47555 40 10
 python3 udpprobe.py up   PC-ADDRESS 47555 40 10
 ```
 
-Ele mostra o atraso dos pacotes em relação ao mais rápido. Medido aqui, em um gateway Xfinity XB7 com uma placa MediaTek MT7922 no PC, com o PC ocioso:
+Ele mostra o atraso dos pacotes em relação ao mais rápido. Medido aqui, no gateway Wi-Fi 6 de um provedor de internet, com uma placa MediaTek MT7922 no PC, com o PC ocioso:
 
 | Quem envia | Atraso típico | Pacotes com mais de 16 ms | Paradas acima de 30 ms em 10 s | Pior |
 | --- | --- | --- | --- | --- |

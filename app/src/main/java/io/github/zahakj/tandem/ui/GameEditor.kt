@@ -207,6 +207,9 @@ private fun chooserLabel(k: MediaKind): String = if (k == MediaKind.Hero) Tx.s(R
 
 private val CHOOSER_KINDS = listOf(MediaKind.Box, MediaKind.Hero, MediaKind.Logo)
 
+/** Box art is shown whole, not cropped to the tile, when the player keeps cover proportions. */
+private fun wholeBox(kind: MediaKind) = kind == MediaKind.Box && Store.settings.keepCoverRatio
+
 private fun aspect(kind: MediaKind) = when (kind) { MediaKind.Hero -> 16f / 9f; MediaKind.Logo -> 2f; else -> 1f }
 
 @Composable
@@ -267,7 +270,7 @@ private fun ArtChooserPanel() {
                     Modifier.height(52.dp).aspectRatio(aspect(kind)).clip(RoundedCornerShape(10.dp)).background(Palette.NightDeep),
                     contentAlignment = Alignment.Center,
                 ) {
-                    if (current != null) AsyncImage(Images.fresh(current), null, Modifier.fillMaxSize(), contentScale = if (kind == MediaKind.Logo) ContentScale.Fit else ContentScale.Crop)
+                    if (current != null) AsyncImage(Images.fresh(current), null, Modifier.fillMaxSize(), contentScale = if (kind == MediaKind.Logo || wholeBox(kind)) ContentScale.Fit else ContentScale.Crop)
                     else Text(Tx.s(R.string.library_art_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted)
                 }
                 Spacer(Modifier.width(12.dp))
@@ -375,16 +378,20 @@ private fun CandidateTile(c: Candidate, modifier: Modifier, onClick: () -> Unit)
         Box(Modifier.fillMaxSize().background(Palette.NightDeep)) {
             AsyncImage(
                 c.thumb, null, Modifier.fillMaxSize().padding(if (c.kind == MediaKind.Logo) 8.dp else 0.dp),
-                contentScale = if (c.kind == MediaKind.Box || c.kind == MediaKind.Hero) ContentScale.Crop else ContentScale.Fit,
+                contentScale = if ((c.kind == MediaKind.Box && !wholeBox(c.kind)) || c.kind == MediaKind.Hero) ContentScale.Crop else ContentScale.Fit,
             )
+            // A fade into black behind the text, which a shadow alone can't keep readable over a bright, busy cover.
+            val label = MaterialTheme.typography.labelSmall
             Text(
                 listOf(c.source, c.note).filter { it.isNotBlank() }.joinParts(),
-                Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = 7.dp, vertical = 4.dp),
-                // A text shadow keeps it readable on any picture, without a dark band across the art.
-                style = MaterialTheme.typography.labelSmall.copy(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                    .background(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.85f))))
+                    .padding(start = 7.dp, end = 7.dp, top = 16.dp, bottom = 5.dp),
+                style = label.copy(
+                    lineHeight = label.lineHeight * 0.75f,
                     shadow = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.geometry.Offset(0f, 1.5f), 6f),
                 ),
-                color = androidx.compose.ui.graphics.Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                color = androidx.compose.ui.graphics.Color.White, maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
         }
     }

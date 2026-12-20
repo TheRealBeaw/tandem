@@ -114,7 +114,7 @@ One popup holds every source: turn them on and off, add keys, test them and choo
 | <kbd>L1</kbd> / <kbd>R1</kbd> on a source | Asks it earlier or later: the tile moves one place, and the highlight with it |
 | <kbd>B</kbd> | Done |
 
-**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat, iiDB; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro.
+**The order.** A scrape asks the first source for everything, then each next one only for what is still missing. The default order is ScreenScraper, LaunchBox, IGDB, SteamGridDB, libretro thumbnails, HowLongToBeat, iiDB; a source without its keys is simply skipped, so with no keys the order is in effect LaunchBox, then libretro. For pictures the order only breaks ties: a source that has one from your region beats an earlier source that has it from another, and the sources after one that has it are not asked.
 
 <details>
 <summary>What a source's state and card show</summary>
@@ -154,7 +154,7 @@ The scrape screen's options:
 | Mode | Fill in what's missing | Two side by side; <kbd>◀</kbd> / <kbd>▶</kbd> moves between them. **Fill in what's missing**: every game missing any art or details gets just that. **Redo everything**: fetch it all again and replace it. Either way, art and details you picked or edited by hand stay. The right side counts the games that need art and details |
 | Artwork | Box art, Hero, Logo, Gameplay screenshot | A tile for each kind, showing it from one of your games. Box art, Hero, Logo and Gameplay screenshot are always fetched (their tiles say **Always fetched**), the same as **Find art**; <kbd>A</kbd> switches the extras: Title screen, Video snap (about 3 MB a game), and **Physical box** (real box and spine scans for the Shelf view, kept apart from your box art) |
 | Game details | On | A switch, then a chip for each: Name, Description, Genres, Developer & publisher, Release year, Players, Rating and Time to beat (HowLongToBeat) |
-| Region & language | from your device | Which box art and description to prefer: the four regions side by side, the languages in a grid |
+| Region & language | from your device | Which box art, pictures with text and description to prefer: the five regions (USA, Europe, Japan, Brazil, World) side by side, the languages in a grid |
 | Sources | | The sources in the order they are asked, with each one's state. <kbd>A</kbd> opens **Set up sources**, the one place to set them up and change their order |
 
 <details>

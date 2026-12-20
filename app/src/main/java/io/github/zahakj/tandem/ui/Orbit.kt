@@ -1043,7 +1043,7 @@ private fun OrbitDock(
 /** Orbit's rows in Home & layout › Home screen (shown while Orbit is the layout). */
 @Composable
 fun orbitSettings(): SettingSection {
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     return SettingSection(Tx.s(R.string.home_orbit_settings), en = "Orbit",
         rows = listOf(
             choice(

@@ -271,7 +271,7 @@ private fun recentModes() = listOf(
 @Composable
 fun flairSettings(): SettingSection {
     val x = ExtrasStore.settings
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     return SettingSection(Tx.s(R.string.look_flair_group), en = "Motion & home", icon = Glyph.Motion, rows = listOf(
         toggle(
             Tx.s(R.string.look_flair_floating), Glyph.Motion, Palette.Lavender, Tx.s(R.string.look_flair_floating_help),

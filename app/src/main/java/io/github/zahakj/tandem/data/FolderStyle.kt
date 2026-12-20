@@ -62,6 +62,12 @@ data class FolderStyle(
     val webIcon: String? = null,
     val webHero: String? = null,
     val webLogo: String? = null,
+    /**
+     * The name card on the other screen (its name, and its kind and count: "System · 63 games") under the hero's logo.
+     * Off leaves the hero and logo alone, for a hero that already says what it is (issue 62). Null: as Look & feel's
+     * Name card says for every tile; set only when this tile differs from it.
+     */
+    val nameCard: Boolean? = null,
 ) {
     /** Nothing changed from the theme: the same as having no style at all. */
     val isDefault: Boolean get() = this == DEFAULT

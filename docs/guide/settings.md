@@ -199,6 +199,7 @@ Which screen shows what, while you browse and while you play.
 | Video snaps | Balanced | Plays a game's video from `ROMs/downloaded_media/<system>/videos` after you rest on it: Off, Fast, Balanced or Saver (waits longest). Always muted, stopped while you play. |
 | Moving art | On | Game art slowly pans and zooms. |
 | Logo size, Art fade | 70 %, Soft fade | The logo's size over the art; how the art blends into the background (Soft fade, Strong fade, Vignette, None). |
+| Name card | On | The card with a system or folder's name, kind and game count under its logo on the other screen. A tile's own **Edit › Look › Name card** can say otherwise. |
 
 ## Sound & music
 
@@ -371,7 +372,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | What's new in 0.14 | | <kbd>A</kbd> opens the tour of what this version brought, slide by slide (the side panel plays its pictures). See [What's new after an update](getting-started.md#whats-new-after-an-update). |
 | Show what's new | On | After an update to a new version, the tour opens once by itself. Off, it never does; **What's new** still shows it. |
 | Check automatically | On | Look for a new Tandem once a day while it is open, say so once and show it in the Start panel. Off, only <kbd>A</kbd> on **Updates** looks. |
-| Send a bug report | | Saves `ROMs/tandem/reports/tandem-report-<date>.zip`: `report.txt` (Tandem's version, the device, Android, the settings that change behaviour, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, and every folder or file name in a path except Tandem's and the systems'. Then **Share…** opens Android's share sheet; nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
+| Send a bug report | | Makes `tandem-report-<date>.zip` in Tandem's private storage (the last three are kept): `report.txt` (Tandem's version, the device, Android, the settings that change behaviour, each system's game count and emulator) and `logcat.txt` (Tandem's own log lines). Redacted first: account keys and logins, passwords, tokens, e-mail and IP addresses, hidden games' names, every game's key and file name, `file://` and `content://` links, and every folder or file name in a path except Tandem's and the systems'. No other app can read it; **Share…** opens Android's share sheet, and nothing is ever uploaded by itself. See [Reporting a bug](faq.md#reporting-a-bug). |
 
 **Play & system › For tinkerers**
 

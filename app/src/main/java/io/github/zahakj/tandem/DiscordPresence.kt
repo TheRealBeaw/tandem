@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.zahakj.tandem.data.BackupFiles
 import io.github.zahakj.tandem.data.Covers
+import io.github.zahakj.tandem.data.SecretSeal
 import io.github.zahakj.tandem.ui.Toasts
 import org.json.JSONObject
 import java.io.File
@@ -63,6 +64,7 @@ interface DiscordSdk {
 object DiscordPresence : DiscordSdk.Host {
     private const val TAG = "Tandem"
     private const val FILE = "discord.json"
+    private const val LABEL = "$FILE/refresh"
     /**
      * The picture when no cover address is known ([Covers]): the Tandem icon from the project site. Discord takes an
      * https address in place of an uploaded asset.
@@ -99,6 +101,7 @@ object DiscordPresence : DiscordSdk.Host {
         val f = file(ctx)
         linked = f.isFile
         if (linked) shown = runCatching { JSONObject(f.readText()).optBoolean("show", true) }.getOrDefault(true)
+        if (linked) sealOld(f)
         checked = true
     }
 
@@ -195,10 +198,20 @@ object DiscordPresence : DiscordSdk.Host {
         main.post { linked = false; showing = false }
     }
 
+    /** The refresh token is kept sealed ([SecretSeal]); kept as it is only where the keystore can't seal. */
     @Synchronized
     private fun write(f: File, refreshToken: String, show: Boolean) =
-        BackupFiles.atomicWrite(f, JSONObject().put("refresh", refreshToken).put("show", show).toString())
+        BackupFiles.atomicWrite(f, JSONObject().put("refresh", SecretSeal.seal(refreshToken, LABEL) ?: refreshToken).put("show", show).toString())
 
-    private fun read(f: File): String? =
-        runCatching { JSONObject(f.readText()).optString("refresh").ifEmpty { null } }.getOrNull()
+    /** The refresh token; null when there is none, or it is sealed and can't be opened now (the file is left as it is). */
+    private fun read(f: File): String? = runCatching {
+        SecretSeal.open(JSONObject(f.readText()).optString("refresh").ifEmpty { null } ?: return null, LABEL)
+    }.getOrNull()
+
+    /** A token from before it was sealed is sealed now. */
+    @Synchronized
+    private fun sealOld(f: File) = runCatching {
+        val stored = JSONObject(f.readText()).optString("refresh")
+        if (stored.isNotEmpty() && !SecretSeal.isSealed(stored) && SecretSeal.ready()) write(f, stored, shown)
+    }
 }

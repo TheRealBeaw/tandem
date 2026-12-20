@@ -41,6 +41,7 @@
     <string name="scrape_region_eu">Europa</string>
     <string name="scrape_region_jp">Japão</string>
     <string name="scrape_region_world">Mundo</string>
+    <string name="scrape_region_br">Brasil</string>
     <string name="scrape_size_kb">%1$d KB</string>
     <string name="scrape_size_mb">%1$s MB</string>
     <string name="scrape_size_gb">%1$s GB</string>
@@ -97,7 +98,7 @@
     <string name="scrape_setup_region">Região</string>
     <string name="scrape_setup_region_detail">Capa preferida</string>
     <string name="scrape_setup_language">Idioma</string>
-    <string name="scrape_setup_language_detail">Para descrições e gêneros</string>
+    <string name="scrape_setup_language_detail">Para descrições, gêneros e imagens</string>
     <string name="scrape_setup_sources">Fontes</string>
     <string name="scrape_setup_counting">Contando os jogos…</string>
     <string name="scrape_setup_none">Nenhum jogo para buscar aqui</string>

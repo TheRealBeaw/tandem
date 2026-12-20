@@ -170,4 +170,9 @@
     <string name="play_capture_clip_recording">Clip en cours</string>
     <string name="play_capture_clip_starting_line">%1$d secondes · Clip à nouveau pour arrêter</string>
     <string name="play_capture_saved_short">Enregistré</string>
+    <string name="play_player_kicker">● NOUVEL ÉMULATEUR</string>
+    <string name="play_player_title">Lancer %1$s avec %2$s ?</string>
+    <string name="play_player_body">%1$s vient d’un fichier de plateforme dans ton dossier ROMs, pas de Tandem, et recevra le fichier de ce jeu. Ne dis oui que si c’est toi qui as mis ce fichier là.</string>
+    <string name="play_player_body_custom">Cette ligne de lancement est la tienne, pas un émulateur de Tandem, et elle lance exactement ce qu’elle dit. Ne dis oui que si c’est toi qui l’as écrite.</string>
+    <string name="play_player_allow">Oui, l’utiliser</string>
 </resources>

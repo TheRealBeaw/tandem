@@ -173,6 +173,8 @@
     <string name="look_bottom_style_help">Detalles muestra el arte del juego fundiéndose con su información. Arte + info deja que el arte en movimiento llene la pantalla con la información encima. Arte animado es puro adorno. Reloj lo mantiene tranquilo.</string>
     <string name="look_bottom_logo_size">Tamaño del logo</string>
     <string name="look_bottom_logo_size_help">El tamaño del logo del juego sobre su arte.</string>
+    <string name="look_bottom_name_card">Tarjeta del nombre</string>
+    <string name="look_bottom_name_card_help">La tarjeta con el nombre, el tipo y la cantidad de juegos de un sistema o carpeta bajo su logo, en la otra pantalla. Apagada, el arte y el logo se quedan solos; la Tarjeta del nombre de cada mosaico (Editar › Aspecto) puede decir otra cosa.</string>
     <string name="look_bottom_art_fade">Fundido del arte</string>
     <string name="look_bottom_art_fade_help">Cómo se mezcla el arte con el fondo de abajo.</string>
     <string name="look_bottom_video_snaps">Videos</string>

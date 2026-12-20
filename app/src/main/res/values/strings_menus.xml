@@ -53,6 +53,18 @@
     <string name="menus_game_emulator">Emulator</string>
     <string name="menus_game_emulator_none">Not installed</string>
     <string name="menus_game_emulator_help">The emulator this game starts in. A lists every one that can run it, and what each does.</string>
+    <!-- Edit game › Play › Custom launch (CustomLaunch.kt): an am start line of the player's own, as in Pegasus. -->
+    <string name="menus_game_launch">Custom launch</string>
+    <string name="menus_game_launch_help">An am start line of your own that starts this game instead of its emulator, as in Pegasus: -n package/activity, -a, -d, -t, -c, -f and extras like --es, --ez or --ei. {file.uri}, {file.path} and the other templates fill in the game. Tandem reads the line, never runs it in a shell, and asks once before it first starts. Empty plays in the emulator again.</string>
+    <string name="menus_game_launch_ask">am start line (empty: back to the emulator)</string>
+    <string name="menus_game_launch_saved">Custom launch saved</string>
+    <string name="menus_game_launch_cleared">Plays in its emulator again</string>
+    <string name="menus_game_launch_bad_empty">The launch line is empty</string>
+    <string name="menus_game_launch_bad_target">It needs -n package/activity, or an action (-a) with data (-d)</string>
+    <string name="menus_game_launch_bad_shell">“%1$s” belongs to a shell: a launch is one am start line and nothing more</string>
+    <string name="menus_game_launch_bad_tandem">A custom launch can\'t start Tandem itself</string>
+    <string name="menus_game_launch_bad_long">That line is too long to be a launch command</string>
+    <string name="menus_game_launch_bad_word">Tandem doesn\'t know “%1$s” in an am start line</string>
     <!-- %1$s is a system's name ("Nintendo Switch"); Systems is a page. -->
     <!-- The emulator picker (A on a game's Emulator row). Under each player's name: what choosing it does. -->
     <string name="menus_emu_does_start">Starts the game</string>
@@ -140,6 +152,14 @@
     <string name="menus_group_subtitle">View options</string>
     <string name="menus_group_open">Open</string>
     <string name="menus_group_rescan">Rescan games</string>
+    <!-- A system's Y menu: a game that is only an am start line, saved as <name>.launch in the system's folder. -->
+    <string name="menus_group_add_launch">Add a game by launch command</string>
+    <string name="menus_group_add_launch_name">Game name</string>
+    <string name="menus_group_add_launch_line">am start line for %1$s</string>
+    <string name="menus_group_add_launch_done">%1$s added</string>
+    <string name="menus_group_add_launch_exists">There\'s already a game called %1$s here</string>
+    <string name="menus_group_add_launch_no_folder">Tandem can\'t find this system\'s folder yet: put one game in it first</string>
+    <string name="menus_group_add_launch_failed">Couldn\'t save %1$s</string>
     <!-- Beside Rescan games while it scans. -->
     <string name="menus_group_looking">Looking…</string>
     <string name="menus_group_scrape">Scrape these games</string>

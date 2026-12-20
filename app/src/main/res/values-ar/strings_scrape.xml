@@ -46,6 +46,7 @@
     <string name="scrape_region_eu">أوروبا</string>
     <string name="scrape_region_jp">اليابان</string>
     <string name="scrape_region_world">العالم</string>
+    <string name="scrape_region_br">البرازيل</string>
 
     <string name="scrape_size_kb">%1$d KB</string>
     <string name="scrape_size_mb">%1$s MB</string>

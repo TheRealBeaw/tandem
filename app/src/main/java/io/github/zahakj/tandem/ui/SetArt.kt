@@ -180,7 +180,7 @@ object SetArt {
 
     /** The tone of the theme chosen now (not the one blending towards it), kept while the look is the same. */
     private fun tone(): SetTone {
-        val look = Store.settings.look
+        val look = Store.allSettings.look
         toneFor?.let { (k, t) -> if (k === look) return t }
         return SetTone.of(Themes.target).also { toneFor = look to it }
     }

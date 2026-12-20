@@ -354,15 +354,53 @@ internal fun emulatorAction(g: Game, quick: Boolean = false): MenuAction? {
     val options = EmulatorPicker.options(g)
     val switch2 = io.github.zahakj.tandem.NupFiles.isSwitch2(g)
     if (quick && options.size < 2 && !switch2) return null
+    // A launch line of the game's own starts it instead (CustomLaunch.kt): the row says so.
+    val custom = io.github.zahakj.tandem.CustomLaunch.specFor(g) != null
     val current = options.firstOrNull { it.chosen } ?: options.firstOrNull { it.isDefault }
     return MenuAction("emu", Tx.s(R.string.menus_game_emulator), Glyph.Gamepad, Palette.Sky,
-        value = current?.name ?: Tx.s(R.string.menus_game_emulator_none),
-        sub = current?.let { EmulatorPicker.describe(it, g) },
+        value = if (custom) Tx.s(R.string.menus_game_launch) else current?.name ?: Tx.s(R.string.menus_game_emulator_none),
+        sub = if (custom) null else current?.let { EmulatorPicker.describe(it, g) },
         help = Tx.s(R.string.menus_game_emulator_help),
-        art = current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
+        art = if (custom) null else current?.app?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
     ) {
         // Opens even with no emulator installed: its last row, Other app…, plays the game in any app.
         EmulatorPicker.open(g)
+    }
+}
+
+/**
+ * The custom launch row (CustomLaunch.kt): Off, or the app the game's own am start line starts. A asks for the line
+ * (the one there to edit); it is checked as it is saved, and an empty one plays in the emulator again. Null for an
+ * Android game.
+ */
+internal fun customLaunchAction(g: Game): MenuAction? {
+    if (g.platform.isApps) return null
+    val line = g.meta.launch?.takeIf { it.isNotBlank() }
+    val spec = io.github.zahakj.tandem.CustomLaunch.specFor(g)
+    return MenuAction(
+        "launch", Tx.s(R.string.menus_game_launch), Glyph.Link, Palette.Peach,
+        value = if (line == null) onOff(false) else null,
+        sub = line?.let { spec?.component ?: it },
+        help = Tx.s(R.string.menus_game_launch_help),
+        art = spec?.packageName?.takeIf { it != io.github.zahakj.tandem.LaunchSpec.ANY_APP }?.let { pkg -> { AppTileIcon(pkg, 30.dp) } },
+    ) {
+        TextEntry.ask(Tx.s(R.string.menus_game_launch_ask), line.orEmpty()) { typed ->
+            val text = typed.trim()
+            if (text.isEmpty()) {
+                if (line != null) {
+                    Store.update(g.key) { it.copy(launch = null) }
+                    Toasts.show(Tx.s(R.string.menus_game_launch_cleared))
+                }
+                return@ask
+            }
+            when (val p = io.github.zahakj.tandem.CustomLaunch.parse(text, io.github.zahakj.tandem.BuildConfig.APPLICATION_ID)) {
+                is io.github.zahakj.tandem.CustomLaunch.Parsed.Bad -> { Toasts.show(io.github.zahakj.tandem.CustomLaunch.explain(p)); Sounds.error() }
+                is io.github.zahakj.tandem.CustomLaunch.Parsed.Ok -> {
+                    Store.update(g.key) { it.copy(launch = text) }
+                    Toasts.show(Tx.s(R.string.menus_game_launch_saved))
+                }
+            }
+        }
     }
 }
 
@@ -452,6 +490,7 @@ private fun editRows(
     // --- Play
     val pn = io.github.zahakj.tandem.PeanutsNative
     emulatorAction(g)?.let(::add)
+    customLaunchAction(g)?.let(::add)
     // Peanuts Native can build this Switch game to run natively (once, 5 to 40 minutes on the device).
     if (pn.buildable(g)) add(MenuAction("native", Tx.s(R.string.menus_game_native), Glyph.Bolt, Palette.Mint, help = Tx.s(R.string.menus_game_native_help)) {
         GameEditor.close(); pn.build(ctx, g)

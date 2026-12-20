@@ -225,6 +225,10 @@ object SwapFx {
         clock.floatValue = 0f
         scope.launch {
             try {
+                // The frame the layout changes in composes it, and the next one settles what that started (its first
+                // pictures from the memory cache, the focus handed to it): both are long, so the rise starts after
+                // them, held out of sight meanwhile, and every frame of it moves.
+                withFrameNanos { }
                 withFrameNanos { }
                 val start = withFrameNanos { it }
                 while (arrivals[i] == gen) {
@@ -412,6 +416,7 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
             // Above the arriving layer, so the splash fades on its own while the content comes in under it.
             StartSplash(slot)
             SwapOverlay(slot)
+            ThemeFadeOverlay(slot)
         }
     }
 }
@@ -508,5 +513,50 @@ private fun SwapOverlay(slot: ScreenSlot) {
                 }
             }
         }
+    }
+}
+
+/**
+ * A theme change as one crossfade: both screens' pictures are taken, the new theme goes on in a single frame under
+ * them, and the old pictures fade out ([ThemeFadeOverlay], drawn by each [SwapStage]). Blending the colours instead
+ * recomposed everything that reads the theme on every frame of the blend: about 20 ms of main thread per frame on each
+ * screen, so a theme change ran at 20-30 fps for half a second.
+ */
+object ThemeFade {
+    internal val shots = arrayOfNulls<ImageBitmap>(2)
+    internal var version by mutableIntStateOf(0)
+    internal val gone = androidx.compose.animation.core.Animatable(1f)
+
+    /** Takes the pictures, calls [apply] and fades them out; false (nothing applied) when a picture can't be had. */
+    suspend fun run(apply: () -> Unit, millis: Int): Boolean {
+        if (SwapFx.shots.any { it != null } || SwapFx.capturers.isEmpty()) return false
+        val taken = ScreenSlot.entries.mapNotNull { slot ->
+            val c = SwapFx.capturers[slot] ?: return@mapNotNull null
+            slot to (withTimeoutOrNull(160) { runCatching { c() }.getOrNull() } ?: return false)
+        }
+        try {
+            gone.snapTo(0f)
+            taken.forEach { (slot, img) -> shots[slot.ordinal] = img }
+            version++
+            apply()
+            // The frame that puts the new theme on is a long one; the fade starts after it, not part way through.
+            withFrameNanos { }
+            gone.animateTo(1f, androidx.compose.animation.core.tween(millis, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        } finally {
+            shots.fill(null)
+            version++
+        }
+        return true
+    }
+}
+
+/** The old theme's picture on this screen while [ThemeFade] runs; only its alpha changes per frame (draw phase). */
+@Composable
+internal fun ThemeFadeOverlay(slot: ScreenSlot) {
+    @Suppress("UNUSED_VARIABLE") val version = ThemeFade.version
+    val img = ThemeFade.shots[slot.ordinal] ?: return
+    Canvas(Modifier.fillMaxSize()) {
+        val a = 1f - ThemeFade.gone.value
+        if (a > 0.004f) drawImage(img, alpha = a)
     }
 }

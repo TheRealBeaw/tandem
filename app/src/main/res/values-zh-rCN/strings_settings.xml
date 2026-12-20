@@ -274,13 +274,13 @@
     <string name="settings_report">发送错误报告</string>
     <string name="settings_report_value">不会自动发送</string>
     <string name="settings_report_action">保存</string>
-    <string name="settings_report_help">在 ROMs/tandem/reports 中保存一个 zip，包含 Tandem 版本、你的设备和 Android 版本、相关设置，以及 Tandem 自己的日志。账号密钥、密码、邮箱、IP 地址、隐藏游戏的名称和你的文件夹与文件名称都会先去掉。之后由你决定：分享出去（附到 GitHub issue 或邮件），或者留在原处。</string>
+    <string name="settings_report_help">生成一个 zip，包含 Tandem 版本、你的设备和 Android 版本、相关设置，以及 Tandem 自己的日志。账号密钥、密码、邮箱、IP 地址、游戏名称和你的文件夹与文件名称都会先去掉。在你分享出去（附到 GitHub issue 或邮件）之前，它一直放在 Tandem 的私有存储里，其他应用都读不到。</string>
     <string name="settings_report_making">正在保存错误报告…</string>
     <string name="settings_report_failed">无法保存错误报告</string>
-    <string name="settings_report_saved">错误报告已保存</string>
-    <string name="settings_report_saved_detail">文件在 %1$s。没有发送任何内容。可以分享出去附到 GitHub issue 或邮件，也可以之后通过 USB 拷走。</string>
+    <string name="settings_report_saved">错误报告已生成</string>
+    <string name="settings_report_saved_detail">没有发送任何内容，其他应用也读不到它。分享出去即可附到 GitHub issue 或邮件。</string>
     <string name="settings_report_share">分享…</string>
-    <string name="settings_report_share_failed">无法分享；文件仍在 ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">无法分享；重新生成一份报告再试</string>
     <string name="settings_sub_companion">游戏助手与截取</string>
     <string name="settings_sub_companion_help">游戏中中间键（AYN Thor）或你的监控按键打开什么、游戏助手那一排的应用、片段里的人声，以及截图或片段保存后的提示。</string>
 </resources>

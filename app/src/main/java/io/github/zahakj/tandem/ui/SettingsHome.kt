@@ -52,8 +52,10 @@ private const val SEARCH_KEY = "search"
 
 @Composable
 fun SettingsScreen() {
-    // The seven pages; their subpages open from rows on them.
-    val cats = settingsCatalog().filter { it.parent == null }
+    // The seven pages; their subpages open from rows on them. Pages and search reuse this catalog (SharedCatalog).
+    CatalogSource()
+    val all = SharedCatalog.latest ?: settingsCatalog()
+    val cats = all.filter { it.parent == null }
     val routeKey = Route.Settings.key
     val keys = cats.map { "cat:${it.id}" } + SEARCH_KEY
     // The first visit opens on the first page's tile.
@@ -132,7 +134,7 @@ fun SettingsScreen() {
 /** A page of Settings: Look & feel, Home & layout... (see SettingsCatalog.kt). */
 @Composable
 fun SettingsPage(id: String) {
-    val cat = settingsCatalog().firstOrNull { it.id == id } ?: return
+    val cat = sharedSettingsCatalog().firstOrNull { it.id == id } ?: return
     val routeKey = cat.route.key
     val header = when (id) {
         "look" -> lookHeader(routeKey)

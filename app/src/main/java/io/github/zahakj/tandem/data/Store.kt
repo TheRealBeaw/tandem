@@ -29,6 +29,11 @@ data class GameMeta(
     val hidden: Boolean = false,
     /** Emulator component to use instead of the system's default. */
     val emulator: String? = null,
+    /**
+     * An `am start` line of the user's that starts this game instead of its emulator (CustomLaunch.kt): read, never
+     * run in a shell. Null plays in the emulator.
+     */
+    val launch: String? = null,
     /** Screen to start on: "top", "bottom", or null for the system's choice. */
     val screen: String? = null,
     /** The bottom screen while this game plays: "art", "tandem", "off", or null for the system's choice (GameCompanion). */
@@ -183,8 +188,15 @@ object Store {
     // Compose state, so any screen showing a game's details updates as soon as they change.
     var meta by mutableStateOf<Map<String, GameMeta>>(emptyMap())
         private set
-    var settings by mutableStateOf(Settings())
+    /**
+     * The settings as one value. Reading it (or its look) in a composable redraws that composable for any change to
+     * any setting: read fields through [settings] instead, and use this to copy or keep the whole of them.
+     */
+    var allSettings by mutableStateOf(Settings())
         private set
+
+    /** The settings field by field (LiveSettings.kt): a reader is told only when a field it read changes. */
+    val settings = LiveSettings { allSettings }
 
     fun init(ctx: Context) = initIn(ctx.filesDir)
 
@@ -201,7 +213,7 @@ object Store {
         if (!::metaFile.isInitialized) return
         val m = runCatching { json.decodeFromString<Map<String, GameMeta>>(metaFile.readText()) }.getOrDefault(emptyMap())
         val s = runCatching { json.decodeFromString<Settings>(settingsFile.readText()) }.getOrDefault(Settings()).let(::keepSoundtrack)
-        synchronized(this) { meta = m; settings = s }
+        synchronized(this) { meta = m; allSettings = s }
     }
 
     /**
@@ -237,8 +249,8 @@ object Store {
     }
 
     fun updateSettings(change: (Settings) -> Settings) {
-        synchronized(this) { settings = change(settings) }
-        val snapshot = settings
+        synchronized(this) { allSettings = change(allSettings) }
+        val snapshot = allSettings
         writer.execute { atomicWrite(settingsFile) { json.encodeToString(snapshot) } }
     }
 
@@ -247,7 +259,7 @@ object Store {
      * [updateSettings] saves whatever is on screen; to drop the try, call this again with the old values.
      */
     fun previewSettings(change: (Settings) -> Settings) {
-        synchronized(this) { settings = change(settings) }
+        synchronized(this) { allSettings = change(allSettings) }
     }
 
     private val metaQueued = java.util.concurrent.atomic.AtomicBoolean(false)

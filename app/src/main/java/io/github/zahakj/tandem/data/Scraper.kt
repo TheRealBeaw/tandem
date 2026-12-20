@@ -10,6 +10,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.zahakj.tandem.BuildConfig
 import io.github.zahakj.tandem.Game
 import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.R
@@ -308,7 +309,7 @@ object Scraper {
         val p = Progress()
         val cfg = ScrapeConfig.settings
         val o = r.options
-        val libretro = Libretro(ctx.cacheDir)
+        val libretro = Libretro(ctx.cacheDir, o.languages)
 
         coroutineScope {
             // Copy progress to the UI four times a second, and save what was found in batches: each change to the
@@ -443,7 +444,7 @@ object Scraper {
 
     /** Logs why one game's scrape went wrong; the run goes on with the next. */
     private fun gameFailed(g: Game, e: Throwable) {
-        android.util.Log.w("Tandem", "Scrape of ${g.key} failed", e)
+        android.util.Log.w("Tandem", "Scrape of ${io.github.zahakj.tandem.LogSafe.game(g.key)} failed", e)
         // Whatever it held is garbage now: give the memory back before the next big picture.
         if (e is OutOfMemoryError) System.gc()
     }
@@ -491,6 +492,13 @@ object Scraper {
      * only for what the ones before couldn't fill, and each at most once per game.
      */
     private class Worker(val p: Progress, val o: ScrapeOptions, val sources: RunSources) {
+        /** Only a debug build says why it chose a picture: the trace carries the titles of the player's games. */
+        private val trace: ScrapeTrace = if (BuildConfig.DEBUG) LogcatScrapeTrace else NoScrapeTrace
+
+        init {
+            trace.line("run: region ${o.region.code}, pictures from ${RegionChain.of(o.region).codes}, text languages ${o.languages}, sources ${sources.order.map { it.name }}")
+        }
+
         suspend fun process(g: Game) {
             val m = g.meta
             // Checked again here: the user may have hidden it after the run started.
@@ -522,7 +530,7 @@ object Scraper {
                 val want = types.filter { it !in filled && it in s.details }
                 if (want.isEmpty()) continue
                 val h = hit(s) ?: continue
-                for (t in want) if (h.details.has(t)) { details = details.with(t, h.details); filled += t }
+                for (t in want) if (h.details.has(t)) { details = details.with(t, h.details); filled += t; trace.line("${g.title}: ${t.name} from ${s.name}") }
                 if (filled.size == types.size) break
             }
 
@@ -532,14 +540,19 @@ object Scraper {
             var offered = false
             val offeredKinds = HashSet<MediaKind>()
             for (k in kinds) {
-                for (s in sources.orderFor(k, g)) {
-                    val h = hit(s) ?: continue
-                    val urls = h.media(k)
-                    if (urls.isNotEmpty()) { offered = true; offeredKinds += k }
-                    p.source = s.label
-                    val file = urls.take(2).firstNotNullOfOrNull { url -> download(g, k, url, s.name)?.also { if (k == MediaKind.Box) boxUrl = url } }
-                    if (file != null) { saved[k] = file; break }
-                }
+                val search = ArtSearch(
+                    sources.orderFor(k, g),
+                    offer = { s -> hit(s)?.media?.invoke(k).orEmpty() },
+                    fetch = { s, art ->
+                        p.source = s.label
+                        download(g, k, art.url, s.name)?.also { if (k == MediaKind.Box) boxUrl = art.url }
+                    },
+                    trace = trace,
+                    label = "${k.name} \"${g.title}\"",
+                    preferred = sources.promoted(k, g),
+                )
+                search.run()?.let { saved[k] = it.file }
+                if (search.offered) { offered = true; offeredKinds += k }
                 when {
                     k in saved -> ScrapeMarks.found(g.key, k)
                     k !in offeredKinds -> ScrapeMarks.miss(g.key, k)
@@ -679,7 +692,7 @@ object Scraper {
             // On the device: no network.
             val lb = runCatching { runInterruptible { LaunchBoxDb.index()?.find(RunSources.launchBoxQueries(listOf(game), name))?.get(game.key) } }.getOrNull()
             if (lb != null) kinds.forEach { k ->
-                out.getOrPut(k) { mutableListOf() } += lb.urls(k, cfg.regionPref).take(8).map { Candidate(k, "LaunchBox", it, it) }
+                out.getOrPut(k) { mutableListOf() } += lb.ranked(k, cfg.regionPref).take(8).map { Candidate(k, "LaunchBox", it.url, it.url, it.region, it.rank) }
             }
         }
         if (ScrapeSource.Igdb in on) {
@@ -700,14 +713,14 @@ object Scraper {
         if (ScrapeSource.ScreenScraper in on) {
             try {
                 val info = runInterruptible { ScreenScraper(cfg).lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, cfg.languageChain, cfg.regionPref, title) }
-                if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k) }
+                if (info != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += ScreenScraper.candidates(info, k, cfg.regionPref) }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Throwable) { rethrowCancel(e)
                 notes += Tx.s(R.string.scrape_note_ss_short)
             }
         }
-        val lr = Libretro(ctx.cacheDir)
+        val lr = Libretro(ctx.cacheDir, cfg.languageChain)
         if (ScrapeSource.Libretro in on) runCatching {
             out.getOrPut(MediaKind.Box) { mutableListOf() } += runInterruptible { lr.candidates(game, MediaKind.Box, cfg.regionPref) }
             out.getOrPut(MediaKind.Hero) { mutableListOf() } += runInterruptible {
@@ -718,7 +731,7 @@ object Scraper {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
                 val id = runInterruptible { sg.find(title)?.first }
-                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) } }
+                if (id != null) kinds.forEach { k -> out.getOrPut(k) { mutableListOf() } += runInterruptible { sg.candidates(id, k, cfg.languageChain, ScrapeSystems.portraitBox(game.systemIds)) } }
             } catch (e: SourceDown) {
                 notes += e.message.orEmpty()
             } catch (e: Throwable) { rethrowCancel(e)
@@ -736,7 +749,8 @@ object Scraper {
                 notes += (e as? SourceDown)?.message ?: Tx.s(R.string.scrape_iidb_unavailable)
             }
         }
-        Gallery(out.mapValues { (_, v) -> v.distinctBy { it.url } }, notes)
+        val chain = RegionChain.of(cfg.regionPref)
+        Gallery(out.mapValues { (_, v) -> Candidate.ordered(v.distinctBy { it.url }, chain) }, notes)
     }
 
     /** Downloads a chosen candidate, saves it and locks that picture so later scrapes keep it. */

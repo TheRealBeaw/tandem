@@ -54,6 +54,7 @@
     <string name="scrape_region_eu">Europe</string>
     <string name="scrape_region_jp">Japon</string>
     <string name="scrape_region_world">Monde</string>
+    <string name="scrape_region_br">Brésil</string>
 
     <!-- Sizes of downloads. -->
     <string name="scrape_size_kb">%1$d Ko</string>

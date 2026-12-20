@@ -54,6 +54,8 @@ import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.SearchFilter
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 
 /*
  * Library, the power view (the "list" layout): every game in one fast list with the tools to cut it down. The filter
@@ -82,8 +84,10 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
     val shown = remember(kept, sort) { Library.sorted(kept, sort) }
     val latestKept = rememberUpdatedState(kept)
     val keys = remember(shown) { shown.map { LIB + it.key } }
-    var focusedKey by remember { mutableStateOf(FocusMemory.get(route)?.takeIf { it in keys } ?: keys.firstOrNull()) }
-    val focused = shown.firstOrNull { LIB + it.key == focusedKey } ?: shown.firstOrNull()
+    // Read only where it is needed (the pane, the shoulders), so a step down the list recomposes neither the list nor its
+    // header.
+    val focusedKey = remember { mutableStateOf(FocusMemory.get(route)?.takeIf { it in keys } ?: keys.firstOrNull()) }
+    fun focused(): Game? = shown.firstOrNull { LIB + it.key == focusedKey.value } ?: shown.firstOrNull()
     val state = rememberLazyListState()
     KeepInView(state, Nav.focusTick.let { keys.indexOf(FocusMemory.get(route)) })
     val latest = rememberUpdatedState(shown)
@@ -105,7 +109,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                 val order = Library.sorted(latestKept.value, next).map { it.key }
                 Store.updateSettings { it.copy(sort = next) }
                 Sounds.page()
-                LibrarySort.landing(order, focused?.key, LibrarySort.rowsShown(state.layoutInfo))?.let { k ->
+                LibrarySort.landing(order, focused()?.key, LibrarySort.rowsShown(state.layoutInfo))?.let { k ->
                     top[0] = true
                     FocusMemory.remember(route, LIB + k); Nav.focusTick++
                 }
@@ -161,9 +165,9 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
                     LibraryRow(
                         g, sort, Modifier.remembersFocus(route, LIB + g.key, i == 0),
                         onFocus = {
-                            FocusMemory.remember(route, LIB + g.key); focusedKey = LIB + g.key
+                            FocusMemory.remember(route, LIB + g.key); focusedKey.value = LIB + g.key
                             SearchState.inResults = true
-                            Selection.current = Selected.GameItem(g)
+                            Selection.follow { Selection.current = Selected.GameItem(g) }
                         },
                     ) { Launcher.launch(ctx, g) }
                 }
@@ -172,7 +176,7 @@ internal fun LibraryHome(libs: List<PlatformLibrary>) {
         }
         Spacer(Modifier.width(14.dp))
         Box(Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp, bottom = 18.dp)) {
-            if (focused != null) LibraryPane(focused)
+            RestedPane(shown, focusedKey)
         }
     }
     // The chips' sheets, while search isn't open (it has its own).
@@ -258,4 +262,21 @@ internal object LibrarySort {
     fun rowsShown(info: androidx.compose.foundation.lazy.LazyListLayoutInfo): Int = info.visibleItemsInfo.count {
         it.key != "dock" && it.offset >= info.viewportStartOffset && it.offset + it.size <= info.viewportEndOffset
     }
+}
+
+/**
+ * The pane follows the highlight once it rests (as Console's words do), so a held D-pad down the list starts no
+ * cross-fade, story or art for every row passed; a single step shows at once.
+ */
+@Composable
+private fun RestedPane(shown: List<Game>, focusedKey: androidx.compose.runtime.State<String?>) {
+    fun now(): Game? = shown.firstOrNull { LIB + it.key == focusedKey.value } ?: shown.firstOrNull()
+    var rested by remember { mutableStateOf(now()) }
+    LaunchedEffect(shown) {
+        androidx.compose.runtime.snapshotFlow { now() }.collectLatest { g ->
+            if (rested != null && rested?.key != g?.key && Selection.held) delay(Selection.SETTLE_MS)
+            rested = g
+        }
+    }
+    rested?.let { LibraryPane(it) }
 }

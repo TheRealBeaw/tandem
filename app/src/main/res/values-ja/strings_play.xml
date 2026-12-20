@@ -130,4 +130,9 @@
     <string name="play_capture_clip_recording">クリップを録画中</string>
     <string name="play_capture_clip_starting_line">%1$d秒・もう一度「クリップ」で停止</string>
     <string name="play_capture_saved_short">保存済み</string>
+    <string name="play_player_kicker">● 新しいエミュレーター</string>
+    <string name="play_player_title">%2$sで%1$sを起動しますか？</string>
+    <string name="play_player_body">%1$sはTandemのものではなく、ROMsフォルダのプラットフォームファイルから来たもので、このゲームのファイルを受け取ります。そのファイルを自分で置いたときだけ「はい」を選んでください。</string>
+    <string name="play_player_body_custom">この起動の行はあなたが書いたもので、Tandemのエミュレーターではありません。書いてあるとおりのものを起動します。自分で書いたときだけ「はい」を選んでください。</string>
+    <string name="play_player_allow">はい、使います</string>
 </resources>

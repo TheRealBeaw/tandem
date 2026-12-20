@@ -251,7 +251,7 @@
     <string name="settings_search_region">Região preferida</string>
     <string name="settings_search_region_help">Capas e nomes dessa região são escolhidos primeiro. Na tela Buscar arte e detalhes, em Região e idioma.</string>
     <string name="settings_search_language">Idioma preferido</string>
-    <string name="settings_search_language_help">Descrições e gêneros vêm nesse idioma quando a fonte o tem. Na tela Buscar arte e detalhes, em Região e idioma.</string>
+    <string name="settings_search_language_help">Descrições, gêneros e imagens com texto vêm nesse idioma quando a fonte o tem. Na tela Buscar arte e detalhes, em Região e idioma.</string>
     <string name="settings_search_stats">Estatísticas de jogo</string>
     <string name="settings_search_stats_help">O seu tempo de jogo por dia, sistema e jogo, cada sessão jogada, e as suas conquistas. Exporte-as em Jogo e sistema › Seus dados.</string>
     <string name="settings_search_source_help">%1$s.</string>
@@ -273,13 +273,13 @@
     <string name="settings_report">Enviar um relatório de bug</string>
     <string name="settings_report_value">Nada é enviado sozinho</string>
     <string name="settings_report_action">Salvar</string>
-    <string name="settings_report_help">Salva um zip em ROMs/tandem/reports com a versão do Tandem, o seu dispositivo e a versão do Android, as configurações que importam e o registro do próprio Tandem. Chaves de contas, senhas, e-mails, endereços IP, nomes de jogos ocultos e os nomes das suas pastas e arquivos são removidos antes. Depois você escolhe: compartilhar (em um issue do GitHub ou por e-mail), ou deixar onde está.</string>
+    <string name="settings_report_help">Cria um zip com a versão do Tandem, o seu dispositivo e a versão do Android, as configurações que importam e o registro do próprio Tandem. Chaves de contas, senhas, e-mails, endereços IP, nomes de jogos e os nomes das suas pastas e arquivos são removidos antes. Ele fica no armazenamento privado do Tandem, que nenhum outro app consegue ler, até você compartilhar (em um issue do GitHub ou por e-mail).</string>
     <string name="settings_report_making">Salvando um relatório de bug…</string>
     <string name="settings_report_failed">Não foi possível salvar o relatório de bug</string>
-    <string name="settings_report_saved">Relatório de bug salvo</string>
-    <string name="settings_report_saved_detail">Ele está em %1$s. Nada foi enviado. Compartilhe para anexá-lo a um issue do GitHub ou a um e-mail, ou copie por USB depois.</string>
+    <string name="settings_report_saved">Relatório de bug pronto</string>
+    <string name="settings_report_saved_detail">Nada foi enviado, e nenhum outro app consegue ler o arquivo. Compartilhe para anexá-lo a um issue do GitHub ou a um e-mail.</string>
     <string name="settings_report_share">Compartilhar…</string>
-    <string name="settings_report_share_failed">Não foi possível compartilhar; o arquivo continua em ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">Não foi possível compartilhar; crie um novo relatório para tentar de novo</string>
     <string name="settings_sub_companion">Companheiro e capturas</string>
     <string name="settings_sub_companion_help">O que o botão do meio (AYN Thor) ou o seu botão do Monitor abre em um jogo, a fileira de apps do companheiro, a sua voz nos clipes e o aviso que uma captura ou clipe deixa.</string>
 </resources>

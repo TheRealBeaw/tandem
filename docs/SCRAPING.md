@@ -107,10 +107,11 @@ the new address in the site's scripts once, and otherwise skips HowLongToBeat fo
 - **Physical boxes and spines** (off by default): scans of the real retail box front and spine, for the Shelf view
   only, from libretro, ScreenScraper and LaunchBox. They go to their own folders (`box2dfront`, `box2dside`), so the
   box art the rest of Tandem shows is never replaced, and they are not kept in the game's details.
-- **Region / Language**: which box art and description to prefer. ScreenScraper's description and genres come in the
-  language picked here, then in the device's language (when the list has it), then in English. A
-  game with no text in any of them gets none from ScreenScraper, so the next source can fill it. Only ScreenScraper
-  has texts in several languages: LaunchBox and IGDB are in English.
+- **Region / Language**: which box art and description to prefer. The regions are the USA, Europe, Japan, Brazil and
+  World. The device's country picks the region until you do. A picture comes from the chosen region when any source
+  has one, whatever the sources' order, and the language only chooses between pictures of the same region. The
+  language is the one picked here, then the app's language, then English. The full rules, source by source, are in
+  [SCRAPING-SELECTION.md](SCRAPING-SELECTION.md).
 - **Games**: all systems, one system or one folder.
 - **Video snaps** (off by default, about 3 MB a game): from ScreenScraper, plus Steam trailers for some PC games in
   LaunchBox.

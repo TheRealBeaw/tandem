@@ -61,7 +61,7 @@ fun ThemePacksScreen() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val route = Route.ThemePacks.key
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     val packs = ThemePacks.packs
     var busy by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }

@@ -71,4 +71,14 @@ class IdleBudgetTest {
         }
         assertEquals(listOf(Stage.Settled, Stage.Resting), seen)
     }
+
+    @Test
+    fun busyJustAfterInputOrWhileHeld() {
+        assertEquals(true, IdleBudget.busy(0L, dpadHeld = false))
+        assertEquals(true, IdleBudget.busy(IdleBudget.BUSY_AFTER_INPUT_MS - 1, dpadHeld = false))
+        assertEquals(false, IdleBudget.busy(IdleBudget.BUSY_AFTER_INPUT_MS, dpadHeld = false))
+        assertEquals(true, IdleBudget.busy(5_000L, dpadHeld = true))
+        // Busy is always well inside the active stage: it only ever slows full-speed motion, never wakes idle motion.
+        assertEquals(Stage.Active, IdleBudget.stage(IdleBudget.BUSY_AFTER_INPUT_MS))
+    }
 }

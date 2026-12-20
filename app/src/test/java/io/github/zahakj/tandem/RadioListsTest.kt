@@ -155,8 +155,8 @@ class RadioListsTest {
           a0:00:00:00:00:03       5955    -52(0:-55/1:-52)    3.276    Birchwood                           [RSN-SAE-CCMP][ESS][MFPR]
           a0:00:00:00:00:04       5200    -45(0:-49/1:-45)    3.276                                      [WPA2-EAP/SHA1-CCMP][RSN-EAP/SHA1-CCMP][ESS][PASSPOINT]
           a0:00:00:00:00:05       2437    -88(0:-90/1:-88)    9.276                                      [WPA2-PSK-CCMP][ESS]
-          b0:00:00:00:00:01       2412    -83(0:-85/1:-83)    3.276    XFINITY                           [WPA2-EAP/SHA1-CCMP][RSN-EAP/SHA1-CCMP][ESS][PASSPOINT]
-          b0:00:00:00:00:02       5745    -79(0:-80/1:-79)    3.276    XFINITY                           [WPA2-EAP/SHA1-CCMP][RSN-EAP/SHA1-CCMP][ESS][PASSPOINT]
+          b0:00:00:00:00:01       2412    -83(0:-85/1:-83)    3.276    TOWN-WIFI                         [WPA2-EAP/SHA1-CCMP][RSN-EAP/SHA1-CCMP][ESS][PASSPOINT]
+          b0:00:00:00:00:02       5745    -79(0:-80/1:-79)    3.276    TOWN-WIFI                         [WPA2-EAP/SHA1-CCMP][RSN-EAP/SHA1-CCMP][ESS][PASSPOINT]
           c0:00:00:00:00:01       2462    -91(0:-93/1:-91)    3.276    Faint One                         [WPA2-PSK-CCMP][ESS]
           d0:00:00:00:00:01       2412    -66(0:-66/1:-70)    3.276    Café Lumière                      [ESS]
           e0:00:00:00:00:01       2412    -60(0:-61/1:-60)    3.276    DIRECT-roku-123                   [WPA2-PSK-CCMP][ESS][WPS]
@@ -170,7 +170,7 @@ class RadioListsTest {
         val nets = WifiText.nearby(scans, saved, connected = null)
         // Saved and in range first; then strongest first; the faint unsaved one left out; the saved one out of range
         // last. Never weakest first.
-        assertEquals(listOf("Café Lumière", "Birchwood", "DIRECT-roku-123", "XFINITY", "Grandma"), nets.map { it.ssid })
+        assertEquals(listOf("Café Lumière", "Birchwood", "DIRECT-roku-123", "TOWN-WIFI", "Grandma"), nets.map { it.ssid })
         val birchwood = nets[1]
         assertEquals(-44, birchwood.rssi)
         assertEquals(3, birchwood.aps)
@@ -180,7 +180,7 @@ class RadioListsTest {
         // Two hidden access points nearby, one Passpoint: both said on the one Hidden network row.
         assertEquals(2, WifiText.hiddenNearby(scans))
         // The one Wi-Fi is on has its own card, and is not listed again.
-        assertEquals(listOf("Café Lumière", "DIRECT-roku-123", "XFINITY", "Grandma"), WifiText.nearby(scans, saved, "Birchwood").map { it.ssid })
+        assertEquals(listOf("Café Lumière", "DIRECT-roku-123", "TOWN-WIFI", "Grandma"), WifiText.nearby(scans, saved, "Birchwood").map { it.ssid })
     }
 
     @Test fun sortsByNameOrSignalWithOrWithoutSavedFirst() {
@@ -188,18 +188,18 @@ class RadioListsTest {
         val saved = listOf(WifiSaved(1, "Café Lumière", WifiSecurity.Open))
         val all = WifiText.networks(scans, saved, null)
         assertEquals(
-            listOf("Birchwood", "DIRECT-roku-123", "Café Lumière", "XFINITY"),
+            listOf("Birchwood", "DIRECT-roku-123", "Café Lumière", "TOWN-WIFI"),
             WifiText.arrange(all, RadioListPrefs(savedFirst = false)).map { it.ssid },
         )
         assertEquals(
-            listOf("Birchwood", "Café Lumière", "DIRECT-roku-123", "XFINITY"),
+            listOf("Birchwood", "Café Lumière", "DIRECT-roku-123", "TOWN-WIFI"),
             WifiText.arrange(all, RadioListPrefs(sort = RadioSort.Name, savedFirst = false)).map { it.ssid },
         )
         assertEquals(
-            listOf("Café Lumière", "Birchwood", "DIRECT-roku-123", "XFINITY"),
+            listOf("Café Lumière", "Birchwood", "DIRECT-roku-123", "TOWN-WIFI"),
             WifiText.arrange(all, RadioListPrefs(sort = RadioSort.Name)).map { it.ssid },
         )
-        // Hide weak: one bar (XFINITY at -79) goes.
+        // Hide weak: one bar (TOWN-WIFI at -79) goes.
         assertEquals(listOf("Café Lumière", "Birchwood", "DIRECT-roku-123"), WifiText.arrange(all, RadioListPrefs(hideWeak = true)).map { it.ssid })
     }
 

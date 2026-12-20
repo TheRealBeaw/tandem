@@ -209,6 +209,8 @@
     <string name="look_bottom_style_help">Details shows the game\'s art fading into its info. Art + info lets the moving art fill the screen with info on top. Animated art is pure eye candy. Clock keeps it calm.</string>
     <string name="look_bottom_logo_size">Logo size</string>
     <string name="look_bottom_logo_size_help">The size of the game\'s logo over its art.</string>
+    <string name="look_bottom_name_card">Name card</string>
+    <string name="look_bottom_name_card_help">The card with a system or folder\'s name, kind and game count under its logo on the other screen. Off leaves the hero and logo alone; a tile\'s own Edit › Look › Name card can say otherwise.</string>
     <string name="look_bottom_art_fade">Art fade</string>
     <string name="look_bottom_art_fade_help">How the art blends into the background below it.</string>
     <string name="look_bottom_video_snaps">Video snaps</string>

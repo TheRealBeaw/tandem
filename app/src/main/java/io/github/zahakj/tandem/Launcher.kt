@@ -51,16 +51,18 @@ object Launcher {
     fun launch(ctx: Context, game: Game, bottom: Boolean? = null) {
         SystemPrefs.init(ctx)
         when (val prepared = prepare(ctx, game)) {
-            is LaunchProblem -> { Log.i(TAG, "Not started ${game.key}: ${prepared.javaClass.simpleName}"); LaunchFx.problem = prepared }
+            is LaunchProblem -> { Log.i(TAG, "Not started ${LogSafe.game(game.key)}: ${prepared.javaClass.simpleName}"); LaunchFx.problem = prepared }
             is Plan -> {
                 // [bottom]: this once on the bottom (true) or top screen, whatever the game's own choice.
                 val p = if (bottom == null || bottom == prepared.bottom) prepared
                 else Plan(prepared.game, prepared.spec, prepared.intent, prepared.uri, bottom)
                 // Never silent: a launch that waits says why (a test launch from the shell sees only the log).
-                if (LaunchFx.busy || LaunchFx.closeAsk != null || checking) {
-                    Log.i(TAG, "Not started ${game.key}: another launch is under way or waiting for an answer")
+                if (LaunchFx.busy || LaunchFx.closeAsk != null || LaunchFx.playerAsk != null || checking) {
+                    Log.i(TAG, "Not started ${LogSafe.game(game.key)}: another launch is under way or waiting for an answer")
                     return
                 }
+                // A player from a platform file in ROMs/ that hasn't started a game before: the user says yes first (once).
+                if (!game.platform.isApps && PlayerTrust.needsAsk(ctx, p.spec)) { LaunchFx.askPlayer(ctx, game, bottom, p.spec); return }
                 // Android apps never close anything (Tandem only brings them up), and asking may be switched off.
                 // Already running: it comes back (Launcher.open resumes it, closing nothing), so there is nothing to ask and no
                 // reason to wait for a check or the whole launch zoom.
@@ -80,7 +82,7 @@ object Launcher {
                         }
                         closing.isEmpty() -> proceed(ctx, p)
                         else -> {
-                            Log.i(TAG, "Waiting to start ${game.key}: asking before closing ${closing.joinToString { it.pkg }}")
+                            Log.i(TAG, "Waiting to start ${LogSafe.game(game.key)}: asking before closing ${closing.joinToString { it.pkg }}")
                             LaunchFx.askToClose(ctx, p, closing)
                         }
                     }
@@ -111,6 +113,11 @@ object Launcher {
         if (game.platform.id in GameFinder.NATIVE && PeanutsNative.libraries.isEmpty() && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
             PeanutsNative.refreshNow()
         }
+        // A launch line of the game's own that doesn't read stops here, rather than falling back to an emulator that
+        // would be handed a .launch file (CustomLaunch.kt).
+        (CustomLaunch.parsedFor(game, ctx.packageName) as? CustomLaunch.Parsed.Bad)?.let { bad ->
+            return LaunchProblem.WontOpen(game, CustomLaunch.placeholder(), CustomLaunch.explain(bad))
+        }
         val chosen = game.platform.playerFor(game)
             ?: return LaunchProblem.NoEmulator(game, game.platform.playersFor(game, game.platform.allPlayers).firstOrNull())
         if (!game.file.exists()) return LaunchProblem.FileMissing(game)
@@ -134,6 +141,11 @@ object Launcher {
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK or
                 Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
         )
+        // Never Tandem itself, its own files, or (for a player from a file in ROMs/) any content but the game.
+        LaunchGuard.refusal(ctx, spec, intent, uri)?.let { why ->
+            Log.w(TAG, "Not started with ${spec.component}: $why")
+            return LaunchProblem.WontOpen(game, spec, why)
+        }
         return Plan(game, spec, intent, uri, bottom)
     }
 
@@ -175,6 +187,7 @@ object Launcher {
         }
 
         val spec = plan.spec
+        if (PlayerTrust.needsAsk(ctx, spec)) return LaunchProblem.WontOpen(game, spec, "not allowed yet")
         val intent = plan.intent ?: return LaunchProblem.WontOpen(game, spec, null)
         val pkg = spec.packageName
         val key = "$pkg|${game.file.path}"
@@ -207,10 +220,10 @@ object Launcher {
                         ctx.startActivity(intent, options ?: io.github.zahakj.tandem.ui.ScreenRoles.gameLaunchOptions(ctx))
                     }
                     onMain { Sessions.start(ctx, game, newPlay = false) }
-                    Log.i(TAG, "Resumed $key" + (target?.let { " (task ${it.task} on display ${it.display})" } ?: ""))
+                    Log.i(TAG, "Resumed ${LogSafe.game(game.key)} in $pkg" + (target?.let { " (task ${it.task} on display ${it.display})" } ?: ""))
                     return null
                 } catch (e: Exception) {
-                    Log.w(TAG, "Resume failed for $key, starting fresh", e)
+                    Log.w(TAG, "Resume failed for ${LogSafe.game(game.key)} in $pkg, starting fresh", e)
                 }
             }
         }
@@ -224,7 +237,7 @@ object Launcher {
             try {
                 ctx.grantUriPermission(pkg, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
             } catch (e: SecurityException) {
-                Log.w(TAG, "Could not share $uri with $pkg", e)
+                Log.w(TAG, "Could not share ${LogSafe.game(game.key)} with $pkg", e)
             }
         }
         // The bottom screen while the game plays (GameCompanion.kt). Opened before the game, so the game, started last,
@@ -239,7 +252,7 @@ object Launcher {
                 RunningGames.onStarted(ctx, pkg)
             }
             onMain { Sessions.start(ctx, game, newPlay = true) }
-            Log.i(TAG, "Started $key with ${spec.name} on ${if (options != null) "bottom" else "main"} screen")
+            Log.i(TAG, "Started ${LogSafe.game(game.key)} with ${spec.name} on ${if (options != null) "bottom" else "main"} screen")
             null
         } catch (e: ActivityNotFoundException) {
             GameCompanion.dismiss()
@@ -249,13 +262,13 @@ object Launcher {
         } catch (e: SecurityException) {
             GameCompanion.dismiss()
             CompanionApps.release()
-            Log.e(TAG, "Launch failed for $key", e)
+            Log.e(TAG, "Launch failed for ${LogSafe.game(game.key)} in $pkg", e)
             LaunchProblem.WontOpen(game, spec, e.message)
         } catch (e: IllegalArgumentException) {
             // Thrown for an unusable launch display, among others.
             GameCompanion.dismiss()
             CompanionApps.release()
-            Log.e(TAG, "Launch failed for $key", e)
+            Log.e(TAG, "Launch failed for ${LogSafe.game(game.key)} in $pkg", e)
             LaunchProblem.WontOpen(game, spec, e.message)
         }
     }
@@ -436,7 +449,7 @@ object Shell {
     private fun rootExec(cmd: Array<out String>, shown: Int): String? = runCatching {
         if (!io.github.zahakj.tandem.monitor.RootShell.worthTrying()) return null
         // One line for `su -c`: each argument quoted, so nothing in it is read by the shell.
-        val line = cmd.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }
+        val line = shellLine(cmd.asList())
         val p = ProcessBuilder("su", "-c", line).redirectErrorStream(false).start()
         val out = p.inputStream.bufferedReader().readText()
         if (!p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS)) { p.destroy(); return null }
@@ -473,7 +486,7 @@ object Shell {
      * their own to say they ran. Blocking: call off the main thread.
      */
     fun su(script: String, vararg args: String): String? =
-        run("su", "-c", (listOf("sh", script) + args).joinToString(" ") { "'$it'" })
+        run("su", "-c", shellLine(listOf("sh", script) + args))
 
     /** Asset [name] copied out of the APK where root can read it (again whenever the app is updated): its path. */
     fun script(ctx: Context, name: String): String {

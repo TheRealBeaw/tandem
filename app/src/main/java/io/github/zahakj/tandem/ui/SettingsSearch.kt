@@ -152,7 +152,7 @@ private fun SettingsHitsInto(box: HitsBox) {
 /** Everything settings search can find, with live values. */
 @Composable
 internal fun settingsHits(): List<Hit> {
-    val cats = settingsCatalog()
+    val cats = sharedSettingsCatalog()
     // A subpage holding a row of its own name (Updates) is found once: by that row, which opens the subpage.
     val twins = cats.filter { c -> c.parent != null && c.sections.any { s -> s.rows.any { it.en == c.en } } }.map { it.parent to it.en }.toSet()
     return buildList {

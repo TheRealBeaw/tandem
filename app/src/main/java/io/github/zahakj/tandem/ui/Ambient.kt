@@ -112,6 +112,9 @@ object Ambient {
     /** True while nobody has used Tandem for [IDLE_AFTER_MS] (read now, not at the last tick). */
     internal fun idleNow(): Boolean = sinceInput() > IDLE_AFTER_MS
 
+    /** True just after input or while the D-pad is held: decorative motion steps at the idle pace ([IdleBudget.busy]). */
+    internal fun busyNow(): Boolean = IdleBudget.busy(sinceInput(), io.github.zahakj.tandem.Selection.held)
+
     /** Runs [tick] on the next tick (see [AmbientFrames]); the returned function cancels it. */
     internal fun onNextTick(tick: (Long) -> Unit): () -> Unit {
         tickers += tick
@@ -240,9 +243,10 @@ object Ambient {
         }
         // Deliver the change now, so the layers reading it redraw in this very frame.
         Snapshot.sendApplyNotifications()
-        // A held D-pad scrolls the grid on every frame: the decorative motion steps at the idle pace meanwhile, so
-        // the other screen draws half as often and the main thread stays free for the scrolling screen.
-        if (!idle && !io.github.zahakj.tandem.Selection.held) { schedule(); return }
+        // Just after input (a held D-pad, or a press moments ago) the screens scroll and glide on every frame: the
+        // decorative motion steps at the idle pace meanwhile, so the other screen draws half as often and the main
+        // thread, the render thread and the GPU stay free for what the input moves (IdleBudget.busy).
+        if (!idle && !busyNow()) { schedule(); return }
         // Idle (or a held D-pad): on a timer, so the main thread sleeps between ticks rather than waking on every vsync
         // (120 times a second on a 120 Hz screen) only to skip it. Settled with a blink still finishing: the idle pace.
         val wait = IdleBudget.tickMs(stage)?.takeIf { it > 0L } ?: 28L
@@ -304,7 +308,9 @@ object AmbientFrames : MonotonicFrameClock {
                 Snapshot.sendApplyNotifications()
                 cont.resumeWith(r)
             }
-            if (!Ambient.idleNow()) {
+            // Just after input too (IdleBudget.busy): a shine or blink on the other screen would otherwise redraw it on
+            // every vsync while this one scrolls.
+            if (!Ambient.idleNow() && !Ambient.busyNow()) {
                 val cb = Choreographer.FrameCallback { nanos -> tick(nanos) }
                 Choreographer.getInstance().postFrameCallback(cb)
                 cont.invokeOnCancellation { main.post { Choreographer.getInstance().removeFrameCallback(cb) } }

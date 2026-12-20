@@ -35,4 +35,31 @@ class ScrapeLanguagesTest {
         assertNull(ScrapeLanguages.pick(texts, listOf("fr", "en"), { it.first }, { if (it.first == "en") " " else it.second }))
         assertNull(ScrapeLanguages.pick(listOf("de" to "Deutsch"), listOf("fr", "en"), { it.first }, { it.second }))
     }
+
+    @Test fun `a tag with a country is followed by its bare language`() {
+        assertEquals(listOf("pt-BR", "pt", "en"), ScrapeLanguages.chain("", "pt-BR"))
+        assertEquals(listOf("pt-BR", "pt", "fr-CA", "fr", "en"), ScrapeLanguages.chain("pt-BR", "fr-CA"))
+        assertEquals(listOf("en", "pt-BR", "pt"), ScrapeLanguages.chain("en", "pt-BR"))
+    }
+
+    @Test fun `an app language the list lacks is skipped even with a country`() {
+        assertEquals(listOf("en"), ScrapeLanguages.chain("", "ar-EG"))
+    }
+
+    @Test fun `a text in Portuguese is taken for Brazilian Portuguese when only the bare language exists`() {
+        assertEquals("Português", pick("pt-BR", "pt", "en"))
+    }
+
+    @Test fun `a picture ranks by the place of its best language in the chain`() {
+        val chain = listOf("pt-BR", "pt", "en")
+        assertEquals(0, ScrapeLanguages.rankOf(listOf("Pt-BR"), chain))
+        assertEquals(1, ScrapeLanguages.rankOf(listOf("pt"), chain))
+        assertEquals(2, ScrapeLanguages.rankOf(listOf("EN"), chain))
+        assertEquals(1, ScrapeLanguages.rankOf(listOf("En", "Pt"), chain))
+        assertEquals(3, ScrapeLanguages.rankOf(listOf("ja"), chain))
+    }
+
+    @Test fun `a picture that names no language is taken as fitting`() {
+        assertEquals(0, ScrapeLanguages.rankOf(emptyList(), listOf("pt", "en")))
+    }
 }

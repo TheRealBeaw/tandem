@@ -54,7 +54,7 @@ class DuoShot {
 
     @Test fun crowd() {
         val rnd = Random(7)
-        sheet("duos-crowd", listOf("avcna" to owner, "default" to AvatarSpec()) + (1..22).map { "r$it" to AvatarSpec.random(rnd) })
+        sheet("duos-crowd", listOf("mine" to owner, "default" to AvatarSpec()) + (1..22).map { "r$it" to AvatarSpec.random(rnd) })
         val poses = listOf(AvatarPose(wave = 1f, waveSwing = 0.6f), AvatarPose(blink = 0.5f), AvatarPose(blink = 1f), AvatarPose(walk = 1f, phase = 1.57f), AvatarPose(turn = -1f), AvatarPose(turn = 1f, lookX = 1f), AvatarPose(sit = 1f), AvatarPose(cheer = 1f), AvatarPose(squash = 1f), AvatarPose(squash = -1f))
         sheet("duos-poses", poses.map { "pose" to owner }, poses = poses)
     }
@@ -64,7 +64,7 @@ class DuoShot {
         val e = DuoParts.Emblem
         val b = DuoParts.Base
         val specs = listOf(
-            "avcna" to owner,
+            "mine" to owner,
             "Pip" to AvatarSpec(),
             "gloss" to AvatarSpec(shape = 0, skin = 7, topColor = 4, hair = 2, hairColor = 1, eyes = 1, mouth = 2, top = DuoParts.topFor(e.HEART, b.ROUNDED), earrings = 6, theme = 7),
             "matte" to AvatarSpec(shape = 4, skin = 12, topColor = 12, hair = 17, hairColor = 6, eyes = 2, mouth = 0, headwear = 1, top = DuoParts.topFor(e.LEAF, b.PILL), faceExtra = 6, theme = 3, glasses = 1),

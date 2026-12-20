@@ -443,7 +443,7 @@ A row with **›** is a group: <kbd>A</kbd> slides its second level in where the
 
 | Section | What's in it |
 | --- | --- |
-| **Look** | **Rename** (folders, apps); **Artwork** (icon), **Colour**, **Hero** and **Logo**, each with a small picture of what it is now, open the artwork studio on that page; **Shape** (the grid's, a rounded square, a circle); **Corners** (see [below](#corners)); **Cover frame** (a cover as the icon); **Reset look**. An app's **Choose icon** |
+| **Look** | **Rename** (folders, apps); **Artwork** (icon), **Colour**, **Hero** and **Logo**, each with a small picture of what it is now, open the artwork studio on that page; **Name card** (on or off: the card with the name and game count under the logo on the other screen); **Shape** (the grid's, a rounded square, a circle); **Corners** (see [below](#corners)); **Cover frame** (a cover as the icon); **Reset look**. An app's **Choose icon** |
 | **Options** | What's inside, then how it opens. Sort and view (systems, collections, genres); Edit rules, Make it a smart folder, Keep these games (smart folders); Sort inside, View as (folders); Arrange like a folder / Show as a plain list (systems); Open games on (folders, smart folders); Always open on, Open on the other screen, Treat as game, Pin to dock, Hide from drawer, App info (apps); a widget's size, its own actions and Remove widget |
 | **Organize** | Where it lives, then hiding, then taking it away: Move to folder…, Also add to folder…, Take out of the folder (Move up to…), Sort this folder…, Hide (Unhide), Remove from home (or from the folder), Delete folder… (keep what's inside, or hold <kbd>A</kbd> to delete it all), Uninstall… (apps) |
 

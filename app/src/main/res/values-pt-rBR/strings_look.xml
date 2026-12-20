@@ -171,6 +171,8 @@
     <string name="look_bottom_style_help">Detalhes mostra a arte do jogo se dissolvendo nas informações dele. Arte + info deixa a arte em movimento preencher a tela, com as informações por cima. Arte animada é só enfeite. Relógio mantém tudo calmo.</string>
     <string name="look_bottom_logo_size">Tamanho do logo</string>
     <string name="look_bottom_logo_size_help">O tamanho do logo do jogo sobre a arte dele.</string>
+    <string name="look_bottom_name_card">Cartão do nome</string>
+    <string name="look_bottom_name_card_help">O cartão com o nome, o tipo e o número de jogos de um sistema ou pasta embaixo do logo, na outra tela. Desligado, a arte e o logo ficam sozinhos; o Cartão do nome de cada bloco (Editar › Aparência) pode dizer outra coisa.</string>
     <string name="look_bottom_art_fade">Degradê da arte</string>
     <string name="look_bottom_art_fade_help">Como a arte se mistura ao fundo abaixo dela.</string>
     <string name="look_bottom_video_snaps">Vídeos</string>

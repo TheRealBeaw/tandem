@@ -53,7 +53,7 @@ This is exactly what each service receives. Each source can be switched off in *
 | The look gallery (GitHub) | When you open **Get a look**, and when you pick a look or a link | Nothing about you: requests for the gallery's list, its preview pictures and the look you pick. The list is asked for again only when it changed. |
 
 > [!IMPORTANT]
-> **Hidden games are never sent anywhere**, and neither is any game in a hidden folder or system. They are left out of every scrape and achievement lookup, **Find art** and **Choose from results** won't run for them, and they never show as your Discord status.
+> **Hidden games are never sent anywhere**, and neither is any game in a hidden folder or system. They are left out of every scrape and achievement lookup, **Find art** and **Choose from results** won't run for them, and they never show as your Discord status. Android's cloud backup takes nothing of Tandem's, since its files name your games; only a direct transfer to your own new device carries them.
 
 Each service has its own privacy policy, which applies to what you send it. [docs/PRIVACY.md](../PRIVACY.md) lists every address in detail.
 
@@ -177,7 +177,7 @@ Everything Tandem knows lives on your device. Here is each piece, where it sits 
 | Switch saves replaced by the save sync | `ROMs/tandem/save-sync/backups/<title ID>/<app>/` | So a save that was overwritten can be put back. The newest 20 per game and app are kept. See [Switch games](switch.md#backups) |
 | Game manuals and guides, and the page each was left at | `ROMs/manuals/<system>/` (your files, and copies of the ones you pick in a game's edit screen); `manual-pages.json` in Tandem's private storage | Read on either screen. Never sent anywhere, never deleted by Tandem. See [Manuals and guides](library.md#manuals-and-guides) |
 | Looks you save, and looks you get | `ROMs/tandem/looks/` (files you save with **Share my look**); `ROMs/tandem/themes/<name>/` (each look you use, as a theme pack); the name, author and description you typed, in Android app preferences; the gallery's list and previews in Tandem's cache | To share and use looks. A look file holds only look settings and pictures, never anything about your games or accounts |
-| Bug reports you save | `ROMs/tandem/reports/tandem-report-<date>.zip` | Only when you choose **Send a bug report**. Redacted first (keys, logins, passwords, e-mail and IP addresses, hidden games' names, your folder and file names); sent nowhere unless you share it. Delete them whenever you like. See [Reporting a bug](faq.md#reporting-a-bug) |
+| Bug reports you make | Tandem's private storage (`files/reports/`, the last three) | Only when you choose **Send a bug report**. Redacted first (keys, logins, passwords, e-mail and IP addresses, game names, your folder and file names); no other app can read them, and they go nowhere unless you share one. Uninstalling Tandem deletes them. See [Reporting a bug](faq.md#reporting-a-bug) |
 | Playlists for multi-disc games | `.m3u` files next to the discs, each starting `# Made by Tandem` | Only when you choose **Make playlists**. See [Multi-disc games](library.md#multi-disc-games) |
 | The `ROMs` folder, if you picked it | Android app preferences | To share game files with emulators |
 | The last game started in each emulator, and when the current session began | Android app preferences | Resume and play time |

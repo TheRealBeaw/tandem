@@ -335,7 +335,7 @@
     <string name="settings_search_region">Preferred region</string>
     <string name="settings_search_region_help">Box art and names from this region are picked first. On the Scrape library screen, under Region &amp; language.</string>
     <string name="settings_search_language">Preferred language</string>
-    <string name="settings_search_language_help">Descriptions and genres come in this language when the source has it. On the Scrape library screen, under Region &amp; language.</string>
+    <string name="settings_search_language_help">Descriptions, genres and pictures with text come in this language when the source has it. On the Scrape library screen, under Region &amp; language.</string>
     <string name="settings_search_stats">Play stats</string>
     <string name="settings_search_stats_help">Your play time by day, system and game, every session you played, and your achievements. Export them under Play &amp; system › Your data.</string>
     <!-- An art source's result: %1$s says what it gives, like "Box art, logos and videos". -->
@@ -367,19 +367,19 @@
     <string name="settings_report_value">Nothing sent by itself</string>
     <!-- What A does on the bug report row. Keep short. -->
     <string name="settings_report_action">Save</string>
-    <string name="settings_report_help">Saves a zip in ROMs/tandem/reports with Tandem\'s version, your device and Android version, the settings that matter, and Tandem\'s own log. Account keys, passwords, e-mails, IP addresses, hidden games\' names and the names of your folders and files are taken out first. Then you choose: share it (to a GitHub issue or an e-mail), or leave it where it is.</string>
+    <string name="settings_report_help">Makes a zip with Tandem\'s version, your device and Android version, the settings that matter, and Tandem\'s own log. Account keys, passwords, e-mails, IP addresses, game names and the names of your folders and files are taken out first. It stays in Tandem\'s private storage, where no other app can read it, until you share it (to a GitHub issue or an e-mail).</string>
     <!-- Toast while the bug report is being saved. -->
     <string name="settings_report_making">Saving a bug report…</string>
     <!-- Toast: the bug report couldn't be saved. -->
     <string name="settings_report_failed">Couldn\'t save the bug report</string>
     <!-- Title of the popup after saving a bug report. -->
-    <string name="settings_report_saved">Bug report saved</string>
+    <string name="settings_report_saved">Bug report ready</string>
     <!-- Popup text: %1$s is where the file is, like ROMs/tandem/reports/tandem-report-20261126-101500.zip. -->
-    <string name="settings_report_saved_detail">It\'s in %1$s. Nothing was sent. Share it to attach it to a GitHub issue or an e-mail, or copy it over USB later.</string>
+    <string name="settings_report_saved_detail">Nothing was sent, and no other app can read it. Share it to attach it to a GitHub issue or an e-mail.</string>
     <!-- Button and share sheet title: share the bug report. Keep short. -->
     <string name="settings_report_share">Share…</string>
     <!-- Toast: no app could take the shared report. -->
-    <string name="settings_report_share_failed">Couldn\'t share it; the file is still in ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">Couldn\'t share it; make a new report to try again</string>
     <string name="settings_sub_companion">Companion &amp; captures</string>
     <string name="settings_sub_companion_help">What the middle button (AYN Thor) or your Monitor button opens in a game, the companion\'s app row, your voice in clips, and the notice a screenshot or clip leaves.</string>
 </resources>

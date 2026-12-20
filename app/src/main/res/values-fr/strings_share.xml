@@ -107,4 +107,5 @@
     <string name="share_error_not_found">La galerie n’existe pas encore, ou ce look a disparu</string>
     <string name="share_error_offline">Impossible de l’atteindre. Tu es en ligne ?</string>
     <string name="share_error_https">Uniquement des liens https://</string>
+    <string name="share_error_local">Uniquement des liens vers Internet, pas vers cet appareil ni ton réseau</string>
 </resources>

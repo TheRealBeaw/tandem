@@ -1,0 +1,8 @@
+Tandem 0.14.11
+- Smoother all round: layout try-on, menus, Settings, theme changes, and the companion swap.
+- Cover art no longer slides inside its card as Tandem opens.
+- Saved keys, passwords and the Discord token are now encrypted on the device.
+- Brazil region for art, and fixes to picture choice.
+- A game can have its own launch command.
+- Fixed a crash in Achievements.
+- A switch to hide the name card over heroes.

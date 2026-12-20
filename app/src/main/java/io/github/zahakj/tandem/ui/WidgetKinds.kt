@@ -1352,7 +1352,7 @@ private fun AchievementsWidget(s: WidgetScope, m: Modifier) {
     val raList = if (ra) RaRecent.list else emptyList()
     val steamRecords = io.github.zahakj.tandem.SteamAchievements.games.values.toList()
     val list: List<RecentUnlock>? = remember(raList, steamRecords, Libraries.all, Privacy.view) {
-        raList?.let { r -> (r.map { it.recent() } + steamRecentUnlocks(steamGameEntries())).sortedByDescending { it.at } }
+        raList?.let { r -> mergedRecent(r, steamRecentUnlocks(steamGameEntries())) }
     }
     val lh = lineHeights()
     WidgetCard(s, m, onClick = { StatsTabs.tab = StatsTabs.ACHIEVEMENTS; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }) { _, _ ->

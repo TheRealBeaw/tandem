@@ -1,6 +1,7 @@
 package io.github.zahakj.tandem.ui
 
 import android.app.Activity
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
@@ -269,18 +270,32 @@ internal fun CompanionMonitorFace(info: io.github.zahakj.tandem.CompanionInfo, a
 internal fun rememberCompanionReadings(pkg: String?, fps: Boolean, mood: Boolean = false): CompanionReadings {
     MonitorDemo.snap?.let { s -> return remember(s, fps, mood) { CompanionReadings(io.github.zahakj.tandem.monitor.ReadoutHold().next(s).takeIf { fps }, s.face.takeIf { mood }) } }
     val ctx = LocalContext.current
-    var readout by remember { mutableStateOf<io.github.zahakj.tandem.monitor.Readout?>(null) }
-    var face by remember { mutableStateOf<io.github.zahakj.tandem.monitor.PipFace?>(null) }
+    // What the companion last showed for this app, at once: a figure or a face never pops in from nothing (or from a
+    // happy Pip to a sleepy one) as the screen opens; the first reading replaces it a moment later.
+    var readout by remember { mutableStateOf(CompanionLast.readout.takeIf { CompanionLast.pkg == pkg }) }
+    var face by remember { mutableStateOf(CompanionLast.face.takeIf { CompanionLast.pkg == pkg }) }
+    val target = androidx.compose.runtime.rememberUpdatedState(pkg)
     val hold = remember { io.github.zahakj.tandem.monitor.ReadoutHold() }
-    val sampler = remember { Sampler(ctx) { s -> readout = hold.next(s); face = s.face.takeIf { s.access }; Sampler.keep(s) }.apply { mini = true } }
+    val sampler = remember { Sampler(ctx) { s ->
+            readout = hold.next(s); face = s.face.takeIf { s.access }; Sampler.keep(s)
+            CompanionLast.pkg = target.value; CompanionLast.readout = readout; CompanionLast.face = face
+        }.apply { mini = true } }
     val on = fps || mood
     DisposableEffect(on, pkg) {
         sampler.target = pkg
-        if (on) sampler.start() else { sampler.stop(); hold.reset(); readout = null; face = null }
+        // Off, the last figure and face stay (hidden by the takeIfs below) for when it comes back on.
+        if (on) sampler.start() else { sampler.stop(); hold.reset() }
         onDispose { sampler.stop() }
     }
     DisposableEffect(Unit) { onDispose { sampler.shutdown() } }
-    return CompanionReadings(readout.takeIf { fps }, face.takeIf { mood }, readout)
+    return CompanionReadings(readout.takeIf { fps }, face.takeIf { mood }, readout, face)
+}
+
+/** The companion's last readings and the app they were for, kept while it is away (the middle button swaps it out). */
+internal object CompanionLast {
+    var pkg: String? = null
+    var readout: io.github.zahakj.tandem.monitor.Readout? = null
+    var face: io.github.zahakj.tandem.monitor.PipFace? = null
 }
 
 /**
@@ -291,6 +306,8 @@ internal data class CompanionReadings(
     val readout: io.github.zahakj.tandem.monitor.Readout?,
     val face: io.github.zahakj.tandem.monitor.PipFace?,
     val tile: io.github.zahakj.tandem.monitor.Readout? = null,
+    /** Pip's face as last read, shown or not: what Pip keeps while the mood isn't being read (dimmed, covered). */
+    val held: io.github.zahakj.tandem.monitor.PipFace? = null,
 )
 
 /**
@@ -309,10 +326,11 @@ internal fun FpsTag(r: io.github.zahakj.tandem.monitor.Readout, modifier: Modifi
     ) {
         Box(Modifier.size(6.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(5.dp))
-        Text(
-            r.fps.roundToInt().toString() + " " + Tx.s(R.string.monitor_mini_display),
-            style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1,
-        )
+        // The figure crossfades from one reading to the next instead of flipping.
+        androidx.compose.animation.AnimatedContent(
+            r.fps.roundToInt(), label = "fps-tag",
+            transitionSpec = { androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(220)) togetherWith androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(160)) },
+        ) { n -> Text(n.toString() + " " + Tx.s(R.string.monitor_mini_display), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1) }
     }
 }
 

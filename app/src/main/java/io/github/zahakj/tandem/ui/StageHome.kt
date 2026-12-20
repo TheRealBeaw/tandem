@@ -755,7 +755,7 @@ private fun Modifier.stageKeys(st: StageState, ctx: android.content.Context): Mo
 /** Stage's rows in Home & layout › Home screen (shown while Stage is the layout). */
 @Composable
 fun stageSettings(): SettingSection {
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     return SettingSection(Tx.s(R.string.home_stage_settings), en = "Stage",
         rows = listOf(
             choice(

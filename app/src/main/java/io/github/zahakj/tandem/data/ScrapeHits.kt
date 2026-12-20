@@ -51,7 +51,7 @@ class Hit(
     val details: Details,
     val soundbites: List<String> = emptyList(),
     val soundbiteMissing: Boolean = false,
-    val media: suspend (MediaKind) -> List<String>,
+    val media: suspend (MediaKind) -> List<RankedUrl>,
 )
 
 fun SsGame.toDetails() = Details(name, description, genres, developer, publisher, year, players, rating)
@@ -60,18 +60,22 @@ fun LbGame.toDetails() = Details(name, overview, genres.take(3), developer, publ
 
 fun IgdbGame.toDetails() = Details(name, summary, genres, developer, publisher, year, players, rating)
 
-/** LaunchBox picture addresses for a kind, best first. */
-fun LbGame.urls(k: MediaKind, region: Region): List<String> = when (k) {
-    MediaKind.Box -> LbIndex.pick(this, listOf(LbArt.BoxFront, LbArt.BoxRebuilt, LbArt.BoxFanart), region.code)
-    MediaKind.Hero -> LbIndex.pick(this, listOf(LbArt.Background), region.code)
-    MediaKind.Logo -> LbIndex.pick(this, listOf(LbArt.Logo), region.code)
-    MediaKind.Title -> LbIndex.pick(this, listOf(LbArt.Title), region.code)
-    MediaKind.Gameplay -> LbIndex.pick(this, listOf(LbArt.Gameplay), region.code)
+/** LaunchBox pictures for a kind, best first, each with how close its region is to [region]. */
+fun LbGame.ranked(k: MediaKind, region: Region): List<RankedUrl> = when (k) {
+    MediaKind.Box -> LbIndex.ranked(this, listOf(LbArt.BoxFront, LbArt.BoxRebuilt, LbArt.BoxFanart), region)
+    MediaKind.Hero -> LbIndex.ranked(this, listOf(LbArt.Background), region)
+    MediaKind.Logo -> LbIndex.ranked(this, listOf(LbArt.Logo), region)
+    MediaKind.Title -> LbIndex.ranked(this, listOf(LbArt.Title), region)
+    MediaKind.Gameplay -> LbIndex.ranked(this, listOf(LbArt.Gameplay), region)
     MediaKind.Video -> emptyList()
     // Only scans of the real box ("Box - Front"), not rebuilt or fan-made fronts, and its spine.
-    MediaKind.Front -> LbIndex.pick(this, listOf(LbArt.BoxFront), region.code)
-    MediaKind.Spine -> LbIndex.pick(this, listOf(LbArt.BoxSpine), region.code)
-}.map { it.url } + if (k == MediaKind.Video) listOfNotNull(video?.replace("movie_max.", "movie480.")) else emptyList()
+    MediaKind.Front -> LbIndex.ranked(this, listOf(LbArt.BoxFront), region)
+    MediaKind.Spine -> LbIndex.ranked(this, listOf(LbArt.BoxSpine), region)
+}.map { (img, rank) -> RankedUrl(img.url, rank, img.region) } +
+    if (k == MediaKind.Video) listOfNotNull(video?.replace("movie_max.", "movie480.")?.let { RankedUrl(it, RegionChain.of(region).neutral, "video") }) else emptyList()
+
+/** LaunchBox picture addresses for a kind, best first. */
+fun LbGame.urls(k: MediaKind, region: Region): List<String> = ranked(k, region).map { it.url }
 
 fun IgdbGame.urls(k: MediaKind): List<String> = when (k) {
     MediaKind.Box -> listOfNotNull(cover?.let { IgdbGame.image(it, IgdbGame.COVER) })
@@ -111,10 +115,16 @@ internal class RunSources(
     /** Sources to try for [kind] on [game]: SteamGridDB first for PC and Switch heroes and logos. */
     fun orderFor(kind: MediaKind, game: Game): List<ScrapeSource> {
         val list = order.filter { kind in it.kinds }
-        if ((kind == MediaKind.Hero || kind == MediaKind.Logo) && ScrapeSource.SteamGridDb in list && ScrapeSystems.prefersSteamGridDb(game.systemIds)) {
-            return listOf(ScrapeSource.SteamGridDb) + (list - ScrapeSource.SteamGridDb)
-        }
-        return list
+        val first = promoted(kind, game) ?: return list
+        return listOf(first) + (list - first)
+    }
+
+    /**
+     * The source [orderFor] puts first for [kind] whatever the user's order, because it covers that kind best for the
+     * game's system; null when the user's order stands. Its picture is taken as found ([ArtSearch]).
+     */
+    fun promoted(kind: MediaKind, game: Game): ScrapeSource? = ScrapeSource.SteamGridDb.takeIf {
+        (kind == MediaKind.Hero || kind == MediaKind.Logo) && it in order && kind in it.kinds && ScrapeSystems.prefersSteamGridDb(game.systemIds)
     }
 
     private suspend fun <T> guarded(src: ScrapeSource, gate: Semaphore?, pause: Long, block: () -> T): T? {
@@ -152,19 +162,22 @@ internal class RunSources(
     suspend fun lookup(src: ScrapeSource, game: Game, kinds: List<MediaKind>, soundbite: Boolean): Hit? {
         if (Privacy.isHidden(game)) return null
         val region = options.region
+        val chain = RegionChain.of(region)
+        /* Sources that say nothing about a picture's region rank it as World's. */
+        fun neutral(urls: List<String>) = urls.map { RankedUrl(it, chain.neutral, "") }
         return when (src) {
             ScrapeSource.Iidb -> {
                 val client = iidb ?: return null
                 val slots = IidbClient.supported.filterKeys { it in kinds }
                 val requested = slots.values + if (soundbite) listOf(IidbClient.SOUNDBITE_SLOT) else emptyList()
                 val result = guarded(src, iidbGate, 0) {
-                    client.resolve(nameOf(game), game.platform.title, region, requested)
+                    client.resolve(nameOf(game), game.platform.title, IidbClient.requestRegion(region), requested)
                 } ?: return null
                 val art = IidbClient.parseArtwork(result, slots)
                 val clips = if (soundbite) IidbClient.assetUrls(result, IidbClient.SOUNDBITE_SLOT) else emptyList()
                 val missingClip = soundbite && IidbClient.soundbiteMissing(result)
                 if (art.values.none { it.isNotEmpty() } && clips.isEmpty() && !missingClip) return null
-                Hit(Details(), clips, missingClip) { kind -> art[kind].orEmpty() }
+                Hit(Details(), clips, missingClip) { kind -> neutral(art[kind].orEmpty()) }
             }
             ScrapeSource.ScreenScraper -> {
                 val s = ss ?: return null
@@ -172,22 +185,25 @@ internal class RunSources(
                     // Stay polite: ScreenScraper is run by volunteers.
                     s.lookup(game, if (ScrapeSystems.screenScraper(game) != null) Hashes.of(game.file) else null, options.languages, region, nameOf(game))
                 } ?: return null
-                Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.url) }
+                Hit(info.toDetails()) { k -> listOfNotNull(ScreenScraper.pick(info, k, region)?.let { RankedUrl(it.url, ScreenScraper.rankOf(it.region, chain), it.region) }) }
             }
-            ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails()) { k -> lb.urls(k, region) } }
+            ScrapeSource.LaunchBox -> launchBox[game.key]?.let { lb -> Hit(lb.toDetails()) { k -> lb.ranked(k, region) } }
             ScrapeSource.Igdb -> {
                 val i = igdb ?: return null
                 val g = guarded(src, igdbGate, 260) { i.search(nameOf(game), i.platformsFor(game)) } ?: return null
-                Hit(g.toDetails()) { k -> g.urls(k) }
+                Hit(g.toDetails()) { k -> neutral(g.urls(k)) }
             }
             ScrapeSource.SteamGridDb -> {
                 val s = sgdb ?: return null
                 val id = guarded(src, sgdbGate, 0) { s.find(nameOf(game))?.first } ?: return null
-                Hit(Details()) { k -> guarded(src, sgdbGate, 0) { s.candidates(id, k, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty().map { it.url } }
+                Hit(Details()) { k ->
+                    guarded(src, sgdbGate, 0) { s.candidates(id, k, options.languages, ScrapeSystems.portraitBox(game.systemIds)) }.orEmpty()
+                        .map { RankedUrl(it.url, chain.neutral, "", it.languageRank) }
+                }
             }
             ScrapeSource.Libretro -> Hit(Details()) { k ->
                 if (!libretro.supports(k)) emptyList()
-                else listOfNotNull(guarded(src, null, 0) { libretro.find(game, k, region) })
+                else listOfNotNull(guarded(src, null, 0) { libretro.findRanked(game, k, region) })
             }
             ScrapeSource.Hltb -> {
                 val h = hltb ?: return null

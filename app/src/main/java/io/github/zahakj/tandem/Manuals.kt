@@ -117,12 +117,12 @@ object Manuals {
             resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
         }.getOrNull() ?: uri.lastPathSegment.orEmpty()
         val kind = ManualKind.of(display) ?: kindFromType(resolver.getType(uri)) ?: run {
-            Log.w("Tandem", "Not a manual: $display")
+            Log.w("Tandem", "Not a manual: ${LogSafe.file(File(display))}")
             return null
         }
         val ext = display.substringAfterLast('.', "").lowercase().takeIf { it in kind.extensions } ?: kind.extensions.first()
         val folder = folderFor(game.platform)
-        if (!folder.isDirectory && !folder.mkdirs()) { Log.w("Tandem", "Couldn't make $folder"); return null }
+        if (!folder.isDirectory && !folder.mkdirs()) { Log.w("Tandem", "Couldn't make a manuals folder"); return null }
         // Named like the game, so it is found by name from now on; a second pick with a new kind sits beside the first.
         var target = File(folder, "${game.stem}.$ext")
         var n = 2
@@ -148,7 +148,7 @@ object Manuals {
             version++
             target
         } catch (t: Throwable) {
-            Log.w("Tandem", "Couldn't bring the manual over: ${t.message}")
+            Log.w("Tandem", "Couldn't bring the manual over: ${t.javaClass.simpleName}")
             tmp.delete()
             null
         }
@@ -199,7 +199,7 @@ sealed class ManualDoc(val file: File) : Closeable {
                     null -> null
                 }
             }?.takeIf { it.pageCount > 0 }
-        }.onFailure { Log.w("Tandem", "Couldn't open the manual ${file.name}: ${it.message}") }.getOrNull()
+        }.onFailure { Log.w("Tandem", "Couldn't open the manual ${LogSafe.file(file)}: ${it.javaClass.simpleName}") }.getOrNull()
     }
 }
 
@@ -225,7 +225,7 @@ abstract class PagedManual(file: File) : ManualDoc(file) {
         val key = "$index@$w"
         cache.get(key)?.let { return it }
         return synchronized(this) {
-            cache.get(key) ?: runCatching { draw(index, w) }.onFailure { Log.w("Tandem", "Couldn't draw page ${index + 1} of ${file.name}: ${it.message}") }
+            cache.get(key) ?: runCatching { draw(index, w) }.onFailure { Log.w("Tandem", "Couldn't draw page ${index + 1} of ${LogSafe.file(file)}: ${it.javaClass.simpleName}") }
                 .getOrNull()?.also {
                     aspects[index] = it.width / it.height.toFloat()
                     cache.put(key, it)

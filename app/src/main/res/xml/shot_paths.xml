@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only copies are shared: the latest screenshot for the clipboard (GameShot.kt) and the picture or clip last
-     shared from the Gallery (GalleryApp.kt). -->
+<!-- Only these are shared: copies of the latest screenshot for the clipboard (GameShot.kt) and of the picture or clip
+     last shared from the Gallery (GalleryApp.kt), and a bug report the user chose to share (BugReport.kt). -->
 <paths>
     <cache-path name="shots" path="shots/" />
     <cache-path name="share" path="share/" />
+    <files-path name="reports" path="reports/" />
 </paths>

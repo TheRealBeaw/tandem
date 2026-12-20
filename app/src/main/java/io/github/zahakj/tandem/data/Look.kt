@@ -148,6 +148,8 @@ data class Look(
     val heroLogoScale: Float = 0.7f,
     /** Logo width over a system or folder's art on the other screen, as a share of it; 0 = Tandem's own size. */
     val heroFolderLogoScale: Float = 0f,
+    /** The name card (name, kind and count) under a system or folder's logo on the other screen; a tile can say otherwise. */
+    val nameCard: Boolean = true,
     /** "fade", "strong", "vignette", "none". */
     val heroGradient: String = "fade",
     /** Play video snaps from ROMs/downloaded_media/<system>/videos/ when a game is highlighted. */

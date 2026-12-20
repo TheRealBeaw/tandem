@@ -60,7 +60,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
 | `guide/system-memory.webp` | Top | System, the Memory tab |
 | `guide/system-storage.webp` | Top | System, the Storage tab |
-| `guide/system-monitor.webp` | Top | System, the Monitor tab |
+| `guide/system-monitor.webp` | Top | System, the Monitor tab: a smooth game, no monitor crash (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/system-monitor-bottom.webp` | Bottom | System's Monitor tab, the bottom screen: memory, the apps holding the most and storage |
 | `guide/monitor-bottom.webp` | Bottom | Tandem Monitor in the companion while Pokémon Emerald runs |
 | `guide/monitor-controls.webp` | Bottom | The Monitor's Controls page during a game |
@@ -84,7 +84,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |
 | `guide/this-week.webp` | Top | This week as a page, a card in the first row highlighted |
 | `guide/this-week-bottom.webp` | Bottom | A This week pick (Breath of the Wild, Pick it back up) |
-| `guide/me-editor.webp` | Top | Me on the Top tab |
+| `guide/me-editor.webp` | Top | Me on the Top tab, for a made-up "Sam" (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/plaza.webp` | Top | The Plaza (the Dock) with made-up visitors |
 | `guide/plaza-card-bottom.webp` | Bottom | A visitor's card in the Plaza |
 | `guide/handbook-home.webp` | Top | The Handbook's home |

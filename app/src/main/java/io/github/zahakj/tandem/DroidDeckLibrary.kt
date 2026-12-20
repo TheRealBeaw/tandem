@@ -84,8 +84,13 @@ object DroidDeckLibrary {
         return s.takeIf(::isId)
     }
 
-    /** A source as both readers write it: lowercase, "steam" when none is given. */
-    fun normalSource(raw: String?): String = raw?.trim()?.lowercase()?.ifEmpty { null } ?: AppGame.STEAM
+    /**
+     * A source as both readers write it: lowercase, "steam" when none is given. Null for one that isn't a plain word
+     * (letters, digits, "-" and "_"): it becomes part of file names Tandem and root write, so such a game is skipped.
+     */
+    fun normalSource(raw: String?): String? = (raw?.trim()?.lowercase()?.ifEmpty { null } ?: AppGame.STEAM).takeIf(SOURCE::matches)
+
+    private val SOURCE = Regex("[a-z0-9_-]{1,32}")
 
     /**
      * The games in DroidDeck's `files/library-cache.json`. A Steam game is known by its app id; any other (a store's, or
@@ -106,6 +111,7 @@ object DroidDeckLibrary {
             if (library in NOT_GAMES) return@mapNotNull null
             val source = o["source"].str()?.trim()?.lowercase()?.ifEmpty { null }
                 ?: if (library == "added") "added" else AppGame.STEAM
+            if (!SOURCE.matches(source)) return@mapNotNull null
             val appId = if (source == AppGame.STEAM) {
                 normalId(o["appId"].str()) ?: normalId(o["gameId"].str())
             } else {

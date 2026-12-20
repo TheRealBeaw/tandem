@@ -121,7 +121,19 @@ object Dock {
         return Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER).setClassName(home.activityInfo.packageName, home.activityInfo.name)
     }
 
-    fun launchable(ctx: Context, pkg: String): Boolean = if (pkg.startsWith("tandem:")) builtIn(pkg) != null else launchIntent(ctx, pkg) != null
+    /**
+     * Whether [pkg] can be opened. Kept until a package changes (Emulators.changes): every layout put on (Start ›
+     * Layout) and every settings page asked the package manager about each pinned app again, on the main thread.
+     */
+    fun launchable(ctx: Context, pkg: String): Boolean {
+        if (pkg.startsWith("tandem:")) return builtIn(pkg) != null
+        if (!io.github.zahakj.tandem.Emulators.watching) return launchIntent(ctx, pkg) != null
+        val gen = io.github.zahakj.tandem.Emulators.changes
+        if (gen != launchableGen) { launchableCache.clear(); launchableGen = gen }
+        return launchableCache.getOrPut(pkg) { launchIntent(ctx, pkg) != null }
+    }
+    private val launchableCache = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    @Volatile private var launchableGen = -1
 
     /** The pinned apps, or a starting set: Android settings, the browser, Moonlight and the Handbook. */
     fun pinned(ctx: Context): List<String> {

@@ -50,3 +50,9 @@ object ShellCalls {
         return tool("clip", clip.description.label?.toString() ?: "Screenshot", uri.toString(), mime)
     }
 }
+
+/**
+ * [args] as one line for `sh -c` or `su -c`: each in single quotes, a quote inside written as `'\''`, so the shell
+ * reads every argument as plain text whatever it holds (a title id or a folder name from another app's files).
+ */
+internal fun shellLine(args: List<String>): String = args.joinToString(" ") { "'" + it.replace("'", "'\\''") + "'" }

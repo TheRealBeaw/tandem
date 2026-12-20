@@ -156,3 +156,19 @@ object InputNodes {
         return nodes
     }
 }
+
+/**
+ * What PadLink hands root (`su -c`, the helper and `cat`) from `dumpsys input`: only an input node's plain path and a
+ * key layout file's, checked here before they go, and quoted when they do. A pad's name, which a Bluetooth pad sets
+ * itself, never goes to root.
+ */
+internal object PadArgs {
+    private val node = Regex("/dev/input/event\\d{1,4}")
+    private val layout = Regex("(?:/[A-Za-z0-9_.-]+)+\\.kl")
+
+    /** [path] is /dev/input/eventN. */
+    fun node(path: String): Boolean = node.matches(path)
+
+    /** [path] is an absolute .kl file path of plain names, with no "." or ".." in it. */
+    fun layout(path: String): Boolean = layout.matches(path) && path.split('/').none { it == "." || it == ".." }
+}

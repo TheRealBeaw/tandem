@@ -174,4 +174,24 @@ class CoverRuleTest {
         assertEquals(0, CoverRule.shapeIndex(listOf(CoverCandidate(CoverSource.Key, 1920, 1080))))
         assertNull(CoverRule.shapeIndex(emptyList()))
     }
+
+    /**
+     * Before the pictures' sizes are read, a card draws its box art cropped by the picture as drawn (GameCover's
+     * BoxCrop, which scales it to cover the block first): it must sit where the rule puts it once they are, or the art
+     * slides inside its card as Tandem opens.
+     */
+    @Test
+    fun aBoxDrawnBeforeItsSizeIsKnownSitsWhereTheRulePutsIt() {
+        for (s in systems) for (v in View.values()) {
+            val fit = CoverRule.choose(s.art, v.w, v.h) ?: continue
+            val c = s.art[fit.index]
+            if (!c.source.boxLike || fit.whole) continue
+            val z = maxOf(v.w.toFloat() / c.width, v.h.toFloat() / c.height)
+            val drawnW = Math.round(c.width * z); val drawnH = Math.round(c.height * z)
+            // Where the picture's top lands, in px: within the pixel the drawn size was rounded to.
+            fun top(bias: Float) = (v.h - drawnH) / 2f * (1f + bias)
+            val early = CoverRule.boxBiasY(drawnW, drawnH, v.w, v.h, slack = 0.01f)
+            assertEquals("${s.name} in $v", top(fit.biasY), top(early), 1f)
+        }
+    }
 }

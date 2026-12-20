@@ -12,7 +12,31 @@ import java.io.File
 object BananaNative {
     const val ASTERWAKE = "dev.asterwake.android"
     const val BANANA = "dev.bananative.android"
-    val PACKAGES = listOf(ASTERWAKE, BANANA)
+
+    /**
+     * Builds of Asterwake installed beside it under a package of their own (a fork, a test build). Each plays the way
+     * Asterwake does, right after it, under its app's own name; like any player it is listed only when installed.
+     */
+    val VARIANTS = listOf("dev.nxnative.android.awk")
+    val PACKAGES = listOf(ASTERWAKE, BANANA) + VARIANTS
+
+    fun isAsterwake(pkg: String?): Boolean = pkg == ASTERWAKE || pkg in VARIANTS
+
+    fun isVariant(pkg: String?): Boolean = pkg in VARIANTS
+
+    /** The name a variant's player is kept under (a game's choice): never shown, [PlayerChoices.label] gives the app's. */
+    fun variantName(pkg: String): String = "asterwake:$pkg" // tx-ok: an id, never shown
+
+    /** [platform] with a player for every variant after each Asterwake one (unless the variant is there already). */
+    fun withVariants(platform: Platform): Platform {
+        if (platform.allPlayers.none { it.packageName == ASTERWAKE }) return platform
+        val players = platform.allPlayers.flatMap { s ->
+            if (s.packageName != ASTERWAKE) listOf(s)
+            else listOf(s) + VARIANTS.filter { v -> platform.allPlayers.none { it.packageName == v } }
+                .map { v -> s.copy(name = variantName(v), component = "$v/$v.Launch", store = null) }
+        }
+        return platform.copy(allPlayers = players)
+    }
 
     fun isBanana(pkg: String?): Boolean = pkg in PACKAGES
 
@@ -23,7 +47,7 @@ object BananaNative {
      * Whether [pkg] fills the bottom screen itself while a game plays: Asterwake does on the Thor alone (its
      * ThorLowerScreen: stats, the cover, a companion, or black), and leaves that screen alone on any other handheld.
      */
-    fun fillsLowerScreen(pkg: String?, model: String? = deviceModel): Boolean = pkg == ASTERWAKE && model == THOR
+    fun fillsLowerScreen(pkg: String?, model: String? = deviceModel): Boolean = isAsterwake(pkg) && model == THOR
 
     private const val THOR = "AYN Thor"
     private val deviceModel: String? by lazy { runCatching { android.os.Build.MODEL }.getOrNull() }

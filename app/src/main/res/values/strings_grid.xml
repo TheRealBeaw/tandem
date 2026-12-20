@@ -607,6 +607,9 @@
     <string name="grid_edit_hero_sub">The big picture on the other screen</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">The title over the hero</string>
+    <string name="grid_edit_name_card">Name card</string>
+    <string name="grid_edit_name_card_sub">The name and game count on the other screen</string>
+    <string name="grid_edit_name_card_help">Off hides the card with its name, kind and game count under the logo on the other screen, so a hero that already says what it is shows on its own.</string>
     <!-- A tile's shape: the grid's own (with its corners), a rounded square or a circle. -->
     <string name="grid_edit_shape_grid">Grid\'s</string>
     <string name="grid_edit_corners">Corners</string>

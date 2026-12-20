@@ -128,6 +128,8 @@ private class Spot(
      * the name card over the device.
      */
     val subject: File? = null,
+    /** The name card under the logo: Look & feel's Name card, or a tile's own (Edit › Look › Name card). */
+    val nameCard: Boolean = io.github.zahakj.tandem.data.Store.settings.look.nameCard,
 )
 
 private fun spotFor(s: Selected): Spot? {
@@ -148,6 +150,7 @@ private fun spotFor(s: Selected): Spot? {
             item.key, item.title, item.type, item.detail, item.color, item.art, hero, FolderLooks.logo(item),
             games = item.games, blurb = blurb, style = item.style, glyph = FolderLooks.sweepGlyph(item), wall = wall,
             subject = if (wall) null else WebArt.subjectBehind(item.platformId, item.style, hero),
+            nameCard = item.style?.nameCard ?: io.github.zahakj.tandem.data.Store.settings.look.nameCard,
         )
     }
     return when (s) {
@@ -161,6 +164,7 @@ private fun spotFor(s: Selected): Spot? {
                 "s:${p.id}", p.name, Tx.s(R.string.home_spot_system), Tx.p(R.plurals.home_games_count, games.size), color,
                 IconPacks.systemIcon(p.id)?.let { TileArt.Picture(it) } ?: TileArt.Monogram(p.shortName, color),
                 hero, IconPacks.systemLogo(p.id), games = games, subject = WebArt.subjectBehind(p.id, null, hero),
+                nameCard = io.github.zahakj.tandem.data.IconGridStore.config.styles["s:${p.id}"]?.nameCard ?: io.github.zahakj.tandem.data.Store.settings.look.nameCard,
             )
         }
         // Anything else that is a group (a subfolder, a genre, an app in the drawer): named for what it is.
@@ -262,7 +266,7 @@ private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float, stagger: I
         // name card's height taken off first, so the icon shrinks before anything overlaps.
         val top = 14.dp + 34.dp + 6.dp + bannerClear()
         val bottom = 14.dp + SpotHintsHeight + 8.dp
-        val nameH = if (s.blurb.isNotBlank()) 118.dp else 80.dp
+        val nameH = if (!s.nameCard) 0.dp else if (s.blurb.isNotBlank()) 118.dp else 80.dp
         val roomForArt = (maxHeight - top - bottom - nameH - 18.dp).coerceAtLeast(80.dp)
         Column(
             Modifier.fillMaxSize().padding(start = 24.dp, end = 24.dp, top = top, bottom = bottom).graphicsLayer { translationX = shift() * size.width * 0.05f; alpha = front() },
@@ -283,8 +287,10 @@ private fun ItemSpot(s: Spot, shift: () -> Float, front: () -> Float, stagger: I
                 s.coverCard || s.art == null -> Box(Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode(), bob = 5.dp)) { CoverCard(s, big * 1.12f) }
                 else -> Box(Modifier.swapArrive(slot, 110f, 0f, -flow * 40f * px, 0.5f, 120f).riseIn(s.key, 0).floating(s.key.hashCode())) { BigIcon(s.art, s.color, big, s.style) }
             }
-            Spacer(Modifier.height(18.dp))
-            NameCard(s.title, listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · "), Modifier.widthIn(min = 220.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, stagger, 28.dp), s.blurb, glow = s.color)
+            if (s.nameCard) {
+                Spacer(Modifier.height(18.dp))
+                NameCard(s.title, listOf(s.type, s.detail).filter { it.isNotBlank() }.joinToString(" · "), Modifier.widthIn(min = 220.dp, max = cardMax).swapArrive(slot, 200f, 0f, 36f * px, 0.96f).riseIn(s.key, stagger, 28.dp), s.blurb, glow = s.color)
+            }
         }
     }
 }
@@ -331,7 +337,7 @@ private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () ->
                         )
                         Spacer(Modifier.height(18.dp))
                     }
-                    Card(Modifier)
+                    if (s.nameCard) Card(Modifier)
                 }
             }
         } else {
@@ -346,8 +352,10 @@ private fun SubjectSpot(s: Spot, subject: File, shift: () -> Float, front: () ->
                 }
                 Spacer(Modifier.height(6.dp + bannerClear()))
                 Console(Modifier.fillMaxWidth().weight(1f))
-                Spacer(Modifier.height(10.dp))
-                Card(Modifier)
+                if (s.nameCard) {
+                    Spacer(Modifier.height(10.dp))
+                    Card(Modifier)
+                }
             }
         }
     }

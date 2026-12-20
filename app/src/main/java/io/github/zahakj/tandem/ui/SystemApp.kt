@@ -88,6 +88,18 @@ object SystemUi {
         val (free, _) = StorageProbe.volume()
         return Tx.s(R.string.system_start_sub, size(mem.available), size(free))
     }
+
+    /**
+     * [startLine] as the Start panel shows it: read on a background thread each time the panel opens or is composed
+     * ahead ([refreshStartLine]), never while composing (it reads /proc/meminfo and the storage volume).
+     */
+    var startLineShown by androidx.compose.runtime.mutableStateOf<String?>(null)
+        private set
+
+    suspend fun refreshStartLine() {
+        val line = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { startLine() }.getOrNull() }
+        if (line != startLineShown) startLineShown = line
+    }
 }
 
 /** What the bottom screen shows while System is open. */

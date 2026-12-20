@@ -1,6 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Only senders holding this may reach Tandem Monitor's middle-button receiver (monitor/MonitorService.kt): the
+         system (AYN's framework and its dual-screen assistant send that broadcast as uid 1000, which holds every
+         permission) and apps signed with Tandem's key. No other app can fake a press. -->
+    <permission
+        android:name="io.github.zahakj.tandem.permission.MIDDLE_BUTTON"
+        android:protectionLevel="signature" />
+
     <!-- Read the ROMs folder and its artwork directly; much faster than going through the document picker. -->
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <!-- Find installed emulators and bring a running one back to the front. -->
@@ -13,7 +20,8 @@
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
     <!-- Installs a Tandem update the user asked for, after checking it (Updates.kt). Android asks once to allow it. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- Only used for scraping (when you start it), RetroAchievements (when you sign in) and the update check. See docs/PRIVACY.md. -->
+    <!-- Scraping (when you start it), RetroAchievements, Steam and Discord (when you sign in), the look gallery (when you open
+         it), Steam shortcuts' store pictures and the update check. Every address is in docs/PRIVACY.md. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Only to warn before a big download (the LaunchBox database) on mobile data or a hotspot. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />

@@ -21,8 +21,8 @@ class TestLaunch : BroadcastReceiver() {
         val key = intent.getStringExtra("key") ?: return
         // By its key, else by its title (a key read from an older library file may have moved).
         val game = Libraries.byKey(key) ?: Libraries.games.firstOrNull { it.title.equals(key.substringAfterLast('/').substringBeforeLast('.'), ignoreCase = true) }
-        if (game == null) { Log.w("Tandem", "Test launch: no game $key"); resultCode = 1; return }
-        Log.i("Tandem", "Test launch: $key")
+        if (game == null) { Log.w("Tandem", "Test launch: no game ${LogSafe.game(key)}"); resultCode = 1; return }
+        Log.i("Tandem", "Test launch: ${LogSafe.game(key)}")
         Launcher.launch(ctx, game)
     }
 }

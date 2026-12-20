@@ -476,6 +476,9 @@
     <string name="grid_edit_hero_sub">La imagen grande de la otra pantalla</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">El título sobre la imagen destacada</string>
+    <string name="grid_edit_name_card">Tarjeta del nombre</string>
+    <string name="grid_edit_name_card_sub">El nombre y la cantidad de juegos en la otra pantalla</string>
+    <string name="grid_edit_name_card_help">Apagada, desaparece la tarjeta con el nombre, el tipo y la cantidad de juegos bajo el logo en la otra pantalla, y la imagen destacada luce sola cuando ya dice qué es.</string>
     <string name="grid_edit_shape_grid">De la cuadrícula</string>
     <string name="grid_edit_corners">Esquinas</string>
     <string name="grid_edit_corners_follows">Igual que todos los íconos de la cuadrícula</string>

@@ -353,7 +353,7 @@ fun AppearanceScreen() {
 fun appearanceSections(): List<SettingSection> {
     val ctx = LocalContext.current
     val activity = ctx as? MainActivity
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     val settings = Store.settings
     val bindings = ControllerStore.live
     val rebound = Bindings.changed(bindings)
@@ -603,6 +603,11 @@ fun appearanceSections(): List<SettingSection> {
                 preview = { Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(16.dp))) { LogoScene(look.heroLogoScale) } },
                 en = "Logo size",
             ) { v -> updateLook { it.copy(heroLogoScale = v ?: 0.7f) } },
+            // A system or folder's name and count under its logo on the other screen; a tile's Edit › Look can differ.
+            toggle(
+                Tx.s(R.string.look_bottom_name_card), Glyph.WideCard, Palette.Sky, Tx.s(R.string.look_bottom_name_card_help), look.nameCard,
+                en = "Name card",
+            ) { on -> updateLook { it.copy(nameCard = on) } },
             choice(
                 Tx.s(R.string.look_bottom_art_fade), Glyph.Layers, Palette.Sky, Tx.s(R.string.look_bottom_art_fade_help),
                 Hero.gradients, look.heroGradient,
@@ -780,7 +785,7 @@ fun layoutHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
 
 /** The side panel for a theme or pack card in the galleries. */
 private fun themeGalleryRow(key: String): SettingRow? {
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     if (key == MANAGE_PACKS_KEY) {
         return SettingRow(
             Tx.s(R.string.look_gallery_packs),
@@ -1116,7 +1121,7 @@ private fun LayoutGallery(routeKey: String, current: String, target: String?, on
 @Composable
 fun LayoutPreview(
     id: String, modifier: Modifier = Modifier, rounded: Boolean = true, sketch: Boolean = false,
-    look: Look = Store.settings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
+    look: Look = Store.allSettings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
     drift: androidx.compose.runtime.State<Float>? = null,
 ) {
     val t = Themes.live

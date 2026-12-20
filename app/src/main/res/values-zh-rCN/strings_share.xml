@@ -106,4 +106,5 @@
     <string name="share_error_not_found">画廊还没建好，或者这套风格已被移除</string>
     <string name="share_error_offline">连接不上。联网了吗？</string>
     <string name="share_error_https">只支持 https:// 链接</string>
+    <string name="share_error_local">只支持互联网上的链接，不支持本机或你所在网络的地址</string>
 </resources>

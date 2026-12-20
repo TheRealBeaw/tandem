@@ -479,6 +479,9 @@
     <string name="grid_edit_hero_sub">另一块屏幕上的大图</string>
     <string name="grid_edit_logo">标志</string>
     <string name="grid_edit_logo_sub">主视觉上的标题</string>
+    <string name="grid_edit_name_card">名字卡片</string>
+    <string name="grid_edit_name_card_sub">另一块屏幕上的名字和游戏数</string>
+    <string name="grid_edit_name_card_help">关闭后，另一块屏幕上标志下方那张写着名字、类型和游戏数的卡片会隐藏，本身就能说明一切的主视觉可以单独展示。</string>
     <string name="grid_edit_shape_grid">跟随网格</string>
     <string name="grid_edit_corners">圆角</string>
     <string name="grid_edit_corners_follows">和网格上所有图块一样</string>

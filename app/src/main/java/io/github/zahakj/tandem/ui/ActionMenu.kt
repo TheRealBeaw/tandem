@@ -54,6 +54,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -67,6 +68,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
@@ -217,14 +220,50 @@ object ActionMenu {
  */
 val LocalBehindMenus = androidx.compose.runtime.staticCompositionLocalOf { false }
 
-/** For screen content behind Y menus: blurs it (Android 12+) while a menu is open. Provide [LocalBehindMenus] inside. */
-fun Modifier.menuBackdrop(): Modifier = graphicsLayer {
-    val d = maxOf(ActionMenu.depth.floatValue, ActionMenu.panelDepth.floatValue)
-    renderEffect = if (d > 0.02f && Build.VERSION.SDK_INT >= 31) {
-        val r = 18f * d * density
-        BlurEffect(r, r, TileMode.Decal)
-    } else null
+/**
+ * For screen content behind Y menus: blurs it (Android 12+) while a menu or the Start panel is open. Provide
+ * [LocalBehindMenus] inside.
+ *
+ * The blur is made at a quarter of the size and drawn back enlarged, over the sharp picture fading out: the content is
+ * recorded into a layer of its own once, a small copy of it is blurred once (the GPU keeps the result until the content
+ * changes, and nothing behind a menu moves), and opening or closing only changes two alphas. Growing a full-size blur's
+ * radius blurred the whole screen again on every frame of the slide (about 20 ms of GPU a frame on the Thor).
+ */
+@Composable
+fun Modifier.menuBackdrop(enabled: Boolean = true): Modifier {
+    if (!enabled || Build.VERSION.SDK_INT < 31) return this
+    val content = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    val small = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    return drawWithCache {
+        val w = (size.width / BlurScale).toInt().coerceAtLeast(1)
+        val h = (size.height / BlurScale).toInt().coerceAtLeast(1)
+        val r = 18f * density / BlurScale
+        small.renderEffect = BlurEffect(r, r, TileMode.Decal)
+        small.record(size = androidx.compose.ui.unit.IntSize(w, h)) {
+            scale(1f / BlurScale, 1f / BlurScale, pivot = androidx.compose.ui.geometry.Offset.Zero) { drawLayer(content) }
+        }
+        onDrawWithContent {
+            drawContent()
+            val d = backdropDepth()
+            if (d > 0.02f) {
+                small.alpha = d
+                scale(BlurScale, BlurScale, pivot = androidx.compose.ui.geometry.Offset.Zero) { drawLayer(small) }
+            }
+        }
+    }.graphicsLayer {
+        // The sharp picture fades out under the blurred one (kept as a layer while it fades: nothing behind moves).
+        val d = backdropDepth()
+        alpha = if (d > 0.98f) 0f else 1f - (if (d > 0.02f) d else 0f)
+    }.drawWithContent {
+        content.record { this@drawWithContent.drawContent() }
+        drawLayer(content)
+    }
 }
+
+/** How much smaller the blur behind menus is made than the screen (see [menuBackdrop]). */
+private const val BlurScale = 4f
+
+private fun backdropDepth(): Float = maxOf(ActionMenu.depth.floatValue, ActionMenu.panelDepth.floatValue)
 
 /**
  * Records this item's place on screen while it has focus, so a Y menu can lift it from there. Cheap: only a field

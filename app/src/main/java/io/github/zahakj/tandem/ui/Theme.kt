@@ -12,6 +12,8 @@ import androidx.compose.animation.core.tween
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -278,8 +280,14 @@ object Themes {
     /** A theme shown for a moment without being chosen (Developer › Tour every theme); null normally. */
     var preview by mutableStateOf<String?>(null)
 
-    /** The chosen theme with the user's overrides on top. */
-    val target: ThemeSpec get() = Store.settings.look.let { look -> resolve(preview?.let { look.copy(theme = it, accent = null) } ?: look) }
+    /**
+     * The chosen theme with the user's overrides on top. Derived, so its readers (the [Driver] at the root) hear only of
+     * a change to the theme, not of every change to the look (a layout tried on, a wallpaper).
+     */
+    val target: ThemeSpec get() = targetState.value
+    private val targetState = derivedStateOf(structuralEqualityPolicy()) {
+        Store.allSettings.look.let { look -> resolve(preview?.let { look.copy(theme = it, accent = null) } ?: look) }
+    }
 
     /** A pack theme with the parts the user switched off taken from the theme it builds on. */
     fun withParts(spec: ThemeSpec, look: Look): ThemeSpec {
@@ -385,6 +393,8 @@ object Themes {
             val from = live
             if (from == target) return@LaunchedEffect
             if (target.animation == AnimationStyle.Off) { live = target; return@LaunchedEffect }
+            // A crossfade of the screens' pictures (SwapFx.kt); the colour blend below only when one can't be taken.
+            if (ThemeFade.run({ live = target }, 420)) return@LaunchedEffect
             val p = Animatable(0f)
             p.animateTo(1f, tween(420, easing = FastOutSlowInEasing)) { live = from.lerpTo(target, value) }
             live = target

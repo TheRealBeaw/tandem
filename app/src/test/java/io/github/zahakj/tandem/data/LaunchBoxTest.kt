@@ -20,6 +20,16 @@ class LaunchBoxTest {
         return dir to stats
     }
 
+    @Test fun forBrazilAPictureWithNoRegionComesAfterTheUsaAndBeforeEurope() {
+        fun image(region: String) = LbImage(LbArt.BoxFront, region, "$region.jpg")
+        val game = LbGame(1, "Game", null, null, null, null, emptyList(), null, null, null, listOf(image("Europe"), image("World"), image(""), image("North America"), image("Japan")))
+        val br = LbIndex.ranked(game, listOf(LbArt.BoxFront), Region.BR)
+        assertEquals(listOf("North America.jpg", ".jpg", "Europe.jpg", "World.jpg", "Japan.jpg"), br.map { it.first.file })
+        assertEquals(listOf(1, 2, 3, 4, 5), br.map { it.second })
+        val us = LbIndex.ranked(game, listOf(LbArt.BoxFront), Region.US)
+        assertEquals(listOf("North America.jpg", "World.jpg", ".jpg", "Europe.jpg", "Japan.jpg"), us.map { it.first.file })
+    }
+
     @Test fun parsesGamesNamesAndImagesForWantedPlatformsOnly() {
         val (dir, stats) = buildIndex(setOf("Nintendo Switch", "Nintendo 3DS", "Windows"))
         try {
@@ -62,9 +72,11 @@ class LaunchBoxTest {
             assertNull(smo.video)
             assertEquals(4, smo.images.size)
             // Region preference: North America first for "us", Europe first for "eu".
-            assertEquals("https://images.launchbox-app.com/smo-box-na.jpg", LbIndex.pick(smo, listOf(LbArt.BoxFront), "us").first().url)
-            assertEquals("smo-box-eu.jpg", LbIndex.pick(smo, listOf(LbArt.BoxFront), "eu").first().file)
-            assertEquals("smo-logo.png", LbIndex.pick(smo, listOf(LbArt.Logo), "us").single().file)
+            assertEquals("https://images.launchbox-app.com/smo-box-na.jpg", LbIndex.pick(smo, listOf(LbArt.BoxFront), Region.US).first().url)
+            assertEquals("smo-box-eu.jpg", LbIndex.pick(smo, listOf(LbArt.BoxFront), Region.EU).first().file)
+            assertEquals("smo-logo.png", LbIndex.pick(smo, listOf(LbArt.Logo), Region.US).single().file)
+            // A game with no Brazilian picture takes the USA's first, then the rest, as for "us".
+            assertEquals("smo-box-na.jpg", LbIndex.pick(smo, listOf(LbArt.BoxFront), Region.BR).first().file)
 
             val acnh = found["acnh"]!!
             assertEquals(80000, acnh.id)

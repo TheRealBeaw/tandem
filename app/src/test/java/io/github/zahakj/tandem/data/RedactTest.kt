@@ -9,7 +9,7 @@ import org.junit.Test
 /** What a bug report takes out (Redact.kt), and which log lines are Tandem's. */
 class RedactTest {
     private val r = Redactor(
-        secrets = listOf("zahak_ra", "AbCdEfGh12345678", "hunter22", "76561198000000000", ""),
+        secrets = listOf("sam_ra", "AbCdEfGh12345678", "hunter22", "76561198000000000", ""),
         hidden = listOf("Secret Garden", "Secret Garden (USA)", "x"),
         safeNames = listOf("psx", "n3ds"),
     )
@@ -17,8 +17,8 @@ class RedactTest {
     private fun clean(s: String) = r.line(s)
 
     @Test fun secretsTandemKeepsAreTakenOutAnywhere() {
-        val out = clean("RA login zahak_ra with key AbCdEfGh12345678, steam 76561198000000000 pass HUNTER22")
-        assertFalse(out.contains("zahak_ra")); assertFalse(out.contains("AbCdEfGh")); assertFalse(out.contains("765611"))
+        val out = clean("RA login sam_ra with key AbCdEfGh12345678, steam 76561198000000000 pass HUNTER22")
+        assertFalse(out.contains("sam_ra")); assertFalse(out.contains("AbCdEfGh")); assertFalse(out.contains("765611"))
         assertFalse(out.lowercase().contains("hunter22"))
         assertTrue(out.contains(Redactor.SECRET))
     }
@@ -80,5 +80,24 @@ class RedactTest {
 
     @Test fun aWholeTextLineByLine() {
         assertEquals("a <email>\nb <ip>", r.text("a me@x.org\nb 10.0.0.1"))
+    }
+
+    @Test fun fileLinksLoseTheirNamesLikeAnyPath() {
+        val out = clean("Opening file:///storage/emulated/0/ROMs/psx/Crash%20Bandicoot%20(USA).chd in DuckStation")
+        assertEquals("Opening file:///storage/emulated/0/ROMs/psx/<name>.chd in DuckStation", out)
+        assertEquals("FILE:///sdcard/<name>/<name>.zip", clean("FILE:///sdcard/Sam/Backup.zip"))
+    }
+
+    @Test fun contentLinksAndDocumentIdsLoseTheirPaths() {
+        assertEquals("grant content://com.android.externalstorage.documents/<redacted>",
+            clean("grant CONTENT://com.android.externalstorage.documents/document/primary%3ASam%2FGame.gba".replace("CONTENT", "content")))
+        assertEquals("doc primary:ROMs/psx/<name>.chd", clean("doc primary:ROMs/psx/Crash.chd"))
+        assertEquals("doc 1A2B-3C4D:<name>/<name>.gba", clean("doc 1A2B-3C4D:Sam/Pokemon.gba"))
+    }
+
+    @Test fun everyGamesKeyAndFileNameIsTakenOut() {
+        val g = Redactor(games = listOf("gba/Pokemon Emerald (USA).gba", "Pokemon Emerald (USA).gba", "x"))
+        assertEquals("Not started ${Redactor.GAME}: NoEmulator", g.line("Not started gba/Pokemon Emerald (USA).gba: NoEmulator"))
+        assertEquals("x marks the spot", g.line("x marks the spot"))
     }
 }

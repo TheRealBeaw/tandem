@@ -95,6 +95,8 @@ object HomeStore {
         private set
     var ra by mutableStateOf(RaAccount())
         private set
+    /** The RetroAchievements key is kept sealed in achievements.json ([SecretSeal]). */
+    private val raSeal = SealedFields("achievements.json", setOf("key"))
 
     fun init(ctx: Context) {
         if (dir != null) return
@@ -108,8 +110,11 @@ object HomeStore {
         val d = dir ?: return
         val h = runCatching { json.decodeFromString<HomeSettings>(File(d, "home.json").readText()) }.getOrDefault(HomeSettings())
         val s = runCatching { json.decodeFromString<List<PlaySession>>(File(d, "sessions.json").readText()) }.getOrDefault(emptyList())
-        val r = runCatching { json.decodeFromString<RaAccount>(File(d, "achievements.json").readText()) }.getOrDefault(RaAccount())
+        val opened = runCatching { raSeal.open(File(d, "achievements.json").readText()) }.getOrNull()
+        val r = opened?.let { runCatching { json.decodeFromString<RaAccount>(it.text) }.getOrNull() } ?: RaAccount()
         synchronized(this) { settings = h; sessions = s; ra = r }
+        // A key from before it was sealed is sealed now, from what was just read.
+        if (opened?.migrate == true) write("achievements.json") { raSeal.seal(json.encodeToString(r)) }
     }
 
     fun updateSettings(change: (HomeSettings) -> HomeSettings) {
@@ -119,7 +124,7 @@ object HomeStore {
 
     fun updateRa(change: (RaAccount) -> RaAccount) {
         val snapshot = synchronized(this) { change(ra).also { ra = it } }
-        write("achievements.json", json.encodeToString(snapshot))
+        write("achievements.json") { raSeal.seal(json.encodeToString(snapshot)) }
     }
 
     fun addSession(key: String, start: Long, seconds: Long) {
@@ -176,12 +181,15 @@ object HomeStore {
         Store.updateAll(keys.associateWith { k -> { m: GameMeta -> PlayHistory.recompute(m, old[k].orEmpty(), now[k].orEmpty()) } })
     }
 
-    private fun write(name: String, text: String) {
+    private fun write(name: String, text: String) = write(name) { text }
+
+    /** [text] is worked out on the writer thread (sealing a key is not for the main thread). */
+    private fun write(name: String, text: () -> String) {
         val d = dir ?: return
         writer.execute {
             val file = File(d, name)
             val tmp = File(d, "$name.tmp")
-            tmp.writeText(text)
+            tmp.writeText(text())
             tmp.renameTo(file)
         }
     }

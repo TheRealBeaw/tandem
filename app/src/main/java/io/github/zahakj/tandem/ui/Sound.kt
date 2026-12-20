@@ -927,7 +927,7 @@ object Music {
             fade = 0f
             now = NowPlaying("file", file.nameWithoutExtension, own = true)
             fadeTo(1f)
-        }.onFailure { Log.w("Tandem", "Couldn't play ${file.name}", it); stopFile() }
+        }.onFailure { Log.w("Tandem", "Couldn't play ${io.github.zahakj.tandem.LogSafe.file(file)}", it); stopFile() }
     }
 
     private fun stopFile() {

@@ -329,7 +329,7 @@ object CocoonSetup {
         writeUndo(
             ctx,
             if (keepOld) old!!.copy(imported = grid)
-            else CocoonUndo(IconGridStore.config, Store.settings.look, HomeStore.settings.dock, HomeStore.settings.showDock, grid),
+            else CocoonUndo(IconGridStore.config, Store.allSettings.look, HomeStore.settings.dock, HomeStore.settings.showDock, grid),
         )
         // One step the grid's Undo can take back (the arrangement; Undo Cocoon import in Settings puts the look back too).
         IconGridStore.undoable(Tx.s(R.string.library_cocoon_undo_label)) { IconGridStore.update { grid } }

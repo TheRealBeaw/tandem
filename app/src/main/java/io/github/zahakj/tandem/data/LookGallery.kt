@@ -165,11 +165,60 @@ object GalleryUrls {
         return null
     }
 
-    /** [url] when it is a plain https address (no user name or password in it), else null. */
+    /**
+     * [url] when it is a plain https address (no user name or password in it) on the internet, else null: never this
+     * device, the local network or a reserved address, whether named ("localhost", "router.local") or written as an
+     * IP literal in those ranges ([localHost]).
+     */
     fun safeUrl(url: String): String? {
         val u = runCatching { URI(url.trim()) }.getOrNull() ?: return null
         if (!u.scheme.equals("https", true) || u.host.isNullOrBlank() || u.rawUserInfo != null) return null
+        if (localHost(u.host)) return null
         return u.toString()
+    }
+
+    /** Names only this device or a local network answers to. */
+    private val localNames = listOf("localhost", "local", "lan", "home", "internal", "intranet", "corp", "home.arpa", "localdomain")
+
+    /**
+     * Whether [host] (from an address, without a lookup) is this device, the local network or a reserved address:
+     * a local name, a host without a dot, an IP literal in a private, loopback, link-local, shared (CGNAT), multicast
+     * or reserved range, or a number written in a shorthand ("2130706433", "0x7f.1", "127.1") that some resolvers
+     * read as such an address.
+     */
+    fun localHost(host: String): Boolean {
+        val h = host.trim().trimEnd('.').lowercase().removePrefix("[").removeSuffix("]")
+        if (h.isEmpty()) return true
+        if (':' in h) return runCatching { blockedAddress(java.net.InetAddress.getByName(h)) }.getOrDefault(true)
+        if (localNames.any { h == it || h.endsWith(".$it") }) return true
+        if ('.' !in h) return true
+        val labels = h.split('.')
+        // A last label of digits (or 0x…) is a number, never a top-level domain: only a plain public a.b.c.d gets through.
+        if (labels.last().let { l -> l.all(Char::isDigit) || l.startsWith("0x") }) {
+            val quad = Regex("""(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}""")
+            if (!quad.matches(h)) return true
+            return blockedAddress(java.net.InetAddress.getByName(h))
+        }
+        return false
+    }
+
+    /** [a] is loopback, link-local, private, unique-local, shared (100.64/10), multicast, "this network" or reserved. */
+    fun blockedAddress(a: java.net.InetAddress): Boolean {
+        if (a.isLoopbackAddress || a.isLinkLocalAddress || a.isSiteLocalAddress || a.isAnyLocalAddress || a.isMulticastAddress) return true
+        val b = a.address.map { it.toInt() and 0xff }
+        if (b.size == 4) {
+            return b[0] == 0 || b[0] == 10 || b[0] == 127 || (b[0] == 100 && b[1] in 64..127) || (b[0] == 169 && b[1] == 254) ||
+                (b[0] == 172 && b[1] in 16..31) || (b[0] == 192 && b[1] == 168) || (b[0] == 192 && b[1] == 0 && b[2] == 0) ||
+                (b[0] == 198 && b[1] in 18..19) || b[0] >= 224
+        }
+        // IPv6: unique local fc00::/7, the old site-local fec0::/10, and IPv4 addresses carried inside (::a.b.c.d, NAT64 64:ff9b::/96).
+        if ((b[0] and 0xfe) == 0xfc || (b[0] == 0xfe && (b[1] and 0xc0) == 0xc0)) return true
+        val v4 = when {
+            b.take(12).all { it == 0 } -> b.takeLast(4)
+            b[0] == 0x00 && b[1] == 0x64 && b[2] == 0xff && b[3] == 0x9b && b.subList(4, 12).all { it == 0 } -> b.takeLast(4)
+            else -> null
+        }
+        return v4 != null && blockedAddress(java.net.InetAddress.getByAddress(v4.map { it.toByte() }.toByteArray()))
     }
 }
 
@@ -221,45 +270,69 @@ class LookDownloads(private val cacheDir: File, private val agent: String, priva
 
     /**
      * GETs [url] into [to], at most [max] bytes. Returns (ETag, Last-Modified), or null for 304 Not Modified. Only
-     * https, also after redirects.
+     * https to the internet, also after redirects: each one is followed by hand (at most [MAX_REDIRECTS]) and checked
+     * like the first address, and every address a host resolves to must be a public one ([GalleryUrls.blockedAddress]).
      */
     private fun get(url: String, to: File, max: Long, headers: Map<String, String> = emptyMap()): Pair<String, String>? {
         if (GalleryUrls.safeUrl(url) == null) throw LookFileException(LookProblem.BadPath, "https only")
         gate()
-        val c = URL(url).openConnection() as HttpURLConnection
-        try {
-            c.connectTimeout = 12_000
-            c.readTimeout = 25_000
-            // HttpURLConnection never follows a redirect from https to http; the end must still be https.
-            c.instanceFollowRedirects = true
-            c.setRequestProperty("User-Agent", agent)
-            headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
-            val code = c.responseCode
-            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return null
-            if (!c.url.protocol.equals("https", true)) throw LookFileException(LookProblem.BadPath, "https only")
-            if (code !in 200..299) throw HttpError(code, "")
-            if (c.contentLengthLong > max) throw LookFileException(LookProblem.TooBig)
-            to.parentFile?.mkdirs()
-            var n = 0L
-            c.inputStream.use { input ->
-                to.outputStream().use { out ->
-                    val buf = ByteArray(32 * 1024)
-                    while (true) {
-                        if (Thread.currentThread().isInterrupted) throw IOException("cancelled")
-                        val r = input.read(buf)
-                        if (r < 0) break
-                        n += r
-                        if (n > max) throw LookFileException(LookProblem.TooBig)
-                        out.write(buf, 0, r)
+        var at = url
+        var hops = 0
+        while (true) {
+            val target = URL(at)
+            checkResolves(target.host)
+            val c = target.openConnection() as HttpURLConnection
+            try {
+                c.connectTimeout = 12_000
+                c.readTimeout = 25_000
+                c.instanceFollowRedirects = false
+                c.setRequestProperty("User-Agent", agent)
+                headers.forEach { (k, v) -> c.setRequestProperty(k, v) }
+                val code = c.responseCode
+                if (code in 300..399 && code != HttpURLConnection.HTTP_NOT_MODIFIED) {
+                    val next = c.getHeaderField("Location")?.let { runCatching { URL(target, it).toString() }.getOrNull() }
+                    if (next == null || ++hops > MAX_REDIRECTS) throw HttpError(code, "")
+                    at = GalleryUrls.safeUrl(next) ?: throw LocalAddress()
+                    continue
+                }
+                if (code == HttpURLConnection.HTTP_NOT_MODIFIED) return null
+                if (code !in 200..299) throw HttpError(code, "")
+                if (c.contentLengthLong > max) throw LookFileException(LookProblem.TooBig)
+                to.parentFile?.mkdirs()
+                var n = 0L
+                c.inputStream.use { input ->
+                    to.outputStream().use { out ->
+                        val buf = ByteArray(32 * 1024)
+                        while (true) {
+                            if (Thread.currentThread().isInterrupted) throw IOException("cancelled")
+                            val r = input.read(buf)
+                            if (r < 0) break
+                            n += r
+                            if (n > max) throw LookFileException(LookProblem.TooBig)
+                            out.write(buf, 0, r)
+                        }
                     }
                 }
+                return c.getHeaderField("ETag").orEmpty() to c.getHeaderField("Last-Modified").orEmpty()
+            } catch (e: Exception) {
+                to.delete()
+                throw e
+            } finally {
+                c.disconnect()
             }
-            return c.getHeaderField("ETag").orEmpty() to c.getHeaderField("Last-Modified").orEmpty()
-        } catch (e: Exception) {
-            to.delete()
-            throw e
-        } finally {
-            c.disconnect()
         }
     }
+
+    /** Throws [LocalAddress] when [host] resolves to any address on this device, the local network or a reserved range. */
+    private fun checkResolves(host: String) {
+        val all = java.net.InetAddress.getAllByName(host)
+        if (all.isEmpty() || all.any(GalleryUrls::blockedAddress)) throw LocalAddress()
+    }
+
+    private companion object {
+        const val MAX_REDIRECTS = 5
+    }
 }
+
+/** A look link that leads to this device, the local network or a reserved address: never fetched. */
+class LocalAddress : IOException("not an internet address")

@@ -277,7 +277,7 @@ python3 udpprobe.py down PC-ADDRESS 47555 40 10
 python3 udpprobe.py up   PC-ADDRESS 47555 40 10
 ```
 
-它会打印出数据包比最快的那个晚到了多少。这里的实测环境是 Xfinity XB7 网关，PC 用 MediaTek MT7922 网卡，PC 处于空闲状态：
+它会打印出数据包比最快的那个晚到了多少。这里的实测环境是宽带运营商提供的 Wi-Fi 6 网关，PC 用 MediaTek MT7922 网卡，PC 处于空闲状态：
 
 | 发送方 | 典型延迟 | 晚于 16 ms 的数据包 | 10 秒内超过 30 ms 的停顿 | 最差 |
 | --- | --- | --- | --- | --- |

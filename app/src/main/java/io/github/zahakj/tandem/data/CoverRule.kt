@@ -121,14 +121,23 @@ object CoverRule {
     private fun keyArtBeatenByABox(cands: List<CoverCandidate>, w: Int, h: Int): Boolean =
         w <= h && cands.any { it.source.boxLike }
 
+    /**
+     * Where a box picture [sw] x [sh] cropped to a [w] x [h] block sits up and down: cropped in height it keeps its top,
+     * where the band and the title are (a squarish one, an icon, its upper middle); across, its middle. Only the shapes
+     * count, so a picture drawn at any scale gives the same answer (GameCover's first frame, before the sizes are read):
+     * [slack] (a share) loosens each edge, so the pixel a scaled picture is rounded to never tips it over one.
+     */
+    fun boxBiasY(sw: Int, sh: Int, w: Int, h: Int, slack: Float = 0f): Float {
+        if (sw <= 0 || sh <= 0 || w <= 0 || h <= 0) return 0f
+        val a = sw.toFloat() / sh
+        return if (a >= w.toFloat() / h * (1f - slack)) 0f else if (a >= 0.9f * (1f - slack)) -0.4f else -1f
+    }
+
     private fun fitted(cands: List<CoverCandidate>, i: Int, w: Int, h: Int, whole: Boolean): Fit {
         val c = cands[i]
-        val taller = c.width.toFloat() / c.height < w.toFloat() / h
         return when {
             whole -> Fit(i, true, 0f, 0f, false)
-            // A box cropped in height keeps its top, where the band and the title are (a squarish one, an icon, its upper
-            // middle); across, its middle.
-            c.source.boxLike -> Fit(i, false, 0f, if (!taller) 0f else if (c.width.toFloat() / c.height >= 0.9f) -0.4f else -1f, false)
+            c.source.boxLike -> Fit(i, false, 0f, boxBiasY(c.width, c.height, w, h), false)
             // Key art is cropped round its busiest part (found in the picture itself).
             else -> Fit(i, false, 0f, 0f, true)
         }
