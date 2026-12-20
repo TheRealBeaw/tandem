@@ -330,6 +330,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | --- | --- | --- |
 | Performance mode, Fan mode, Refresh rate <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Keep | AYN handhelds: the modes while any game plays; Keep leaves them alone. Needs Shizuku. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
 | Pause games in sleep | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs Shizuku running as root. |
+| AynRamScript | — | Open the last saved status and choose apps to watch. Select Save watchlist, then start or restart the script separately. The report can be out of date. Tandem edits only the APPS list in dropcache.conf. |
 
 **Play & system › Bump**
 

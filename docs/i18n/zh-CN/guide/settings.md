@@ -330,6 +330,7 @@ Tandem 设置里的每一行，逐页列出：用大白话说清它做什么，�
 | --- | --- | --- |
 | 性能模式、风扇模式、刷新率 <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | 保持 | AYN 掌机：任何游戏运行时使用的模式；“保持”表示不去动它们。需要 Shizuku。在其他设备上，只有一行 **性能配置** 告诉你它们为什么不在。详见 [性能配置](ayn-thor.md#performance-profiles)。 |
 | 休眠时暂停游戏 | 开 | 屏幕关闭一分钟后，暂停还开着的游戏，让掌机真正进入休眠。需要以 root 方式运行的 Shizuku。 |
+| AynRamScript | — | 查看上次报告并选择要监控的应用。保存列表后，请另行启动或重启脚本。报告可能已过时。Tandem 仅编辑 dropcache.conf 中的 APPS 列表。 |
 
 **游玩与系统 › 偶遇**
 

@@ -330,6 +330,7 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 | --- | --- | --- |
 | Modo de rendimiento, Modo del ventilador, Frecuencia de refresco <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Conservar | Consolas AYN: los modos mientras corre cualquier juego; Conservar no los toca. Requiere Shizuku. En otras consolas, una sola fila **Perfiles de rendimiento** explica por qué no están. Mira [Perfiles de rendimiento](ayn-thor.md#performance-profiles). |
 | Pausar juegos en suspensión | Activado | Un minuto después de que se apaga la pantalla, los juegos abiertos se pausan para que la consola duerma de verdad. Requiere Shizuku con root. |
+| AynRamScript | — | Consulta el último informe y elige las aplicaciones que quieras vigilar. Guarda la lista e inicia o reinicia el script por separado. El informe puede estar desactualizado. Tandem solo modifica la lista APPS de dropcache.conf. |
 
 **Juego y sistema › Bump**
 

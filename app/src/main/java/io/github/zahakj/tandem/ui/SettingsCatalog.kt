@@ -269,6 +269,7 @@ object SettingsPlan {
                 // On an AYN device the three rows; elsewhere, or until Tandem may write system settings, the one note.
                 p("Performance while playing", "Performance mode", "Fan mode", "Refresh rate", "Performance profiles") + p("Home & play", "Pause games in sleep"),
             ),
+            Group("AynRamScript", R.string.aynram_group, all("AynRamScript")),
         ),
         "screens/monitor" to listOf(
             Group(
@@ -574,7 +575,7 @@ fun settingsCatalog(): List<SettingsCategory> {
         appearanceSections() + listOf(
             librarySettings(onRescan), droidDeckSettings(onRescan), gameNativeSettings(onRescan), gameFoldersSettings(), systemsSettings(), scrapingSettings(), homeSettings(), flairSettings(), orbitSettings(), spotlightHomeSettings(), stageSettings(), widgetsSettings(),
             achievementsSettings(), steamSettings(), discordSettings(), dataSettings(), aboutSettings(), cocoonSetupSettings(), developerSettings(),
-            performanceSettings(), monitorSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
+            performanceSettings(), aynRamSettings(), monitorSettings(), screenOffSettings(), deckSettings(), weekSettings(), passSettings(),
             SettingSection("Extras", listOf(resumePageRow(), continueCardRow(), continueFlipRow())), // tx-ok: a plan key, never shown (the plan places the row)
             languageSettings(),
         ) + controllerSettings(),
