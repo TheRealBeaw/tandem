@@ -102,19 +102,19 @@ object Covers {
             val query = index?.let { i -> lbQuery(game, listOf(game.title, game.fileTitle, Library.cleanTitle(game.stem)).distinct(), i::has) }
             if (index != null && query != null) {
                 index.find(listOf(query))[game.key]
-                    ?.let { LbIndex.pick(it, listOf(LbArt.BoxFront, LbArt.BoxRebuilt), cfg.regionPref.code) }
+                    ?.let { LbIndex.pick(it, listOf(LbArt.BoxFront, LbArt.BoxRebuilt), cfg.regionPref) }
                     ?.firstNotNullOfOrNull { CoverUrl.safe(it.url) }?.let { return it }
             }
         }
         if (ScrapeSource.Libretro in cfg.active) {
             try {
-                Libretro(ctx.cacheDir).listedUrl(game, MediaKind.Box, cfg.regionPref)?.let(CoverUrl::safe)?.let { return it }
+                Libretro(ctx.cacheDir, cfg.languageChain).listedUrl(game, MediaKind.Box, cfg.regionPref)?.let(CoverUrl::safe)?.let { return it }
             } catch (e: IOException) { trouble = e }
         }
         if (ScrapeSource.SteamGridDb in cfg.active) {
             try {
                 val sg = SteamGridDb(cfg.sgdbKey)
-                sg.gameId(game)?.let { id -> sg.candidates(id, MediaKind.Box).firstNotNullOfOrNull { CoverUrl.safe(it.url) } }?.let { return it }
+                sg.gameId(game)?.let { id -> sg.candidates(id, MediaKind.Box, cfg.languageChain).firstNotNullOfOrNull { CoverUrl.safe(it.url) } }?.let { return it }
             } catch (e: SourceDown) {
                 // A key SteamGridDB refuses: a miss, asked again with the other misses.
             } catch (e: IOException) { trouble = e }

@@ -92,7 +92,7 @@ object SourceTests {
             ScrapeSource.SteamGridDb -> {
                 if (!cfg.hasSteamGridDb) return TestResult(false, Tx.s(R.string.scrape_test_sgdb_needs))
                 val (id, name) = SteamGridDb(cfg.sgdbKey).find(GAME) ?: return TestResult(false, Tx.s(R.string.scrape_test_sgdb_nothing))
-                val heroes = SteamGridDb(cfg.sgdbKey).candidates(id, MediaKind.Hero).size
+                val heroes = SteamGridDb(cfg.sgdbKey).candidates(id, MediaKind.Hero, cfg.languageChain).size
                 TestResult(true, Tx.p(R.plurals.scrape_test_sgdb_found, heroes, name, heroes))
             }
             ScrapeSource.Libretro -> {

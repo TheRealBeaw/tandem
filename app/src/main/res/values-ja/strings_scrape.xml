@@ -46,6 +46,7 @@
     <string name="scrape_region_eu">欧州</string>
     <string name="scrape_region_jp">日本</string>
     <string name="scrape_region_world">世界</string>
+    <string name="scrape_region_br">ブラジル</string>
 
     <string name="scrape_size_kb">%1$d KB</string>
     <string name="scrape_size_mb">%1$s MB</string>

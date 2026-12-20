@@ -52,6 +52,12 @@ internal class IidbClient(private val key: String) {
 
     companion object {
         const val SOUNDBITE_SLOT = "soundbite"
+
+        /** The region names iiDB is known to accept; its list is not published, so nothing beyond the original four is assumed. */
+        private val ACCEPTED_REGIONS = setOf(Region.US, Region.EU, Region.JP, Region.World)
+
+        /** The first region of [region]'s chain that iiDB accepts: the region itself when it does, else the nearest one it does. */
+        fun requestRegion(region: Region): Region = RegionChain.of(region).steps.firstOrNull { it in ACCEPTED_REGIONS } ?: region
         @Volatile private var retryAt = 0L
         val supported = mapOf(
             MediaKind.Box to "boxart", MediaKind.Hero to "background",

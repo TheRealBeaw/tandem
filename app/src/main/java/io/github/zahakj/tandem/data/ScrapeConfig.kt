@@ -168,28 +168,77 @@ enum class ScrapeSource(
     }
 }
 
-/** Region codes as ScreenScraper uses them, with the No-Intro tag libretro file names carry. */
-enum class Region(val code: String, @StringRes private val labelRes: Int, val tag: String) {
-    US("us", R.string.scrape_region_us, "USA"), EU("eu", R.string.scrape_region_eu, "Europe"),
-    JP("jp", R.string.scrape_region_jp, "Japan"), World("wor", R.string.scrape_region_world, "World");
+/**
+ * Region codes as ScreenScraper uses them, with the No-Intro tag libretro file names carry and the names LaunchBox
+ * gives its pictures' regions. Each region declares its own data: nothing else in the code names a region to treat it
+ * differently, so a new one is a new row.
+ */
+enum class Region(
+    val code: String,
+    @StringRes private val labelRes: Int,
+    val tag: String,
+    val launchBox: List<String>,
+    val abbreviation: String? = null,
+    /** The countries (ISO 3166 alpha-2) whose players get this region by default. */
+    val countries: Set<String> = emptySet(),
+    /*
+     * The two below name regions by code: an enum entry can't refer to one declared after it. Null takes the default.
+     */
+    private val nearbyCodes: List<String>? = null,
+    private val neutralBeforeCode: String? = null,
+) {
+    US("us", R.string.scrape_region_us, "USA", listOf("North America", "United States", "Canada"), "US", countries = setOf("US", "CA", "MX")),
+    EU("eu", R.string.scrape_region_eu, "Europe", listOf("Europe", "United Kingdom", "Germany", "France", "Spain", "Italy", "Australia", "The Netherlands"), "EU"),
+    JP("jp", R.string.scrape_region_jp, "Japan", listOf("Japan"), "JP", countries = setOf("JP")),
+    /*
+     * The USA's cover is the one that looks most like the Brazilian, then Europe's, and the World's is the least alike
+     * (measured on LaunchBox's covers). A picture that says nothing about its region comes after the USA's.
+     */
+    BR(
+        "br", R.string.scrape_region_br, "Brazil", listOf("Brazil"), "BR", countries = setOf("BR"),
+        nearbyCodes = listOf("us", "eu", "wor", "jp"), neutralBeforeCode = "eu",
+    ),
+    World("wor", R.string.scrape_region_world, "World", listOf("World"));
 
     val label: String get() = Tx.s(labelRes)
 
+    /**
+     * True when [label], one tag of a release name, names this region: its No-Intro tag ("Brazil") or the country code
+     * TOSEC-style names use ("(BR)"), alone or joined ("JP-US" names both).
+     */
+    fun named(label: String): Boolean =
+        label.split('-').any { part -> part.equals(tag, ignoreCase = true) || part.equals(abbreviation, ignoreCase = true) }
+
+    /** The regions to look in after this one, nearest first. */
+    val nearby: List<Region> by lazy { (nearbyCodes ?: DEFAULT_NEARBY).map(::withCode) }
+
+    /** The region a picture that says nothing about its region is placed just before, or null to place it with the World. */
+    val neutralBefore: Region? by lazy { neutralBeforeCode?.let(::withCode) }
+
     companion object {
+        private val DEFAULT_NEARBY = listOf("wor", "us", "eu", "jp")
+
+        /** A player with no country gets the USA's pictures; one in a country no region claims gets Europe's. */
+        private const val NO_COUNTRY = "us"
+        private const val UNCLAIMED_COUNTRY = "eu"
+
+        private fun withCode(code: String): Region = entries.first { it.code == code }
+
         fun of(code: String) = entries.firstOrNull { it.code == code } ?: US
-        fun fromLocale(): Region = when (Locale.getDefault().country.uppercase()) {
-            "US", "CA", "MX", "BR" -> US
-            "JP" -> JP
-            "" -> US
-            else -> EU
+
+        fun fromCountry(country: String): Region = when {
+            country.isEmpty() -> withCode(NO_COUNTRY)
+            else -> entries.firstOrNull { country.uppercase() in it.countries } ?: withCode(UNCLAIMED_COUNTRY)
         }
+
+        fun fromLocale(): Region = fromCountry(Locale.getDefault().country)
     }
 }
 
 /** Languages for descriptions, each named in itself (never translated, so anyone finds their own). */
 val LANGUAGES = linkedMapOf(
     "en" to "English", "fr" to "Français", "de" to "Deutsch", "es" to "Español", "it" to "Italiano",
-    "pt" to "Português", "nl" to "Nederlands", "ja" to "日本語",
+    "pt" to "Português", "pt-BR" to "Português (Brasil)", "nl" to "Nederlands", "ja" to "日本語",
 )
 
 @Serializable
@@ -221,8 +270,8 @@ data class ScrapeSettings(
     val hasSteamGridDb get() = sgdbKey.isNotBlank()
     val hasIgdb get() = igdbClientId.isNotBlank() && igdbSecret.isNotBlank()
     val regionPref: Region get() = if (region.isBlank()) Region.fromLocale() else Region.of(region)
-    val languageChain: List<String> get() = ScrapeLanguages.chain(language, Locale.getDefault().language)
-    val languagePref: String get() = languageChain.first()
+    val languageChain: List<String> get() = ScrapeLanguages.chain(language, Locale.getDefault().toLanguageTag())
+    val languagePref: String get() = languageChain.first { it in LANGUAGES }
 
     val sourceOrder: List<ScrapeSource> get() = (order + ScrapeSource.defaultOrder).distinct()
 

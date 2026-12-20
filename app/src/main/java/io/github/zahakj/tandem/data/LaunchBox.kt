@@ -401,23 +401,33 @@ class LbIndex(private val dir: File) {
     }
 
     companion object {
-        /** LaunchBox region names for each of Tandem's regions, best first. */
-        fun regions(pref: String): List<String> = when (pref) {
-            "us" -> listOf("North America", "United States", "Canada")
-            "eu" -> listOf("Europe", "United Kingdom", "Germany", "France", "Spain", "Italy", "Australia", "The Netherlands")
-            "jp" -> listOf("Japan")
-            else -> listOf("World")
+        /**
+         * LaunchBox's region names, best first: the chain's up to World, then pictures that name no region, then the
+         * rest of the chain.
+         */
+        private fun regionOrder(chain: RegionChain): List<String> {
+            val at = chain.neutralIndex ?: (chain.steps.indexOf(Region.World) + 1)
+            return chain.steps.take(at).flatMap { it.launchBox } + "" + chain.steps.drop(at).flatMap { it.launchBox }
         }
 
-        /** The best picture of [arts] (in order of preference) for a region code ("us", "eu", "jp", "wor"). */
-        fun pick(g: LbGame, arts: List<LbArt>, region: String): List<LbImage> {
-            val order = regions(region) + listOf("World", "") + listOf("North America", "United States", "Europe", "United Kingdom")
-            val out = ArrayList<LbImage>()
+        /** The best picture of [arts] (in order of preference) for [region]. */
+        fun pick(g: LbGame, arts: List<LbArt>, region: Region): List<LbImage> = ranked(g, arts, region).map { it.first }
+
+        /** [pick], each picture with how close its region is to [region] ([RegionChain.rankOf]). */
+        fun ranked(g: LbGame, arts: List<LbArt>, region: Region): List<Pair<LbImage, Int>> {
+            val chain = RegionChain.of(region)
+            val order = regionOrder(chain)
+            val out = ArrayList<Pair<LbImage, Int>>()
             for (a in arts) {
                 val of = g.images.filter { it.art == a }
-                out += of.sortedBy { img -> order.indexOf(img.region).let { if (it < 0) order.size else it } }
+                out += Ranking<LbImage>(Ranking.positionIn(order) { it.region }).order(of).map { it to rankOf(it, chain) }
             }
             return out
+        }
+
+        private fun rankOf(img: LbImage, chain: RegionChain): Int {
+            if (img.region.isEmpty()) return chain.neutral
+            return Region.entries.firstOrNull { img.region in it.launchBox }?.let(chain::rankOf) ?: chain.unlisted
         }
     }
 }

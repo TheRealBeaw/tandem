@@ -335,7 +335,7 @@
     <string name="settings_search_region">Preferred region</string>
     <string name="settings_search_region_help">Box art and names from this region are picked first. On the Scrape library screen, under Region &amp; language.</string>
     <string name="settings_search_language">Preferred language</string>
-    <string name="settings_search_language_help">Descriptions and genres come in this language when the source has it. On the Scrape library screen, under Region &amp; language.</string>
+    <string name="settings_search_language_help">Descriptions, genres and pictures with text come in this language when the source has it. On the Scrape library screen, under Region &amp; language.</string>
     <string name="settings_search_stats">Play stats</string>
     <string name="settings_search_stats_help">Your play time by day, system and game, every session you played, and your achievements. Export them under Play &amp; system › Your data.</string>
     <!-- An art source's result: %1$s says what it gives, like "Box art, logos and videos". -->

@@ -479,18 +479,29 @@ object Match {
     fun tags(name: String): List<String> =
         Regex("""\(([^)]*)\)""").findAll(name).flatMap { it.groupValues[1].split(',').map(String::trim) }.toList()
 
+    private val languageTag = Regex("""[A-Za-z]{2}(-[A-Za-z]{2})?""")
+
+    /** The language codes a release name lists: "(En,Fr,Pt-BR)" gives En, Fr and Pt-BR. A region's own code ("US", "JP-US") is not one. */
+    fun languages(name: String): List<String> =
+        tags(name).filter { languageTag.matches(it) && Region.entries.none { r -> r.named(it.substringBefore('-')) } }
+
     private val junk = setOf("beta", "proto", "demo", "sample", "kiosk", "pirate", "unl", "program", "debug")
 
-    /** How well a release name fits the user's region and the ROM's own region; higher is better. */
-    fun regionScore(name: String, pref: Region, romName: String): Int {
-        val t = tags(name).map { it.lowercase() }
+    /**
+     * Release names, best first for a player whose region is [pref], whose languages are [languages] and whose ROM is
+     * [romName]: a beta or prototype last, then the name whose region is closest to [pref] in its chain, then the one
+     * in the best language, then one from the ROM's own region, then the one with fewer tags.
+     */
+    fun ranking(pref: Region, romName: String, languages: List<String> = emptyList()): Ranking<String> {
+        val chain = RegionChain.of(pref)
         val rom = tags(romName).map { it.lowercase() }
-        var s = 0
-        if (pref.tag.lowercase() in t) s += 4
-        if (t.any { it in rom }) s += 3
-        if ("world" in t) s += 2
-        if (t.any { tag -> junk.any { tag.startsWith(it) } }) s -= 6
-        return s - t.size / 3
+        return Ranking(
+            { name -> if (tags(name).any { tag -> junk.any { tag.lowercase().startsWith(it) } }) 1 else 0 },
+            { name -> chain.rankOfTags(tags(name)) },
+            { name -> ScrapeLanguages.rankOf(languages(name), languages) },
+            { name -> if (tags(name).any { it.lowercase() in rom }) 0 else 1 },
+            { name -> tags(name).size },
+        )
     }
 }
 
@@ -555,11 +566,24 @@ fun ScrapeSystems.serial(g: Game): String? {
 // Sources
 // ---------------------------------------------------------------------------------------------------------------
 
-/** A picture or clip some source offers for a game. */
-data class Candidate(val kind: MediaKind, val source: String, val url: String, val thumb: String, val note: String = "")
+/**
+ * A picture or clip some source offers for a game. [rank] is how close its region is to the one asked for
+ * ([RegionChain.rankOf]), null when the source has no regions; [languageRank] is how well its language fits
+ * ([ScrapeLanguages.rankOf]).
+ */
+data class Candidate(
+    val kind: MediaKind, val source: String, val url: String, val thumb: String, val note: String = "",
+    val rank: Int? = null, val languageRank: Int = 0,
+) {
+    companion object {
+        /** [all] best region first, then best language, whatever their source; equals keep the sources' order. */
+        fun ordered(all: List<Candidate>, chain: RegionChain): List<Candidate> =
+            Ranking<Candidate>({ it.rank ?: chain.neutral }, { it.languageRank }).order(all)
+    }
+}
 
 /** libretro-thumbnails: free, no account. Pictures only (box, title screen, gameplay). */
-class Libretro(private val cacheDir: File) {
+class Libretro(private val cacheDir: File, private val languages: List<String> = emptyList()) {
     // Named_Boxarts are scans of the real boxes' fronts, so they also serve as the Shelf's physical box fronts.
     private val folder = mapOf(
         MediaKind.Box to "Named_Boxarts", MediaKind.Front to "Named_Boxarts", MediaKind.Title to "Named_Titles", MediaKind.Gameplay to "Named_Snaps",
@@ -570,7 +594,7 @@ class Libretro(private val cacheDir: File) {
         val key = Match.key(name)
     }
 
-    private class Index(entries: List<Entry>) {
+    private class Index(val host: LibretroHost, entries: List<Entry>) {
         val names: Set<String> = entries.mapTo(HashSet()) { it.name }
         val byKey: Map<String, List<Entry>> = entries.groupBy { it.key }
         val byWord: Map<String, List<Entry>> = HashMap<String, MutableList<Entry>>().also { m ->
@@ -585,32 +609,68 @@ class Libretro(private val cacheDir: File) {
     /** libretro's file-name rule: these characters become underscores. */
     private fun sanitize(name: String) = name.replace(Regex("""[&*/:`<>?\\|"]"""), "_")
 
-    private fun url(system: String, kind: MediaKind, name: String) =
-        "https://thumbnails.libretro.com/${Net.enc(system)}/${folder[kind]}/${Net.enc(name)}.png"
+    /** From the host that listed the system: its pictures are fetched from where its names were read. */
+    private fun url(system: String, kind: MediaKind, name: String): String {
+        val host = synchronized(indexes) { indexes["$system/${folder[kind]}"]?.host } ?: LibretroHost.Server
+        return host.url(system, folder.getValue(kind), name)
+    }
 
-    /** Every picture of this kind for a system, from the server's file listing (cached on disk for a week). */
+    private fun cacheFile(system: String, folderName: String) = File(cacheDir, "libretro/${"$system/$folderName".replace('/', '_')}.txt")
+
+    private fun save(system: String, folderName: String, listing: LibretroListing) {
+        // Through a temporary file: a scrape and Find art can both be reading it.
+        runCatching {
+            val cache = cacheFile(system, folderName)
+            cache.parentFile?.mkdirs()
+            val tmp = File(cache.path + ".${Thread.currentThread().id}.tmp")
+            tmp.writeText(listing.serialize())
+            if (!tmp.renameTo(cache)) tmp.delete()
+        }
+    }
+
+    private fun cached(system: String, folderName: String): LibretroListing? {
+        val cache = cacheFile(system, folderName)
+        if (!cache.isFile || System.currentTimeMillis() - cache.lastModified() >= 7 * 86_400_000L) return null
+        return LibretroListing.parse(cache.readLines()).takeIf { it.names.isNotEmpty() }
+    }
+
+    private fun listedByServer(system: String, folderName: String): LibretroListing? = runCatching {
+        val html = Net.text("https://thumbnails.libretro.com/${Net.enc(system)}/$folderName/")
+        Regex("""href="([^"?/]+)\.png"""").findAll(html)
+            .map { URLDecoder.decode(it.groupValues[1].replace("+", "%2B"), "UTF-8") }.toList()
+            .takeIf { it.isNotEmpty() }?.let { LibretroListing(LibretroHost.Server, it) }
+    }.getOrNull()
+
+    /**
+     * One answer lists every folder of the system's repository, so each folder's list is saved from it. GitHub gives an
+     * address 60 such answers an hour without an account: once it refuses, it is left alone for an hour.
+     */
+    private fun listedByGitHub(system: String, folderName: String): LibretroListing? = if (System.currentTimeMillis() < LibretroHost.gitHubRetryAt) null else runCatching {
+        val json = String(Net.bytes(LibretroHost.treeUrl(system), mapOf("Accept" to "application/vnd.github+json"), maxBytes = 32 shl 20))
+        var asked: LibretroListing? = null
+        for (name in folder.values.distinct()) {
+            val listing = LibretroListing(LibretroHost.GitHub, LibretroListing.fromGitHubTree(json, name)).takeIf { it.names.isNotEmpty() } ?: continue
+            save(system, name, listing)
+            if (name == folderName) asked = listing
+        }
+        asked
+    }.onFailure {
+        if (LibretroHost.refused(it)) LibretroHost.gitHubRetryAt = System.currentTimeMillis() + 3_600_000L
+    }.getOrNull()
+
+    /**
+     * Every picture of this kind for a system: from the disk cache (a week), else the server's file listing, else
+     * GitHub's when the server lists nothing for it.
+     */
     private fun index(system: String, kind: MediaKind): Index? = synchronized(indexes) {
         // Held for the whole fetch, so workers starting together download each listing only once.
-        val key = "$system/${folder[kind]}"
+        val folderName = folder.getValue(kind)
+        val key = "$system/$folderName"
         if (key in indexes) return indexes[key]
-        val cache = File(cacheDir, "libretro/${key.replace('/', '_')}.txt")
-        val names = if (cache.isFile && System.currentTimeMillis() - cache.lastModified() < 7 * 86_400_000L) {
-            cache.readLines().filter { it.isNotBlank() }
-        } else runCatching {
-            val html = Net.text("https://thumbnails.libretro.com/${Net.enc(system)}/${folder[kind]}/")
-            Regex("""href="([^"?/]+)\.png"""").findAll(html)
-                .map { URLDecoder.decode(it.groupValues[1].replace("+", "%2B"), "UTF-8") }.toList()
-                .also { if (it.isNotEmpty()) {
-                    // Through a temporary file: a scrape and Find art can both be reading it.
-                    runCatching {
-                        cache.parentFile?.mkdirs()
-                        val tmp = File(cache.path + ".${Thread.currentThread().id}.tmp")
-                        tmp.writeText(it.joinToString("\n"))
-                        if (!tmp.renameTo(cache)) tmp.delete()
-                    }
-                } }
-        }.getOrNull()
-        val index = names?.let { n -> Index(n.map(::Entry)) }
+        val listing = cached(system, folderName)
+            ?: listedByServer(system, folderName)?.also { save(system, folderName, it) }
+            ?: listedByGitHub(system, folderName)
+        val index = listing?.let { l -> Index(l.host, l.names.map(::Entry)) }
         indexes[key] = index
         index
     }
@@ -636,7 +696,7 @@ class Libretro(private val cacheDir: File) {
             }
             scored.entries.sortedByDescending { it.value }.take(12).map { it.key }
         }
-        val ranked = pool.map { it.name }.sortedByDescending { Match.regionScore(it, pref, game.file.name) }
+        val ranked = Match.ranking(pref, game.file.name, languages).order(pool.map { it.name })
         return (if (stem in index.names) listOf(stem) + ranked.filter { it != stem } else ranked).take(limit)
     }
 
@@ -658,11 +718,21 @@ class Libretro(private val cacheDir: File) {
         return matches(game, kind, pref).firstOrNull()?.let { url(system, kind, it) }
     }
 
+    /** [find], with how close the picture's region tags are to [pref]. */
+    fun findRanked(game: Game, kind: MediaKind, pref: Region): RankedUrl? {
+        val system = ScrapeSystems.libretro(game) ?: return null
+        val name = matches(game, kind, pref).firstOrNull() ?: return null
+        return Match.tags(name).let {
+            RankedUrl(url(system, kind, name), RegionChain.of(pref).rankOfTags(it), it.joinToString(","), ScrapeLanguages.rankOf(Match.languages(name), languages))
+        }
+    }
+
     fun candidates(game: Game, kind: MediaKind, pref: Region): List<Candidate> {
         val system = ScrapeSystems.libretro(game) ?: return emptyList()
         return matches(game, kind, pref, limit = 4).map { n ->
             val u = url(system, kind, n)
-            Candidate(kind, "libretro", u, u, Match.tags(n).joinToString(", "))
+            val tags = Match.tags(n)
+            Candidate(kind, "libretro", u, u, tags.joinToString(", "), RegionChain.of(pref).rankOfTags(tags), ScrapeLanguages.rankOf(Match.languages(n), languages))
         }
     }
 }
@@ -778,12 +848,9 @@ class ScreenScraper(private val s: ScrapeSettings) {
     }
 
     private fun parse(j: JSONObject, langs: List<String>, region: Region): SsGame {
-        val regions = listOf(region.code, "wor", "us", "eu", "ss", "jp")
-        fun byRegion(arr: JSONArray?): String? {
-            val items = arr.objects()
-            return regions.firstNotNullOfOrNull { r -> items.firstOrNull { it.optString("region") == r }?.optString("text") }
-                ?: items.firstOrNull()?.optString("text")
-        }
+        val regions = regionOrder(RegionChain.of(region))
+        val byRegion = Ranking<JSONObject>(Ranking.positionIn(regions) { it.optString("region") })
+        fun textByRegion(arr: JSONArray?): String? = byRegion.best(arr.objects())?.optString("text")
         fun byLang(arr: JSONArray?): String? {
             return ScrapeLanguages.pick(arr.objects(), langs, { it.optString("langue") }, { it.optString("text") })
         }
@@ -795,12 +862,12 @@ class ScreenScraper(private val s: ScrapeSettings) {
             SsMedia(m.optString("type"), m.optString("region"), url, m.optString("format"), m.optString("size").toLongOrNull() ?: 0L)
         }
         return SsGame(
-            name = byRegion(j.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty),
+            name = textByRegion(j.optJSONArray("noms"))?.trim()?.takeIf(String::isNotEmpty),
             description = byLang(j.optJSONArray("synopsis")),
             genres = genres,
             developer = j.optJSONObject("developpeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),
             publisher = j.optJSONObject("editeur")?.optString("text")?.trim()?.takeIf(String::isNotEmpty),
-            year = byRegion(j.optJSONArray("dates"))?.take(4)?.toIntOrNull(),
+            year = textByRegion(j.optJSONArray("dates"))?.take(4)?.toIntOrNull(),
             players = j.optJSONObject("joueurs")?.optString("text")?.trim()?.takeIf { it.isNotEmpty() && it != "0" },
             rating = j.optJSONObject("note")?.optString("text")?.toFloatOrNull()?.let { (it / 20f).coerceIn(0f, 1f) },
             media = media,
@@ -821,23 +888,37 @@ class ScreenScraper(private val s: ScrapeSettings) {
             MediaKind.Spine -> listOf("box-2D-side", "box-texture")
         }
 
-        fun pick(g: SsGame, kind: MediaKind, region: Region): SsMedia? {
-            val order = listOf(region.code, "wor", "us", "eu", "ss", "jp", "")
-            for (t in types(kind)) {
-                val of = g.media.filter { it.type == t }
-                if (of.isEmpty()) continue
-                return order.firstNotNullOfOrNull { r -> of.firstOrNull { it.region == r } } ?: of.first()
-            }
-            return null
+        /**
+         * The region codes to take a text or picture from, best first: the chain's, with ScreenScraper's own "ss" (its
+         * screenshots) at the neutral place when the chain has one, else just before Japan, or last when Japan is the
+         * region asked for.
+         */
+        fun regionOrder(chain: RegionChain): List<String> {
+            val at = chain.neutralIndex ?: chain.codes.indexOf(Region.JP.code).takeIf { it > 0 } ?: chain.codes.size
+            return chain.codes.take(at) + "ss" + chain.codes.drop(at)
         }
 
-        fun candidates(g: SsGame, kind: MediaKind): List<Candidate> {
+        /** How close ScreenScraper's region [code] is to the chain's first; its own "ss" says nothing about a region. */
+        fun rankOf(code: String, chain: RegionChain): Int = if (code == "ss") chain.neutral else chain.rankOfCode(code)
+
+        fun pick(g: SsGame, kind: MediaKind, region: Region): SsMedia? {
+            val chain = RegionChain.of(region)
+            // A picture with no region sits with ScreenScraper's own "ss" when the chain gives them a place, else last.
+            val order = if (chain.neutralIndex != null) regionOrder(chain).flatMap { if (it == "ss") listOf(it, "") else listOf(it) } else regionOrder(chain) + ""
+            val byRegion = Ranking<SsMedia>(Ranking.positionIn(order) { it.region })
+            return types(kind).firstNotNullOfOrNull { t -> byRegion.best(g.media.filter { it.type == t }) }
+        }
+
+        /** The pictures to offer, best first: by type, then by how close their region is to [region]'s chain, as [pick] ranks them. */
+        fun candidates(g: SsGame, kind: MediaKind, region: Region): List<Candidate> {
             val types = when (kind) {
                 MediaKind.Hero -> listOf("fanart", "sstitle", "ss")
                 else -> types(kind)
             }
-            return g.media.filter { it.type in types }.distinctBy { it.url }.take(12).map {
-                Candidate(kind, "ScreenScraper", it.url, it.url + "&maxwidth=320", listOf(it.type, it.region.uppercase()).filter(String::isNotBlank).joinToString(" · "))
+            val chain = RegionChain.of(region)
+            val ordered = Ranking<SsMedia>({ types.indexOf(it.type) }, { rankOf(it.region, chain) }).order(g.media.filter { it.type in types })
+            return ordered.distinctBy { it.url }.take(12).map {
+                Candidate(kind, "ScreenScraper", it.url, it.url + "&maxwidth=320", listOf(it.type, it.region.uppercase()).filter(String::isNotBlank).joinToString(" · "), rankOf(it.region, chain))
             }
         }
     }
@@ -871,9 +952,9 @@ class SteamGridDb(key: String) {
 
     /**
      * Box grids (square first, then the tall ones; the tall ones first for a system whose box is a tall case,
-     * [portrait]), heroes and logos for [id], the sharpest first ([ranked]).
+     * [portrait]), heroes and logos for [id], in the order of [langs] and then the sharpest first ([ranked]).
      */
-    fun candidates(id: Int, kind: MediaKind, portrait: Boolean = false): List<Candidate> {
+    fun candidates(id: Int, kind: MediaKind, langs: List<String>, portrait: Boolean = false): List<Candidate> {
         val square = "/grids/game/$id?dimensions=1024x1024,512x512&types=static&nsfw=false&humor=false"
         val tall = "/grids/game/$id?dimensions=660x930,600x900,342x482&types=static&nsfw=false&humor=false"
         val paths = when (kind) {
@@ -885,24 +966,33 @@ class SteamGridDb(key: String) {
         return paths.flatMap { p ->
             ranked(kind, get(p).objects().mapNotNull { o ->
                 val url = o.optString("url").takeIf { it.startsWith("http") } ?: return@mapNotNull null
-                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"))
-            })
-        }.take(16).map { Candidate(kind, "SteamGridDB", it.url, it.thumb, "${it.width}×${it.height}") }
+                Image(url, o.optString("thumb").ifBlank { url }, o.optInt("width"), o.optInt("height"), o.optString("language"))
+            }, langs)
+        }.take(16).map {
+            Candidate(
+                kind, "SteamGridDB", it.url, it.thumb, listOf("${it.width}×${it.height}", it.language).filter(String::isNotBlank).joinToString(" · "),
+                languageRank = ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs),
+            )
+        }
     }
 
-    /** One picture SteamGridDB lists, with the size it gives. */
-    data class Image(val url: String, val thumb: String, val width: Int, val height: Int)
+    /** One picture SteamGridDB lists, with the size it gives and the language of the text in it ("" for none). */
+    data class Image(val url: String, val thumb: String, val width: Int, val height: Int, val language: String = "")
 
     companion object {
         fun supports(kind: MediaKind) = kind == MediaKind.Box || kind == MediaKind.Hero || kind == MediaKind.Logo
 
         /**
-         * [images] (in SteamGridDB's own order, its votes) with the bigger ones first: a 3840 x 1240 hero before a
-         * 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what Tandem keeps of [kind] ([MediaKind.maxPx])
-         * count as the same, so among pictures that are all big enough the votes still decide.
+         * [images] (in SteamGridDB's own order, its votes) by the place of their language in [langs], then with the
+         * bigger ones first: a 3840 x 1240 hero before a 1920 x 620 one, a 1024 grid before a 512. Sizes at or past what
+         * Tandem keeps of [kind] ([MediaKind.maxPx]) count as the same, so among pictures that are all big enough the
+         * votes still decide. A picture in a language outside [langs] comes last but is still offered: one in another
+         * language beats none.
          */
-        fun ranked(kind: MediaKind, images: List<Image>): List<Image> =
-            images.sortedByDescending { minOf(maxOf(it.width, it.height), kind.maxPx) }
+        fun ranked(kind: MediaKind, images: List<Image>, langs: List<String> = emptyList()): List<Image> = Ranking<Image>(
+            { ScrapeLanguages.rankOf(listOfNotNull(it.language.takeIf(String::isNotBlank)), langs) },
+            { -minOf(maxOf(it.width, it.height), kind.maxPx) },
+        ).order(images)
     }
 }
 

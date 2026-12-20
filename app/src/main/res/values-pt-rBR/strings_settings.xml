@@ -251,7 +251,7 @@
     <string name="settings_search_region">Região preferida</string>
     <string name="settings_search_region_help">Capas e nomes dessa região são escolhidos primeiro. Na tela Buscar arte e detalhes, em Região e idioma.</string>
     <string name="settings_search_language">Idioma preferido</string>
-    <string name="settings_search_language_help">Descrições e gêneros vêm nesse idioma quando a fonte o tem. Na tela Buscar arte e detalhes, em Região e idioma.</string>
+    <string name="settings_search_language_help">Descrições, gêneros e imagens com texto vêm nesse idioma quando a fonte o tem. Na tela Buscar arte e detalhes, em Região e idioma.</string>
     <string name="settings_search_stats">Estatísticas de jogo</string>
     <string name="settings_search_stats_help">O seu tempo de jogo por dia, sistema e jogo, cada sessão jogada, e as suas conquistas. Exporte-as em Jogo e sistema › Seus dados.</string>
     <string name="settings_search_source_help">%1$s.</string>
