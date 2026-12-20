@@ -535,7 +535,7 @@ Espacio para colocar cosas. Los lugares vacíos no se ven hasta que el resaltado
 - **Nueva carpeta…** le pone nombre a una carpeta vacía y la deja en este lugar (en la cuadrícula de inicio, o dentro de una carpeta que esté en la cuadrícula de inicio).
 - **Juego…** lista todos los juegos por sistema. <kbd>A</kbd> elige (varios a la vez, numerados en orden), <kbd>X</kbd> busca con el teclado en pantalla, <kbd>Start</kbd> o **Agregar** los pone en este lugar y en los lugares libres que siguen.
 - **Sistema…**, **Colección o género…**, **App…**, **App de Tandem…** listan lo que todavía no está en la cuadrícula; lo que elijas va en este lugar.
-- **Widget…** agrega un widget en este lugar (solo en la cuadrícula de inicio), en su tamaño habitual o en el más grande que quepa.
+- **Widget…** muestra todos los widgets con sus tamaños (1×1, 2×1, 1×2, 2×2); el que elijas va en este lugar (en una carpeta, los de un solo lugar).
 - **Pegar** aparece mientras llevas un ícono.
 
 En una pantalla táctil, el primer toque en un lugar vacío lo resalta y el segundo abre su tarjeta.

@@ -79,7 +79,7 @@ object EditSections {
     /** The name and every part of the look (the Look rows built by the edit screen, an app's icon, a widget's size). */
     private val LOOK = setOf("rename", "art", "colour", "hero", "logo", "icon", "resize", "shape", "corners", "frame", "resetlook")
     /** Where it lives (other folders, out of this one, the home grid, this folder's order), hiding it, taking it away. */
-    private val ORGANIZE = setOf("folder", "also", "out", "home", "sortfolder", "hidefolder", "remove", "delete", "uninstall")
+    private val ORGANIZE = setOf("folder", "also", "addwidget", "out", "home", "sortfolder", "hidefolder", "remove", "delete", "uninstall")
 
     private val ORDER = listOf(
         // Look
@@ -88,6 +88,6 @@ object EditSections {
         "status", "options", "rules", "smart", "freeze", "sortin", "viewin", "arrange", "unarrange", "act:",
         "screen", "other", "game", "dock", "hide", "info",
         // Organize: where it lives, then hiding, then taking it away
-        "folder", "also", "out", "home", "sortfolder", "hidefolder", "remove", "delete", "uninstall",
+        "folder", "also", "addwidget", "out", "home", "sortfolder", "hidefolder", "remove", "delete", "uninstall",
     )
 }

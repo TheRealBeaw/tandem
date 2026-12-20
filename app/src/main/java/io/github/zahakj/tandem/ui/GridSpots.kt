@@ -180,12 +180,6 @@ private fun EmptySpotArt() {
     )
 }
 
-/** A widget kind's symbol in a menu row. */
-@Composable
-private fun KindSymbol(kind: WidgetKind) {
-    Text(kind.icon, style = MaterialTheme.typography.titleMedium, color = kind.accent, maxLines = 1)
-}
-
 /** Add to home showing only [filter] things, for slot [target]. */
 private fun openAdd(target: SlotTarget, filter: String) {
     IconGrid.menu = null
@@ -231,9 +225,7 @@ internal fun gapMenuSpec(t: TileMenuTarget, catalog: GridCatalog, ctx: Context):
         add(MenuAction("grid", Tx.s(R.string.grid_spot_group_grid), Glyph.Grid, Palette.Lavender, children = gridActions(ctx, folder)) {})
         add(MenuAction("settings", Tx.s(R.string.grid_spot_settings), Glyph.Theme, Palette.Butter) { IconGrid.closeMenu(); Nav.go(Route.Settings) })
     }
-    // Widget…: every kind, added in this spot at its usual size (or the biggest that fits here). In a folder, every spot
-    // is one cell: the kinds that come that small.
-    val page = if (IconGrid.choosingFolder) widgetPage(folder, shown, at, route) else null
+    val page: MenuPage? = null
     val where = gridName(folder)
     return MenuSpec(
         IconGrid.MENU_ROUTE + ":" + (folder ?: "") + t.key, Tx.s(R.string.grid_spot_title), where, EmptySpotColor, actions, page,
@@ -277,9 +269,10 @@ private fun newActions(folder: String?, at: Int, target: SlotTarget, route: Stri
     add(MenuAction("collection", Tx.s(R.string.grid_spot_collection), Glyph.Star, Palette.Peach) { openAdd(target, "collection") })
     add(MenuAction("app", Tx.s(R.string.grid_spot_app), Glyph.Grid, Palette.Sky) { openAdd(target, "app") })
     add(MenuAction("tandem", Tx.s(R.string.grid_spot_tandem_app), Glyph.Sparkle, Palette.Lavender, sub = Tx.s(R.string.grid_spot_tandem_app_sub)) { openAdd(target, "tandem") })
+    // Every kind in its sizes (GridWidgetAdd.kt), landing in this spot.
     add(MenuAction("widget", Tx.s(R.string.grid_spot_widget), Glyph.Layers, Palette.Butter, sub = Tx.s(R.string.grid_spot_widget_sub)) {
-        FocusMemory.forget(IconGrid.MENU_ROUTE)
-        IconGrid.choosingFolder = true
+        FocusMemory.forget(IconGrid.ADD_ROUTE + ":widgets")
+        openAdd(target, WIDGETS)
     })
 }
 
@@ -338,32 +331,6 @@ private fun gridActions(ctx: Context, folder: String?): List<MenuAction> = build
     })
 }
 
-/** Widget…: every kind, added in this spot at its usual size (or the biggest that fits here); in a folder, one cell. */
-private fun widgetPage(folder: String?, shown: GridShown, at: Int, route: String): MenuPage = MenuPage(
-    Tx.s(R.string.grid_spot_add_widget),
-    WidgetKinds.all.map { kind ->
-        val ok = kind.available() && (folder == null || GridWidgets.fitsFolder(kind))
-        val android = kind === AppWidgetKind
-        MenuAction(
-            "w:${kind.id}", kind.name, color = kind.accent,
-            value = if (!ok) null else if (android) "▸" else if (folder == null) GridWidgets.spanFor(kind.defaultSize).label else "1×1",
-            sub = if (ok) kind.blurb else if (!kind.available()) kind.needs ?: Tx.s(R.string.grid_spot_widget_unavailable) else Tx.s(R.string.grid_spot_widget_too_big),
-            art = { KindSymbol(kind) },
-        ) {
-            // An Android widget is picked from the installed apps first (AppWidgets.kt); it lands here once Android has set it up.
-            if (android) {
-                IconGrid.closeMenu()
-                AppWidgetUi.pick(if (folder == null) AppWidgetTarget.GridAt(route, at) else AppWidgetTarget.FolderAt(route, folder, shown, at))
-                return@MenuAction
-            }
-            val key = if (folder == null) GridWidgets.add(kind, homeShown(), at) else GridWidgets.addInFolder(kind, folder, shown, at)
-            IconGrid.closeMenu()
-            if (key != null) FocusMemory.remember(route, key)
-        }
-    },
-    onBack = { IconGrid.choosingFolder = false },
-)
-
 
 /** Tidy up: every tile on the home grid packed to the front, in the same order (widgets whole). */
 fun tidyHome() {
@@ -417,6 +384,8 @@ internal fun keepPlaces(folder: String?) {
 internal fun carryMove() {
     val mv = IconGrid.moving ?: return
     if (GridWidgets.idOf(mv.key) != null) { GridWidgets.resizeMoving(mv); return }
+    // A console already made bigger changes size too; a one-cell tile is carried, so it can go into a folder.
+    if (mv.folder == null && io.github.zahakj.tandem.data.GridSizes.sizable(mv.key) && (mv.span ?: GridWidgets.span(mv.key)) != io.github.zahakj.tandem.data.GridSpan.ONE) { GridWidgets.resizeMoving(mv); return }
     mv.order.clear()
     mv.order.addAll(mv.original)
     mv.carried = true

@@ -583,4 +583,25 @@
     <string name="library_screenart_use_here">放到这里</string>
     <string name="library_screenart_used_toast">%1$s：%2$s，你选的</string>
     <string name="library_screenart_tandem_toast">%1$s：又交给 Tandem 挑了</string>
+    <string name="library_pictures_place_roms">ROMs</string>
+    <string name="library_pictures_place_art">Tandem 美图</string>
+    <string name="library_pictures_place_media">已抓取的素材</string>
+    <string name="library_pictures_place_pictures">图片</string>
+    <string name="library_pictures_place_download">下载</string>
+    <string name="library_pictures_place_device">全部存储</string>
+    <string name="library_pictures_files_app">文件应用</string>
+    <string name="library_pictures_photos">相册</string>
+    <string name="library_pictures_up">上一级</string>
+    <string name="library_pictures_hint_use">打开 · 选用</string>
+    <string name="library_pictures_sort_newest">最新优先</string>
+    <string name="library_pictures_sort_name">按名称</string>
+    <string name="library_pictures_empty">这里没有图片</string>
+    <string name="library_pictures_empty_detail">用 L1 / R1 换个地方找找，或打开文件应用。</string>
+    <string name="library_pictures_no_files_app">这台掌机没有文件应用，请在 Tandem 的浏览器里挑选。</string>
+    <string name="library_pictures_no_photos">这里无法使用照片选择器。</string>
+    <string name="library_pictures_title_art">给%2$s选%1$s</string>
+    <string name="library_pictures_title_for">给%1$s选张图</string>
+    <plurals name="library_pictures_count">
+        <item quantity="other">%1$d 张图片</item>
+    </plurals>
 </resources>

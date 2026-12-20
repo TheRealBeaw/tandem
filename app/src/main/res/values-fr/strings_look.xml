@@ -180,7 +180,7 @@
     <string name="look_games_keep_ratio">Garder les proportions des jaquettes</string>
     <string name="look_games_keep_ratio_help">Chaque carte prend la forme de sa jaquette, et aucune jaquette n’est recadrée.</string>
     <string name="look_games_titles">Titres des jeux</string>
-    <string name="look_games_titles_help">Écrit le nom de chaque jeu sous sa carte.</string>
+    <string name="look_games_titles_help">Le nom de chaque jeu sous sa carte, sous les vignettes de la grille d’icônes et dans ses dossiers. Désactivé, ils disparaissent partout.</string>
     <string name="look_home_system_tiles">Vignettes des systèmes</string>
     <string name="look_home_system_tiles_help">L’apparence des vignettes de systèmes sur l’accueil.</string>
     <string name="look_home_rows">Rayons de l’accueil</string>
@@ -626,4 +626,8 @@
     <string name="look_app_icon_pack_none">Aucun</string>
     <string name="look_app_icon_fit">Habiller les autres</string>
     <string name="look_app_icon_fit_help">Les applis que le pack ne dessine pas prennent son fond, son masque et son cadre, pour aller avec le reste. Tous les packs n’en ont pas.</string>
+    <string name="look_wall_own">Ta propre image…</string>
+    <string name="look_wall_own_title">Une image pour le fond d’écran</string>
+    <string name="look_wall_own_failed">Impossible de copier cette image</string>
+    <string name="look_wall_own_done">%1$s est ton fond d’écran</string>
 </resources>

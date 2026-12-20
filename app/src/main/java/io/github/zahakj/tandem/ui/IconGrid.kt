@@ -259,6 +259,8 @@ object IconGrid {
     internal var homeTiles: Set<String> = emptySet()
     /** Add to home puts what is picked in this slot (an empty spot's "Add to this spot…"); null: after the last tile. */
     var addAt: SlotTarget? = null
+    /** Where a widget added with no spot starts looking for room on the home grid (a tile’s Add a widget here: just after it). */
+    var addFrom = 0
 
     /** Focus routes for the folder panel and the add panel. */
     fun folderRoute(id: String) = "gridfolder:$id"
@@ -910,8 +912,9 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             val areaH = maxHeight - split - dockH - stripH - headerH - captionH
             val focusLabels = false // the highlighted name now sits beside Pip, not under the tile
             // Remembered: a new GridMetrics object on every recomposition made the whole grid recompose on each move.
-            val m = remember(maxWidth, areaH, mode, look.gridAcross, look.gridGap, look.gridLabels, rows) {
-                gridMetrics(maxWidth, areaH, mode, look.gridAcross, look.gridGap, look.gridLabels, focusLabels, rows)
+            val labels = Titles.under(TitleSpot.IconGridHome)
+            val m = remember(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, rows) {
+                gridMetrics(maxWidth, areaH, mode, look.gridAcross, look.gridGap, labels, focusLabels, rows)
             }
             // A page shows whole columns only, centred: the next page starts just off the screen, never peeking in.
             val pageSide = if (mode == "paged") ((maxWidth - (m.tile * m.cols + m.gap * (m.cols - 1))) / 2).coerceAtLeast(m.margin) else m.margin
@@ -979,7 +982,7 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
                         } else {
                             val card: (@Composable (Modifier) -> Unit)? = cardGame?.let { g -> { mod -> ResumePage(g, cardRunning, deck, route, target, mod) } }
                             TileGrid(
-                                cells, keys, owners, widgetSpans, route, target, m, corner, mode, look.gridLabels, moving, card, pageSide,
+                                cells, keys, owners, widgetSpans, route, target, m, corner, mode, labels, moving, card, pageSide,
                                 onFocus = { item -> closeStrip(); Panels.focusedApp = null; Selection.follow { IconGrid.spot = item; Selection.current = item.selected } },
                                 onResumeFocus = closeStrip,
                             )
@@ -1017,7 +1020,7 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
             }
             // In the caption strip (its name is hidden while moving), or over the bottom screen's header.
             val hint = IconGrid.moving?.takeIf { it.folder == null || it.carried }
-            if (hint != null) MoveHint(hint.carried, GridWidgets.idOf(hint.key) != null, Modifier.align(Alignment.TopCenter).padding(top = if (onBottom) 10.dp else 1.dp))
+            if (hint != null) MoveHint(hint.carried, GridWidgets.idOf(hint.key) != null || (hint.folder == null && io.github.zahakj.tandem.data.GridSizes.sizable(hint.key) && (hint.span ?: GridWidgets.span(hint.key)) != io.github.zahakj.tandem.data.GridSpan.ONE), Modifier.align(Alignment.TopCenter).padding(top = if (onBottom) 10.dp else 1.dp))
             else SelectPill(null, Modifier.align(Alignment.TopCenter).padding(top = if (onBottom) 10.dp else 1.dp))
         }
 
@@ -1036,7 +1039,7 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
 @Composable
 private fun GridLogo(nameAllowed: Boolean, modifier: Modifier) {
     val hour = remember { java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY) }
-    val showName = io.github.zahakj.tandem.data.ExtrasStore.settings.focusLabels
+    val showName = io.github.zahakj.tandem.data.ExtrasStore.settings.focusLabels // titles-ok: the name beside Pip, not under a tile
     val name = when (val s = io.github.zahakj.tandem.Selection.current) {
         is io.github.zahakj.tandem.Selected.GameItem -> s.game.title
         is io.github.zahakj.tandem.Selected.System -> s.library.platform.name
@@ -1127,6 +1130,11 @@ private fun TileGrid(
             .mapNotNull { (cells[it]?.art as? TileArt.Picture)?.file }.distinct().take(240)
             .forEach { f -> loader.enqueue(sizedRequest(preCtx, f, prePx)) }
     }
+    // Big consoles' wide art and logos too (GridBigTiles.kt), so they never pop in.
+    LaunchedEffect(cells, spans, prePx) {
+        val big = cells.filterNotNull().filter { it.kind != TileKind.Widget && spans[it.key] != null }
+        if (big.isNotEmpty()) BigArt.warm(preCtx, big, spans, prePx)
+    }
     // Pages, like the 3DS HOME menu: when focus crosses to the next page, the whole strip slides one page along
     // (one emphasized 220 ms tween, a plain scroll: every tile stays drawn, nothing fades). The distance is worked out
     // from tiles that are laid out now, instead of animateScrollToItem towards a tile that isn't laid out yet (which
@@ -1186,9 +1194,15 @@ private fun TileGrid(
         if (item == null && isCoveredKey(key)) {
             // Under a widget: room only, unless the widget's first cell has scrolled away (see anchorsOn).
             val o = owners.getOrElse(i) { -1 }
-            val anchor = cells.getOrNull(o)?.takeIf { it.kind == TileKind.Widget && i == o + lanes }
+            val anchor = cells.getOrNull(o)?.takeIf { (it.kind == TileKind.Widget || spans[it.key] != null) && i == o + lanes }
             val w = anchor?.widgetId?.let { Widgets.byId(it) }
-            if (anchor != null && w != null && anchorsOn[anchor.key] != true) {
+            if (anchor != null && w == null && anchor.kind != TileKind.Widget && anchorsOn[anchor.key] != true) {
+                // A big console (GridSizes) whose first cell scrolled away: its second column draws it.
+                GridBigStandIn(
+                    anchor, fitSpan(spans[anchor.key] ?: io.github.zahakj.tandem.data.GridSpan.ONE), m.tile, cellH, m.gap, labelRoom, corner,
+                    dx = if (vertical) 0.dp else m.tile + m.gap, dy = if (vertical) cellH + m.gap else 0.dp,
+                )
+            } else if (anchor != null && w != null && anchorsOn[anchor.key] != true) {
                 val span = spans[anchor.key] ?: io.github.zahakj.tandem.data.GridSpan.ONE
                 GridWidgetStandIn(
                     w, fitSpan(span), m.tile, cellH, m.gap, labelRoom,
@@ -1224,8 +1238,14 @@ private fun TileGrid(
         } else {
             // Only the tiles whose mark changes recompose.
             val marked by remember(item.key) { androidx.compose.runtime.derivedStateOf { GridSelect.marked(null, item.key) } }
+            // A console made bigger (GridSizes): drawn over the cells it covers, kept track of like a widget's first cell.
+            val tileSpan = spans[item.key]?.let(::fitSpan) ?: io.github.zahakj.tandem.data.GridSpan.ONE
+            if (tileSpan != io.github.zahakj.tandem.data.GridSpan.ONE) androidx.compose.runtime.DisposableEffect(item.key) {
+                anchorsOn[item.key] = true
+                onDispose { anchorsOn.remove(item.key) }
+            }
             IconTile(
-                item, m.tile, corner, labels,
+                item, m.tile, corner, TitleSpot.IconGridHome,
                 arrive.graphicsLayer { val s = zoom.scale; scaleX = s; scaleY = s }.onPlaced { SwapFx.tiles[item.key] = it }.takesFocus(route, item.key, item.key == target),
                 moving = moving?.key == item.key,
                 marked = marked,
@@ -1239,6 +1259,7 @@ private fun TileGrid(
                 onLongClick = { if (IconGrid.moving == null) GridSelect.toggle(null, item.key) },
                 dragGrid = "".takeIf { item.kind != TileKind.Now },
                 travel = travel,
+                span = tileSpan, cellH = cellH, gap = m.gap, labelRoom = labelRoom,
             )
         }
     }
@@ -1651,7 +1672,8 @@ fun IconTile(
     item: GridItem,
     tile: Dp,
     corner: Dp,
-    label: Boolean,
+    /** Where it sits, for whether its name shows under it (Titles: Game titles and Icon names). */
+    titles: TitleSpot,
     modifier: Modifier = Modifier,
     moving: Boolean = false,
     /** Marked for a bulk action (GridSelect.kt): a check badge, and the tile sits a little smaller. */
@@ -1666,7 +1688,14 @@ fun IconTile(
     labelLines: Int = 1,
     /** The grid's travelling highlight (TravelRing.kt), drawing this tile's ring when it has the highlight; null: its own. */
     travel: TravelRing? = null,
+    /** Cells it covers on the home grid (GridSizes): bigger than one, it draws over the cells beside it as a big tile. */
+    span: io.github.zahakj.tandem.data.GridSpan = io.github.zahakj.tandem.data.GridSpan.ONE,
+    /** One cell's height (the tile and its label room), the gap between cells and the label room under the last row. */
+    cellH: Dp = tile, gap: Dp = 0.dp, labelRoom: Dp = 0.dp,
 ) {
+    val big = bigTile(item, span)
+    val bigW = tile * span.w + gap * (span.w - 1)
+    val bigH = if (big) cellH * span.h + gap * (span.h - 1) - labelRoom else tile
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     // Being moved, a tile shows its own ring: the travelling one stays out of the way.
@@ -1679,7 +1708,7 @@ fun IconTile(
     val lifted by remember(item.key, dragGrid) { androidx.compose.runtime.derivedStateOf { dragGrid != null && GridDrag.lifted(item.key) } }
     val dropHere by remember(item.key, dragGrid) { androidx.compose.runtime.derivedStateOf { if (dragGrid == null) 0 else GridDrag.hover(dragFrom, item.key) } }
     // A theme's hover scale of 1.0 means no grow at all; Tandem's themes grow a little.
-    val grow = theme.focusScale.coerceIn(1f, 1.12f)
+    val grow = theme.focusScale.coerceIn(1f, 1.12f).let { if (big) 1f + (it - 1f) * 0.4f else it }
     val shrink = if (marked) 0.9f else 1f
     val scale = animateFloatAsState(
         when {
@@ -1701,12 +1730,12 @@ fun IconTile(
     val glow = Palette.highlightFor(item.color)
     val ring = lerp(glow, Color.White, 0.62f)
     // A designed folder may be a rounded square or a circle instead of the theme's shape (FolderLooks.kt).
-    val shape = FolderLooks.shape(item.style, tile, corner)
+    val shape = if (big) RoundedCornerShape(corner) else FolderLooks.shape(item.style, tile, corner)
     val density = LocalDensity.current
     // The theme's highlight thickness (4 by default gives 3 dp; a thickness below 1 gives a finer ring).
     val ringW = with(density) { (theme.highlightThickness * 0.75f).coerceIn(1.2f, 6f).dp.toPx() }
     val ringGap = with(density) { 3.5.dp.toPx() }
-    val cornerPx = with(density) { FolderLooks.cornerOf(item.style, tile, corner).toPx() }
+    val cornerPx = with(density) { (if (big) corner else FolderLooks.cornerOf(item.style, tile, corner)).toPx() }
     val glowDp = 16f
     // With the travelling highlight the tile it lands on rises a little too, and tells the ring where it sits (its
     // box before it grows; the ring grows with it).
@@ -1718,13 +1747,13 @@ fun IconTile(
         r.report(item.key, c, cornerPx, ring, ringW, hopPx)
     }
     Column(
-        modifier.width(tile).graphicsLayer { alpha = (if (item.hidden) HiddenAlpha else 1f) * ghost },
+        (if (big) modifier.spill(tile, cellH, bigW, bigH) else modifier.width(tile)).graphicsLayer { alpha = (if (item.hidden) HiddenAlpha else 1f) * ghost },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(
-            Modifier.size(tile)
+            (if (big) Modifier.size(bigW, bigH) else Modifier.size(tile))
                 .liftOrigin(FolderLooks.cornerOf(item.style, tile, corner) / tile)
-                .then(if (dragGrid != null) Modifier.gridTouch(item.key, dragFrom, item) else Modifier.touchEntry())
+                .then(if (dragGrid != null) Modifier.gridTouch(item.key, dragFrom, item, span.takeIf { big }) else Modifier.touchEntry())
                 .onFocusChanged {
                     if (it.isFocused) { IconGrid.liftTile = tile; IconGrid.liftCorner = corner; onFocus(); Sounds.move(); reportRing() }
                     else { press.pressed = false; travelRing?.leave(item.key) }
@@ -1762,13 +1791,13 @@ fun IconTile(
                 Modifier.fillMaxSize()
                     .outerShadow(shape, { (lift.value + raise.value * 1.2f) * glowDp * density.density }, glow.copy(alpha = 0.5f), glow)
                     .graphicsLayer { this.shape = shape; clip = true },
-            ) { TileArtView(item.art, tile) }
+            ) { if (big) BigTileArt(item, bigW, bigH) else TileArtView(item.art, tile) }
             if (item.kind == TileKind.Now) NowBadge(Modifier.align(Alignment.BottomEnd).padding(tile * 0.06f))
             if (item.hidden) HiddenBadge(Modifier.align(Alignment.TopStart))
             // Inside the tile's own corner, so nothing around it can clip it.
             if (marked) CheckBadge((tile * 0.3f).coerceIn(18.dp, 30.dp), Modifier.align(Alignment.TopEnd).padding(tile * 0.04f))
         }
-        if (label) {
+        if (!big && Titles.under(titles)) {
             Text(
                 item.title, Modifier.width(tile + 12.dp).padding(top = 4.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 color = Palette.Text, maxLines = labelLines, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
@@ -2455,6 +2484,21 @@ internal fun tileMenuSpec(t: TileMenuTarget, item: GridItem, catalog: GridCatalo
                 }
             })
         }
+        // On the home grid a console (or a collection, folder or game) comes in sizes: bigger, it wears its wide art.
+        if (inFolder == null && item.kind != TileKind.Now && io.github.zahakj.tandem.data.GridSizes.sizable(t.key)) {
+            val span = GridWidgets.span(t.key)
+            add(MenuAction(
+                "resize", Tx.s(R.string.grid_menu_size), Glyph.Corners, Palette.Butter, value = span.label, sub = Tx.s(R.string.grid_menu_size_sub),
+                choices = io.github.zahakj.tandem.data.GridSizes.TILE.map { s -> MenuChoice(s.label, s == span) { GridWidgets.resize(t.key, s) } },
+            ) { GridWidgets.resize(t.key) })
+        }
+        // A widget next to it, any kind in any size (issue #68): the add panel’s widgets, looking for room just after this tile.
+        if (inFolder == null) add(MenuAction("addwidget", Tx.s(R.string.grid_menu_add_widget), Glyph.Layers, Palette.Mint, sub = Tx.s(R.string.grid_spot_widget_sub)) {
+            val from = homeShown().slots.indexOf(t.key).let { if (it < 0) 0 else it + 1 }
+            IconGrid.closeMenu()
+            FocusMemory.forget(IconGrid.ADD_ROUTE + ":widgets")
+            IconGrid.addAt = null; IconGrid.addFrom = from; IconGrid.addFilter = WIDGETS; IconGrid.adding = true
+        })
         if (FolderLooks.designable(item)) add(MenuAction("design", Tx.s(R.string.grid_menu_design), Glyph.Theme, Palette.Lavender) {
             IconGrid.closeMenu(); FolderDesign.open(t.key)
         })
@@ -2683,7 +2727,8 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
         val key = "folder:$id"
         catalog.item(key)?.let { tileMorph(key.takeIf { IconGrid.openedFrom == it }, it.art, it.color) }
     }
-    OverlayPanel(visible, onClose = close, morph = morph, blursBehindMenus = true) {
+    val full = FolderOpen.fullscreen
+    OverlayPanel(visible, onClose = close, morph = morph, blursBehindMenus = true, fullscreen = full) {
         val fid = shown ?: return@OverlayPanel
         // Gone, or hidden away while open (its own menu, or the private-mode combo): close it.
         val folder = IconGridStore.folder(fid)?.takeIf { Privacy.canShowHomeFolder(it) }
@@ -2742,7 +2787,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
             listOf(Tx.s(R.string.grid_trail_home)) + io.github.zahakj.tandem.data.GridTree.trail(config, fid).dropLast(1).map { it.name }
         }
         val subtitle = if (sorted) Tx.p(R.plurals.grid_items_sorted, tiles, tiles, io.github.zahakj.tandem.data.FolderSort.label(folder.sort)) else Tx.p(R.plurals.grid_items, tiles)
-        FolderSheet(folder.name, subtitle, folderColor(folder.color), onBack = close, art = catalog.item("folder:$fid")?.art, trail = trail, actions = {
+        FolderSheet(folder.name, subtitle, folderColor(folder.color), onBack = close, art = catalog.item("folder:$fid")?.art, trail = trail, fullscreen = full, actions = {
             when {
                 moving != null && !moving.carried -> {
                     ButtonHint("A", Tx.s(R.string.grid_hint_drop), Palette.Mint); Spacer(Modifier.width(10.dp))
@@ -2791,7 +2836,8 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                 val wide = if (cols == auto) 84.dp else (maxWidth - 40.dp - gap * (cols - 1)) / cols
                 val tile = wide.coerceIn(44.dp, (maxHeight - FocusRoom * 2 - 44.dp).coerceAtLeast(44.dp))
                 val lines = if (tile >= 120.dp) 2 else 1
-                val labelH = if (lines == 2) 38.dp else 20.dp
+                // No room under the tiles when names are off (Titles): the folder packs its rows closer.
+                val labelH = if (!Titles.under(TitleSpot.IconGridFolder)) 0.dp else if (lines == 2) 38.dp else 20.dp
                 // One row of empty spots after the last thing inside; moving a tile into it brings the next.
                 val present = remember(folder, catalog, IconGridStore.config) { SystemFolders.contents(folder, catalog) }
                 val presentSet = remember(present) { present.toHashSet() }
@@ -2864,7 +2910,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                                 } else {
                                     val marked by remember(item.key, fid) { androidx.compose.runtime.derivedStateOf { GridSelect.marked(fid, item.key) } }
                                     IconTile(
-                                        item, tile, corner, label = true, labelLines = lines,
+                                        item, tile, corner, TitleSpot.IconGridFolder, labelLines = lines,
                                         modifier = Modifier.takesFocus(route, item.key, item.key == target),
                                         moving = moving?.key == item.key,
                                         marked = marked,
@@ -2905,6 +2951,8 @@ fun FolderSheet(
     trail: List<String> = emptyList(),
     /** Set when [actions] holds buttons ([headerControl]): Up from the content reaches them, Down comes back. */
     header: HeaderFocus? = null,
+    /** Full page (FolderOpen): square to the screen edges, opaque, no shadow, the header clear of the status corners. */
+    fullscreen: Boolean = false,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val layer = LocalLayer.current
@@ -2914,10 +2962,11 @@ fun FolderSheet(
     }
     Column(
         Modifier.fillMaxSize()
-            .graphicsLayer { shape = RoundedCornerShape(30.dp); clip = true; shadowElevation = 24f * density }
-            .background(Palette.Card.copy(alpha = 0.97f)).swallowTaps(),
+            .then(if (fullscreen) Modifier else Modifier.graphicsLayer { shape = RoundedCornerShape(30.dp); clip = true; shadowElevation = 24f * density })
+            .background(if (fullscreen) Palette.Night.copy(alpha = 1f) else Palette.Card.copy(alpha = 0.97f)).swallowTaps(),
     ) {
-        Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 16.dp, top = FocusRoom, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        val edge = if (fullscreen) 28.dp else 14.dp
+        Row(Modifier.fillMaxWidth().padding(start = edge, end = edge + 2.dp, top = if (fullscreen) FocusRoom + 8.dp else FocusRoom, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
                 Modifier.clip(RoundedCornerShape(50)).background(Palette.CardHigh).swallowTaps(onBack).padding(start = 6.dp, end = 10.dp, top = 5.dp, bottom = 5.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -2976,6 +3025,9 @@ private fun BackArrow(color: Color, modifier: Modifier) {
 // --- Adding things -----------------------------------------------------------------------------------------------
 
 /** Whether [key] is the kind of thing Add here › [filter] lists (null: anything). */
+/** Add to home showing the widgets instead of tiles (X, Start › New › Widget…). */
+internal const val WIDGETS = "widget"
+
 private fun addKind(key: String, filter: String?): Boolean = when (filter) {
     "system" -> key.startsWith("s:")
     "collection" -> key.startsWith("col:") || key == "genres" || key.startsWith("genre:")
@@ -2990,6 +3042,7 @@ private fun addWords(filter: String?, here: Boolean): Pair<String, String> = whe
     "collection" -> Tx.s(R.string.grid_add_collection) to Tx.s(R.string.grid_add_collection_none)
     "app" -> Tx.s(R.string.grid_add_app) to Tx.s(R.string.grid_add_app_none)
     "tandem" -> Tx.s(R.string.grid_add_tandem) to Tx.s(R.string.grid_add_tandem_none)
+    WIDGETS -> Tx.s(R.string.grid_spot_add_widget) to Tx.s(R.string.grid_add_none)
     else -> Tx.s(if (here) R.string.grid_add_spot else R.string.grid_add_home) to Tx.s(R.string.grid_add_none)
 }
 
@@ -2999,8 +3052,13 @@ private fun AddToHomePanel(catalog: GridCatalog, onHome: Set<String>) {
     val ctx = LocalContext.current
     val visible = IconGrid.adding
     PanelGuard(visible)
-    InterceptButtons(visible) { true }
-    val close: () -> Unit = { IconGrid.adding = false; IconGrid.addAt = null; Nav.focusTick++ }
+    // X: the things to add, or the widgets (every kind, in its sizes: issue #68). A filtered panel (System…, App…) keeps its kind.
+    InterceptButtons(visible) { b ->
+        val f = IconGrid.addFilter
+        if (b == Button.X && (f == null || f == WIDGETS)) { IconGrid.addFilter = if (f == WIDGETS) null else WIDGETS; Sounds.page() }
+        true
+    }
+    val close: () -> Unit = { IconGrid.adding = false; IconGrid.addAt = null; IconGrid.addFrom = 0; Nav.focusTick++ }
     // From an empty spot's Add here: the pick goes in that slot, and the panel closes on it.
     val spot = IconGrid.addAt
     // Add here › System…, App…: only that kind of thing.
@@ -3020,9 +3078,19 @@ private fun AddToHomePanel(catalog: GridCatalog, onHome: Set<String>) {
         val target = rememberFocusTarget(route, items.map { it.key })
         val (title, none) = addWords(filter, spot != null)
         val waiting = apps == null && (filter == null || filter == "app")
-        FolderSheet(title, if (waiting) Tx.s(R.string.grid_add_gathering) else Tx.p(R.plurals.grid_add_things, items.size), Palette.Mint, onBack = close, art = TileArt.Tandem(TIcon.NewBox, Palette.Mint), actions = {
+        FolderSheet(title, when { filter == WIDGETS -> Tx.s(R.string.grid_add_widget_sizes); waiting -> Tx.s(R.string.grid_add_gathering); else -> Tx.p(R.plurals.grid_add_things, items.size) }, Palette.Mint, onBack = close, art = TileArt.Tandem(TIcon.NewBox, Palette.Mint), actions = {
             ButtonHint("A", Tx.s(R.string.grid_pick_hint_add), Palette.Mint)
+            if (filter == null || filter == WIDGETS) {
+                Spacer(Modifier.width(10.dp))
+                ButtonHint("X", Tx.s(if (filter == WIDGETS) R.string.grid_add_tiles_tab else R.string.grid_add_widgets_tab), Palette.Sky, onClick = {
+                    IconGrid.addFilter = if (filter == WIDGETS) null else WIDGETS; Sounds.page()
+                })
+            }
         }) {
+            if (filter == WIDGETS) {
+                WidgetAddList(spot, IconGrid.addFrom, close)
+                return@FolderSheet
+            }
             if (items.isEmpty() && !waiting) {
                 PipNote(Tx.s(R.string.grid_add_nothing_left), none, mood = 1, modifier = Modifier.align(Alignment.Center))
             } else {
@@ -3040,7 +3108,7 @@ private fun AddToHomePanel(catalog: GridCatalog, onHome: Set<String>) {
                         itemsIndexed(items, key = { _, it -> it.key }) { _, item ->
                             Box(contentAlignment = Alignment.Center) {
                                 IconTile(
-                                    item, 76.dp, 76.dp * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f), label = true,
+                                    item, 76.dp, 76.dp * Store.settings.look.gridRoundness.coerceIn(0f, 0.5f), TitleSpot.Picker,
                                     modifier = Modifier.takesFocus(route, item.key, item.key == target),
                                     onFocus = { IconGrid.spot = item; Selection.current = item.selected },
                                     onClick = add@{

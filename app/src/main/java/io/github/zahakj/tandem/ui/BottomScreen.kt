@@ -341,11 +341,44 @@ private fun BottomStageContent(activity: ComponentActivity, main: io.github.zaha
 }
 
 
+/**
+ * The details screen follows the highlight at once for a press, but not every step of a skim (a held D-pad repeats
+ * every 50 ms): each step there would compose a whole new details page and cross-fade a full-screen picture, and the
+ * two screens share one render thread, so the other screen's frames came late. Like Spotlight's art
+ * ([SpotlightSteps.ART_SETTLE_MS]), it shows the highlight once it rests.
+ */
+object DetailsSkim {
+    /** A change this soon after the one before it is part of a skim. */
+    const val SKIM_MS = 300L
+
+    /** How long the highlight rests in a skim before the details show it. */
+    const val SETTLE_MS = SpotlightSteps.ART_SETTLE_MS
+
+    /** The wait before showing a highlight that changed [sinceLast] ms after the change before it. */
+    fun wait(sinceLast: Long): Long = if (sinceLast in 0 until SKIM_MS) SETTLE_MS else 0L
+}
+
+/** [selected] as the details show it: at once, or in a skim once it rests ([DetailsSkim]). */
+@Composable
+private fun skimSettled(selected: Selected): Selected {
+    var shown by remember { mutableStateOf(selected) }
+    val lastChange = remember { longArrayOf(-DetailsSkim.SKIM_MS) }
+    androidx.compose.runtime.LaunchedEffect(selected) {
+        if (shown == selected) return@LaunchedEffect
+        val now = android.os.SystemClock.uptimeMillis()
+        val wait = DetailsSkim.wait(now - lastChange[0])
+        lastChange[0] = now
+        if (wait > 0) kotlinx.coroutines.delay(wait)
+        shown = selected
+    }
+    return shown
+}
+
 /** Everything on the details screen. Public so the swapped-screens mode can show it on the other display. */
 @Composable
 fun BottomContent() {
     // A game that was hidden (or rescanned away) while highlighted is never left on show.
-    val selected = when (val s = Selection.current) {
+    val selected = when (val s = skimSettled(Selection.current)) {
         is Selected.GameItem -> if (Libraries.of(s.game) == null || !Privacy.canShow(s.game)) Selected.Home else s
         else -> s
     }

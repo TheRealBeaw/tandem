@@ -195,7 +195,7 @@ fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look
                                     g, Modifier.size(card).takesFocus(route, key, key == target),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
                                     onClick = { Launcher.launch(ctx, g) },
-                                    showTitle = false,
+                                    titles = TitleSpot.HomeRow,
                                 )
                             }
                         }
@@ -484,8 +484,7 @@ private fun GameGrid(routeKey: String, folders: List<GroupItem>, games: List<Gam
     }
     val state = rememberRouteGridState(routeKey)
     KeepInView(state, targetIndex)
-    val showTitles = Store.settings.showTitles
-    val aspect = Grid.aspect(showTitles)
+    val aspect = Grid.aspect(Titles.under(TitleSpot.GameList))
     LazyVerticalGrid(
         columns = Grid.cells(),
         // Rows scrolled under the top bar or past the bottom fade out instead of being cut in half.

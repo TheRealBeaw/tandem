@@ -90,8 +90,8 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | --- | --- | --- | --- |
 | Inicio (cuadrícula de íconos) | Tamaño de íconos | 7 por fila | Cuántos íconos caben a lo ancho, de 5 a 9. <kbd>L1</kbd> / <kbd>R1</kbd> en la cuadrícula también lo cambian. |
 | Inicio (cuadrícula de íconos) | Desplazamiento | Horizontal | Horizontal, Páginas (una página a la vez, como en la 3DS) o Vertical. |
-| Inicio (cuadrícula de íconos) | Nombres de íconos | Resaltado | Los nombres bajo los íconos: Siempre, Resaltado (solo el del ícono resaltado) o Desactivado. |
-| Inicio (cuadrícula de íconos) | Las carpetas abren | Sobre la cuadrícula | Una carpeta se abre como un panel sobre la cuadrícula, o como Página completa. |
+| Inicio (cuadrícula de íconos) | Nombres de íconos | Resaltado | Los nombres bajo los íconos: Siempre, Resaltado (el nombre del ícono resaltado, junto a Pip) o Desactivado. **Títulos de juegos** lo sigue: Siempre lo enciende, los demás lo apagan. |
+| Inicio (cuadrícula de íconos) | Las carpetas abren | Sobre la cuadrícula | Una carpeta (también un sistema ordenado como carpeta) se abre como un panel redondeado sobre la cuadrícula, o como **Página completa**, que llena la pantalla de borde a borde. |
 | Inicio (cuadrícula de íconos) | Franja de jugados recientemente | Con L2 | Una barra con tus últimos juegos arriba de la cuadrícula: aparece con <kbd>L2</kbd> (Con L2), Siempre o Desactivado. |
 | Inicio (cuadrícula de íconos) | Página Continuar | Abrir primero | Un juego que sigue abierto tiene una página Continuar a la izquierda de la cuadrícula. **Abrir primero**: al volver a Tandem mientras el juego sigue abierto, llegas a esa página (en Consola, a la tarjeta del juego); **Activado**: la página está, pero Inicio va a la cuadrícula; **Desactivado**: sin página Continuar. |
 | Inicio (cuadrícula de íconos) | Forma de la cuadrícula › | | Abre **Forma de la cuadrícula** (abajo). |
@@ -132,7 +132,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Tamaño de cuadrícula | Mediano | Pequeño, Mediano, Grande, Enorme, o fijo de 4 a 8 columnas. |
 | Forma de tarjeta | Redondeada | Redondeada, Cuadrada, Círculo, Portada (alta) o Ancha. |
 | Aspecto del estante | Madera | El librero detrás de la vista Estante: Madera, Mate (los colores del tema) o Abierto (solo una línea fina de estante). |
-| Títulos de juegos | Desactivado | El nombre de cada juego bajo su tarjeta. |
+| Títulos de juegos | Desactivado | El nombre de cada juego bajo su tarjeta, bajo los íconos de la cuadrícula y dentro de sus carpetas. Apagado los quita de todas partes. |
 | Mantener proporción de las portadas | Desactivado | Cada tarjeta toma la forma de su portada (una portada 4 : 5 sigue siendo 4 : 5), y ninguna portada se recorta. |
 | Elecciones semanales | Activado | La colección **Esta semana**: juegos elegidos para ti cada semana, cada uno con su porqué (mira [Esta semana](library.md#this-week)). Se calcula en la consola. |
 | Restablecer sugerencias | | Olvida los juegos que dijiste que no son para ti, lo que el tablero mostró hace poco y los cambios de esta semana. |
@@ -150,6 +150,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Widgets | Personalizar widgets | | El editor de widgets: agrega, mueve, cambia de tamaño y quita widgets. Mira [Widgets](widgets.md). |
 | Widgets | Widgets en el inicio | Activado | La fila de widgets en el inicio. |
 | Widgets (cuadrícula de íconos) | Widgets en la cuadrícula | En celdas | Dónde pone un widget nuevo Nuevo › Widget… en un espacio vacío de la cuadrícula de íconos: En celdas o Como fila. |
+| Widgets (cuadrícula de íconos) | Pasar la fila de widgets a la cuadrícula | | Pone los widgets de la fila del inicio en casillas de la cuadrícula, detrás de tus íconos y con su tamaño. Aparece mientras la fila tenga widgets. |
 
 ## Dos pantallas
 

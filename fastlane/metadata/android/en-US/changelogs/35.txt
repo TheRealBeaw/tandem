@@ -1,0 +1,7 @@
+Tandem 0.14.12
+- Opens faster: about a third quicker from cold.
+- Game titles Off now hides names everywhere on the icon grid, folders included.
+- Folders open as Full page now really fill the screen on the icon grid.
+- Add any widget to the icon grid, in every size it comes in.
+- Pick your own art by browsing folders; the Files app and Photos are a press away.
+- Your own picture as a wallpaper.

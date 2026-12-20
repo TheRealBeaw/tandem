@@ -88,9 +88,12 @@ import java.text.Normalizer
 @Composable
 fun OverlayPanel(
     visible: Boolean, onClose: () -> Unit, morph: PanelMorph? = null, blursBehindMenus: Boolean = false,
+    /** The whole screen, edge to edge, with nothing showing round it (a folder opened Full page, FolderOpen). */
+    fullscreen: Boolean = false,
     content: @Composable () -> Unit,
-) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus) { progress ->
-    PopupRoom { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
+) = Scrim(visible, onClose, morph, blursBehindMenus = blursBehindMenus, opaque = fullscreen) { progress ->
+    val inner: @Composable () -> Unit = { if (morph != null && progress != null) MorphBox(morph, progress) { content() } else content() }
+    if (fullscreen) Box(Modifier.fillMaxSize()) { inner() } else PopupRoom { inner() }
 }
 
 /**
@@ -114,13 +117,15 @@ private fun Scrim(
     // A popup a Y menu opens over (search results): it blurs behind the menu as the screen does, so the lifted card
     // doesn't sit on sharp results. Off for popups a menu opens itself, which must stay sharp above it.
     blursBehindMenus: Boolean = false,
+    // Full page: the screen behind is covered, not dimmed.
+    opaque: Boolean = false,
     content: @Composable (progress: (() -> Float)?) -> Unit,
 ) {
     val layer = rememberLayer(visible)
     val open by rememberUpdatedState(visible)
     if (visible) BackHandler(onBack = onClose)
     AnimatedVisibility(visible, enter = fadeIn(), exit = fadeOut()) {
-        Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = 0.72f)).clickable(onClick = onClose))
+        Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (opaque) 1f else 0.72f)).clickable(onClick = onClose))
     }
     // Reduce motion: no growing out of the tile, just a short fade.
     val moving = morph != null && Flair.entering
@@ -411,7 +416,7 @@ fun GroupMenu() {
             })
             add(MenuAction("titles", Tx.s(R.string.menus_group_titles), Glyph.Text, Palette.Sky, value = onOff(s.showTitles),
                 help = Tx.s(R.string.menus_group_titles_help)) {
-                Store.updateSettings { it.copy(showTitles = !it.showTitles) }
+                Titles.setGameTitles(!s.showTitles)
             })
             add(MenuAction("hidden", Tx.s(R.string.menus_group_hidden), Glyph.Eye, Palette.Lavender, value = if (Privacy.enabled) Tx.s(R.string.menus_group_private) else onOff(Privacy.showHidden),
                 help = Tx.s(if (Privacy.enabled) R.string.menus_group_private_help else R.string.menus_group_hidden_help)) {
@@ -696,7 +701,7 @@ fun SearchOverlay() {
                                 GameCard(
                                     g, Modifier.aspectRatio(0.8f).takesFocus("search:results", g.key, inGrid && resultTarget == g.key),
                                     onFocus = { Selection.current = Selected.GameItem(g) },
-                                    onClick = { SearchState.pick(ctx, g) }, showTitle = true,
+                                    onClick = { SearchState.pick(ctx, g) }, titles = TitleSpot.Picker,
                                 )
                             }
                         }

@@ -594,4 +594,27 @@
     <string name="library_screenart_use_here">Mostrar aqui</string>
     <string name="library_screenart_used_toast">%1$s: %2$s, escolha sua</string>
     <string name="library_screenart_tandem_toast">%1$s: de volta à escolha do Tandem</string>
+    <string name="library_pictures_place_roms">ROMs</string>
+    <string name="library_pictures_place_art">Arte do Tandem</string>
+    <string name="library_pictures_place_media">Mídia baixada</string>
+    <string name="library_pictures_place_pictures">Imagens</string>
+    <string name="library_pictures_place_download">Downloads</string>
+    <string name="library_pictures_place_device">Armazenamento todo</string>
+    <string name="library_pictures_files_app">App Arquivos</string>
+    <string name="library_pictures_photos">Fotos</string>
+    <string name="library_pictures_up">Voltar uma pasta</string>
+    <string name="library_pictures_hint_use">Abrir · Usar</string>
+    <string name="library_pictures_sort_newest">Mais novas primeiro</string>
+    <string name="library_pictures_sort_name">De A a Z</string>
+    <string name="library_pictures_empty">Nenhuma imagem aqui</string>
+    <string name="library_pictures_empty_detail">Tente outro lugar com L1 / R1, ou o app Arquivos.</string>
+    <string name="library_pictures_no_files_app">Este portátil não tem app Arquivos. Escolha pelo navegador do Tandem.</string>
+    <string name="library_pictures_no_photos">O seletor de fotos não está disponível aqui.</string>
+    <string name="library_pictures_title_art">%1$s para %2$s</string>
+    <string name="library_pictures_title_for">Uma imagem para %1$s</string>
+    <plurals name="library_pictures_count">
+        <item quantity="one">%1$d imagem</item>
+        <item quantity="many">%1$d imagens</item>
+        <item quantity="other">%1$d imagens</item>
+    </plurals>
 </resources>

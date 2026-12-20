@@ -145,7 +145,7 @@
     <string name="look_games_keep_ratio">Manter proporção das capas</string>
     <string name="look_games_keep_ratio_help">Cada cartão toma o formato da capa dele, e nenhuma capa é cortada.</string>
     <string name="look_games_titles">Títulos dos jogos</string>
-    <string name="look_games_titles_help">Escreve o nome de cada jogo sob o cartão dele.</string>
+    <string name="look_games_titles_help">O nome de cada jogo sob o cartão, sob os blocos da grade de ícones e dentro das pastas. Desligado, some de todo lugar.</string>
     <string name="look_home_system_tiles">Blocos de sistemas</string>
     <string name="look_home_system_tiles_help">A aparência dos blocos de sistemas na tela inicial.</string>
     <string name="look_home_rows">Linhas do início</string>
@@ -509,4 +509,8 @@
     <string name="look_app_icon_pack_none">Nenhum</string>
     <string name="look_app_icon_fit">Vestir os outros apps</string>
     <string name="look_app_icon_fit_help">Os apps que o pacote não desenha ganham o fundo, a máscara e a moldura dele, e combinam com o resto. Nem todo pacote tem isso.</string>
+    <string name="look_wall_own">Sua própria imagem…</string>
+    <string name="look_wall_own_title">Uma imagem para o papel de parede</string>
+    <string name="look_wall_own_failed">Não deu para copiar essa imagem</string>
+    <string name="look_wall_own_done">%1$s agora é seu papel de parede</string>
 </resources>

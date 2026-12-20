@@ -34,11 +34,19 @@ Na tela inferior (duas colunas), o largo é um cartão grande de duas linhas. Na
 
 Com a grade de ícones como início, os widgets também podem ficar na própria grade, entre os ícones.
 
-1. Aperte <kbd>A</kbd> (ou <kbd>Y</kbd>) em um espaço vazio e escolha **Novo ›** › **Widget…**.
+1. <kbd>Start</kbd> › **Novo ›** › **Widget…** lista todos os widgets com os tamanhos que têm; <kbd>A</kbd> num tamanho adiciona onde couber. <kbd>X</kbd> em **Adicionar ao início**, <kbd>Y</kbd> num bloco › **Adicionar um widget aqui** e **Novo ›** › **Widget…** num espaço vazio abrem a mesma lista.
 2. Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células; pequeno, médio, alto e largo são desenhados assim.
 3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**, que reúne tudo na página **Opções** (um widget tem pouco para páginas próprias de **Aparência** e **Organizar**): **Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias e **Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
 
 **Configurações › Início e layout › Dock e widgets › Widgets na grade** escolhe onde **Novo › Widget…** em um espaço vazio coloca um widget novo: **Em células** (o padrão) ou **Como linha**, na linha de widgets ao fim de uma grade vertical. Os já colocados ficam onde estão.
+
+## Consoles e widgets juntos
+
+A grade de ícones também é um painel livre com seus consoles e widgets, nas fileiras e tamanhos que você quiser.
+
+- **Consoles maiores:** <kbd>Y</kbd> em um console (ou coleção, pasta ou jogo) › **Tamanho**: 1×1, 2×1, 1×2 ou 2×2. Maior que uma célula, ele veste a arte larga do seu tema ou pacote de ícones (ou a que você baixou ou desenhou para ele), com o logo e o número de jogos.
+- **Mover:** segure <kbd>Y</kbd> em um bloco e leve-o com o direcional, ou segure com o dedo e arraste; <kbd>A</kbd> solta. Enquanto você move um bloco grande, <kbd>Y</kbd> muda o tamanho dele.
+- **Só consoles e widgets:** <kbd>Y</kbd> em um app › **Remover do início** deixa a grade só com seus sistemas. **Configurações › Início e layout › Dock e widgets › Levar a linha de widgets para a grade** põe os widgets da linha em células, depois dos seus blocos.
 
 ## Os widgets
 

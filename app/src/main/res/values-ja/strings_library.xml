@@ -584,4 +584,25 @@
     <string name="library_screenart_use_here">ここに表示</string>
     <string name="library_screenart_used_toast">%1$s：%2$sを表示（自分で選択）</string>
     <string name="library_screenart_tandem_toast">%1$s：Tandemにおまかせに戻しました</string>
+    <string name="library_pictures_place_roms">ROMs</string>
+    <string name="library_pictures_place_art">Tandemのアート</string>
+    <string name="library_pictures_place_media">取得したメディア</string>
+    <string name="library_pictures_place_pictures">ピクチャ</string>
+    <string name="library_pictures_place_download">ダウンロード</string>
+    <string name="library_pictures_place_device">ストレージ全体</string>
+    <string name="library_pictures_files_app">ファイルアプリ</string>
+    <string name="library_pictures_photos">フォト</string>
+    <string name="library_pictures_up">ひとつ上へ</string>
+    <string name="library_pictures_hint_use">開く・決定</string>
+    <string name="library_pictures_sort_newest">新しい順</string>
+    <string name="library_pictures_sort_name">名前順</string>
+    <string name="library_pictures_empty">ここには画像がありません</string>
+    <string name="library_pictures_empty_detail">L1 / R1でほかの場所へ。ファイルアプリも使えます。</string>
+    <string name="library_pictures_no_files_app">この端末にはファイルアプリがありません。Tandemのブラウザから選んでください。</string>
+    <string name="library_pictures_no_photos">ここではフォトピッカーを使えません。</string>
+    <string name="library_pictures_title_art">%2$sの%1$s</string>
+    <string name="library_pictures_title_for">%1$sの画像</string>
+    <plurals name="library_pictures_count">
+        <item quantity="other">%1$d枚</item>
+    </plurals>
 </resources>

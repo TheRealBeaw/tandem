@@ -90,8 +90,8 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | --- | --- | --- | --- |
 | Écran d’accueil (grille d’icônes) | Taille des icônes | 7 de large | Combien d’icônes tiennent en largeur, de 5 à 9. <kbd>L1</kbd> / <kbd>R1</kbd> sur la grille la changent aussi. |
 | Écran d’accueil (grille d’icônes) | Défilement | Latéral | Latéral, Pages (une page à la fois, comme sur 3DS) ou Vertical. |
-| Écran d’accueil (grille d’icônes) | Noms des icônes | Au curseur | Les noms sous les icônes : Toujours, Au curseur (seulement celui de l’icône sélectionnée), ou Désactivé. |
-| Écran d’accueil (grille d’icônes) | Ouverture des dossiers | Sur la grille | Un dossier s’ouvre en panneau sur la grille, ou en Page entière. |
+| Écran d’accueil (grille d’icônes) | Noms des icônes | Au curseur | Les noms sous les icônes : Toujours, Au curseur (le nom de l’icône sélectionnée, à côté de Pip), ou Désactivé. **Titres des jeux** suit : Toujours l’active, les autres le désactivent. |
+| Écran d’accueil (grille d’icônes) | Ouverture des dossiers | Sur la grille | Un dossier (un système rangé en dossier aussi) s’ouvre en panneau arrondi sur la grille, ou en **Page entière** qui remplit l’écran d’un bord à l’autre. |
 | Écran d’accueil (grille d’icônes) | Bandeau Joués récemment | Avec L2 | Une barre de tes derniers jeux en haut de la grille : affichée avec <kbd>L2</kbd> (Avec L2), Toujours, ou Désactivé. |
 | Écran d’accueil (grille d’icônes) | Page Reprendre | En premier | Un jeu encore lancé a sa page Reprendre à gauche de la grille. **En premier** : revenir dans Tandem pendant qu’il tourne t’amène sur cette page (sur Console, sur la carte du jeu) ; **Activé** : la page est là, mais Accueil va sur la grille ; **Désactivé** : pas de page Reprendre. |
 | Écran d’accueil (grille d’icônes) | Forme de la grille › | | Ouvre **Forme de la grille** (plus bas). |
@@ -132,7 +132,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Taille de la grille | Moyenne | Petite, Moyenne, Grande, Énorme, ou fixée de 4 à 8 colonnes. |
 | Forme des cartes | Arrondie | Arrondie, Carrée, Ronde, Jaquette (haute) ou Large. |
 | Style de l’étagère | Bois | Le meuble derrière la vue Étagère : Bois, Mate (les couleurs du thème) ou Ouverte (juste un fin trait d’étagère). |
-| Titres des jeux | Désactivé | Le nom de chaque jeu sous sa carte. |
+| Titres des jeux | Désactivé | Le nom de chaque jeu sous sa carte, sous les vignettes de la grille d’icônes et dans ses dossiers. Désactivé, ils disparaissent partout. |
 | Garder les proportions des jaquettes | Désactivé | Chaque carte prend la forme de sa jaquette (une jaquette 4 : 5 reste en 4 : 5), et aucune jaquette n’est recadrée. |
 | Choix de la semaine | Activé | La collection **Cette semaine** : des jeux choisis pour toi chaque semaine, chacun avec sa raison (voir [Cette semaine](library.md#this-week)). Calculé sur la console. |
 | Réinitialiser les suggestions | | Oublie les jeux que tu as écartés, ce que le tableau a montré récemment et les relances de la semaine. |
@@ -150,6 +150,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Widgets | Personnaliser les widgets | | L’éditeur de widgets : ajouter, déplacer, redimensionner et retirer des widgets. Voir [Widgets](widgets.md). |
 | Widgets | Widgets sur l’accueil | Activé | La rangée de widgets sur l’accueil. |
 | Widgets (grille d’icônes) | Widgets sur la grille | En cases | Où Nouveau › Widget… sur une case vide de la grille d’icônes place un nouveau widget : En cases, ou En rangée. |
+| Widgets (grille d’icônes) | Mettre la rangée de widgets dans la grille | | Place les widgets de la rangée de l’accueil dans des cases de la grille, après tes tuiles, à leur taille. Visible tant que la rangée a des widgets. |
 
 ## Deux écrans
 

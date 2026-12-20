@@ -155,7 +155,7 @@
     <string name="look_games_keep_ratio">カバーの縦横比を維持</string>
     <string name="look_games_keep_ratio_help">カードがカバーの形になり、カバーはトリミングされません。</string>
     <string name="look_games_titles">ゲームのタイトル</string>
-    <string name="look_games_titles_help">カードの下にゲームの名前を表示します。</string>
+    <string name="look_games_titles_help">カードの下、アイコングリッドのタイルの下、フォルダの中にゲーム名を表示します。オフにするとどこにも表示しません。</string>
     <string name="look_home_system_tiles">機種のタイル</string>
     <string name="look_home_system_tiles_help">ホーム画面の機種タイルの見た目です。</string>
     <string name="look_home_rows">ホームの列</string>
@@ -528,4 +528,8 @@
     <string name="look_app_icon_pack_none">なし</string>
     <string name="look_app_icon_fit">ほかのアプリもなじませる</string>
     <string name="look_app_icon_fit_help">パックにアイコンがないアプリにも、パックの背景・マスク・フレームをかぶせて見た目をそろえます。対応していないパックもあります。</string>
+    <string name="look_wall_own">自分の画像…</string>
+    <string name="look_wall_own_title">壁紙にする画像</string>
+    <string name="look_wall_own_failed">その画像をコピーできませんでした</string>
+    <string name="look_wall_own_done">%1$s を壁紙にしました</string>
 </resources>

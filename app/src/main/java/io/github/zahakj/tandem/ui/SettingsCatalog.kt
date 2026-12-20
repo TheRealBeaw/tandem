@@ -244,7 +244,7 @@ object SettingsPlan {
         ),
         "home/dock" to listOf(
             Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock", "System bar") + p("Top bar", "Stats and Quick buttons")),
-            Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid")),
+            Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid", "Move the widget row onto the grid")),
         ),
         "screens/companion" to listOf(
             Group("Companion & captures", R.string.settings_sub_companion, p("Tandem Monitor", "Middle button opens") + p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
@@ -344,7 +344,7 @@ object SettingsPlan {
         "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Reset suggestions" to Glyph.Undo,
         "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle,
         "Auto-hide dock" to Glyph.EyeOff, "Customize widgets" to Glyph.Widgets, "Widgets on the home screen" to Glyph.Home,
-        "Widgets on the grid" to Glyph.Grid,
+        "Widgets on the grid" to Glyph.Grid, "Move the widget row onto the grid" to Glyph.Move,
         // Two screens
         "Single screen" to Glyph.OneScreen, "Swap screens" to Glyph.Swap, "Apps open on" to Glyph.OpenOn,
         "Hold Back to move" to Glyph.HoldButton, "Keep auto-rotate off" to Glyph.Rotate, "Other screen" to Glyph.BottomDetails,

@@ -298,4 +298,11 @@
     <string name="widgets_app_ready">Listo para usar</string>
     <string name="widgets_volume_internal">Interno</string>
     <string name="widgets_volume_sd">Tarjeta SD</string>
+    <string name="widgets_row_to_grid">Pasar la fila de widgets a la cuadrícula</string>
+    <string name="widgets_row_to_grid_help">Los widgets de la fila pasan a casillas, detrás de tus iconos y con su tamaño. Luego colócalos entre las consolas: mantén Y para moverlos e Y encima para cambiar su tamaño.</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="one">%1$d widget ya está en la cuadrícula</item>
+        <item quantity="many">%1$d widgets ya están en la cuadrícula</item>
+        <item quantity="other">%1$d widgets ya están en la cuadrícula</item>
+    </plurals>
 </resources>

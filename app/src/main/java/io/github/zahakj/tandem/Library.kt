@@ -186,16 +186,71 @@ object FileChecks {
         return if (exists) File(path) else null
     }
 
-    private val cutout = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+    /** A logo's answer from [isCutout], for the file as it was at [modified]. */
+    private class Cut(val modified: Long, val cutout: Boolean)
+
+    private val cutout = java.util.concurrent.ConcurrentHashMap<String, Cut>()
+    /** When each answer's file date was last checked, so it is checked at most every [FRESH_MS]. */
+    private val cutoutChecked = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    @Volatile private var cutoutFile: File? = null
+    private val cutoutSaving = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /**
      * True when the picture has transparent areas, the way a real logo does. Decided from a tiny decode (a few
-     * kilobytes, once per file), checking the corners, which are see-through on cut-out logos.
+     * kilobytes, once per file), checking the corners, which are see-through on cut-out logos. The answers are kept
+     * on disk ([load]): a logo is decoded once, not on the main thread of every cold start's first frame.
      */
-    fun isCutout(f: File): Boolean = cutout.getOrPut(f.path + ":" + f.lastModified()) {
-        val ext = f.extension.lowercase()
-        if (ext == "jpg" || ext == "jpeg") return@getOrPut false
+    fun isCutout(f: File): Boolean {
+        val path = f.path
+        val now = android.os.SystemClock.uptimeMillis()
+        val known = cutout[path]
+        if (known != null) {
+            val checked = cutoutChecked[path]
+            if (checked != null && now - checked < FRESH_MS) return known.cutout
+            cutoutChecked[path] = now
+            if (f.lastModified() == known.modified) return known.cutout
+        }
+        val modified = f.lastModified()
+        val answer = decideCutout(f)
+        cutout[path] = Cut(modified, answer)
+        cutoutChecked[path] = now
+        saveCutouts()
+        return answer
+    }
+
+    /** Reads the answers [isCutout] kept. Call off the main thread, early (LibraryScan.prefetch does). */
+    fun load(ctx: android.content.Context) {
+        if (cutoutFile != null) return
+        val f = File(ctx.applicationContext.filesDir, "cutouts.txt")
         runCatching {
+            if (f.isFile) f.forEachLine { line ->
+                val a = line.indexOf('\t')
+                val b = line.indexOf('\t', a + 1)
+                if (a > 0 && b > a) cutout.putIfAbsent(line.substring(b + 1), Cut(line.substring(0, a).toLong(), line[a + 1] == '1'))
+            }
+        }
+        cutoutFile = f
+    }
+
+    /** Writes the answers a few seconds after a new one, off the main thread. */
+    private fun saveCutouts() {
+        val f = cutoutFile ?: return
+        if (!cutoutSaving.compareAndSet(false, true)) return
+        Thread({
+            runCatching {
+                Thread.sleep(3_000)
+                cutoutSaving.set(false)
+                val tmp = File(f.path + ".tmp")
+                tmp.bufferedWriter().use { w -> for ((p, c) in cutout) w.append(c.modified.toString()).append('\t').append(if (c.cutout) '1' else '0').append('\t').append(p).append('\n') }
+                tmp.renameTo(f)
+            }.onFailure { cutoutSaving.set(false) }
+        }, "tandem-cutouts").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    }
+
+    private fun decideCutout(f: File): Boolean {
+        val ext = f.extension.lowercase()
+        if (ext == "jpg" || ext == "jpeg") return false
+        return runCatching {
             val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
             android.graphics.BitmapFactory.decodeFile(f.path, bounds)
             val opts = android.graphics.BitmapFactory.Options().apply {
@@ -210,8 +265,8 @@ object FileChecks {
         }.getOrDefault(true)
     }
 
-    /** After files were deleted, or a rescan. */
-    fun clear() { known.clear(); cutout.clear() }
+    /** After files were deleted, or a rescan. The logo answers stay; each file's date is checked again first. */
+    fun clear() { known.clear(); cutoutChecked.clear() }
 }
 
 object Library {

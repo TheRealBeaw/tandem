@@ -3,8 +3,6 @@ package io.github.zahakj.tandem.ui
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.R
 import android.content.Context
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -201,10 +199,9 @@ fun FolderDesignHost() {
         }
         true
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        val k = FolderDesign.key ?: return@rememberLauncherForActivityResult
-        val slot = FolderDesign.picking ?: return@rememberLauncherForActivityResult
-        if (uri == null) return@rememberLauncherForActivityResult
+    val pick = rememberPictureChooser { uri ->
+        val k = FolderDesign.key ?: return@rememberPictureChooser
+        val slot = FolderDesign.picking ?: return@rememberPictureChooser
         scope.launch {
             val name = when (slot) { FolderDesign.Page.Hero -> "hero"; FolderDesign.Page.Title -> "logo"; else -> "icon" }
             // Checked, scaled down and copied into ROMs/tandem/art/folders (AnimatedArt.import); GIFs and animated WebPs move.
@@ -258,7 +255,7 @@ fun FolderDesignHost() {
             onDispose { IconGrid.spot = IconGrid.menuData?.first?.item(k) ?: IconGrid.spot }
         }
         val pictures by produceState(emptyList<File>()) { value = withContext(Dispatchers.IO) { runCatching { artPictures() }.getOrDefault(emptyList()) } }
-        val launchPick: (FolderDesign.Page) -> Unit = { p -> FolderDesign.picking = p; runCatching { pick.launch("image/*") } }
+        val launchPick: (FolderDesign.Page) -> Unit = { p -> FolderDesign.picking = p; pick.launch(Tx.s(R.string.library_pictures_title_for, plain.title)) }
         Column(Modifier.fillMaxSize().background(Palette.Card, RoundedCornerShape(26.dp)).padding(top = 14.dp)) {
             Header(plain, preview)
             Row(Modifier.fillMaxWidth().weight(1f).padding(start = 6.dp, end = 18.dp, bottom = 12.dp)) {

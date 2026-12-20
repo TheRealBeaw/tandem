@@ -227,9 +227,8 @@ fun GameEditHost() {
     val scope = rememberCoroutineScope()
     var saving by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf(MediaKind.Box) }
-    val pickArt = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        val gg = GameEditor.editing ?: return@rememberLauncherForActivityResult
-        if (uri == null) return@rememberLauncherForActivityResult
+    val pickArt = rememberPictureChooser { uri ->
+        val gg = GameEditor.editing ?: return@rememberPictureChooser
         val k = pending
         saving = true
         scope.launch {
@@ -256,9 +255,8 @@ fun GameEditHost() {
         }
     }
     // A picture for a screen (its page's Add from a file): kept in Tandem's own folder, then shown on that screen.
-    val pickYours = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        val gg = GameEditor.editing ?: return@rememberLauncherForActivityResult
-        if (uri == null) return@rememberLauncherForActivityResult
+    val pickYours = rememberPictureChooser { uri ->
+        val gg = GameEditor.editing ?: return@rememberPictureChooser
         saving = true
         scope.launch {
             val option = withContext(Dispatchers.IO) {
@@ -282,9 +280,9 @@ fun GameEditHost() {
     }
     val tools = remember {
         EditTools(
-            pickArt = { k -> if (!saving) { pending = k; runCatching { pickArt.launch(if (k == MediaKind.Video) "video/*" else "image/*") } } },
+            pickArt = { k -> if (!saving) { pending = k; GameEditor.editing?.let { gg -> pickArt.launch(Tx.s(R.string.library_pictures_title_art, slotLabel(k), gg.title), video = k == MediaKind.Video) } } },
             pickManual = { if (!saving) runCatching { pickManual.launch(Manuals.pickerTypes) }.onFailure { Toasts.show(Tx.s(R.string.library_manual_no_picker)) } },
-            pickYours = { if (!saving) runCatching { pickYours.launch("image/*") } },
+            pickYours = { if (!saving) GameEditor.editing?.let { gg -> pickYours.launch(Tx.s(R.string.library_pictures_title_for, gg.title)) } },
         )
     }
 

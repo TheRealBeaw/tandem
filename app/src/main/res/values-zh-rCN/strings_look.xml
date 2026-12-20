@@ -154,7 +154,7 @@
     <string name="look_games_keep_ratio">保持封面比例</string>
     <string name="look_games_keep_ratio_help">每张卡片采用其封面的形状，不裁剪任何封面。</string>
     <string name="look_games_titles">游戏标题</string>
-    <string name="look_games_titles_help">在每张卡片下方写上游戏名称。</string>
+    <string name="look_games_titles_help">在卡片下方、图标网格图块下方和文件夹里写上游戏名称。关闭后处处隐藏。</string>
     <string name="look_home_system_tiles">平台图块</string>
     <string name="look_home_system_tiles_help">主页上平台图块的样式。</string>
     <string name="look_home_rows">主页栏目</string>
@@ -527,4 +527,8 @@
     <string name="look_app_icon_pack_none">无</string>
     <string name="look_app_icon_fit">其他应用也换装</string>
     <string name="look_app_icon_fit_help">图标包里没画到的应用，也套上它的底板、蒙版和边框，和大家站成一排不违和。不是每个图标包都带这些。</string>
+    <string name="look_wall_own">你自己的图片…</string>
+    <string name="look_wall_own_title">选一张壁纸图片</string>
+    <string name="look_wall_own_failed">无法复制这张图片</string>
+    <string name="look_wall_own_done">%1$s 已设为壁纸</string>
 </resources>

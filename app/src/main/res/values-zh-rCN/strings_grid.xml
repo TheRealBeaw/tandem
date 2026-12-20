@@ -552,4 +552,10 @@
         <item quantity="other">不到 %1$d 小时</item>
     </plurals>
     <string name="grid_smart_any_of">任一：%1$s</string>
+    <string name="grid_menu_size">大小</string>
+    <string name="grid_menu_size_sub">放大后会展示主机的美图和标志</string>
+    <string name="grid_add_widgets_tab">小组件</string>
+    <string name="grid_add_tiles_tab">图块</string>
+    <string name="grid_add_widget_sizes">所有小组件，每种可用尺寸都有。按 A 添加。</string>
+    <string name="grid_menu_add_widget">在这里添加小组件</string>
 </resources>

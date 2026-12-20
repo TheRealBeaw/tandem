@@ -535,7 +535,7 @@ Lugar para colocar coisas. Os espaços vazios não parecem nada até o cursor po
 - **Nova pasta…** dá nome a uma pasta vazia e a põe neste espaço (na grade do início, ou dentro de uma pasta que está na grade do início).
 - **Jogo…** lista todos os jogos por sistema. <kbd>A</kbd> escolhe (vários de uma vez, numerados em ordem), <kbd>X</kbd> busca com o teclado na tela, <kbd>Start</kbd> ou **Adicionar** os põe neste espaço e nos livres depois dele.
 - **Sistema…**, **Coleção ou gênero…**, **App…**, **App do Tandem…** listam o que ainda não está na grade; o que você escolhe vai para este espaço.
-- **Widget…** adiciona um widget neste espaço (só na grade do início), no tamanho usual ou no maior que couber.
+- **Widget…** lista todos os widgets com seus tamanhos (1×1, 2×1, 1×2, 2×2); o que você escolher vai neste espaço (numa pasta, os de um espaço só).
 - **Colar** aparece enquanto você carrega um bloco.
 
 Na tela de toque, o primeiro toque em um espaço vazio o destaca e o segundo abre o cartão dele.

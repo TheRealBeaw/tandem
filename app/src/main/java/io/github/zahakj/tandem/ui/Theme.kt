@@ -344,7 +344,7 @@ object Themes {
     /** Call once at start, after [Store.init], so the first frame is already in the right theme. */
     fun init(ctx: Context) {
         migrate()
-        ThemePacks.reload()
+        ThemePacks.reloadForStart(Store.allSettings.look)
         live = target
         powerManager = ctx.getSystemService(PowerManager::class.java)
         initialized = true

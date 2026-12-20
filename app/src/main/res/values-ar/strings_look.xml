@@ -180,7 +180,7 @@
     <string name="look_games_keep_ratio">الحفاظ على أبعاد الأغلفة</string>
     <string name="look_games_keep_ratio_help">تتخذ كل بطاقة شكل غلافها، فلا يُقصّ أي غلاف.</string>
     <string name="look_games_titles">أسماء الألعاب</string>
-    <string name="look_games_titles_help">اسم كل لعبة مكتوبًا تحت بطاقتها.</string>
+    <string name="look_games_titles_help">اسم كل لعبة تحت بطاقتها، وتحت مربعات شبكة الأيقونات وداخل مجلداتها. الإيقاف يخفيها في كل مكان.</string>
     <string name="look_home_system_tiles">مربعات المنصّات</string>
     <string name="look_home_system_tiles_help">شكل مربعات المنصّات على الشاشة الرئيسية.</string>
     <string name="look_home_rows">صفوف الرئيسية</string>
@@ -608,4 +608,8 @@
     <string name="look_app_icon_pack_none">بلا حزمة</string>
     <string name="look_app_icon_fit">ألبِس البقية</string>
     <string name="look_app_icon_fit_help">التطبيقات التي لم ترسم لها الحزمة أيقونة تأخذ خلفيتها وقناعها وإطارها، فلا تبدو غريبة بين أخواتها. ليست كل الحزم تحمل ذلك.</string>
+    <string name="look_wall_own">صورتك الخاصة…</string>
+    <string name="look_wall_own_title">صورة للخلفية</string>
+    <string name="look_wall_own_failed">تعذّر نسخ هذه الصورة</string>
+    <string name="look_wall_own_done">صارت %1$s خلفيتك الآن</string>
 </resources>

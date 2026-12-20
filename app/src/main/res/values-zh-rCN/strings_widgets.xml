@@ -311,4 +311,9 @@
 
     <string name="widgets_volume_internal">内部存储</string>
     <string name="widgets_volume_sd">SD 卡</string>
+    <string name="widgets_row_to_grid">把小组件行搬进网格</string>
+    <string name="widgets_row_to_grid_help">小组件行里的小组件会按原尺寸放进网格，排在你的图标后面。之后就能在主机之间随意摆放：长按 Y 移动，在小组件上按 Y 调整大小。</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="other">已把 %1$d 个小组件搬进网格</item>
+    </plurals>
 </resources>

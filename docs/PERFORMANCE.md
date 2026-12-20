@@ -111,7 +111,9 @@ Always judge smoothness on the release build; a debug build of Compose is severa
   Empty spots (`EmptySlot` in ui/GridSpots.kt) are lazy items with their own `contentType`, drawn in one cached
   pass; their focus animates a value read only while drawing, so moving through them recomposes nothing. A widget
   on the grid is one lazy cell that draws over the cells it covers (`spill` in ui/GridWidgets.kt), so no row or
-  column changes size; the cells it covers are plain spacers.
+  column changes size; the cells it covers are plain spacers. A console made bigger (GridSizes) draws the same way, over
+  its cells; its wide art and logo are looked up off the main thread once per pack change and decoded ahead with the
+  other tiles (`BigArt.warm`), so it never pops in.
 
 ## Cold start
 

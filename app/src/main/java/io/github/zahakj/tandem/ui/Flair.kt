@@ -304,7 +304,8 @@ fun flairSettings(): SettingSection {
             },
             en = "Icon names",
         ) { v ->
-            Store.updateSettings { it.copy(look = it.look.copy(gridLabels = v == "always")) }
+            // Game titles follows, so the two switches never disagree (issue #66).
+            Store.updateSettings { it.copy(showTitles = Titles.gameTitlesFor(v), look = it.look.copy(gridLabels = v == "always")) }
             if (v != "always") ExtrasStore.update { it.copy(focusLabels = v == "focus") }
         },
     ))

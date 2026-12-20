@@ -180,7 +180,7 @@
     <string name="look_games_keep_ratio">Keep cover proportions</string>
     <string name="look_games_keep_ratio_help">Each card takes the shape of its cover, so no cover is cropped.</string>
     <string name="look_games_titles">Game titles</string>
-    <string name="look_games_titles_help">Write each game\'s name under its card.</string>
+    <string name="look_games_titles_help">Each game\'s name under its card, and under the icon grid\'s tiles and inside its folders. Off hides them everywhere.</string>
     <string name="look_home_system_tiles">System tiles</string>
     <string name="look_home_system_tiles_help">The look of the system tiles on the home screen.</string>
     <string name="look_home_rows">Home rows</string>
@@ -639,4 +639,9 @@
     <string name="look_app_icon_pack_none">None</string>
     <string name="look_app_icon_fit">Fit other apps</string>
     <string name="look_app_icon_fit_help">Apps the pack has no icon for get its backdrop, mask and frame, so they match the rest. Not every pack has them.</string>
+    <!-- Wallpaper › Top or Bottom screen › the picker's last card: a picture from the picture browser (issue #69). -->
+    <string name="look_wall_own">Your own picture…</string>
+    <string name="look_wall_own_title">A picture for the wallpaper</string>
+    <string name="look_wall_own_failed">Couldn\'t copy that picture</string>
+    <string name="look_wall_own_done">%1$s is your wallpaper now</string>
 </resources>

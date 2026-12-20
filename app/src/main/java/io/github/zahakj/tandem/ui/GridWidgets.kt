@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.GridShown
+import io.github.zahakj.tandem.data.GridSizes
 import io.github.zahakj.tandem.data.GridSlots
 import io.github.zahakj.tandem.data.GridSpan
 import io.github.zahakj.tandem.data.IconGridStore
@@ -132,65 +133,115 @@ object GridWidgets {
      * The next size of [kinds] after [now] that [fits], going round; null when no other size fits. [fits] gives the
      * slots with that size, or null.
      */
-    private fun next(kinds: List<GridSpan>, now: GridSpan, fits: (GridSpan) -> List<String>?): Pair<GridSpan, List<String>>? {
-        val start = kinds.indexOf(now)
-        for (n in 1..kinds.size) {
-            val s = kinds[(start + n).mod(kinds.size)]
-            if (s == now) continue
-            fits(s)?.let { return s to it }
-        }
-        return null
+    private fun next(kinds: List<GridSpan>, now: GridSpan, fits: (GridSpan) -> List<String>?) = GridSizes.next(kinds, now, fits)
+
+    /** The sizes [key] comes in on the grid: a widget's kind's, every size for a console or another sizable tile, else one. */
+    fun sizesOf(key: String): List<GridSpan> {
+        widget(key)?.let { w -> return Widgets.kind(w)?.let { spans(it) } ?: listOf(GridSpan.ONE) }
+        return if (GridSizes.sizable(key)) GridSizes.TILE else listOf(GridSpan.ONE)
     }
+
+    /** A tile's name for the size toasts: a widget's kind, a console's name. */
+    private fun nameOf(key: String): String =
+        widget(key)?.let { w -> Widgets.kind(w)?.name } ?: IconGrid.menuData?.first?.item(key)?.title ?: Tx.s(R.string.widgets_a_widget)
 
     /**
      * Resize on the grid (Y › Resize): the next size that fits where it sits, or exactly [to] (a size picked in the
      * widget's menu) when it fits; saved at once.
      */
     fun resize(key: String, to: GridSpan? = null) {
-        val w = widget(key) ?: return
-        val kind = Widgets.kind(w) ?: return
+        val w = widget(key)
+        if (w == null && !GridSizes.sizable(key)) return
+        val kinds = sizesOf(key)
+        val name = nameOf(key)
         val shown = homeShown()
         val now = span(key)
         if (to == now) return
         fun fits(s: GridSpan) = GridSlots.resize(shown.slots, shown.lanes, shown.ext, key, ext(s), shown.page)
-        val found = if (to != null) fits(to)?.let { to to it } else next(spans(kind), now, ::fits)
+        val found = if (to != null) fits(to)?.let { to to it } else next(kinds, now, ::fits)
         if (found == null) {
             Sounds.error()
             Toasts.show(
                 when {
-                    spans(kind).size <= 1 -> Tx.s(R.string.widgets_one_size, kind.name)
+                    kinds.size <= 1 -> Tx.s(R.string.widgets_one_size, name)
                     to != null -> Tx.s(R.string.widgets_no_room_for, to.label)
                     else -> Tx.s(R.string.widgets_no_room)
                 },
             )
             return
         }
-        GridUndoUi.run(Tx.s(R.string.widgets_resized, kind.name, found.first.label)) {
+        GridUndoUi.run(Tx.s(R.string.widgets_resized, name, found.first.label)) {
             IconGridStore.setSpan(key, found.first, found.second, shown.lanes)
-            Widgets.setSize(w.id, sizeFor(found.first))
+            if (w != null) Widgets.setSize(w.id, sizeFor(found.first))
         }
         Sounds.toggle()
     }
 
     /** Y while moving a widget: the next size that fits where it is now; saved when it is dropped. */
     fun resizeMoving(mv: MovingTile) {
-        val w = widget(mv.key) ?: return
-        val kind = Widgets.kind(w) ?: return
+        if (widget(mv.key) == null && !GridSizes.sizable(mv.key)) return
+        val kinds = sizesOf(mv.key)
+        val name = nameOf(mv.key)
         val shown = IconGrid.home ?: return
         val now = mv.span ?: span(mv.key)
         val slots = mv.order.toList()
         val others = shown.ext - mv.key
-        val found = next(spans(kind), now) { s -> GridSlots.resize(slots, shown.lanes, others + (mv.key to ext(now)), mv.key, ext(s), shown.page) }
+        val found = next(kinds, now) { s -> GridSlots.resize(slots, shown.lanes, others + (mv.key to ext(now)), mv.key, ext(s), shown.page) }
         if (found == null) {
             Sounds.error()
-            Toasts.show(if (spans(kind).size <= 1) Tx.s(R.string.widgets_one_size, kind.name) else Tx.s(R.string.widgets_no_room))
+            Toasts.show(if (kinds.size <= 1) Tx.s(R.string.widgets_one_size, name) else Tx.s(R.string.widgets_no_room))
             return
         }
         mv.span = found.first
         mv.order.clear()
         mv.order.addAll(found.second)
         Sounds.toggle()
-        Toasts.show(Tx.s(R.string.widgets_sized, kind.name, found.first.label))
+        Toasts.show(Tx.s(R.string.widgets_sized, name, found.first.label))
+    }
+
+    /** The widgets in the home screen's widget row (shown on the top screen, maybe on the bottom one too). */
+    fun rowWidgets(): List<Widget> = WidgetStore.widgets.filter { it.place == WidgetPlace.Home || it.place == WidgetPlace.Both }
+
+    /**
+     * Moves the widget row onto the grid: each of its widgets becomes a widget in cells, at its size where there is
+     * room (else a smaller one), after the tiles already placed. A widget shown on both screens stays on the bottom
+     * one and a copy goes on the grid. Returns how many moved.
+     */
+    fun rowToCells(): Int {
+        val row = rowWidgets()
+        if (row.isEmpty()) return 0
+        val shown = homeShown()
+        val lanes = shown.lanes.takeIf { it > 0 } ?: IconGrid.autoRows.coerceAtLeast(1)
+        val vertical = IconGrid.vertical
+        val moved = row.map { w ->
+            if (w.place == WidgetPlace.Both) w.copy(id = WidgetStore.newId(w.type), place = WidgetPlace.Grid) else w.copy(place = WidgetPlace.Grid)
+        }
+        val wants = moved.map { w -> key(w.id) to (Widgets.kind(w)?.let { k -> spanFor(w.size).takeIf { it in spans(k) } ?: spans(k).last() } ?: GridSpan.ONE) }
+        val config = IconGridStore.config
+        // From the next column (row, up and down) after the last tile, so nothing the user placed moves.
+        val used = GridSlots.trim(shown.slots).size
+        val from = (used + lanes - 1) / lanes * lanes
+        val placed = GridSizes.placeAll(shown.slots, lanes, config.spans.filterKeys { it in shown.present }, wants, vertical, from = from, page = shown.page)
+        val ids = row.map { it.id }.toSet()
+        // No Undo step: Undo brings back the grid and its own widgets, not the row these came from.
+        run {
+            WidgetStore.updateWidgets { list ->
+                val kept = list.flatMap { w ->
+                    if (w.id !in ids) listOf(w)
+                    else if (w.place == WidgetPlace.Both) listOf(w.copy(place = WidgetPlace.Bottom))
+                    else emptyList()
+                }
+                kept + moved.map { m -> m.copy(size = sizeFor(placed.spans[key(m.id)] ?: GridSpan.ONE)) }
+            }
+            IconGridStore.update { c ->
+                val keys = wants.map { it.first }
+                c.copy(order = placed.slots, lanes = lanes, added = c.added + keys.filter { it !in c.added }, spans = c.spans + placed.spans.filterKeys { it in keys })
+            }
+        }
+        Sounds.confirm()
+        IconGridStore.dropUndo()
+        Toasts.show(Tx.p(R.plurals.widgets_row_moved, moved.size, moved.size))
+        return moved.size
     }
 
     /** Takes the widget off the grid and forgets it. */

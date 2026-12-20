@@ -717,4 +717,12 @@
     </plurals>
     <!-- A smart folder's summary when any one rule is enough: %1$s is the rules joined with ·. -->
     <string name="grid_smart_any_of">Any of: %1$s</string>
+    <!-- A tile's Size on the home grid (consoles, collections, folders, games): bigger, it shows its wide art. -->
+    <string name="grid_menu_size">Size</string>
+    <string name="grid_menu_size_sub">Bigger tiles show the console\'s art and logo</string>
+    <!-- Add to home: X switches between the tiles to add and the widgets (issue #68). -->
+    <string name="grid_add_widgets_tab">Widgets</string>
+    <string name="grid_add_tiles_tab">Tiles</string>
+    <string name="grid_add_widget_sizes">Every widget, in each size it comes in. A adds it.</string>
+    <string name="grid_menu_add_widget">Add a widget here</string>
 </resources>

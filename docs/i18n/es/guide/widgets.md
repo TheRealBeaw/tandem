@@ -34,11 +34,19 @@ En la pantalla de abajo (dos columnas), Ancho es una tarjeta grande de dos filas
 
 Con la cuadrícula de íconos como inicio, los widgets también pueden ir en la cuadrícula misma, entre los íconos.
 
-1. Presiona <kbd>A</kbd> (o <kbd>Y</kbd>) en un lugar vacío y elige **Nuevo ›** › **Widget…**.
+1. <kbd>Start</kbd> › **Nuevo ›** › **Widget…** muestra todos los widgets con sus tamaños; <kbd>A</kbd> en un tamaño lo añade donde quepa. <kbd>X</kbd> en **Añadir al inicio**, <kbd>Y</kbd> en un ícono › **Añadir un widget aquí** y **Nuevo ›** › **Widget…** en un lugar vacío abren la misma lista.
 2. Un widget en la cuadrícula ocupa 1×1, 2×1, 1×2 o 2×2 celdas; Pequeño, Mediano, Alto y Ancho se dibujan así.
 3. <kbd>Y</kbd> sobre él da **Opciones del widget…** (los mismos ajustes de arriba) y **Editar**, que lo reúne todo en su página **Opciones** (un widget tiene muy poco para llenar páginas propias de **Aspecto** y **Organizar**): **Cambiar tamaño** (<kbd>A</kbd> lista sus tamaños, con palomita en el que tiene), sus propias acciones y **Quitar widget**. Mantén <kbd>Y</kbd> para moverlo; mientras lo mueves, <kbd>Y</kbd> lo cambia al siguiente tamaño que quepa.
 
 **Ajustes › Inicio y diseño › Dock y widgets › Widgets en la cuadrícula** elige dónde pone un widget nuevo **Nuevo › Widget…** en un lugar vacío: **En celdas** (el predeterminado) o **Como fila**, en la fila de widgets al final de una cuadrícula que se desplaza hacia arriba y abajo. Los widgets ya colocados se quedan donde están.
+
+## Consolas y widgets juntos
+
+La cuadrícula de íconos también es un tablero libre con tus consolas y widgets, en las filas y tamaños que quieras.
+
+- **Consolas más grandes:** <kbd>Y</kbd> en una consola (o una colección, carpeta o juego) › **Tamaño**: 1×1, 2×1, 1×2 o 2×2. Si ocupa más de una casilla, luce su arte ancho del tema o del paquete de íconos (o el que descargaste o diseñaste para ella), con su logo y su número de juegos.
+- **Mover:** mantén <kbd>Y</kbd> sobre una casilla y llévala con la cruceta, o mantenla con el dedo y arrástrala; <kbd>A</kbd> la suelta. Mientras mueves una casilla grande, <kbd>Y</kbd> cambia su tamaño.
+- **Solo consolas y widgets:** <kbd>Y</kbd> en una app › **Quitar del inicio** deja la cuadrícula para tus sistemas. **Ajustes › Inicio y diseño › Dock y widgets › Pasar la fila de widgets a la cuadrícula** pone los widgets de la fila en casillas, detrás de tus íconos.
 
 ## Los widgets
 

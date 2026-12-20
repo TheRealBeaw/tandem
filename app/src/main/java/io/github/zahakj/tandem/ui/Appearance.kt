@@ -475,6 +475,7 @@ fun appearanceSections(): List<SettingSection> {
                 wallOptions, look.wallTop.takeIf { w -> wallOptions.any { it.first == w } } ?: "theme", // tx-ok: an option id
                 preview = { WallpaperPreview(look.wallTop, ScreenSlot.Top) },
                 look = { v -> WallpaperArt(v, ScreenSlot.Top, moving = false) },
+                extra = Tx.s(R.string.look_wall_own) to { pickWallpaper(ctx, ScreenSlot.Top) },
                 en = "Top screen",
             ) { v -> updateLook { it.copy(wallTop = v) } },
             choice(
@@ -482,6 +483,7 @@ fun appearanceSections(): List<SettingSection> {
                 wallOptions, look.wallBottom.takeIf { w -> wallOptions.any { it.first == w } } ?: "theme", // tx-ok: an option id
                 preview = { WallpaperPreview(look.wallBottom, ScreenSlot.Bottom) },
                 look = { v -> WallpaperArt(v, ScreenSlot.Bottom, moving = false) },
+                extra = Tx.s(R.string.look_wall_own) to { pickWallpaper(ctx, ScreenSlot.Bottom) },
                 en = "Bottom screen",
             ) { v -> updateLook { it.copy(wallBottom = v) } },
             number(
@@ -523,10 +525,10 @@ fun appearanceSections(): List<SettingSection> {
                 en = "System tiles",
             ) { v -> updateLook { it.copy(systemTiles = v) } },
             toggle(
-                Tx.s(R.string.look_games_titles), Glyph.Text, Palette.Butter, Tx.s(R.string.look_games_titles_help), settings.showTitles,
+                Tx.s(R.string.look_games_titles), Glyph.Text, Palette.Butter, Tx.s(R.string.look_games_titles_help), Titles.gameTitlesShown(look.homeLayout == "grid"),
                 look = { on -> GridPreview(titles = on) },
                 en = "Game titles",
-            ) { on -> Store.updateSettings { it.copy(showTitles = on) } },
+            ) { on -> Titles.setGameTitles(on) },
             toggle(
                 Tx.s(R.string.look_games_keep_ratio), Glyph.Image, Palette.Butter, Tx.s(R.string.look_games_keep_ratio_help), settings.keepCoverRatio,
                 look = { on -> GridPreview(whole = on) },

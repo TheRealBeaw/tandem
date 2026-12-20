@@ -90,8 +90,8 @@ Do que a tela inicial é feita, e como os jogos aparecem dentro de um sistema. A
 | --- | --- | --- | --- |
 | Tela inicial (grade de ícones) | Tamanho dos ícones | 7 por linha | Quantos ícones cabem na largura, de 5 a 9. <kbd>L1</kbd> / <kbd>R1</kbd> na grade também mudam. |
 | Tela inicial (grade de ícones) | Rolagem | Para o lado | Para o lado, Páginas (uma página de cada vez, como no 3DS) ou Para cima e para baixo. |
-| Tela inicial (grade de ícones) | Nomes dos ícones | Selecionado | Nomes embaixo dos ícones: Sempre, Selecionado (só o do ícone destacado) ou Desativado. |
-| Tela inicial (grade de ícones) | Pastas abrem | Sobre a grade | Uma pasta abre como um painel sobre a grade, ou como uma Página inteira. |
+| Tela inicial (grade de ícones) | Nomes dos ícones | Selecionado | Nomes embaixo dos ícones: Sempre, Selecionado (o nome do ícone destacado, ao lado do Pip) ou Desativado. **Títulos dos jogos** acompanha: Sempre liga, os outros desligam. |
+| Tela inicial (grade de ícones) | Pastas abrem | Sobre a grade | Uma pasta (um sistema organizado como pasta também) abre como um painel arredondado sobre a grade, ou como uma **Página inteira** que ocupa a tela de ponta a ponta. |
 | Tela inicial (grade de ícones) | Faixa Jogados recentemente | No L2 | Uma barra com os seus últimos jogos no alto da grade: mostrada com <kbd>L2</kbd> (No L2), Sempre ou Desativado. |
 | Tela inicial (grade de ícones) | Página Retomar | Abre primeiro | Um jogo ainda rodando ganha uma página Retomar à esquerda da grade. **Abre primeiro**: voltar ao Tandem enquanto ele roda leva você a essa página (no Console, ao cartão do jogo); **Ativado**: a página existe, mas o Home vai para a grade; **Desativado**: sem página Retomar. |
 | Tela inicial (grade de ícones) | Formato da grade › | | Abre **Formato da grade** (abaixo). |
@@ -132,7 +132,7 @@ Do que a tela inicial é feita, e como os jogos aparecem dentro de um sistema. A
 | Tamanho da grade | Médio | Pequeno, Médio, Grande, Enorme, ou um número fixo de 4 a 8 colunas. |
 | Formato dos cartões | Arredondado | Arredondado, Quadrado, Círculo, Capa (alta) ou Largo. |
 | Aparência da estante | Madeira | A estante atrás da visualização Estante: Madeira, Fosco (as cores do tema) ou Aberta (só uma linha fina de prateleira). |
-| Títulos dos jogos | Desativado | O nome de cada jogo embaixo do cartão. |
+| Títulos dos jogos | Desativado | O nome de cada jogo embaixo do cartão, embaixo dos blocos da grade de ícones e dentro das pastas. Desligado, some de todo lugar. |
 | Manter proporção das capas | Desativado | Cada cartão toma o formato da capa dele (uma capa 4 : 5 continua 4 : 5), e nenhuma capa é cortada. |
 | Sugestões semanais | Ativado | A coleção **Esta semana**: jogos escolhidos para você a cada semana, cada um com o motivo (veja [Esta semana](library.md#this-week)). Calculada no próprio portátil. |
 | Redefinir sugestões | | Esquece os jogos que você disse que não são para você, o que o quadro mostrou ultimamente e os novos sorteios desta semana. |
@@ -150,6 +150,7 @@ Do que a tela inicial é feita, e como os jogos aparecem dentro de um sistema. A
 | Widgets | Personalizar widgets | | O editor de widgets: adicionar, mover, redimensionar e remover widgets. Veja [Widgets](widgets.md). |
 | Widgets | Widgets na tela inicial | Ativado | A linha de widgets na tela inicial. |
 | Widgets (grade de ícones) | Widgets na grade | Em células | Onde Novo › Widget… em um espaço vazio da grade de ícones coloca um widget novo: Em células ou Como linha. |
+| Widgets (grade de ícones) | Levar a linha de widgets para a grade | | Põe os widgets da linha do início em células da grade, depois dos seus blocos, no tamanho deles. Aparece enquanto a linha tiver widgets. |
 
 ## Duas telas
 

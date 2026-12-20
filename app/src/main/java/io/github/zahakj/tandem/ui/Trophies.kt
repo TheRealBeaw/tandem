@@ -213,7 +213,7 @@ fun TrophiesTab() {
                         val key = "fin:${g.key}"
                         val s = g.meta.playStatus
                         Column(Modifier.width(104.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            GameCard(g, Modifier.size(104.dp).takesFocus(route, key, key == target), onFocus = { FocusMemory.remember(route, key); Selection.current = Selected.GameItem(g) }, onClick = { Launcher.launch(ctx, g) }, showTitle = false)
+                            GameCard(g, Modifier.size(104.dp).takesFocus(route, key, key == target), onFocus = { FocusMemory.remember(route, key); Selection.current = Selected.GameItem(g) }, onClick = { Launcher.launch(ctx, g) }, titles = TitleSpot.HomeRow)
                             // A small plaque under each: the cup for finished or completed, and when.
                             Row(Modifier.padding(top = 4.dp).clip(RoundedCornerShape(6.dp)).background(Palette.CardHigh).padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                                 TrophyCup(if (s == GameStatus.Completed) TrophyTier.Platinum else TrophyTier.Gold, true, 14.dp)

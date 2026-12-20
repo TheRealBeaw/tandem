@@ -183,7 +183,7 @@ internal fun GamePickPanel() {
                                             else -> picked.add(k)
                                         }
                                     },
-                                    showTitle = true,
+                                    titles = TitleSpot.Picker,
                                 )
                                 if (on) PickMark(picked.indexOf(k) + 1, Modifier.align(Alignment.TopEnd).padding(6.dp))
                             }

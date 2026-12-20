@@ -698,4 +698,10 @@
         <item quantity="other">أقل من %1$d س</item>
     </plurals>
     <string name="grid_smart_any_of">أيٌّ من: %1$s</string>
+    <string name="grid_menu_size">الحجم</string>
+    <string name="grid_menu_size_sub">كلّما كبُرت البلاطة ظهرت صورة الجهاز وشعاره</string>
+    <string name="grid_add_widgets_tab">الودجات</string>
+    <string name="grid_add_tiles_tab">المربعات</string>
+    <string name="grid_add_widget_sizes">كل ودجة بكل مقاس متاح لها. A تضيفها.</string>
+    <string name="grid_menu_add_widget">أضف ودجة هنا</string>
 </resources>

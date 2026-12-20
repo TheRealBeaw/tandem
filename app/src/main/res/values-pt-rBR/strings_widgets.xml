@@ -298,4 +298,11 @@
     <string name="widgets_app_ready">Pronto para usar</string>
     <string name="widgets_volume_internal">Interno</string>
     <string name="widgets_volume_sd">Cartão SD</string>
+    <string name="widgets_row_to_grid">Levar a linha de widgets para a grade</string>
+    <string name="widgets_row_to_grid_help">Os widgets da linha viram widgets em células, depois dos seus blocos, no tamanho deles. Depois é só arrumar entre os consoles: segure Y para mover e aperte Y neles para o tamanho.</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="one">%1$d widget já está na grade</item>
+        <item quantity="many">%1$d widgets já estão na grade</item>
+        <item quantity="other">%1$d widgets já estão na grade</item>
+    </plurals>
 </resources>

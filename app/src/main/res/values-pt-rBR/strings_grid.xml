@@ -554,4 +554,10 @@
         <item quantity="other">Menos de %1$d h</item>
     </plurals>
     <string name="grid_smart_any_of">Qualquer um de: %1$s</string>
+    <string name="grid_menu_size">Tamanho</string>
+    <string name="grid_menu_size_sub">Maior, o bloco mostra a arte e o logo do console</string>
+    <string name="grid_add_widgets_tab">Widgets</string>
+    <string name="grid_add_tiles_tab">Blocos</string>
+    <string name="grid_add_widget_sizes">Todos os widgets, em cada tamanho que têm. A adiciona.</string>
+    <string name="grid_menu_add_widget">Adicionar um widget aqui</string>
 </resources>

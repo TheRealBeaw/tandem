@@ -135,9 +135,13 @@ object FolderPopup {
 /** Opens a folder or collection: as a page, or as a popup when the user prefers that (the icon grid does by default). */
 fun openFolder(route: Route) {
     val look = Store.settings.look
-    val iconGridPopup = look.homeLayout == "grid" && look.gridFolders == "popup" && (Nav.route == Route.Home || FolderPopup.route != null)
+    // On the icon grid, from its home, both Folders open styles use the folder panel (FolderOpen: edge to edge for
+    // Full page), as a system arranged as a folder does; Home & layout › Open folders never overrides it.
+    val onGrid = look.homeLayout == "grid"
+    val iconGridPopup = onGrid && (Nav.route == Route.Home || FolderPopup.route != null)
     val canPop = route is Route.System || route is Route.Collection || (iconGridPopup && route == Route.Genres)
-    if ((look.folderPopup || iconGridPopup) && canPop) FolderPopup.open(route) else Nav.go(route)
+    val pops = if (onGrid) iconGridPopup else FolderOpen.style() == FolderOpen.POPUP
+    if (pops && canPop) FolderPopup.open(route) else Nav.go(route)
 }
 
 /** The folder popup. Composed in the app root, under the game menu so Y still works inside it. */
@@ -155,7 +159,8 @@ fun FolderPopupHost() {
         item?.let { tileMorph(key, it.art, it.color) }
     }
     // A folder of games you come back to, like the same folder opened as a page: it keeps its highlight.
-    OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph, blursBehindMenus = true) {
+    val full = FolderOpen.fullscreen
+    OverlayPanel(current != null, onClose = { FolderPopup.back() }, morph = morph, blursBehindMenus = true, fullscreen = full) {
         val r = shown ?: return@OverlayPanel
         val (title, color) = when (r) {
             is Route.System -> listOfNotNull(Libraries.byId(r.platformId)?.platform?.name, r.folder).joinToString("  ›  ") to SystemColors.of(r.platformId)
@@ -169,7 +174,7 @@ fun FolderPopupHost() {
         // This week's board has no sort or view: its week and its buttons (X Re-roll, Y Options) take their place,
         // and the board below gets the whole height.
         val week = r is Route.Collection && r.id == io.github.zahakj.tandem.ThisWeek.ID && io.github.zahakj.tandem.ThisWeek.enabled
-        FolderSheet(title, if (week) weekOfText() else null, color, onBack = { FolderPopup.back() }, art = SmartFolders.art(r) ?: folderArtFor(r), header = if (week) null else header, actions = {
+        FolderSheet(title, if (week) weekOfText() else null, color, onBack = { FolderPopup.back() }, art = SmartFolders.art(r) ?: folderArtFor(r), header = if (week) null else header, fullscreen = full, actions = {
             // Sort and view, reachable with Up from the first row (or a tap): Up lands on the one above (Focus.kt).
             // A smart folder keeps its own sort (Y › Edit rules…).
             if (week) {
@@ -380,7 +385,7 @@ private fun covers(games: List<Game>, n: Int = 3): List<File> = games.asSequence
 private fun EntryTile(e: HomeEntry, modifier: Modifier, onFocus: () -> Unit) {
     val g = e.game
     if (g != null) {
-        GameCard(g, modifier, onFocus = onFocus, onClick = e.open, showTitle = false)
+        GameCard(g, modifier, onFocus = onFocus, onClick = e.open, titles = TitleSpot.HomeRow)
     } else {
         GroupCard(e.title, e.games, e.color, modifier, onFocus = onFocus, onClick = e.open)
     }
@@ -481,7 +486,7 @@ fun Coverflow(
                         Unit
                     }
                     val g = item.game
-                    if (g != null) GameCard(g, focusMe, onFocus = onFocus, onClick = item.open, showTitle = false, fill = true)
+                    if (g != null) GameCard(g, focusMe, onFocus = onFocus, onClick = item.open, titles = TitleSpot.HomeRow, fill = true)
                     else GroupCard(item.title, item.games, item.color, focusMe, onFocus = onFocus, onClick = item.open)
                 }
             }
@@ -869,11 +874,11 @@ internal fun ConsoleRow(items: List<HomeEntry>, all: List<HomeEntry>, route: Str
             val live = runningOf(g)
             // A game running now says so on its card; its long press opens its options, since Y there closes it.
             if (g != null && live != null) GameCard(
-                g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, showTitle = false,
+                g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, titles = TitleSpot.HomeRow,
                 onLongPress = { Nav.openMenu(g) },
                 badge = { LiveBadge(live, Modifier.align(Alignment.BottomCenter).padding(bottom = 7.dp), compact = true) },
             )
-            else if (g != null) GameCard(g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, showTitle = false)
+            else if (g != null) GameCard(g, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, titles = TitleSpot.HomeRow)
             else GroupCard(e.title, e.games, e.color, focusMe.size(116.dp), onFocus = { onFocus(e) }, onClick = e.open, subtitle = e.subtitle)
         }
     }

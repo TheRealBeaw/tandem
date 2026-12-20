@@ -312,4 +312,9 @@
 
     <string name="widgets_volume_internal">内部</string>
     <string name="widgets_volume_sd">SDカード</string>
+    <string name="widgets_row_to_grid">ウィジェットの列をグリッドへ</string>
+    <string name="widgets_row_to_grid_help">列のウィジェットが、タイルのあとのマスにそのままの大きさで並びます。あとは機種のあいだに自由に配置：Y長押しで移動、ウィジェット上でYを押すとサイズ変更。</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="other">ウィジェット%1$d個をグリッドに移しました</item>
+    </plurals>
 </resources>

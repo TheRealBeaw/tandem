@@ -145,7 +145,7 @@
     <string name="look_games_keep_ratio">Mantener proporción de las portadas</string>
     <string name="look_games_keep_ratio_help">Cada tarjeta toma la forma de su portada, y ninguna portada se recorta.</string>
     <string name="look_games_titles">Títulos de juegos</string>
-    <string name="look_games_titles_help">Escribe el nombre de cada juego bajo su tarjeta.</string>
+    <string name="look_games_titles_help">El nombre de cada juego bajo su tarjeta, y bajo los íconos de la cuadrícula y dentro de sus carpetas. Apagado los quita de todas partes.</string>
     <string name="look_home_system_tiles">Íconos de sistemas</string>
     <string name="look_home_system_tiles_help">El aspecto de los íconos de sistemas en el inicio.</string>
     <string name="look_home_rows">Filas del inicio</string>
@@ -509,4 +509,8 @@
     <string name="look_app_icon_pack_none">Ninguno</string>
     <string name="look_app_icon_fit">Vestir al resto</string>
     <string name="look_app_icon_fit_help">Las apps que el paquete no dibuja toman su fondo, máscara y marco, así combinan con las demás. No todos los paquetes los traen.</string>
+    <string name="look_wall_own">Tu propia imagen…</string>
+    <string name="look_wall_own_title">Una imagen para el fondo</string>
+    <string name="look_wall_own_failed">No se pudo copiar esa imagen</string>
+    <string name="look_wall_own_done">%1$s ya es tu fondo</string>
 </resources>

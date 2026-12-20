@@ -535,7 +535,7 @@ Room to place things. Empty spots look like nothing until the highlight lands on
 - **New folder…** names an empty folder and puts it in this spot (on the home grid, or inside a folder that sits on the home grid).
 - **Game…** lists every game by system. <kbd>A</kbd> picks (several at once, numbered in order), <kbd>X</kbd> searches with the on-screen keyboard, <kbd>Start</kbd> or **Add** puts them in this spot and the free spots after it.
 - **System…**, **Collection or genre…**, **App…**, **Tandem app…** list what isn't on the grid yet; what you pick goes in this spot.
-- **Widget…** adds a widget in this spot (home grid only), at its usual size or the biggest that fits.
+- **Widget…** lists every widget with its sizes (1×1, 2×1, 1×2, 2×2); the one you pick goes in this spot (in a folder, the one-spot widgets).
 - **Paste** appears while you carry a tile.
 
 On a touch screen, the first tap on an empty spot highlights it and a second tap opens its card.

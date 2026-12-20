@@ -412,7 +412,15 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
     // "Edit grid" (and the grid's New and Sort rows) whenever the icon grid is the home layout or on screen.
     val grid = IconGrid.isHome
     val back = MenuAction("back", Tx.s(R.string.common_back), Glyph.Back, Palette.Lavender) { StartMenu.page = null }
-    val widget = MenuAction("widget", Tx.s(R.string.panels_start_new_widget), Glyph.Layers, Palette.Sky) { StartMenu.go { Nav.go(Route.Widgets) } }
+    // On the icon grid: every kind of widget, in its sizes, straight onto the grid (issue #68); elsewhere the widget row's screen.
+    val widget = MenuAction("widget", Tx.s(R.string.panels_start_new_widget), Glyph.Layers, Palette.Sky) {
+        StartMenu.go {
+            if (!grid) { Nav.go(Route.Widgets); return@go }
+            FocusMemory.forget(IconGrid.ADD_ROUTE + ":widgets")
+            if (Nav.route != Route.Home) Nav.replace(Route.Home)
+            IconGrid.addAt = null; IconGrid.addFrom = 0; IconGrid.addFilter = WIDGETS; IconGrid.adding = true
+        }
+    }
     return when (page) {
         "hidden" -> hiddenRows()
         // Tandem's tools, each opening its own screen (the system bar has the rest: SystemBar.kt).

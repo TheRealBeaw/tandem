@@ -382,4 +382,11 @@
     <!-- Storage volumes, in the storage widget. -->
     <string name="widgets_volume_internal">Interne</string>
     <string name="widgets_volume_sd">Carte SD</string>
+    <string name="widgets_row_to_grid">Mettre la rangée de widgets dans la grille</string>
+    <string name="widgets_row_to_grid_help">Les widgets de la rangée prennent place dans les cases, après tes tuiles, à leur taille. Range-les ensuite parmi les consoles : maintiens Y pour en déplacer un, Y dessus pour sa taille.</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="one">%1$d widget est maintenant dans la grille</item>
+        <item quantity="many">%1$d widgets sont maintenant dans la grille</item>
+        <item quantity="other">%1$d widgets sont maintenant dans la grille</item>
+    </plurals>
 </resources>

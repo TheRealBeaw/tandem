@@ -2,8 +2,6 @@ package io.github.zahakj.tandem.ui
 
 import io.github.zahakj.tandem.Privacy
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -235,9 +233,8 @@ private fun ArtChooserPanel() {
             }
         }
     }
-    val pick = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        val g = GameEditor.artFor ?: return@rememberLauncherForActivityResult
-        if (uri == null) return@rememberLauncherForActivityResult
+    val pick = rememberPictureChooser { uri ->
+        val g = GameEditor.artFor ?: return@rememberPictureChooser
         val k = kind
         saving = true
         scope.launch {
@@ -309,7 +306,7 @@ private fun ArtChooserPanel() {
             ) {
                 item(key = "device:${kind.name}") {
                     ActionTile("＋", Tx.s(R.string.library_art_from_device), kind, Palette.Mint, Modifier.remembersFocus(routeKey, "device", true)) {
-                        if (!saving) pick.launch("image/*")
+                        if (!saving) pick.launch(Tx.s(R.string.library_pictures_title_art, kind.label, g.title))
                     }
                 }
                 if (locked) item(key = "auto:${kind.name}") {

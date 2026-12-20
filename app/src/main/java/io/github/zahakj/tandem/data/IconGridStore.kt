@@ -491,6 +491,9 @@ object IconGridStore {
         return u
     }
 
+    /** Forgets every undo step (after a change they could not take back whole, like moving the widget row onto the grid). */
+    fun dropUndo() = clearUndo()
+
     private fun clearUndo() {
         synchronized(undos) { undos.clear() }
         undoLabel = null

@@ -2,6 +2,7 @@ package io.github.zahakj.tandem.ui
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -183,9 +184,66 @@ object ThemePacks {
 
     /** Reads every pack again. Cheap: art folders are only listed when first used. Call off the main thread when you can. */
     fun reload() {
+        startFill = false
         packs = runCatching { load() }.getOrDefault(emptyList())
         assetPacks = runCatching { loadAssetPacks() }.getOrDefault(emptyList())
+        artGeneration++
     }
+
+    /**
+     * Bumped whenever the packs are read again ([reload], [refresh]), so screens that looked pictures up look again
+     * (IconPacks.version). Not when [startFill] adds the packs not in use: the art on screen doesn't change.
+     */
+    var artGeneration by mutableIntStateOf(0)
+        private set
+
+    /** The packs read at start ([reloadForStart]) wait for the rest, read on a background thread. */
+    @Volatile private var startFill = false
+
+    /**
+     * At start ([Themes.init]): only the packs the look uses now (its theme, Icons from, Custom sounds) are read here,
+     * so the first frame has their colours and art. Every pack lives on shared storage, and reading all of them took
+     * about a quarter of a second on the Thor's main thread. The rest come with the first [refresh] (the home's
+     * IconPacksDriver), or else are read on a background thread [FILL_AFTER_MS] after the start, keeping the packs
+     * already read, so nothing on screen changes.
+     */
+    fun reloadForStart(look: io.github.zahakj.tandem.data.Look) {
+        val ids = listOf(look.theme, look.iconPack, look.soundFiles.removePrefix("theme:")).distinct()
+        packs = ids.mapNotNull { id ->
+            val dir = when {
+                id.startsWith("pack:") -> File(tandemDir, id.removePrefix("pack:"))
+                id.startsWith("cocoon:") -> File(cocoonDir, id.removePrefix("cocoon:"))
+                else -> return@mapNotNull null
+            }
+            if (!dir.isDirectory) null else runCatching { parse(dir, id, removable = id.startsWith("pack:")) }.getOrNull()
+        }
+        assetPacks = look.iconPack.takeIf { it.isNotBlank() && ':' !in it && '/' !in it }
+            ?.let { File(cocoonAssetsDir, "smart_folders/$it") }?.takeIf { it.isDirectory }
+            ?.let { runCatching { assetPack(it) }.getOrNull() }?.let(::listOf).orEmpty()
+        startFill = true
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        main.postDelayed({
+            if (!startFill) return@postDelayed
+            Thread({
+                val all = runCatching { load() }.getOrDefault(emptyList())
+                val assets = runCatching { loadAssetPacks() }.getOrDefault(emptyList())
+                main.post {
+                    if (!startFill) return@post
+                    startFill = false
+                    val have = packs.associateBy { it.id }
+                    packs = all.map { have[it.id] ?: it }
+                    val haveAssets = assetPacks.associateBy { it.dir.name }
+                    assetPacks = assets.map { haveAssets[it.dir.name] ?: it }
+                    // The look moved to a pack not read at start (in its first seconds): screens look its art up now.
+                    val now = Store.settings.look
+                    if (now.theme != look.theme || now.iconPack != look.iconPack) artGeneration++
+                }
+            }, "tandem-packs").apply { priority = Thread.MIN_PRIORITY + 1 }.start()
+        }, FILL_AFTER_MS)
+    }
+
+    /** When the packs not in use are read, unless a screen read them all by then ([refresh]). */
+    private const val FILL_AFTER_MS = 3_000L
 
     /** [reload] with the reading done off the main thread. */
     private var refreshedAt = 0L
@@ -207,6 +265,8 @@ object ThemePacks {
         }
         packs = list
         assetPacks = assets
+        startFill = false
+        artGeneration++
     }
 
     fun load(): List<ThemePack> {
@@ -233,14 +293,16 @@ object ThemePacks {
         private set
 
     private fun loadAssetPacks(): List<AssetPack> =
-        File(cocoonAssetsDir, "smart_folders").listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name.lowercase() }.mapNotNull { dir ->
-            val byPlatform = findDir(dir, "by_platform", 3) ?: return@mapNotNull null
-            val meta = assetMeta(dir)
-            AssetPack(
-                dir, meta?.optString("id")?.ifBlank { null }, meta?.optString("name")?.ifBlank { null } ?: dir.name,
-                meta?.optString("author").orEmpty(), PackArt(listOf(byPlatform), listOfNotNull(byPlatform.parentFile), emptyList()),
-            )
-        }
+        File(cocoonAssetsDir, "smart_folders").listFiles().orEmpty().filter { it.isDirectory }.sortedBy { it.name.lowercase() }.mapNotNull(::assetPack)
+
+    private fun assetPack(dir: File): AssetPack? {
+        val byPlatform = findDir(dir, "by_platform", 3) ?: return null
+        val meta = assetMeta(dir)
+        return AssetPack(
+            dir, meta?.optString("id")?.ifBlank { null }, meta?.optString("name")?.ifBlank { null } ?: dir.name,
+            meta?.optString("author").orEmpty(), PackArt(listOf(byPlatform), listOfNotNull(byPlatform.parentFile), emptyList()),
+        )
+    }
 
     /** The switches for pack [id]; everything on unless the user turned it off. */
     fun parts(id: String): PackParts = Store.settings.look.packParts[id] ?: PackParts()

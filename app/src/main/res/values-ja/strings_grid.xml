@@ -552,4 +552,10 @@
         <item quantity="other">%1$d時間未満</item>
     </plurals>
     <string name="grid_smart_any_of">いずれか：%1$s</string>
+    <string name="grid_menu_size">サイズ</string>
+    <string name="grid_menu_size_sub">大きくすると機種のアートとロゴが映えます</string>
+    <string name="grid_add_widgets_tab">ウィジェット</string>
+    <string name="grid_add_tiles_tab">タイル</string>
+    <string name="grid_add_widget_sizes">すべてのウィジェットを、選べるサイズごとに。Aで追加。</string>
+    <string name="grid_menu_add_widget">ここにウィジェットを追加</string>
 </resources>

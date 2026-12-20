@@ -90,8 +90,8 @@ What the home screen is made of, and how games show inside a system. The page op
 | --- | --- | --- | --- |
 | Home screen (icon grid) | Icon size | 7 across | How many icons fit across, 5 to 9. <kbd>L1</kbd> / <kbd>R1</kbd> on the grid change it too. |
 | Home screen (icon grid) | Scrolling | Sideways | Sideways, Pages (a page at a time, like the 3DS) or Up and down. |
-| Home screen (icon grid) | Icon names | Highlighted | Names under the icons: Always, Highlighted (only the highlighted icon's), or Off. |
-| Home screen (icon grid) | Folders open | Over the grid | A folder opens as a panel over the grid, or as a Full page. |
+| Home screen (icon grid) | Icon names | Highlighted | Names under the icons: Always, Highlighted (the highlighted icon's name, beside Pip), or Off. **Game titles** follows: Always turns it on, the others off. |
+| Home screen (icon grid) | Folders open | Over the grid | A folder (a system arranged as a folder too) opens as a rounded panel over the grid, or as a **Full page** that fills the screen edge to edge. |
 | Home screen (icon grid) | Recently played strip | On L2 | A bar of your last games along the top of the grid: shown with <kbd>L2</kbd> (On L2), Always, or Off. |
 | Home screen (icon grid) | Resume page | Opens first | A game still running gets a Resume page left of the grid. **Opens first**: coming back to Tandem while it runs brings you to that page (on Console, to the game's card); **On**: the page is there but Home goes to the grid; **Off**: no Resume page. |
 | Home screen (icon grid) | Grid shape › | | Opens **Grid shape** (below). |
@@ -132,7 +132,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Grid size | Medium | Small, Medium, Large, Huge, or a fixed 4 to 8 columns. |
 | Card shape | Rounded | Rounded, Square, Circle, Box art (tall) or Wide. |
 | Shelf look | Wood | The bookcase behind the Shelf view: Wood, Matte (the theme's colours) or Open (only a thin shelf line). |
-| Game titles | Off | Each game's name under its card. |
+| Game titles | Off | Each game's name under its card, under the icon grid's tiles and inside its folders. Off hides them everywhere. |
 | Keep cover proportions | Off | Each card takes the shape of its cover (a 4 : 5 box stays 4 : 5), so no cover is cropped. |
 | Weekly picks | On | The **This week** collection: games picked for you each week, each with why (see [This week](library.md#this-week)). Worked out on the handheld. |
 | Reset suggestions | | Forgets the games you said aren't for you, what the board showed lately and this week's re-rolls. |
@@ -150,6 +150,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Widgets | Customize widgets | | The widget editor: add, move, resize and remove widgets. See [Widgets](widgets.md). |
 | Widgets | Widgets on the home screen | On | The widget row on the home screen. |
 | Widgets (icon grid) | Widgets on the grid | In cells | Where New › Widget… on an empty spot of the icon grid puts a new widget: In cells, or As a row. |
+| Widgets (icon grid) | Move the widget row onto the grid | | Puts the widgets from the home widget row into grid cells, after your tiles, at their sizes. Shown while the row has widgets. |
 
 ## Two screens
 

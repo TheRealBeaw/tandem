@@ -447,7 +447,7 @@ internal fun DragGhost() {
     val d = GridDrag.drag ?: return
     val density = LocalDensity.current
     val still = Store.settings.reduceMotion || Motion.style == AnimationStyle.Off
-    val span = d.span?.takeIf { d.widget } ?: GridSpan.ONE
+    val span = d.span?.takeIf { d.widget || io.github.zahakj.tandem.data.GridSizes.sizable(d.key) } ?: GridSpan.ONE
     val wPx = d.tilePx * span.w + d.gapPx * (span.w - 1)
     val hPx = d.tilePx * span.h + d.gapPx * (span.h - 1)
     val shown = remember(d) { androidx.compose.animation.core.Animatable(0f) }
@@ -475,6 +475,7 @@ internal fun DragGhost() {
                 Modifier.fillMaxSize().background((item?.color ?: Palette.Sky).copy(alpha = 0.85f)),
                 contentAlignment = Alignment.Center,
             ) { Text(item?.title ?: "", style = MaterialTheme.typography.titleSmall, color = Palette.Text, maxLines = 1) }
+            span != GridSpan.ONE -> BigTileArt(item, with(density) { wPx.toDp() }, with(density) { hPx.toDp() })
             else -> TileArtView(item.art, with(density) { d.tilePx.toDp() })
         }
         if (armedGlow > 0.01f) Box(

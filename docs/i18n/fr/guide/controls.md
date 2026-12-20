@@ -535,7 +535,7 @@ De la place pour poser des choses. Les cases vides ne ressemblent à rien tant q
 - **Nouveau dossier…** nomme un dossier vide et le pose sur cette case (sur la grille d’accueil, ou dans un dossier posé sur la grille d’accueil).
 - **Jeu…** liste tous les jeux par système. <kbd>A</kbd> choisit (plusieurs à la fois, numérotés dans l’ordre), <kbd>X</kbd> cherche avec le clavier à l’écran, <kbd>Start</kbd> ou **Ajouter** les pose sur cette case et les cases libres qui suivent.
 - **Système…**, **Collection ou genre…**, **Appli…**, **Appli Tandem…** listent ce qui n’est pas encore sur la grille ; ce que tu choisis va sur cette case.
-- **Widget…** ajoute un widget sur cette case (grille d’accueil seulement), à sa taille habituelle ou à la plus grande qui tient.
+- **Widget…** liste tous les widgets avec leurs tailles (1×1, 2×1, 1×2, 2×2) ; celui que tu choisis va sur cette case (dans un dossier, ceux d’une seule case).
 - **Coller** apparaît quand tu transportes une vignette.
 
 Sur un écran tactile, le premier toucher sur une case vide la sélectionne et un second ouvre sa carte.

@@ -352,4 +352,14 @@
 
     <string name="widgets_volume_internal">الداخلية</string>
     <string name="widgets_volume_sd">بطاقة SD</string>
+    <string name="widgets_row_to_grid">انقل صفّ الأدوات إلى الشبكة</string>
+    <string name="widgets_row_to_grid_help">تصير أدوات الصفّ خانات في الشبكة بعد بلاطاتك وبأحجامها. رتّبها بين الأجهزة كما تحب: اضغط Y مطوّلًا لتحريك أداة، وY عليها لتغيير حجمها.</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="zero">لم تُنقل أي أداة</item>
+        <item quantity="one">صارت أداة واحدة على الشبكة</item>
+        <item quantity="two">صارت أداتان على الشبكة</item>
+        <item quantity="few">صارت %1$d أدوات على الشبكة</item>
+        <item quantity="many">صارت %1$d أداة على الشبكة</item>
+        <item quantity="other">صارت %1$d أداة على الشبكة</item>
+    </plurals>
 </resources>

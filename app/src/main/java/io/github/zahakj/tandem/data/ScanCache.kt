@@ -50,8 +50,11 @@ object ScanCache {
         if (trust && known != null) return known
         val modified = dir.lastModified()
         if (modified == 0L) {
-            // Gone (or never there).
-            if (known != null) { listings.remove(key); dirty = true; generation++ }
+            // Gone (or never there). Remembered as missing (modified 0), so a start trusting the cache doesn't look
+            // for it again: most art folders a system could have (downloaded_media/<id>/<kind>) don't exist, and
+            // checking each one on shared storage was most of a cold start's library read.
+            if (known == null || known.modified != 0L) { listings[key] = EMPTY; dirty = true }
+            if (known != null && known.modified != 0L) generation++
             return EMPTY
         }
         if (known != null && known.modified == modified) return known

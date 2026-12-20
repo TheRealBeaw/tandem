@@ -155,7 +155,7 @@ fun LibraryTab() {
                             GameCard(
                                 g, Modifier.size(104.dp).takesFocus(route, key, key == target),
                                 onFocus = { FocusMemory.remember(route, key); Selection.current = Selected.GameItem(g) },
-                                onClick = { Launcher.launch(ctx, g) }, showTitle = false,
+                                onClick = { Launcher.launch(ctx, g) }, titles = TitleSpot.HomeRow,
                             )
                             Spacer(Modifier.height(4.dp))
                             CoverCaption(shelfCaption(g, status), status.color)

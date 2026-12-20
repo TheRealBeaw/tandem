@@ -67,6 +67,9 @@ class MainActivity : ComponentActivity() {
         live = java.lang.ref.WeakReference(this)
         io.github.zahakj.tandem.ui.Images.install(this)
         io.github.zahakj.tandem.data.Store.init(this)
+        io.github.zahakj.tandem.data.HomeStore.init(this)
+        // The library from the last scan is read on a thread from here, while the rest starts (LibraryScan.prefetch).
+        io.github.zahakj.tandem.ui.LibraryScan.prefetch(this)
         GameCompanion.attachApp(this)
         Themes.init(this)
         StartLook.paint(window, StartLook.colorOf(Themes.live))
@@ -75,7 +78,6 @@ class MainActivity : ComponentActivity() {
         io.github.zahakj.tandem.data.ScrapeConfig.init(this)
         io.github.zahakj.tandem.data.Scraper.init(this)
         io.github.zahakj.tandem.data.DetailsFill.init(this)
-        io.github.zahakj.tandem.data.HomeStore.init(this)
         PinVault.init(this)
         // Airplane mode left on for a hidden game before a restart goes back off (unless one is still being played).
         Offline.startup(this)

@@ -393,6 +393,55 @@ object LibraryScan {
         return Store.settings.autoImportDone && java.io.File(ctx.filesDir, "scan-cache.json").isFile
     }
 
+    /** The library from the scan cache with its systems, read on a thread of its own since [prefetch]. */
+    @Volatile private var early: java.util.concurrent.FutureTask<Pair<List<io.github.zahakj.tandem.Platform>, List<io.github.zahakj.tandem.PlatformLibrary>>>? = null
+
+    /** The library [prefetch] put up itself, for the scan's first pass ([scanOnce]) to take as the one shown. */
+    private var adopted: List<io.github.zahakj.tandem.PlatformLibrary>? = null
+
+    /**
+     * Cold start, first thing in MainActivity.onCreate after the stores it needs: reads the library from the scan cache
+     * (the systems list, then the cached folders) on a thread of its own, so it is ready by the time the first frame
+     * is composed instead of starting after it, and puts it up at once with an asynchronous message: the held first
+     * frame (StartFlow) keeps a traversal pending, whose sync barrier would hold an ordinary message (a coroutine
+     * resuming, say) for up to a frame. The first pass of the scan ([scanOnce]) takes it from there.
+     */
+    fun prefetch(ctx: Context) {
+        if (early != null || Libraries.all != null || !Environment.isExternalStorageManager() || !Prefs.hasGamesFolder(ctx)) return
+        if (!Store.settings.autoImportDone || !java.io.File(ctx.filesDir, "scan-cache.json").isFile) return
+        val app = ctx.applicationContext
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val task = java.util.concurrent.FutureTask {
+            io.github.zahakj.tandem.FileChecks.load(app)
+            val platforms = io.github.zahakj.tandem.Platforms.load(app)
+            platforms to io.github.zahakj.tandem.Library.scan(platforms, quick = true)
+        }
+        early = task
+        Thread({
+            task.run()
+            val libs = runCatching { task.get().second }.getOrNull() ?: return@Thread
+            main.sendMessageAtFrontOfQueue(android.os.Message.obtain(main) {
+                if (libs.isEmpty() || Libraries.all != null || early !== task) return@obtain
+                io.github.zahakj.tandem.HiddenFolders.follow(libs)
+                Libraries.all = libs
+                adopted = libs
+            }.apply { isAsynchronous = true })
+        }, "tandem-library").start()
+    }
+
+    /**
+     * What [prefetch] read, as (systems, library, whether [prefetch] already put that library up), once, waiting for
+     * it if need be; null when nothing was prefetched or it failed. Main thread.
+     */
+    internal suspend fun takeEarly(): Triple<List<io.github.zahakj.tandem.Platform>, List<io.github.zahakj.tandem.PlatformLibrary>, Boolean>? {
+        val task = early ?: return null
+        val read = withContext(Dispatchers.IO) { runCatching { task.get() }.getOrNull() }
+        early = null
+        val up = adopted
+        adopted = null
+        return read?.let { (p, libs) -> Triple(p, libs, up != null && up === libs && Libraries.all === libs) }
+    }
+
     /** Starts a scan, or queues one more pass after the running one (then null). Main thread. */
     internal fun request(ctx: Context, announce: Boolean, onlyIfChanged: Boolean): kotlinx.coroutines.Job? {
         app = ctx.applicationContext
@@ -416,9 +465,17 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
     // The systems list, loaded once for both passes at startup.
     var platforms: List<io.github.zahakj.tandem.Platform>? = null
     var shown: List<io.github.zahakj.tandem.PlatformLibrary>? = null
-    if (Libraries.all == null && Store.settings.autoImportDone) {
+    // The library from the scan cache, read since onCreate (LibraryScan.prefetch) and maybe already up.
+    val early = LibraryScan.takeEarly()
+    if (early != null && early.third) {
+        platforms = early.first
+        shown = early.second
+        // Let the home's arrival play before the scan below competes with it.
+        delay(1200)
+    } else if (Libraries.all == null && Store.settings.autoImportDone) {
         // Show the library from the last scan straight away; the real scan below then only re-reads changed folders.
-        val cached = withContext(Dispatchers.IO) { Library.scan(Platforms.load(ctx).also { platforms = it }, quick = true) }
+        val cached = early?.let { (p, libs) -> platforms = p; libs }
+            ?: withContext(Dispatchers.IO) { Library.scan(Platforms.load(ctx).also { platforms = it }, quick = true) }
         if (cached.isNotEmpty() && Libraries.all == null) {
             io.github.zahakj.tandem.HiddenFolders.follow(cached)
             Libraries.all = cached
@@ -430,6 +487,7 @@ private suspend fun scanOnce(ctx: Context, announce: Boolean, onlyIfChanged: Boo
     val before = ScanCache.generation
     val began = SystemClock.uptimeMillis()
     val libs = withContext(Dispatchers.IO) {
+        io.github.zahakj.tandem.FileChecks.load(ctx)
         val all = platforms ?: Platforms.load(ctx)
         // DroidDeck's and GameNative's installed games first (cheap when nothing changed; a change counts as a changed folder).
         io.github.zahakj.tandem.AppLibraries.sync(ctx, all, force = !onlyIfChanged)
@@ -697,6 +755,8 @@ private fun Main(resumes: Int) {
         MonitorKeyPickOverlay()
         // Settings › While playing › Companion apps (CompanionAppsSettings.kt).
         CompanionAppsPickOverlay()
+        // Choosing a picture from the handheld (PictureBrowser.kt): over the editors that open it.
+        PictureBrowserHost()
         ConfirmOverlay()
         TextEntryOverlay()
         // Over everything that can ask for it, the keyboard too.

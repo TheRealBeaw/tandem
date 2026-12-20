@@ -382,4 +382,11 @@
     <!-- Storage volumes, in the storage widget. -->
     <string name="widgets_volume_internal">Internal</string>
     <string name="widgets_volume_sd">SD card</string>
+    <!-- Settings › Dock & widgets, on the icon grid: the widget row's widgets go into grid cells, among the consoles. -->
+    <string name="widgets_row_to_grid">Move the widget row onto the grid</string>
+    <string name="widgets_row_to_grid_help">Your row widgets become widgets in cells, after your tiles, at their sizes. Arrange them with the consoles from there: hold Y to move one, Y on it for its size.</string>
+    <plurals name="widgets_row_moved">
+        <item quantity="one">%1$d widget is on the grid now</item>
+        <item quantity="other">%1$d widgets are on the grid now</item>
+    </plurals>
 </resources>

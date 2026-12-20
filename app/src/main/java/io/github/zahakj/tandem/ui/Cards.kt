@@ -107,7 +107,8 @@ fun GameCard(
     modifier: Modifier,
     onFocus: () -> Unit,
     onClick: () -> Unit,
-    showTitle: Boolean = Store.settings.showTitles,
+    /** Where it sits, for whether its name shows under it (Titles). */
+    titles: TitleSpot = TitleSpot.GameList,
     /** Every cover fills the card, however small its picture (CoverRule.choose's maxFill): cards of one size in a row. */
     fill: Boolean = false,
     /** Instead of Y on a long press (a running game's card, whose Y closes it). */
@@ -131,7 +132,7 @@ fun GameCard(
             Modifier.fillMaxWidth().weight(1f), shape = Grid.gameShape,
             glow = Palette.forName(game.platform.id), onFocus = onFocus, entry = true, onLongPress = onLongPress, onClick = onClick,
         ) { GameArt(game, fill = fill); badge?.invoke(this) }
-        if (showTitle) {
+        if (Titles.under(titles)) {
             Text(
                 game.title, Modifier.fillMaxWidth().padding(top = 5.dp), style = MaterialTheme.typography.labelMedium.forNames(),
                 maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, color = Palette.Muted,

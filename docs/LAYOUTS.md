@@ -14,7 +14,7 @@ layout does, and by being driven differently.** If two layouts answer the same q
 | Layout | The question it answers | The one thing it does best | What it shows | How it is driven |
 | --- | --- | --- | --- | --- |
 | **Shelves** | "What's in my collection?" | The physical shelf: cases at their real shapes, spines | Rows: Continue, systems, collections | ▲▼ shelf, ◀▶ along it, L1 / R1 a shelf |
-| **Icon grid** | "Where's my stuff?" | A launcher you arrange yourself (folders, apps, widgets) | Your tiles | Free 2D, L1 / R1 zoom, X swaps screens |
+| **Icon grid** | "Where's my stuff?" | A launcher you arrange yourself (folders, apps, widgets, consoles big or small) | Your tiles | Free 2D, L1 / R1 zoom, X swaps screens |
 | **Carousel** | "What do I feel like playing?" | Cinema: one game at a time, the box turns round | Games only, in reels | ◀▶ boxes, L1 / R1 the reel, X the back of the box |
 | **Library** | "Where is that one game?" | Speed: every game, filters, sorts, find | Games only, one list | ▲▼ rows, L1 / R1 the order, L2 / R2 letters, X find |
 | **Console** | "Which system tonight?" | System worlds: a layout inside the layout | Continue, systems, collections; then one system | ◀▶ row, L1 / R1 tabs, A on a system enters its world, B leaves |

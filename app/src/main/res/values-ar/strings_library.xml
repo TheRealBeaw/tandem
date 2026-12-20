@@ -709,4 +709,30 @@
     <string name="library_screenart_use_here">اعرضها هنا</string>
     <string name="library_screenart_used_toast">%1$s: %2$s، باختيارك</string>
     <string name="library_screenart_tandem_toast">%1$s: عاد الاختيار إلى Tandem</string>
+    <string name="library_pictures_place_roms">الألعاب (ROMs)</string>
+    <string name="library_pictures_place_art">رسومات Tandem</string>
+    <string name="library_pictures_place_media">الوسائط المجلوبة</string>
+    <string name="library_pictures_place_pictures">الصور</string>
+    <string name="library_pictures_place_download">التنزيلات</string>
+    <string name="library_pictures_place_device">الذاكرة كلّها</string>
+    <string name="library_pictures_files_app">تطبيق الملفات</string>
+    <string name="library_pictures_photos">معرض الصور</string>
+    <string name="library_pictures_up">مجلد للأعلى</string>
+    <string name="library_pictures_hint_use">افتح · اختر</string>
+    <string name="library_pictures_sort_newest">الأحدث أولًا</string>
+    <string name="library_pictures_sort_name">أبجديًا</string>
+    <string name="library_pictures_empty">لا صور هنا</string>
+    <string name="library_pictures_empty_detail">جرّب مكانًا آخر بـ L1 / R1، أو افتح تطبيق الملفات.</string>
+    <string name="library_pictures_no_files_app">لا يوجد تطبيق ملفات على هذا الجهاز. اختر من متصفّح Tandem.</string>
+    <string name="library_pictures_no_photos">معرض الصور غير متاح هنا.</string>
+    <string name="library_pictures_title_art">%1$s لـ %2$s</string>
+    <string name="library_pictures_title_for">صورة لـ %1$s</string>
+    <plurals name="library_pictures_count">
+        <item quantity="zero">لا صور</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
 </resources>

@@ -792,6 +792,15 @@ fun widgetsSettings(): SettingSection {
                 listOf("cells" to Tx.s(R.string.widgets_grid_cells), "row" to Tx.s(R.string.widgets_grid_row)), if (c.gridPlace == "row") "row" else "cells", // tx-ok: option ids
                 look = { v -> GridWidgetScene(v == "row") }, en = "Widgets on the grid",
             ) { v -> WidgetStore.update { it.copy(gridPlace = v) } }.copy(keywords = "widget grid cells row icon grid"),
+        ) + (
+            // On the icon grid, the old widget row can move into cells, among the consoles (GridWidgets.rowToCells).
+            if (io.github.zahakj.tandem.data.Store.settings.look.homeLayout == "grid" && GridWidgets.rowWidgets().isNotEmpty()) listOf(
+                SettingRow(
+                    Tx.s(R.string.widgets_row_to_grid), Tx.p(R.plurals.widgets_count, GridWidgets.rowWidgets().size), Palette.Butter, Glyph.Move,
+                    Tx.s(R.string.widgets_row_to_grid_help), keywords = "widget row grid cells move consoles", en = "Move the widget row onto the grid",
+                ) { GridWidgets.rowToCells() },
+            ) else emptyList()
+        ) + listOf(
             SettingRow(
                 Tx.s(R.string.widgets_bottom), if (bottom == 0) Tx.s(R.string.widgets_bottom_greeting) else Tx.p(R.plurals.widgets_count, bottom), Palette.Butter, Glyph.Screens,
                 Tx.s(R.string.widgets_bottom_help),

@@ -677,4 +677,10 @@
         <item quantity="other">Moins de %1$d h</item>
     </plurals>
     <string name="grid_smart_any_of">Au choix : %1$s</string>
+    <string name="grid_menu_size">Taille</string>
+    <string name="grid_menu_size_sub">En grand, la tuile montre le visuel et le logo de la console</string>
+    <string name="grid_add_widgets_tab">Widgets</string>
+    <string name="grid_add_tiles_tab">Vignettes</string>
+    <string name="grid_add_widget_sizes">Tous les widgets, dans chaque taille proposée. A l’ajoute.</string>
+    <string name="grid_menu_add_widget">Ajouter un widget ici</string>
 </resources>

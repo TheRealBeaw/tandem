@@ -34,11 +34,19 @@ On the bottom screen (two columns) Wide is a big card two rows high. On the icon
 
 With the icon grid as home, widgets can also sit on the grid itself, among the icons.
 
-1. Press <kbd>A</kbd> (or <kbd>Y</kbd>) on an empty spot and pick **New ›** › **Widget…**.
+1. <kbd>Start</kbd> › **New ›** › **Widget…** lists every widget with the sizes it comes in; <kbd>A</kbd> on a size adds it where it fits. <kbd>X</kbd> on **Add to home**, <kbd>Y</kbd> on a tile › **Add a widget here**, and **New ›** › **Widget…** on an empty spot open the same list.
 2. A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells; Small, Medium, Tall and Wide draw as those.
 3. <kbd>Y</kbd> on it gives **Widget options…** (the same settings as above) and **Edit**, which keeps everything on its **Options** page (a widget has too little for **Look** and **Organize** pages of their own): **Resize** (<kbd>A</kbd> lists its sizes, with the one it has ticked), its own actions, and **Remove widget**. Hold <kbd>Y</kbd> to move it; while moving it, <kbd>Y</kbd> changes its size to the next one that fits.
 
 **Settings › Home & layout › Dock & widgets › Widgets on the grid** chooses where **New › Widget…** on an empty spot puts a new widget: **In cells** (the default) or **As a row**, in the widget row at the end of an up-and-down grid. Widgets already placed stay where they are.
+
+## Consoles and widgets together
+
+The icon grid is also a free board of your consoles and widgets, in rows and sizes you choose.
+
+- **Bigger consoles:** <kbd>Y</kbd> on a console (or a collection, folder or game) › **Size**: 1×1, 2×1, 1×2 or 2×2. Bigger than one cell, it wears its wide art from your theme or icon pack (or the art you fetched or designed for it), with its logo and its number of games.
+- **Move:** hold <kbd>Y</kbd> on a tile and steer it with the D-pad, or hold it with a finger and drag; <kbd>A</kbd> puts it down. While you move a big tile, <kbd>Y</kbd> changes its size.
+- **Just consoles and widgets:** <kbd>Y</kbd> on an app › **Remove from home** keeps the grid to your systems. **Settings › Home & layout › Dock & widgets › Move the widget row onto the grid** puts the widgets from the row into cells, after your tiles.
 
 ## The widgets
 
