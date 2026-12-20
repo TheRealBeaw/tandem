@@ -267,7 +267,7 @@ object SettingsPlan {
                 "Performance & sleep", R.string.settings_group_perf_sleep,
                 // On an AYN device the three rows; elsewhere, or until Tandem may write system settings, the one note.
                 p("Performance while playing", "Performance mode", "Fan mode", "Refresh rate", "Performance profiles") +
-                    p("Home & play", "Prepare AynRamScript", "Wake AynRamScript", "Pause games in sleep"),
+                    p("Home & play", "Wake AynRamScript", "Pause games in sleep"),
             ),
         ),
         "screens/monitor" to listOf(
@@ -376,7 +376,7 @@ object SettingsPlan {
         "GameNative library" to Glyph.Refresh, "Show GameNative games" to Glyph.Eye,
         // Play & system
         "Resume running games" to Glyph.Resume, "Close previous game" to Glyph.CloseWindow, "Ask before closing a game" to Glyph.AskBubble,
-        "Prepare AynRamScript" to Glyph.Folder, "Wake AynRamScript" to Glyph.Memory,
+        "Wake AynRamScript" to Glyph.Memory,
         "Immersion mode" to Glyph.Fullscreen, "Launch animation" to Glyph.Rocket, "Use Tandem as the Home screen" to Glyph.Home,
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,

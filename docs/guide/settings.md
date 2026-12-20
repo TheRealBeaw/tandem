@@ -327,8 +327,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Performance mode, Fan mode, Refresh rate <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Keep | AYN handhelds: the modes while any game plays; Keep leaves them alone. Needs Shizuku. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
-| Prepare AynRamScript | — | Choose the unpacked official 9.3 folder. Tandem verifies the worker, controller and tuning files and creates a separate copy in Download/Tandem-AynRam. It uses the configured app list or Peanuts Native by default. Review the files before running Basic.sh or Plus.sh as root. Stop.sh ends the session. |
-| Wake AynRamScript | Off | Match the patched AynRamScript 9.3 mode already running as root. Basic checks file cache on launch. Plus (experimental) can also move RAM on supported devices. Off stops signals only. |
+| Wake AynRamScript | Off | Send a launch signal to a running AynRamScript listener that supports Tandem. Choose its mode (Basic or experimental Plus). Off stops signals only. |
 | Pause games in sleep | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs Shizuku running as root. |
 
 **Play & system › Bump**
