@@ -330,6 +330,7 @@ O que acontece quando você inicia um jogo, além de privacidade, os seus dados 
 | --- | --- | --- |
 | Modo de desempenho, Modo da ventoinha, Taxa de atualização <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Manter | Portáteis da AYN: os modos enquanto qualquer jogo roda; Manter não mexe neles. Requer Shizuku. Nos outros, uma única linha **Perfis de desempenho** diz por que eles não aparecem. Veja [Perfis de desempenho](ayn-thor.md#performance-profiles). |
 | Pausar jogos ao dormir | Ativado | Um minuto depois de a tela apagar, os jogos deixados abertos são pausados para o portátil dormir de verdade. Requer o Shizuku em execução como root. |
+| AynRamScript | — | Confira o último relatório e escolha os apps a monitorar. Salve a lista e inicie ou reinicie o script separadamente. O relatório pode estar desatualizado. O Tandem edita apenas a lista APPS de dropcache.conf. |
 
 **Jogo e sistema › Esbarrão**
 

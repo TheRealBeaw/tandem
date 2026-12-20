@@ -1,0 +1,30 @@
+<resources>
+    <string name="aynram_title" translatable="false">AynRamScript</string>
+    <string name="aynram_group">Last report</string>
+    <string name="aynram_help">Open the watchlist to choose apps. This is the last saved report. The script may have stopped since then.</string>
+    <string name="aynram_boot">Autostart %1$s</string>
+    <string name="aynram_reading">Reading…</string>
+    <string name="aynram_invalid">Check config</string>
+    <string name="aynram_choose">Choose folder</string>
+    <string name="aynram_missing">Choose the extracted AYNRAMSCRIPT folder. Tandem only edits the watchlist. Install and run the script separately.</string>
+    <string name="aynram_bad_help">Check file access and make sure dropcache.conf has at most one active APPS line with package names. Choose another folder to switch installations.</string>
+    <string name="aynram_stopped">Stopped</string>
+    <string name="aynram_unknown">Unknown</string>
+    <string name="aynram_running">Running</string>
+    <string name="aynram_basic">Running · Basic</string>
+    <string name="aynram_plus">Running · Plus</string>
+    <string name="aynram_save">Save watchlist</string>
+    <string name="aynram_saving">Saving…</string>
+    <string name="aynram_pending">Unsaved</string>
+    <string name="aynram_saved">Saved</string>
+    <string name="aynram_save_help">Choose apps below and save before leaving this page. Start or restart AynRamScript to apply changes.</string>
+    <string name="aynram_empty">Keep at least one app on the watchlist.</string>
+    <string name="aynram_restart">Watchlist saved. Start or restart AynRamScript to apply it.</string>
+    <string name="aynram_changed">The config changed outside Tandem. Review the reloaded list.</string>
+    <string name="aynram_failed">Could not save the watchlist. Check folder access.</string>
+    <string name="aynram_refresh">Refresh report</string>
+    <string name="aynram_refresh_help">Read the status and watchlist again. A newer config replaces unsaved edits.</string>
+    <string name="aynram_folder">Script folder</string>
+    <string name="aynram_self">%1$s\nWatch Tandem to keep memory checks active while browsing. This can increase battery use.</string>
+    <string name="aynram_app">%1$s\nWatch this app while it is open. Save the watchlist above to apply your selection.</string>
+</resources>

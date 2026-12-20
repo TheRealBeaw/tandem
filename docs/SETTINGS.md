@@ -175,6 +175,7 @@ A "›" step after a page is its subpage.
 | (none) | Play & system › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or while Shizuku is not running ("Needs Shizuku": Android lets only the shell write AYN's keys) | action |
 | `GameMeta.perf` | Y on a game › More › Performance mode / Fan mode / Refresh rate (Default, Keep, or a value for this game) | menu |
 | `HomeSettings.freezeAsleep` | Play & system › Performance & sleep › Pause games in sleep (shows "Needs root Shizuku" without it) | toggle |
+| External `dropcache.conf` | Play & system › Performance & sleep › AynRamScript (last saved report, script folder and watchlist) | action |
 | `MonitorSettings.shortcut`, `shortcutKey`, `shortcutGesture` | Two screens › Tandem Monitor › Open the Monitor with (the device's button, a picked key with Press / Double press / Hold, or off; null follows the device: the middle button on the Thor, off elsewhere), Button, Gesture, Retroid's monitor button | choice, action |
 | `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Two screens › Tandem Monitor › Middle button (AYN's panel, Tandem Monitor, or press for one and hold for the other) | choice |
 | `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
