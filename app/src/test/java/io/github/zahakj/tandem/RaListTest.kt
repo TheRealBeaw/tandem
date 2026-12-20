@@ -136,4 +136,51 @@ class RaListTest {
         assertEquals(1, hints.load(3)!!.comments.size)
         assertEquals(2, calls)
     }
+
+    // --- Issue 63: the achievements tab crashed on two unlocks with one title at one second ---------------------------
+
+    private val recent = """
+        [{"Date":"2026-12-12 04:18:18","HardcoreMode":1,"AchievementID":501,"Title":"Stay Hydrated!","Description":"Drink","Points":5,"BadgeName":"1","GameTitle":"Game A","ConsoleName":"SNES"},
+         {"Date":"2026-12-12 04:18:18","HardcoreMode":1,"AchievementID":502,"Title":"Stay Hydrated!","Description":"Drink","Points":5,"BadgeName":"2","GameTitle":"Game A [Subset]","ConsoleName":"SNES"},
+         {"Date":"2026-12-12 04:18:18","HardcoreMode":0,"AchievementID":501,"Title":"Stay Hydrated!","Description":"Drink","Points":5,"BadgeName":"1","GameTitle":"Game A","ConsoleName":"SNES"},
+         {"Date":"2026-12-19 10:00:00","HardcoreMode":0,"AchievementID":7,"Title":"Newer","Description":null,"Points":1,"BadgeURL":"/Badge/7.png","GameTitle":"Game B","ConsoleName":"NES"}]
+    """.trimIndent()
+
+    @Test fun recentKeepsEachUnlockOnceNewestFirst() {
+        val list = RaList.parseRecent(recent, "https://media.example")
+        assertEquals(7, list.first().id)
+        assertEquals(setOf(501, 502), list.drop(1).map { it.id }.toSet())
+        assertEquals(3, list.size)
+        assertTrue("the hardcore copy is the one kept", list.first { it.id == 501 }.hardcore)
+        assertEquals("", list.first().description)
+        assertEquals("https://media.example/Badge/7.png", list.first().badgeUrl)
+    }
+
+    @Test fun recentKeysNeverRepeat() {
+        val keys = RaList.parseRecent(recent, "https://media.example").map(RaList::recentKey)
+        assertEquals(keys.size, keys.toSet().size)
+        // Without ids (an older answer), the same title at the same second in two games still differs.
+        val noIds = RaList.parseRecent(recent.replace(Regex("\"AchievementID\":\\d+,"), ""), "m").map(RaList::recentKey)
+        assertEquals(noIds.size, noIds.toSet().size)
+    }
+
+    @Test fun distinctKeysRenamesOnlyRepeats() {
+        assertEquals(listOf("a", "b", "a#2", "a#3", "b#2"), RaList.distinctKeys(listOf("a", "b", "a", "a", "b")))
+        assertEquals(listOf("a#2", "a", "a#3"), RaList.distinctKeys(listOf("a#2", "a", "a")))
+        assertEquals(emptyList<String>(), RaList.distinctKeys(emptyList()))
+    }
+
+    @Test fun profileNullLinesReadAsEmptyNotNull() {
+        val p = RaList.parseProfile(
+            """{"User":"sam","UserPic":"/UserPic/sam.png","TotalPoints":0,"TotalSoftcorePoints":0,"MemberSince":"2020-01-02 03:04:05","RichPresenceMsg":null,"Motto":null}""",
+            "https://media.example",
+        )!!
+        assertEquals("sam", p.user)
+        assertEquals("", p.richPresence)
+        assertEquals("", p.motto)
+        assertEquals("2020-01-02", p.memberSince)
+        assertEquals("https://media.example/UserPic/sam.png", p.picUrl)
+        assertNull(RaList.parseProfile("""{"User":null}""", "m"))
+        assertNull(RaList.parseProfile("not json", "m"))
+    }
 }

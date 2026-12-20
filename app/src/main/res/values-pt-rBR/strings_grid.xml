@@ -476,6 +476,9 @@
     <string name="grid_edit_hero_sub">A imagem grande na outra tela</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">O título sobre o banner</string>
+    <string name="grid_edit_name_card">Cartão do nome</string>
+    <string name="grid_edit_name_card_sub">O nome e o número de jogos na outra tela</string>
+    <string name="grid_edit_name_card_help">Desligado, some o cartão com o nome, o tipo e o número de jogos embaixo do logo na outra tela, e o banner aparece sozinho quando já diz o que é.</string>
     <string name="grid_edit_shape_grid">Da grade</string>
     <string name="grid_edit_corners">Cantos</string>
     <string name="grid_edit_corners_follows">Igual a todo bloco da grade</string>

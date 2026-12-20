@@ -199,6 +199,7 @@ Qual tela mostra o quê, enquanto você navega e enquanto joga.
 | Vídeos | Equilibrado | Toca o vídeo de um jogo de `ROMs/downloaded_media/<system>/videos` depois que você para nele: Desativado, Rápido, Equilibrado ou Econômico (espera mais). Sempre sem som, e parado enquanto você joga. |
 | Arte em movimento | Ativado | A arte do jogo desliza e se aproxima devagar. |
 | Tamanho do logo, Degradê da arte | 70%, Degradê suave | O tamanho do logo sobre a arte; como a arte se mistura ao fundo (Degradê suave, Degradê forte, Vinheta, Nenhum). |
+| Cartão do nome | Ativado | O cartão com o nome, o tipo e o número de jogos de um sistema ou pasta embaixo do logo, na outra tela. O **Cartão do nome** de cada bloco (**Editar › Aparência**) pode dizer outra coisa. |
 
 ## Som e música
 

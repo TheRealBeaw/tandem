@@ -600,6 +600,9 @@
     <string name="grid_edit_hero_sub">الصورة الكبيرة على الشاشة الأخرى</string>
     <string name="grid_edit_logo">الشعار</string>
     <string name="grid_edit_logo_sub">العنوان فوق الصورة البارزة</string>
+    <string name="grid_edit_name_card">بطاقة الاسم</string>
+    <string name="grid_edit_name_card_sub">الاسم وعدد الألعاب على الشاشة الأخرى</string>
+    <string name="grid_edit_name_card_help">عند إيقافها تختفي البطاقة التي تحمل الاسم والنوع وعدد الألعاب تحت الشعار على الشاشة الأخرى، فتظهر الصورة البارزة وحدها إن كانت تعرّف بنفسها.</string>
     <string name="grid_edit_shape_grid">كالشبكة</string>
     <string name="grid_edit_corners">الزوايا</string>
     <string name="grid_edit_corners_follows">مثل كل المربعات على الشبكة</string>

@@ -51,6 +51,17 @@
     <string name="menus_game_emulator">Émulateur</string>
     <string name="menus_game_emulator_none">Pas installé</string>
     <string name="menus_game_emulator_help">L’émulateur dans lequel ce jeu se lance. A les liste tous, avec ce que fait chacun.</string>
+    <string name="menus_game_launch">Lancement perso</string>
+    <string name="menus_game_launch_help">Une ligne am start à toi qui lance ce jeu à la place de son émulateur, comme dans Pegasus : -n paquet/activité, -a, -d, -t, -c, -f et des extras comme --es, --ez ou --ei. {file.uri}, {file.path} et les autres modèles y mettent le jeu. Tandem lit la ligne, ne l’exécute jamais dans un shell, et te demande une fois avant le premier lancement. Vide, le jeu repart dans son émulateur.</string>
+    <string name="menus_game_launch_ask">Ligne am start (vide : retour à l’émulateur)</string>
+    <string name="menus_game_launch_saved">Lancement perso enregistré</string>
+    <string name="menus_game_launch_cleared">Le jeu repart dans son émulateur</string>
+    <string name="menus_game_launch_bad_empty">La ligne de lancement est vide</string>
+    <string name="menus_game_launch_bad_target">Il lui faut -n paquet/activité, ou une action (-a) avec des données (-d)</string>
+    <string name="menus_game_launch_bad_shell">« %1$s », c’est du shell : un lancement, c’est une seule ligne am start, rien de plus</string>
+    <string name="menus_game_launch_bad_tandem">Un lancement perso ne peut pas lancer Tandem lui-même</string>
+    <string name="menus_game_launch_bad_long">Cette ligne est trop longue pour une commande de lancement</string>
+    <string name="menus_game_launch_bad_word">Tandem ne connaît pas « %1$s » dans une ligne am start</string>
     <!-- %1$s is a system's name ("Nintendo Switch"); Systems is a page. -->
     <string name="menus_emu_does_start">Lance le jeu</string>
     <string name="menus_emu_does_resume">Reprend une partie en cours</string>
@@ -125,6 +136,13 @@
     <string name="menus_group_subtitle">Options d’affichage</string>
     <string name="menus_group_open">Ouvrir</string>
     <string name="menus_group_rescan">Réanalyser les jeux</string>
+    <string name="menus_group_add_launch">Ajouter un jeu par commande de lancement</string>
+    <string name="menus_group_add_launch_name">Nom du jeu</string>
+    <string name="menus_group_add_launch_line">Ligne am start pour %1$s</string>
+    <string name="menus_group_add_launch_done">%1$s ajouté</string>
+    <string name="menus_group_add_launch_exists">Il y a déjà un jeu appelé %1$s ici</string>
+    <string name="menus_group_add_launch_no_folder">Tandem ne trouve pas encore le dossier de ce système : mets-y d’abord un jeu</string>
+    <string name="menus_group_add_launch_failed">Impossible d’enregistrer %1$s</string>
     <!-- Beside Rescan games while it scans. -->
     <string name="menus_group_looking">Je cherche…</string>
     <string name="menus_group_scrape">Scraper ces jeux</string>

@@ -133,5 +133,6 @@
     <string name="play_player_kicker">● 新的模拟器</string>
     <string name="play_player_title">用 %2$s 启动%1$s？</string>
     <string name="play_player_body">%1$s 不是 Tandem 自带的，而是来自你 ROMs 文件夹里的平台文件，它会拿到这个游戏的文件。只有那个文件是你自己放进去的，才选“是”。</string>
+    <string name="play_player_body_custom">这行启动命令是你自己写的，不是 Tandem 的模拟器，它会照原样启动写的东西。只有确定是你写的才选「是」。</string>
     <string name="play_player_allow">是，就用它</string>
 </resources>

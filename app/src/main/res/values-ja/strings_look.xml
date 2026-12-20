@@ -183,6 +183,8 @@
     <string name="look_bottom_style_help">「詳細」はゲームのアートが情報へ溶けこみます。「アート＋情報」は動くアートが画面いっぱいに広がり、その上に情報。「動くアート」は目の保養専用。「時計」は落ち着いた画面に。</string>
     <string name="look_bottom_logo_size">ロゴの大きさ</string>
     <string name="look_bottom_logo_size_help">アートの上に出るゲームのロゴの大きさです。</string>
+    <string name="look_bottom_name_card">名前カード</string>
+    <string name="look_bottom_name_card_help">もう一方の画面で、システムやフォルダのロゴの下に出る、名前・種類・ゲーム数のカードです。オフにするとアートとロゴだけになります。タイルごとの名前カード（編集 › 見た目）で個別に変えられます。</string>
     <string name="look_bottom_art_fade">アートのフェード</string>
     <string name="look_bottom_art_fade_help">アートを下の背景へどう溶けこませるか。</string>
     <string name="look_bottom_video_snaps">プレビュー動画</string>

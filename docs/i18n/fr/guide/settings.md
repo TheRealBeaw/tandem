@@ -199,6 +199,7 @@ Quel écran montre quoi, quand tu navigues et quand tu joues.
 | Aperçus vidéo | Équilibré | Lance la vidéo d’un jeu depuis `ROMs/downloaded_media/<system>/videos` quand tu restes dessus : Désactivé, Rapide, Équilibré ou Économe (attend le plus longtemps). Toujours sans le son, arrêtée pendant que tu joues. |
 | Visuels animés | Activé | Les visuels des jeux défilent et zooment lentement. |
 | Taille du logo, Fondu du visuel | 70 %, Fondu doux | La taille du logo sur le visuel ; comment le visuel se fond dans le fond (Fondu doux, Fondu marqué, Vignettage, Aucun). |
+| Carte du nom | Activé | La carte avec le nom, le type et le nombre de jeux d’un système ou d’un dossier sous son logo, sur l’autre écran. La **Carte du nom** d’une tuile (**Modifier › Allure**) peut en décider autrement. |
 
 ## Son et musique
 

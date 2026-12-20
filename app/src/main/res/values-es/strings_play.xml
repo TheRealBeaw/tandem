@@ -134,5 +134,6 @@
     <string name="play_player_kicker">● EMULADOR NUEVO</string>
     <string name="play_player_title">¿Abrir %1$s con %2$s?</string>
     <string name="play_player_body">%1$s viene de un archivo de plataforma en tu carpeta ROMs, no de Tandem, y recibirá el archivo de este juego. Di que sí solo si ese archivo lo pusiste tú.</string>
+    <string name="play_player_body_custom">Esta línea de inicio es tuya, no uno de los emuladores de Tandem, y abre exactamente lo que dice. Di que sí solo si la escribiste tú.</string>
     <string name="play_player_allow">Sí, usarlo</string>
 </resources>

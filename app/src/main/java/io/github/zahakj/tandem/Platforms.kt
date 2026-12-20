@@ -44,6 +44,8 @@ data class Platform(
     fun matches(name: String): Boolean {
         val ext = name.substringAfterLast('.', "").lowercase()
         if (ext.isNotEmpty() && ext in extensions) return true
+        // A game that is only a launch line (CustomLaunch.kt): in any system but Android's own apps.
+        if (ext == CustomLaunch.EXT && !isApps) return true
         // Catch-all patterns from other frontends would otherwise pick up their own lists and notes.
         return ext !in NOT_GAMES && accept?.matches(name) == true
     }
@@ -73,6 +75,8 @@ data class Platform(
      * choice is kept even when it is Peanuts Native for a game Peanuts hasn't prepared: the picker said so.
      */
     fun playerFor(game: Game): LaunchSpec? {
+        // The game's own launch line comes before any emulator (CustomLaunch.kt).
+        CustomLaunch.specFor(game)?.let { return it }
         val ps = playersFor(game, players)
         return game.meta.emulator?.let { name -> ps.firstOrNull { it.name == name } } ?: defaultPlayerFor(game, ps)
     }

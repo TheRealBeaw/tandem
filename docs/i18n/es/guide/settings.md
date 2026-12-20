@@ -199,6 +199,7 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | Videos | Equilibrado | Reproduce el video de un juego desde `ROMs/downloaded_media/<system>/videos` cuando te detienes en él: Desactivado, Rápido, Equilibrado o Ahorro (el que más espera). Siempre sin sonido, y se detiene mientras juegas. |
 | Arte en movimiento | Activado | El arte del juego se desplaza y se acerca lentamente. |
 | Tamaño del logo, Fundido del arte | 70%, Fundido suave | El tamaño del logo sobre el arte; cómo se funde el arte con el fondo (Fundido suave, Fundido fuerte, Viñeta, Ninguno). |
+| Tarjeta del nombre | Activado | La tarjeta con el nombre, el tipo y la cantidad de juegos de un sistema o carpeta bajo su logo, en la otra pantalla. La **Tarjeta del nombre** de cada mosaico (**Editar › Aspecto**) puede decir otra cosa. |
 
 ## Sonido y música
 

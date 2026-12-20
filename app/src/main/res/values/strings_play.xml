@@ -174,5 +174,6 @@
     <string name="play_player_kicker">● NEW EMULATOR</string>
     <string name="play_player_title">Start %1$s with %2$s?</string>
     <string name="play_player_body">%1$s comes from a platform file in your ROMs folder, not from Tandem. It will get this game\'s file. Say yes only if you put that file there.</string>
+    <string name="play_player_body_custom">This launch line is your own, not one of Tandem\'s emulators, and it starts exactly what it says. Say yes only if you wrote it.</string>
     <string name="play_player_allow">Yes, use it</string>
 </resources>

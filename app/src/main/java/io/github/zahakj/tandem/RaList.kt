@@ -104,6 +104,67 @@ object RaList {
         )
     }.getOrNull()
 
+    private fun media(path: String, base: String): String = if (path.startsWith("http")) path else base + path
+
+    /**
+     * API_GetUserProfile: the user's name, picture, points and lines. A field RetroAchievements sends as JSON null
+     * (no rich presence, no motto) reads as "", never as the word "null".
+     */
+    fun parseProfile(text: String, mediaBase: String): RetroAchievements.Profile? = runCatching {
+        val o = json.parseToJsonElement(text) as? JsonObject ?: return null
+        val user = o["User"].str()?.trim().orEmpty().ifBlank { return null }
+        RetroAchievements.Profile(
+            user = user,
+            picUrl = media(o["UserPic"].str()?.ifBlank { null } ?: "/UserPic/$user.png", mediaBase),
+            points = o["TotalPoints"].int(),
+            softPoints = o["TotalSoftcorePoints"].int(),
+            memberSince = o["MemberSince"].str().orEmpty().substringBefore(' '),
+            richPresence = o["RichPresenceMsg"].str().orEmpty().trim(),
+            motto = o["Motto"].str().orEmpty().trim(),
+        )
+    }.getOrNull()
+
+    /**
+     * API_GetUserRecentAchievements: what was earned lately, newest first. An achievement listed twice (the same id
+     * at the same time) is kept once, the hardcore one when there are both. Empty when it doesn't read.
+     */
+    fun parseRecent(text: String, mediaBase: String): List<RetroAchievements.Earned> = runCatching {
+        val a = json.parseToJsonElement(text) as? JsonArray ?: return emptyList()
+        a.mapNotNull { it as? JsonObject }.map { o ->
+            RetroAchievements.Earned(
+                title = o["Title"].str().orEmpty(),
+                description = o["Description"].str().orEmpty(),
+                points = o["Points"].int(),
+                badgeUrl = media(o["BadgeURL"].str()?.ifBlank { null } ?: "/Badge/${o["BadgeName"].str().orEmpty()}.png", mediaBase),
+                game = o["GameTitle"].str().orEmpty(),
+                console = o["ConsoleName"].str().orEmpty(),
+                date = o["Date"].str().orEmpty(),
+                hardcore = o["HardcoreMode"].int() == 1,
+                id = o["AchievementID"].int(),
+            )
+        }.sortedWith(compareByDescending<RetroAchievements.Earned> { it.date }.thenByDescending { it.hardcore })
+            .distinctBy { if (it.id > 0) "${it.id}/${it.date}" else "${it.date}/${it.title}/${it.game}/${it.points}" }
+    }.getOrDefault(emptyList())
+
+    /** The list key for one recent unlock: its id and time, which RetroAchievements doesn't repeat. */
+    fun recentKey(e: RetroAchievements.Earned): String = if (e.id > 0) "ra:${e.id}/${e.date}" else "ra:${e.date}/${e.title}/${e.game}"
+
+    /**
+     * [keys] with every repeat made unique ("k", "k#2", "k#3"…), in order. A lazy list throws on a key it has seen,
+     * so whatever two services send, two items never share one.
+     */
+    fun distinctKeys(keys: List<String>): List<String> {
+        val seen = HashMap<String, Int>()
+        val used = HashSet<String>()
+        return keys.map { k ->
+            var n = seen.getOrDefault(k, 0)
+            var out = k
+            while (!used.add(out)) { n++; out = "$k#${n + 1}" }
+            seen[k] = n
+            out
+        }
+    }
+
     /** One comment on an achievement: who wrote it, when (RetroAchievements' text), and what. */
     data class Comment(val user: String, val at: String, val text: String)
 

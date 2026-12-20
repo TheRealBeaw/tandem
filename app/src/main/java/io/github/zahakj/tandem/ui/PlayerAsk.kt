@@ -59,7 +59,8 @@ internal fun PlayerAskPanel() {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text(Tx.s(R.string.play_player_body, a.spec.name), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
+            val custom = a.spec.origin == io.github.zahakj.tandem.CustomLaunch.ORIGIN
+            Text(if (custom) Tx.s(R.string.play_player_body_custom) else Tx.s(R.string.play_player_body, a.spec.name), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 4, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(6.dp))
             Text(a.spec.component, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.height(14.dp))

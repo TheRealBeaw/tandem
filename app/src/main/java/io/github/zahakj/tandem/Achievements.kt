@@ -8,7 +8,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 import java.io.RandomAccessFile
 import java.net.HttpURLConnection
@@ -32,7 +31,11 @@ object RetroAchievements {
     private const val PROGRESS_TTL_MS = 10 * 60 * 1000L
 
     data class Profile(val user: String, val picUrl: String, val points: Int, val softPoints: Int, val memberSince: String, val richPresence: String, val motto: String)
-    data class Earned(val title: String, val description: String, val points: Int, val badgeUrl: String, val game: String, val console: String, val date: String, val hardcore: Boolean)
+    data class Earned(
+        val title: String, val description: String, val points: Int, val badgeUrl: String, val game: String, val console: String, val date: String, val hardcore: Boolean,
+        /** RetroAchievements' id; 0 when the answer had none. */
+        val id: Int = 0,
+    )
     data class Achievement(
         val title: String, val description: String, val points: Int, val badgeUrl: String, val earned: Boolean, val earnedHardcore: Boolean, val order: Int,
         /** RetroAchievements' id, for its comments (hints). */
@@ -130,8 +133,6 @@ object RetroAchievements {
             }.onFailure { Log.w(TAG, "RetroAchievements $endpoint failed: ${it.message}") }.getOrNull()
         }
 
-    private fun media(path: String): String = if (path.startsWith("http")) path else MEDIA + path
-
     /** Checks a username and key; the profile when they work. */
     suspend fun verify(user: String, key: String): Profile? =
         call("API_GetUserProfile.php", mapOf("u" to user), key)?.let(::parseProfile)
@@ -141,39 +142,13 @@ object RetroAchievements {
         return call("API_GetUserProfile.php", mapOf("u" to HomeStore.ra.user))?.let(::parseProfile)
     }
 
-    private fun parseProfile(text: String): Profile? = runCatching {
-        val o = JSONObject(text)
-        val user = o.optString("User").ifBlank { return null }
-        Profile(
-            user = user,
-            picUrl = media(o.optString("UserPic").ifBlank { "/UserPic/$user.png" }),
-            points = o.optInt("TotalPoints"),
-            softPoints = o.optInt("TotalSoftcorePoints"),
-            memberSince = o.optString("MemberSince").substringBefore(' '),
-            richPresence = o.optString("RichPresenceMsg"),
-            motto = o.optString("Motto"),
-        )
-    }.getOrNull()
+    private fun parseProfile(text: String): Profile? = RaList.parseProfile(text, MEDIA)
 
     /** Achievements earned in the last 30 days, newest first. */
     suspend fun recent(): List<Earned> {
         if (!enabled) return emptyList()
         val text = call("API_GetUserRecentAchievements.php", mapOf("u" to HomeStore.ra.user, "m" to "${60 * 24 * 30}")) ?: return emptyList()
-        return runCatching {
-            val a = JSONArray(text)
-            (0 until a.length()).map { a.getJSONObject(it) }.map { o ->
-                Earned(
-                    title = o.optString("Title"),
-                    description = o.optString("Description"),
-                    points = o.optInt("Points"),
-                    badgeUrl = media(o.optString("BadgeURL").ifBlank { "/Badge/${o.optString("BadgeName")}.png" }),
-                    game = o.optString("GameTitle"),
-                    console = o.optString("ConsoleName"),
-                    date = o.optString("Date"),
-                    hardcore = o.optInt("HardcoreMode") == 1,
-                )
-            }.sortedByDescending { it.date }.take(60)
-        }.getOrDefault(emptyList())
+        return RaList.parseRecent(text, MEDIA).take(60)
     }
 
     @Synchronized

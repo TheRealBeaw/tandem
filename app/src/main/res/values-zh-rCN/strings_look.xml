@@ -182,6 +182,8 @@
     <string name="look_bottom_style_help">“资料”让游戏图片渐渐融入它的信息。“图片 + 信息”让动态图片铺满屏幕，信息叠在上面。“动态图片”纯粹养眼。“时钟”安安静静。</string>
     <string name="look_bottom_logo_size">标志大小</string>
     <string name="look_bottom_logo_size_help">游戏标志叠在图片上的大小。</string>
+    <string name="look_bottom_name_card">名字卡片</string>
+    <string name="look_bottom_name_card_help">另一块屏幕上，系统或文件夹标志下方显示名称、类型和游戏数量的卡片。关闭后只留下图片和标志；每个图块自己的名字卡片（编辑 › 外观）可以另作设定。</string>
     <string name="look_bottom_art_fade">图片渐隐</string>
     <string name="look_bottom_art_fade_help">图片如何融入下方的背景。</string>
     <string name="look_bottom_video_snaps">预览视频</string>

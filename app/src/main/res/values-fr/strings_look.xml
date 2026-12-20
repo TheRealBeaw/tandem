@@ -209,6 +209,8 @@
     <string name="look_bottom_style_help">Infos montre le visuel du jeu qui se fond dans sa fiche. Visuel + infos laisse le visuel animé remplir l’écran, les infos par-dessus. Visuel animé, c’est le plaisir des yeux, rien d’autre. Horloge reste tout calme.</string>
     <string name="look_bottom_logo_size">Taille du logo</string>
     <string name="look_bottom_logo_size_help">La taille du logo du jeu sur son visuel.</string>
+    <string name="look_bottom_name_card">Carte du nom</string>
+    <string name="look_bottom_name_card_help">La carte avec le nom, le type et le nombre de jeux d\'un système ou d\'un dossier sous son logo, sur l\'autre écran. Désactivée, le visuel et le logo restent seuls ; la Carte du nom d\'une tuile (Modifier › Allure) peut en décider autrement.</string>
     <string name="look_bottom_art_fade">Fondu du visuel</string>
     <string name="look_bottom_art_fade_help">Comment le visuel se fond dans le fond en dessous.</string>
     <string name="look_bottom_video_snaps">Aperçus vidéo</string>

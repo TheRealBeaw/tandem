@@ -153,7 +153,19 @@ class RecentUnlock(
     val detail: String,
     /** What A does besides saying [detail]: a Steam unlock opens its game's list. */
     val open: (() -> Unit)? = null,
-)
+) {
+    fun withKey(k: String) = if (k == key) this else RecentUnlock(k, title, game, line, badge, at, steam, detail, open)
+}
+
+/**
+ * RetroAchievements' and Steam's unlocks in one list, newest first, every key unique: the tab's grid throws on a
+ * repeated key, and one did crash it (issue 63: two unlocks with the same title at the same second).
+ */
+internal fun mergedRecent(ra: List<RetroAchievements.Earned>, steam: List<RecentUnlock>): List<RecentUnlock> {
+    val all = (ra.map { it.recent() } + steam).sortedByDescending { it.at }
+    val keys = io.github.zahakj.tandem.RaList.distinctKeys(all.map { it.key })
+    return all.mapIndexed { i, u -> u.withKey(keys[i]) }
+}
 
 /** RetroAchievements' "2024-05-01 12:00:00" (UTC) as ms; 0 when it doesn't read. */
 internal fun raDateMs(date: String): Long = runCatching {
@@ -161,7 +173,7 @@ internal fun raDateMs(date: String): Long = runCatching {
 }.getOrDefault(0L)
 
 internal fun RetroAchievements.Earned.recent(): RecentUnlock = RecentUnlock(
-    key = "ra:$date/$title",
+    key = io.github.zahakj.tandem.RaList.recentKey(this),
     title = title,
     game = game,
     line = Tx.p(if (hardcore) R.plurals.accounts_ra_unlock_line_hardcore else R.plurals.accounts_ra_unlock_line, points, points, date.substringBefore(' ')),
@@ -213,7 +225,7 @@ fun AchievementsTab() {
     val steamGames = remember(steamRecords, Libraries.all, Privacy.view, steam) { steamGameEntries() }
     // Keyed on the language too: each unlock's line is text.
     val recent: List<RecentUnlock>? = remember(raRecent, steamGames, Lang.revision.intValue) {
-        raRecent?.let { list -> (list.map { it.recent() } + steamRecentUnlocks(steamGames)).sortedByDescending { it.at } }
+        raRecent?.let { list -> mergedRecent(list, steamRecentUnlocks(steamGames)) }
     }
     val keys = buildList {
         if (ra) add("profile")

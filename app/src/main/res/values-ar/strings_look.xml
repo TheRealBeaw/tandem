@@ -208,6 +208,8 @@
     <string name="look_bottom_style_help">«التفاصيل» تعرض صورة اللعبة تذوب في معلوماتها. و«صورة + معلومات» تدع الصورة المتحرّكة تملأ الشاشة والمعلومات فوقها. و«صورة متحرّكة» متعة للعين فقط. و«الساعة» تُبقي الأجواء هادئة.</string>
     <string name="look_bottom_logo_size">حجم الشعار</string>
     <string name="look_bottom_logo_size_help">حجم شعار اللعبة فوق صورتها.</string>
+    <string name="look_bottom_name_card">بطاقة الاسم</string>
+    <string name="look_bottom_name_card_help">البطاقة التي تحمل اسم النظام أو المجلد ونوعه وعدد ألعابه تحت شعاره على الشاشة الأخرى. عند إيقافها تبقى الصورة والشعار وحدهما، ويمكن لبطاقة الاسم في كل مربع (تعديل › المظهر) أن تقرر غير ذلك.</string>
     <string name="look_bottom_art_fade">تلاشي الصورة</string>
     <string name="look_bottom_art_fade_help">كيف تذوب الصورة في الخلفية تحتها.</string>
     <string name="look_bottom_video_snaps">لقطات الفيديو</string>

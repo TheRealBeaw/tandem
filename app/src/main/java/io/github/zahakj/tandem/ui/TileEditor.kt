@@ -211,6 +211,16 @@ internal fun lookRows(item: GridItem): List<MenuAction> {
                 "logo", Tx.s(R.string.grid_edit_logo), Glyph.Text, Palette.Butter, sub = Tx.s(R.string.grid_edit_logo_sub),
                 preview = { h -> LogoThumb(item, h) },
             ) { FolderDesign.open(key, FolderDesign.Page.Title) })
+            // The card with its name and count under the logo on the other screen, for a hero that already says it.
+            add(MenuAction(
+                "namecard", Tx.s(R.string.grid_edit_name_card), Glyph.WideCard, Palette.Butter, value = onOff(style.nameCard ?: Store.settings.look.nameCard),
+                sub = Tx.s(R.string.grid_edit_name_card_sub), help = Tx.s(R.string.grid_edit_name_card_help),
+            ) {
+                // Kept only where it differs from Look & feel's Name card, so changing that still reaches this tile.
+                val global = Store.settings.look.nameCard
+                val on = !(style.nameCard ?: global)
+                save(style.copy(nameCard = on.takeIf { it != global }))
+            })
         }
         val shapes = listOf(FolderStyle.SHAPE_THEME, FolderStyle.SHAPE_ROUNDED, FolderStyle.SHAPE_CIRCLE)
         fun shapeName(s: String) = Tx.s(when (s) { FolderStyle.SHAPE_ROUNDED -> R.string.grid_design_shape_rounded; FolderStyle.SHAPE_CIRCLE -> R.string.grid_design_shape_circle; else -> R.string.grid_edit_shape_grid })

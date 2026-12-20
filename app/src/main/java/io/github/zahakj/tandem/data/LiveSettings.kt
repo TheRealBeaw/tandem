@@ -103,6 +103,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val heroSplit: Float by field { look().heroSplit }
     val heroLogoScale: Float by field { look().heroLogoScale }
     val heroFolderLogoScale: Float by field { look().heroFolderLogoScale }
+    val nameCard: Boolean by field { look().nameCard }
     val heroGradient: String by field { look().heroGradient }
     val videoSnaps: Boolean by field { look().videoSnaps }
     val kenBurns: Boolean by field { look().kenBurns }

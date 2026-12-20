@@ -266,7 +266,7 @@ fun KenBurns(
     val shown = if (model is java.io.File) Images.fresh(model) else model
     val drifts = moving && !Themes.still && !io.github.zahakj.tandem.data.Store.settings.reduceMotion
     // On the shared ambient clock (Ambient.kt), read only in the layer: ~30 fps once idle, stopped while covered.
-    val animate = rememberAmbient(drifts)
+    rememberAmbient(drifts)
     // Each picture drifts its own way (left, right, up or down), a little further with livelier motion.
     val seed = (model.hashCode() and 0x7fffffff)
     val dirX = if (seed % 2 == 0) 1f else -1f
@@ -275,9 +275,11 @@ fun KenBurns(
     AsyncImage(
         shown, null,
         modifier.graphicsLayer {
-            // Paused (covered, the screensaver) it holds the middle of its drift; with motion off it isn't framed at all.
+            // Paused (not resumed yet, covered) the clock stands still and the picture holds where its drift is, so it
+            // carries on from there when the clock starts again instead of jumping from a resting frame to the clock's
+            // (the art slid inside its card as Tandem opened or came back). With motion off it isn't framed at all.
             val f = if (!drifts) KenBurnsFrame.Still
-            else KenBurnsFrame.at(if (animate) Ambient.pingPong(16_000) else 0.5f, amount, dirX, dirY, density, size.width, size.height)
+            else KenBurnsFrame.at(Ambient.pingPong(16_000), amount, dirX, dirY, density, size.width, size.height)
             scaleX = f.scale; scaleY = f.scale
             translationX = f.dx
             translationY = f.dy

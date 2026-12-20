@@ -199,6 +199,7 @@ Which screen shows what, while you browse and while you play.
 | Video snaps | Balanced | Plays a game's video from `ROMs/downloaded_media/<system>/videos` after you rest on it: Off, Fast, Balanced or Saver (waits longest). Always muted, stopped while you play. |
 | Moving art | On | Game art slowly pans and zooms. |
 | Logo size, Art fade | 70 %, Soft fade | The logo's size over the art; how the art blends into the background (Soft fade, Strong fade, Vignette, None). |
+| Name card | On | The card with a system or folder's name, kind and game count under its logo on the other screen. A tile's own **Edit › Look › Name card** can say otherwise. |
 
 ## Sound & music
 

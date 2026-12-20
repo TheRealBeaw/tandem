@@ -113,6 +113,11 @@ object Launcher {
         if (game.platform.id in GameFinder.NATIVE && PeanutsNative.libraries.isEmpty() && android.os.Looper.myLooper() != android.os.Looper.getMainLooper()) {
             PeanutsNative.refreshNow()
         }
+        // A launch line of the game's own that doesn't read stops here, rather than falling back to an emulator that
+        // would be handed a .launch file (CustomLaunch.kt).
+        (CustomLaunch.parsedFor(game, ctx.packageName) as? CustomLaunch.Parsed.Bad)?.let { bad ->
+            return LaunchProblem.WontOpen(game, CustomLaunch.placeholder(), CustomLaunch.explain(bad))
+        }
         val chosen = game.platform.playerFor(game)
             ?: return LaunchProblem.NoEmulator(game, game.platform.playersFor(game, game.platform.allPlayers).firstOrNull())
         if (!game.file.exists()) return LaunchProblem.FileMissing(game)

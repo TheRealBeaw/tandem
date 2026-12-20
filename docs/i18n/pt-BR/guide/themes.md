@@ -248,7 +248,7 @@ O Console é um painel. Abas no topo nomeiam as seções do início: **Continuar
 
 ### Design de pasta
 
-Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visual próprio: <kbd>Y</kbd> nele › **Editar** › **Aparência**, depois **Arte**, **Cor**, **Arte principal** ou **Logo**. Cada um abre o estúdio de arte direto naquela página; **Formato**, **Cantos** e **Moldura da capa** mudam ali mesmo na tela de edição (veja [Controles](controls.md#the-edit-screen)).
+Dê a qualquer pasta, sistema, coleção ou gênero da grade de ícones um visual próprio: <kbd>Y</kbd> nele › **Editar** › **Aparência**, depois **Arte**, **Cor**, **Arte principal** ou **Logo**. Cada um abre o estúdio de arte direto naquela página; **Cartão do nome**, **Formato**, **Cantos** e **Moldura da capa** mudam ali mesmo na tela de edição (veja [Controles](controls.md#the-edit-screen)).
 
 1. As páginas do estúdio (**Ícone**, **Cor**, **Arte principal**, **Título**) ficam como abas no topo; <kbd>L1</kbd> / <kbd>R1</kbd> deslizam de uma para a outra.
 2. **Enviar a sua própria** vem primeiro, um cartão na largura da página com todos os tipos de imagem aceitos e os tamanhos; depois as escolhas em grupos: o que é feito com o conteúdo da própria pasta, capas e ícones (ou arte de jogo), símbolos do Tandem, emoji e as suas imagens.

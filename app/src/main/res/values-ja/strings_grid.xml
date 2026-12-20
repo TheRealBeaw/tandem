@@ -479,6 +479,9 @@
     <string name="grid_edit_hero_sub">もう一方の画面に出る大きな絵</string>
     <string name="grid_edit_logo">ロゴ</string>
     <string name="grid_edit_logo_sub">キービジュアルに重なるタイトル</string>
+    <string name="grid_edit_name_card">名前カード</string>
+    <string name="grid_edit_name_card_sub">もう一方の画面の名前とゲーム数</string>
+    <string name="grid_edit_name_card_help">オフにすると、もう一方の画面でロゴの下に出る名前・種類・ゲーム数のカードを隠します。それだけで伝わるキービジュアルを、そのまま見せたいときに。</string>
     <string name="grid_edit_shape_grid">グリッドと同じ</string>
     <string name="grid_edit_corners">角</string>
     <string name="grid_edit_corners_follows">グリッドのほかのタイルと同じ</string>

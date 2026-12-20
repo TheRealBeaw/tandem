@@ -27,6 +27,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -68,12 +71,13 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
                     onSuccess = { onShown?.invoke() }, onError = { onShown?.invoke() },
                 )
             }
-            // Still reading the pictures' sizes (a moment, once per session): the box art, as before the rule knew more.
+            // Still reading the pictures' sizes (a moment, once per session): the box art, cropped where the rule will crop
+            // it once it knows them ([BoxCrop]), so the picture does not jump inside its card when they arrive.
             arts == null -> {
                 val box = remember(game.key, game.meta.box) { Libraries.of(game)?.box(game) }
                 if (box != null) {
                     Box(Modifier.fillMaxSize().background(coverGround(game)))
-                    AsyncImage(coverRequest(ctx, box, bw, bh), game.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    AsyncImage(coverRequest(ctx, box, bw, bh), game.title, Modifier.fillMaxSize(), alignment = BoxCrop, contentScale = ContentScale.Crop)
                 }
             }
             fit == null -> {
@@ -83,10 +87,13 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
             fit.whole -> WholeCover(arts[fit.index], w, h, game, onShown)
             else -> {
                 val art = arts[fit.index]
-                val align = if (!fit.detect) BiasAlignment(fit.biasX, fit.biasY) else {
+                // Key art's crop is found in the picture: until it is (a moment, once per picture), the picture waits rather
+                // than showing centred and then sliding over inside its card.
+                val align: Alignment? = if (!fit.detect) BiasAlignment(fit.biasX, fit.biasY) else {
                     val aspect = w.toFloat() / h
-                    produceState<Alignment>(Alignment.Center, art.file, (aspect * 20).toInt()) {
-                        value = withContext(Dispatchers.IO) { ArtPick.cropAlignment(art.file, aspect) }
+                    val known = remember(art.file, (aspect * 20).toInt()) { ArtPick.knownAlignment(art.file, aspect) }
+                    produceState(known, art.file, (aspect * 20).toInt()) {
+                        if (value == null) value = withContext(Dispatchers.IO) { ArtPick.cropAlignment(art.file, aspect) }
                     }.value
                 }
                 // An opaque ground in the system's colour lies under the picture, so a cover with see-through parts (a
@@ -95,7 +102,7 @@ fun GameCover(game: Game, size: Dp = 120.dp, fill: Boolean = false, only: CoverA
                 var drawn by remember(art.file) { mutableStateOf(false) }
                 Box(Modifier.fillMaxSize().background(coverGround(game)))
                 if (!drawn) PlainGameArt(game, Modifier.fillMaxSize())
-                AsyncImage(
+                if (align != null) AsyncImage(
                     coverRequest(ctx, art.file, bw, bh), game.title, Modifier.fillMaxSize(), alignment = align, contentScale = ContentScale.Crop,
                     onSuccess = { drawn = true; onShown?.invoke() }, onError = { onShown?.invoke() },
                 )
@@ -131,6 +138,15 @@ internal fun coverGround(game: Game): Brush {
     val c = SystemColors.of(game.platform.id).copy(alpha = 1f)
     val night = Palette.Night.copy(alpha = 1f)
     return Brush.linearGradient(listOf(androidx.compose.ui.graphics.lerp(c, night, 0.45f), androidx.compose.ui.graphics.lerp(c, night, 0.78f)))
+}
+
+/**
+ * A box picture's crop worked out from the picture as drawn ([CoverRule.boxBiasY]): the same place the rule puts it
+ * once the pictures' sizes are read, for the first frames before they are.
+ */
+internal object BoxCrop : Alignment {
+    override fun align(size: IntSize, space: IntSize, layoutDirection: LayoutDirection): IntOffset =
+        BiasAlignment(0f, CoverRule.boxBiasY(size.width, size.height, space.width, space.height, slack = 0.01f)).align(size, space, layoutDirection)
 }
 
 private fun bucket(px: Int) = ((px + 31) / 32) * 32

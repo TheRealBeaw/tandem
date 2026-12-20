@@ -57,7 +57,7 @@ object GameEditPlan {
 
     private val ART = setOf("results", "logofit", "shape", "corners", "resetlook")
     private val DETAILS = setOf("unlock", "manualfile", "ramatch")
-    private val PLAY = setOf("emu", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz", "native", "native-progress")
+    private val PLAY = setOf("emu", "launch", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz", "native", "native-progress")
     private val ORGANIZE = setOf("fav", "status", "upnext", "home", "hide", "notes", "sessions", "folder", "also", "out", "remove", "sortfolder")
     private val DANGER = setOf("resetdetails", "reset", "delete")
 
@@ -97,7 +97,7 @@ object GameEditPlan {
         "f:title", "f:year", "f:genres", "f:developer", "f:publisher", "f:players", "f:rating", "f:description", "unlock",
         "manualfile", "ramatch",
         // Play
-        "emu", "native", "native-progress", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz",
+        "emu", "launch", "native", "native-progress", "screen", "companion", "app", "appclose", "perfmode", "perffan", "perfhz",
         // Organize
         "fav", "status", "upnext", "notes", "home", "folder", "also", "out", "sortfolder", "hide", "sessions", "remove",
         // Danger

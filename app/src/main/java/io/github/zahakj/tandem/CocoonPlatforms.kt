@@ -145,8 +145,10 @@ object CocoonPlatforms {
      * Parses an "am start" argument line into a [LaunchSpec]. Supported: -n, -a, -d, -t, -c, -f, -e/--es, --esa,
      * --ez, --ei, --el, --ef, --eu, --esn and the --activity-* flags. Anything else is skipped.
      */
-    fun parseAmStart(name: String, line: String): LaunchSpec? {
-        val t = tokenize(line)
+    fun parseAmStart(name: String, line: String): LaunchSpec? = parseAmStart(name, tokenize(line))
+
+    /** [parseAmStart] for a line already split into words (CustomLaunch.kt). */
+    fun parseAmStart(name: String, t: List<String>, origin: String = ORIGIN): LaunchSpec? {
         var component: String? = null
         var action: String? = null
         var data: String? = null
@@ -202,12 +204,12 @@ object CocoonPlatforms {
             type = type,
             categories = categories,
             flags = flags,
-            origin = ORIGIN,
+            origin = origin,
         )
     }
 
     /** Splits on spaces and new lines; quotes group words and are removed ("-r","{x}" becomes -r,{x}). */
-    private fun tokenize(s: String): List<String> {
+    internal fun tokenize(s: String): List<String> {
         val out = mutableListOf<String>()
         val cur = StringBuilder()
         var quote: Char? = null

@@ -603,6 +603,11 @@ fun appearanceSections(): List<SettingSection> {
                 preview = { Box(Modifier.fillMaxWidth().aspectRatio(1.6f).clip(RoundedCornerShape(16.dp))) { LogoScene(look.heroLogoScale) } },
                 en = "Logo size",
             ) { v -> updateLook { it.copy(heroLogoScale = v ?: 0.7f) } },
+            // A system or folder's name and count under its logo on the other screen; a tile's Edit › Look can differ.
+            toggle(
+                Tx.s(R.string.look_bottom_name_card), Glyph.WideCard, Palette.Sky, Tx.s(R.string.look_bottom_name_card_help), look.nameCard,
+                en = "Name card",
+            ) { on -> updateLook { it.copy(nameCard = on) } },
             choice(
                 Tx.s(R.string.look_bottom_art_fade), Glyph.Layers, Palette.Sky, Tx.s(R.string.look_bottom_art_fade_help),
                 Hero.gradients, look.heroGradient,

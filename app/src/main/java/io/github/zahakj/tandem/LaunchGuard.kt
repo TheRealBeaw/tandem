@@ -34,8 +34,9 @@ object LaunchGuard {
     /** [flags] with only the activity flags left. */
     fun activityFlags(flags: Int): Int = flags and ACTIVITY_FLAGS
 
-    /** A player from a file in ROMs/, rather than one Tandem ships. */
-    fun fromFile(spec: LaunchSpec): Boolean = spec.origin == CocoonPlatforms.ORIGIN || spec.origin == PlayerChoices.YOURS
+    /** A player from a file in ROMs/, or a game's own launch line (CustomLaunch.kt), rather than one Tandem ships. */
+    fun fromFile(spec: LaunchSpec): Boolean =
+        spec.origin == CocoonPlatforms.ORIGIN || spec.origin == PlayerChoices.YOURS || spec.origin == CustomLaunch.ORIGIN
 
     /**
      * Why [target] (a package, null when Android picks the app) may not be started with links [uris] (the data, the
@@ -56,8 +57,13 @@ object LaunchGuard {
     }
 
     /** [refusal] for a built [intent]. */
-    fun refusal(ctx: Context, spec: LaunchSpec, intent: Intent, shared: Uri): String? =
-        refusal(intent.component?.packageName ?: intent.`package`, linksIn(intent), ctx.packageName, shared.toString(), fromFile(spec))
+    fun refusal(ctx: Context, spec: LaunchSpec, intent: Intent, shared: Uri): String? {
+        // An intent that names no app (a custom launch's "-a … -d …") goes where Android sends it: never to Tandem.
+        val target = intent.component?.packageName ?: intent.`package` ?: if (fromFile(spec)) {
+            runCatching { ctx.packageManager.resolveActivity(intent, 0)?.activityInfo?.packageName }.getOrNull()
+        } else null
+        return refusal(target, linksIn(intent), ctx.packageName, shared.toString(), fromFile(spec))
+    }
 
     /** The data, the clip's links, and every link or link-looking text in the extras. */
     private fun linksIn(intent: Intent): List<String> {

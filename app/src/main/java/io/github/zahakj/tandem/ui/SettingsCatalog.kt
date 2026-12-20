@@ -249,7 +249,7 @@ object SettingsPlan {
         "screens/companion" to listOf(
             Group("Companion & captures", R.string.settings_sub_companion, p("Tandem Monitor", "Middle button opens") + p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
         ),
-        "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Art fade"))),
+        "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Name card", "Art fade"))),
         "controls/pads" to listOf(
             Group(ControllersGroup, R.string.settings_group_game_controllers, all(ControllersGroup), note = R.string.settings_group_pads_note),
             Group(HomeButtonGroup, R.string.settings_group_home_button, p(HomeButtonGroup, "Controller Home button", "Hold the Home button")),
@@ -350,7 +350,7 @@ object SettingsPlan {
         "Hold Back to move" to Glyph.HoldButton, "Keep auto-rotate off" to Glyph.Rotate, "Other screen" to Glyph.BottomDetails,
         "Style" to Glyph.BottomDetails, "Bottom screen when idle" to Glyph.BottomWidgets, "Bottom screen while playing" to Glyph.BottomOff,
         "Off after" to Glyph.Timer, "Voice in clips" to Glyph.Mic, "Companion apps" to Glyph.Grid, "Capture notice" to Glyph.Image,
-        "Video snaps" to Glyph.Video, "Moving art" to Glyph.Pan, "Logo size" to Glyph.TextSize, "Art fade" to Glyph.Fade,
+        "Video snaps" to Glyph.Video, "Moving art" to Glyph.Pan, "Logo size" to Glyph.TextSize, "Name card" to Glyph.WideCard, "Art fade" to Glyph.Fade,
         // Sound & music
         "Theme pack music" to Glyph.Cassette, "Theme pack sounds" to Glyph.Box,
         "UI sounds" to Glyph.Bell, "Custom sounds" to Glyph.Waveform, "Sound volume" to Glyph.Volume, "Pip's voice" to Glyph.Bubble,

@@ -384,6 +384,10 @@ fun GroupMenu() {
             if (system != null && system.folder == null) add(MenuAction("rescan", Tx.s(R.string.menus_group_rescan), Glyph.Refresh, Palette.Mint, value = if (LibraryScan.scanning) Tx.s(R.string.menus_group_looking) else null) {
                 Nav.closeMenus(); LibraryScan.rescan(ctx)
             })
+            // A game that is only an am start line, saved as a .launch file in the system's folder (CustomLaunch.kt).
+            if (system != null && system.folder == null) add(MenuAction("addlaunch", Tx.s(R.string.menus_group_add_launch), Glyph.Link, Palette.Peach, more = true) {
+                Nav.closeMenus(); addLaunchGame(ctx, system.platformId)
+            })
             if (system != null) add(MenuAction("scrape", Tx.s(R.string.menus_group_scrape), Glyph.Download, Palette.Butter) {
                 Nav.closeMenus()
                 ScrapeUi.open(if (system.folder == null) ScrapeScope.System(system.platformId) else ScrapeScope.Folder(system.platformId, system.folder))
@@ -764,5 +768,34 @@ fun formatPlayLong(seconds: Long): String {
         m < 60 -> Tx.p(R.plurals.menus_time_long_minutes, m.toInt())
         m % 60 == 0L -> Tx.p(R.plurals.menus_time_long_hours, (m / 60).toInt())
         else -> (m / 60).toInt().let { h -> Tx.p(R.plurals.menus_time_long_hours_minutes, h, h, (m % 60).toInt()) }
+    }
+}
+
+/**
+ * Adds a game to system [platformId] that is only an am start line (CustomLaunch.kt): asks its name, then the line,
+ * checks the line, and saves it as `<name>.launch` in the system's first folder, then looks for games again. For a
+ * game installed inside an app (an Azahar title whose ROM is gone), or any app Tandem should start as a game.
+ */
+fun addLaunchGame(ctx: android.content.Context, platformId: String) {
+    val dir = io.github.zahakj.tandem.Libraries.byId(platformId)?.folders?.firstOrNull { it.isDirectory }
+    if (dir == null) { Toasts.show(Tx.s(R.string.menus_group_add_launch_no_folder)); return }
+    TextEntry.ask(Tx.s(R.string.menus_group_add_launch_name)) { typed ->
+        val title = typed.trim()
+        val name = io.github.zahakj.tandem.CustomLaunch.fileName(title) ?: return@ask
+        val file = java.io.File(dir, name)
+        if (file.exists()) { Toasts.show(Tx.s(R.string.menus_group_add_launch_exists, title)); return@ask }
+        TextEntry.ask(Tx.s(R.string.menus_group_add_launch_line, title)) ask2@{ line ->
+            val text = line.trim()
+            if (text.isEmpty()) return@ask2
+            val p = io.github.zahakj.tandem.CustomLaunch.parse(text, ctx.packageName)
+            if (p is io.github.zahakj.tandem.CustomLaunch.Parsed.Bad) {
+                Toasts.show(io.github.zahakj.tandem.CustomLaunch.explain(p)); Sounds.error(); return@ask2
+            }
+            val saved = runCatching { file.writeText(text + "\n") }.isSuccess
+            if (!saved) { Toasts.show(Tx.s(R.string.menus_group_add_launch_failed, name)); return@ask2 }
+            Toasts.show(Tx.s(R.string.menus_group_add_launch_done, title))
+            Sounds.confirm()
+            LibraryScan.rescan(ctx)
+        }
     }
 }

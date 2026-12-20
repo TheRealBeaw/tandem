@@ -248,7 +248,7 @@ Console est un tableau de bord. Des onglets en haut nomment les sections de l’
 
 ### Relooking des dossiers
 
-Donne à n’importe quel dossier, système, collection ou genre de la grille d’icônes une allure bien à lui : <kbd>Y</kbd> dessus › **Modifier** › **Allure**, puis **Visuels**, **Couleur**, **Bannière** ou **Logo**. Chacun ouvre le studio de visuels directement sur la bonne page ; **Forme**, **Coins** et **Cadre de jaquette** se changent sur place, dans l’écran de modification (voir [Commandes](controls.md#the-edit-screen)).
+Donne à n’importe quel dossier, système, collection ou genre de la grille d’icônes une allure bien à lui : <kbd>Y</kbd> dessus › **Modifier** › **Allure**, puis **Visuels**, **Couleur**, **Bannière** ou **Logo**. Chacun ouvre le studio de visuels directement sur la bonne page ; **Carte du nom**, **Forme**, **Coins** et **Cadre de jaquette** se changent sur place, dans l’écran de modification (voir [Commandes](controls.md#the-edit-screen)).
 
 1. Les pages du studio (**Icône**, **Couleur**, **Bannière**, **Titre**) sont des onglets en haut ; <kbd>L1</kbd> / <kbd>R1</kbd> passent de l’une à l’autre.
 2. **Importer ton image** vient en premier, une carte en travers de la page qui indique chaque type d’image accepté et sa taille ; puis les choix, par groupes : ce qui est fait à partir du contenu du dossier, jaquettes et icônes (ou visuels de jeux), les pictogrammes de Tandem, les emoji et tes images.

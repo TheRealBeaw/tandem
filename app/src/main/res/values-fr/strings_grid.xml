@@ -599,6 +599,9 @@
     <string name="grid_edit_hero_sub">La grande image sur l’autre écran</string>
     <string name="grid_edit_logo">Logo</string>
     <string name="grid_edit_logo_sub">Le titre posé sur la bannière</string>
+    <string name="grid_edit_name_card">Carte du nom</string>
+    <string name="grid_edit_name_card_sub">Le nom et le nombre de jeux sur l’autre écran</string>
+    <string name="grid_edit_name_card_help">Désactivée, la carte avec le nom, le type et le nombre de jeux disparaît sous le logo de l’autre écran : une bannière qui se présente déjà s’affiche seule.</string>
     <string name="grid_edit_shape_grid">Celle de la grille</string>
     <string name="grid_edit_corners">Coins</string>
     <string name="grid_edit_corners_follows">Comme toutes les vignettes de la grille</string>

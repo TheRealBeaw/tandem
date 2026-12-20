@@ -292,7 +292,7 @@ private fun CompanionScreenBody(info: CompanionInfo, activity: CompanionActivity
                         4 -> DeckPanel(info, activity)
                         3 -> CompanionManualPanel(info)
                         2 -> CompanionNotesPanel(info, activity)
-                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, readings.tile ?: fps, openMonitor, readings.face)
+                        1 -> CompanionFace(info, activity, dim, resumed, motion, steady, wake, readings.tile ?: fps, openMonitor, readings.face ?: readings.held ?: restingFace(info))
                         else -> ArtFace(info, activity, dim, resumed, motion, uncovered, steady, fps, openMonitor)
                     }
                 }
@@ -783,19 +783,44 @@ private fun GridRow(cells: List<@Composable (Modifier) -> Unit>) {
     }
 }
 
+/**
+ * Pip's face before any reading: with no game nothing is timed, so it rests (sleepy, as the first reading would say)
+ * from the first frame instead of starting happy and nodding off a moment later; with a game, happy until read.
+ */
+internal fun restingFace(info: CompanionInfo): io.github.zahakj.tandem.monitor.PipFace? =
+    if (info.noGame) io.github.zahakj.tandem.monitor.PipFace.Sleepy else null
+
 /** The Monitor as the first of this game's tiles: its chart, its name, and the frame rate on it when it is timed. */
 @Composable
 private fun MonitorTile(fps: io.github.zahakj.tandem.monitor.Readout?, lit: Boolean, modifier: Modifier, onTap: () -> Unit) {
-    val color = fps?.let { r -> if (r.stale) Palette.Muted else if (r.target?.let { r.fps >= it * 0.95f } != false) Palette.Mint else Palette.Peach } ?: Palette.Sky
+    val target = fps?.let { r -> if (r.stale) Palette.Muted else if (r.target?.let { r.fps >= it * 0.95f } != false) Palette.Mint else Palette.Peach } ?: Palette.Sky
+    // The figure eases in and its colour and digits fade from one reading to the next: no pop when the first reading
+    // lands, none at each change (FigureText).
+    val color by androidx.compose.animation.animateColorAsState(target, tween(300), label = "monitor-tile-colour")
+    // The last figure, kept while the pill fades out.
+    val last = remember { IntArray(1) }
+    fps?.let { last[0] = it.fps.roundToInt() }
     Box(modifier) {
         Tile(Tx.s(R.string.screens_panel_monitor), Palette.Sky, Glyph.Chart, lit = lit, modifier = Modifier.fillMaxSize(), onTap = onTap)
-        if (fps != null) {
-            Text(
-                ltr(fps.fps.roundToInt().toString()), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1,
-                modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 7.dp, vertical = 1.dp),
-            )
+        androidx.compose.animation.AnimatedVisibility(
+            fps != null, Modifier.align(Alignment.TopEnd),
+            enter = androidx.compose.animation.fadeIn(tween(250)), exit = androidx.compose.animation.fadeOut(tween(200)),
+        ) {
+            Box(Modifier.padding(8.dp).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(horizontal = 7.dp, vertical = 1.dp)) {
+                FigureText(last[0], color)
+            }
         }
     }
+}
+
+/** A whole figure that crossfades to its next value in place (the old one out as the new one comes in). */
+@Composable
+internal fun FigureText(n: Int, color: Color, modifier: Modifier = Modifier) {
+    androidx.compose.animation.AnimatedContent(
+        n, modifier, label = "figure",
+        transitionSpec = { androidx.compose.animation.fadeIn(tween(220)) togetherWith androidx.compose.animation.fadeOut(tween(160)) using androidx.compose.animation.SizeTransform(clip = false) },
+        contentAlignment = Alignment.Center,
+    ) { v -> Text(ltr(v.toString()), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1) }
 }
 
 /** A tool's name, colour and glyph. */
@@ -1024,10 +1049,13 @@ internal fun pct(n: Int): String = ltr(Tx.s(R.string.common_percent, n))
 @Composable
 fun PipCompanion(size: Dp, steady: SteadyClock, cheer: () -> Float, modifier: Modifier = Modifier, face: io.github.zahakj.tandem.monitor.PipFace? = null) {
     val f = face ?: io.github.zahakj.tandem.monitor.PipFace.Happy
+    // A new mood fades in over the old one (the face and what floats round it), never a cut from one frame to the next.
+    val faces = remember { PipFaceFade(f) }
+    LaunchedEffect(f) { faces.to(f) }
     Canvas(
         modifier.size(size).graphicsLayer {
             val e = steady.energy; val c = cheer()
-            val calm = f == io.github.zahakj.tandem.monitor.PipFace.Sleepy
+            val calm = faces.now == io.github.zahakj.tandem.monitor.PipFace.Sleepy
             val bob = (0.5f + 0.5f * steady.wave(if (calm) 3_200 else 1_400)) * e
             translationY = -abs(sin(c * PI.toFloat() * 3f)) * this.size.height * 0.14f - bob * this.size.height * 0.025f
             // A slow breath, from the feet.
@@ -1035,12 +1063,32 @@ fun PipCompanion(size: Dp, steady: SteadyClock, cheer: () -> Float, modifier: Mo
             scaleY = 1f + breath; scaleX = 1f - breath * 0.5f
             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
             rotationZ = steady.wave(2_800, 0.25f) * 3f * e +
-                (if (f == io.github.zahakj.tandem.monitor.PipFace.Shaky) steady.wave(160) * 1.6f * e else 0f)
+                (if (faces.now == io.github.zahakj.tandem.monitor.PipFace.Shaky) steady.wave(160) * 1.6f * e * faces.t.value else 0f)
         },
-    ) { drawPipCompanion(steady, cheer(), f) }
+    ) { drawPipCompanion(steady, cheer(), faces.was, faces.now, faces.t.value) }
 }
 
-private fun DrawScope.drawPipCompanion(steady: SteadyClock, c: Float, face: io.github.zahakj.tandem.monitor.PipFace) {
+/** The face Pip shows ([now]) and the one fading out under it ([was]), [t] 0..1 of the way. */
+private class PipFaceFade(start: io.github.zahakj.tandem.monitor.PipFace) {
+    var was by mutableStateOf(start)
+    var now by mutableStateOf(start)
+    val t = Animatable(1f)
+
+    suspend fun to(f: io.github.zahakj.tandem.monitor.PipFace) {
+        if (f == now) return
+        // Mid-fade, the one more visible is the one that leaves.
+        was = if (t.value >= 0.5f) now else was
+        now = f
+        t.snapTo(0f)
+        t.animateTo(1f, tween(PIP_FADE_MS, easing = FastOutSlowInEasing))
+    }
+}
+
+private const val PIP_FADE_MS = 420
+
+private fun DrawScope.drawPipCompanion(
+    steady: SteadyClock, c: Float, was: io.github.zahakj.tandem.monitor.PipFace, face: io.github.zahakj.tandem.monitor.PipFace, t: Float,
+) {
     val e = steady.energy
     val w = size.width
     val h = size.height
@@ -1063,7 +1111,17 @@ private fun DrawScope.drawPipCompanion(steady: SteadyClock, c: Float, face: io.g
     // The face: a blink every few seconds (a quick close and open), only while moving.
     val p = steady.loop(4_300, 0.37f)
     val blink = if (p > 0.955f) sin((p - 0.955f) / 0.045f * PI.toFloat()) * e else 0f
-    drawPipFace(face, topAt, top, inset, ink, screen, blink)
+    val screenAt = topAt + Offset(inset, inset)
+    val screenSize = Size(top.width - 2 * inset, top.height - 2 * inset)
+    if (t >= 1f) drawPipFace(face, topAt, top, inset, ink, screen, blink)
+    else {
+        drawPipFace(was, topAt, top, inset, ink, screen, blink)
+        // The new face on a fresh screen, faded in over the old one.
+        faded(t) {
+            drawRoundRect(screen, screenAt, screenSize, CornerRadius(w * 0.08f))
+            drawPipFace(face, topAt, top, inset, ink, screen, blink)
+        }
+    }
     // The tiny controller, held in front of the lower half; it tilts to the beat.
     val pad = Size(w * 0.62f, h * 0.17f)
     val padAt = Offset((w - pad.width) / 2, h * 0.7f)
@@ -1082,6 +1140,35 @@ private fun DrawScope.drawPipCompanion(steady: SteadyClock, c: Float, face: io.g
         drawCircle(Palette.Mint, grip * 0.5f, Offset(padAt.x + grip * 0.4f, padC.y + pad.height * 0.05f))
         drawCircle(Palette.Mint, grip * 0.5f, Offset(padAt.x + pad.width - grip * 0.4f, padC.y + pad.height * 0.05f))
     }
+    if (t >= 1f) drawPipExtras(steady, face)
+    else {
+        if (was != face) faded(1f - t) { drawPipExtras(steady, was) }
+        faded(t) { drawPipExtras(steady, face) }
+    }
+    // Milestone sparkles.
+    if (c > 0f) {
+        val a = sin(c * PI.toFloat()).coerceIn(0f, 1f)
+        for ((i, at) in listOf(Offset(w * 0.12f, h * 0.06f), Offset(w * 0.88f, h * 0.08f), Offset(w * 0.04f, h * 0.55f), Offset(w * 0.5f, h * 0.0f)).withIndex()) {
+            val s = w * (0.035f + 0.02f * sin((c * 6f + i) * PI.toFloat()).coerceAtLeast(0f))
+            drawSparkle(at, s, Palette.Butter.copy(alpha = a))
+        }
+    }
+}
+
+/** [block] drawn at [alpha] as one layer (overlapping strokes don't add up). */
+private inline fun DrawScope.faded(alpha: Float, block: DrawScope.() -> Unit) {
+    if (alpha <= 0f) return
+    val paint = androidx.compose.ui.graphics.Paint().apply { this.alpha = alpha.coerceAtMost(1f) }
+    drawContext.canvas.saveLayer(androidx.compose.ui.geometry.Rect(Offset.Zero, size), paint)
+    block()
+    drawContext.canvas.restore()
+}
+
+/** What floats round Pip for [face]: notes, a drop of sweat, a "z". */
+private fun DrawScope.drawPipExtras(steady: SteadyClock, face: io.github.zahakj.tandem.monitor.PipFace) {
+    val e = steady.energy
+    val w = size.width
+    val h = size.height
     fun lift(q: Float) = Offset(sin(q * PI.toFloat() * 2f) * w * 0.02f, -q * h * 0.22f + h * 0.06f)
     val rest = lift(0.3f)
     when (face) {
@@ -1108,14 +1195,6 @@ private fun DrawScope.drawPipCompanion(steady: SteadyClock, c: Float, face: io.g
             drawPath(z, Palette.Sky.copy(alpha = alpha), style = Stroke(w * 0.025f, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
         }
         else -> Unit
-    }
-    // Milestone sparkles.
-    if (c > 0f) {
-        val a = sin(c * PI.toFloat()).coerceIn(0f, 1f)
-        for ((i, at) in listOf(Offset(w * 0.12f, h * 0.06f), Offset(w * 0.88f, h * 0.08f), Offset(w * 0.04f, h * 0.55f), Offset(w * 0.5f, h * 0.0f)).withIndex()) {
-            val s = w * (0.035f + 0.02f * sin((c * 6f + i) * PI.toFloat()).coerceAtLeast(0f))
-            drawSparkle(at, s, Palette.Butter.copy(alpha = a))
-        }
     }
 }
 

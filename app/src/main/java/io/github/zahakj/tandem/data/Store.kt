@@ -29,6 +29,11 @@ data class GameMeta(
     val hidden: Boolean = false,
     /** Emulator component to use instead of the system's default. */
     val emulator: String? = null,
+    /**
+     * An `am start` line of the user's that starts this game instead of its emulator (CustomLaunch.kt): read, never
+     * run in a shell. Null plays in the emulator.
+     */
+    val launch: String? = null,
     /** Screen to start on: "top", "bottom", or null for the system's choice. */
     val screen: String? = null,
     /** The bottom screen while this game plays: "art", "tandem", "off", or null for the system's choice (GameCompanion). */
