@@ -67,6 +67,18 @@ class BackupTest {
         assertTrue(BackupFiles.list(root).first().manifest.keys)
     }
 
+    @Test fun aKeyFileThatCantBeReadStaysOutUnlessKeysAreAsked() {
+        // Half-written: the keys can't be taken out of it, so without "keys" it isn't copied at all.
+        val broken = texts + ("scraping.json" to """{"ssUser":"u","ssPassword":"p","sgdbKey":"k"""")
+        val without = BackupFiles.write(root, sources(broken), all, automatic = false, now = 1000)
+        assertFalse(File(without.dir, "scraping.json").exists())
+        assertFalse("scraping.json" in without.manifest.files)
+        assertTrue(File(without.dir, "systems.json").isFile)
+
+        val with = BackupFiles.write(root, sources(broken), all, automatic = false, withKeys = true, now = 2000)
+        assertTrue(File(with.dir, "scraping.json").isFile)
+    }
+
     @Test fun discordTokenIsNeverBackedUp() {
         // DiscordPresence keeps its token in noBackupFilesDir/discord.json; a backup must never pick it up.
         assertFalse("discord.json" in BackupFiles.allFiles)

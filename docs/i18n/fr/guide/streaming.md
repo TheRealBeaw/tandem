@@ -277,7 +277,7 @@ python3 udpprobe.py down PC-ADDRESS 47555 40 10
 python3 udpprobe.py up   PC-ADDRESS 47555 40 10
 ```
 
-Il affiche le retard des paquets par rapport au plus rapide. Mesuré ici, sur une box Xfinity XB7 avec une carte MediaTek MT7922 dans le PC, PC au repos :
+Il affiche le retard des paquets par rapport au plus rapide. Mesuré ici, sur la box Wi-Fi 6 d’un fournisseur d’accès, avec une carte MediaTek MT7922 dans le PC, PC au repos :
 
 | Émetteur | Retard typique | Paquets en retard de plus de 16 ms | Blocages de plus de 30 ms en 10 s | Pire cas |
 | --- | --- | --- | --- | --- |

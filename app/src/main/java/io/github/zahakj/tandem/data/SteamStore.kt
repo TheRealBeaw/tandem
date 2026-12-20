@@ -31,28 +31,43 @@ object SteamStore {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     private val writer = Executors.newSingleThreadExecutor()
     private var dir: File? = null
+    /** The Web API key is kept sealed in steam.json ([SecretSeal]). */
+    private val seal = SealedFields("steam.json", setOf("key"))
 
     var account by mutableStateOf(SteamAccount())
         private set
 
     fun init(ctx: Context) {
         if (dir != null) return
-        dir = ctx.applicationContext.filesDir
+        initIn(ctx.applicationContext.filesDir)
+    }
+
+    /** [init] with a plain folder, for tests. */
+    internal fun initIn(d: File) {
+        dir = d
         reload()
     }
 
-    /** Reads steam.json again (after a restore). Blocking. */
+    /** Reads steam.json again (after a restore). Blocking. A key from before it was sealed is sealed now. */
     fun reload() {
         val d = dir ?: return
-        val a = runCatching { json.decodeFromString<SteamAccount>(File(d, "steam.json").readText()) }.getOrDefault(SteamAccount())
+        val opened = runCatching { seal.open(File(d, "steam.json").readText()) }.getOrNull()
+        val a = opened?.let { runCatching { json.decodeFromString<SteamAccount>(it.text) }.getOrNull() } ?: SteamAccount()
         synchronized(this) { account = a }
+        if (opened?.migrate == true) save(d, a)
     }
 
     fun update(change: (SteamAccount) -> SteamAccount) {
         val snapshot = synchronized(this) { change(account).also { account = it } }
-        val d = dir ?: return
-        val text = json.encodeToString(snapshot)
+        save(dir ?: return, snapshot)
+    }
+
+    /** Waits until what was handed to the writer is on disk, for tests. */
+    internal fun flush() { writer.submit {}.get() }
+
+    private fun save(d: File, snapshot: SteamAccount) {
         writer.execute {
+            val text = seal.seal(json.encodeToString(snapshot))
             val file = File(d, "steam.json")
             val tmp = File(d, "steam.json.tmp")
             tmp.writeText(text)

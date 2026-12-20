@@ -130,4 +130,8 @@
     <string name="play_capture_clip_recording">正在录制片段</string>
     <string name="play_capture_clip_starting_line">%1$d 秒 · 再按“片段”停止</string>
     <string name="play_capture_saved_short">已保存</string>
+    <string name="play_player_kicker">● 新的模拟器</string>
+    <string name="play_player_title">用 %2$s 启动%1$s？</string>
+    <string name="play_player_body">%1$s 不是 Tandem 自带的，而是来自你 ROMs 文件夹里的平台文件，它会拿到这个游戏的文件。只有那个文件是你自己放进去的，才选“是”。</string>
+    <string name="play_player_allow">是，就用它</string>
 </resources>

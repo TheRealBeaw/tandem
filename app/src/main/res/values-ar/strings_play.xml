@@ -141,4 +141,8 @@
     <string name="play_capture_clip_recording">نسجّل مقطعًا</string>
     <string name="play_capture_clip_starting_line">%1$d ثانية · اضغط «مقطع» مجددًا لإيقافه</string>
     <string name="play_capture_saved_short">حُفظ</string>
+    <string name="play_player_kicker">● محاكٍ جديد</string>
+    <string name="play_player_title">تشغيل %1$s على %2$s؟</string>
+    <string name="play_player_body">%1$s مصدره ملف منصّة في مجلد ROMs لديك، لا من Tandem، وسيصله ملف هذه اللعبة. وافق فقط إن كنت أنت من وضع ذلك الملف.</string>
+    <string name="play_player_allow">نعم، استخدمه</string>
 </resources>

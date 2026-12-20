@@ -142,7 +142,7 @@ private fun Scrim(
                     .onFocusChanged { Layers.focusIn(layer, it.hasFocus) }
                     .onPreviewKeyEvent { !open && it.isNavKey() }
                     .trapFocus()
-                    .then(if (blursBehindMenus) Modifier.menuBackdrop() else Modifier),
+                    .menuBackdrop(blursBehindMenus),
             ) { androidx.compose.runtime.CompositionLocalProvider(LocalBehindMenus provides blursBehindMenus) { content(progress) } }
         }
     }

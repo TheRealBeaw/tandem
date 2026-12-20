@@ -209,7 +209,7 @@ object DeleteGame {
             val name = nameOf(g)
             val hidden = Privacy.isHidden(g)
             forget(g, keep)
-            if (!hidden) Log.i("Tandem", "Deleted ${g.key}: ${res.deleted} items, ${res.freed} bytes, ${res.failed.size} failed")
+            if (!hidden) Log.i("Tandem", "Deleted ${io.github.zahakj.tandem.LogSafe.game(g.key)}: ${res.deleted} items, ${res.freed} bytes, ${res.failed.size} failed")
             val freed = Formatter.formatShortFileSize(Tx.context, res.freed)
             Toasts.show(
                 if (res.failed.isEmpty()) Tx.s(R.string.library_delete_done, name, freed)

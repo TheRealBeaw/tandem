@@ -57,7 +57,8 @@ object LaunchIntents {
         }
         intent.action = spec.action ?: if (spec.component == LaunchSpec.ANY_APP) Intent.ACTION_VIEW else null
         spec.categories.forEach { intent.addCategory(it) }
-        intent.addFlags(spec.flags)
+        // Activity flags only, whatever the player asks for (LaunchGuard).
+        intent.addFlags(LaunchGuard.activityFlags(spec.flags))
         var data: Uri? = null
         when {
             spec.game == "data" -> data = sharedUri

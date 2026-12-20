@@ -87,7 +87,7 @@ object LookShare {
      * look.json with the allow-listed settings ([SharedLook]). Video wallpapers stay on the handheld. Blocking.
      */
     fun export(ctx: Context, draft: Draft): Exported {
-        val settings = Store.settings
+        val settings = Store.allSettings
         val look = settings.look
         val spec = Themes.withParts(Themes.byId(look.theme) ?: BuiltInThemes.PastelNight, look)
         val resolved = Themes.resolve(look)
@@ -443,7 +443,7 @@ object LookShare {
         ThemePacks.refresh(force = true)
         val id = "pack:${dest.name}"
         val look = s.manifest.look
-        val now = Store.settings
+        val now = Store.allSettings
         val extras = ExtrasStore.settings
         val sets = look.systemArtSets.orEmpty()
         val grid = io.github.zahakj.tandem.data.IconGridStore
@@ -515,6 +515,7 @@ object LookShare {
             },
         )
         is PrivateOffline -> e.message
+        is io.github.zahakj.tandem.data.LocalAddress -> Tx.s(R.string.share_error_local)
         is HttpError -> if (e.code == 404) Tx.s(R.string.share_error_not_found) else Tx.s(R.string.share_error_offline)
         is IOException -> Tx.s(R.string.share_error_offline)
         else -> Tx.s(R.string.share_error_unreadable)

@@ -591,7 +591,8 @@ private fun Main(resumes: Int) {
                 // another screen shows), so opening or closing Settings starts moving on the very next frame instead
                 // of first building a whole screen. Settings is composed ahead once Tandem has been idle a moment,
                 // or as soon as the Start panel opens (its Settings page leads there), then measured ahead too.
-                KeptScreen(Route.Home, topRoom = if (iconGrid || Store.settings.look.homeLayout == "prism") 0.dp else TopBarHeight) { HomeScreen(libs) }
+                // Each home layout leaves its own room for the top bar (HomeSlots), so one composed ahead fits as it will.
+                KeptScreen(Route.Home) { HomeSlots(libs) }
                 var settingsWarm by remember { mutableStateOf(false) }
                 // Not in the copy the bottom-screen home borrows (LibraryGuest): that one is made afresh every time an
                 // app comes up on the top screen, and built all of Settings (about 20 ms) while the app was starting.
@@ -608,7 +609,18 @@ private fun Main(resumes: Int) {
                     delay(260)
                     settingsWarm = true
                 }
-                KeptScreen(Route.Settings, warm = settingsWarm, topRoom = TopBarHeight) { SettingsScreen() }
+                // Hidden Settings sits out a layout try-on (Start › Layout): every layout put on is a new look, and
+                // Settings rebuilt all its pages for each one (about as long as composing the new layout, in that same
+                // frame). It is composed again once Tandem is idle after the try-on.
+                var sittingOut by remember { mutableStateOf(false) }
+                LaunchedEffect(LayoutSwitch.open) {
+                    if (LayoutSwitch.open) sittingOut = true
+                    else if (sittingOut) {
+                        do delay(1500) while (SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last <= 1500 || Nav.overlayOpen)
+                        sittingOut = false
+                    }
+                }
+                KeptScreen(Route.Settings, warm = settingsWarm, topRoom = TopBarHeight, pause = LayoutSwitch.open || sittingOut) { SettingsScreen() }
                 AnimatedContent(
                     targetState = Nav.route.takeIf { it !in KeptRoutes },
                     modifier = Modifier.fillMaxSize(),
@@ -788,11 +800,15 @@ private fun TopBarOverlay(shown: Boolean) {
  * no composition or layout in the frame that starts the transition. [topRoom] is the room it leaves for the top bar.
  */
 @Composable
-private fun KeptScreen(route: Route, warm: Boolean = false, topRoom: androidx.compose.ui.unit.Dp = 0.dp, content: @Composable () -> Unit) {
+private fun KeptScreen(
+    route: Route, warm: Boolean = false, topRoom: androidx.compose.ui.unit.Dp = 0.dp, pause: Boolean = false, content: @Composable () -> Unit,
+) {
     val shown = Nav.route == route
     val alive = remember { booleanArrayOf(false) }
     if (shown || warm) alive[0] = true
     if (!alive[0]) return
+    // [pause]: while hidden it is let go, and composed afresh when the pause ends (or it is opened).
+    if (pause && !shown) return
     // Measured ahead from the frame after it is first composed, so composing and measuring land in different frames.
     var measureAhead by remember { mutableStateOf(shown) }
     if (!measureAhead) LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; measureAhead = true }

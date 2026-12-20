@@ -358,13 +358,13 @@
     <string name="settings_report">Envoyer un rapport de bug</string>
     <string name="settings_report_value">Rien n’est envoyé tout seul</string>
     <string name="settings_report_action">Enregistrer</string>
-    <string name="settings_report_help">Enregistre un zip dans ROMs/tandem/reports avec la version de Tandem, ton appareil et sa version d’Android, les réglages utiles et le journal de Tandem lui-même. Clés de compte, mots de passe, e-mails, adresses IP, noms des jeux masqués et noms de tes dossiers et fichiers en sont retirés d’abord. Ensuite, à toi de voir : le partager (dans un ticket GitHub ou un e-mail), ou le laisser où il est.</string>
+    <string name="settings_report_help">Crée un zip avec la version de Tandem, ton appareil et sa version d’Android, les réglages utiles et le journal de Tandem lui-même. Clés de compte, mots de passe, e-mails, adresses IP, noms des jeux et noms de tes dossiers et fichiers en sont retirés d’abord. Il reste dans le stockage privé de Tandem, qu’aucune autre appli ne peut lire, jusqu’à ce que tu le partages (dans un ticket GitHub ou un e-mail).</string>
     <string name="settings_report_making">Enregistrement du rapport…</string>
     <string name="settings_report_failed">Impossible d’enregistrer le rapport</string>
-    <string name="settings_report_saved">Rapport enregistré</string>
-    <string name="settings_report_saved_detail">Il se trouve dans %1$s. Rien n’a été envoyé. Partagez-le pour le joindre à un ticket GitHub ou à un e-mail, ou copiez-le plus tard par USB.</string>
+    <string name="settings_report_saved">Rapport prêt</string>
+    <string name="settings_report_saved_detail">Rien n’a été envoyé, et aucune autre appli ne peut le lire. Partage-le pour le joindre à un ticket GitHub ou à un e-mail.</string>
     <string name="settings_report_share">Partager…</string>
-    <string name="settings_report_share_failed">Partage impossible ; le fichier reste dans ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">Partage impossible ; crée un nouveau rapport pour réessayer</string>
     <string name="settings_sub_companion">Acolyte et captures</string>
     <string name="settings_sub_companion_help">Ce qu’ouvre en jeu le bouton central (AYN Thor) ou ton bouton du moniteur, la rangée d’applis de l’acolyte, ta voix dans les clips et l’avis que laisse une capture ou un clip.</string>
 </resources>

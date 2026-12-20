@@ -370,7 +370,7 @@ Tandem 设置里的每一行，逐页列出：用大白话说清它做什么，�
 | 0.14 版新内容 | | <kbd>A</kbd> 打开这个版本的新功能导览，一页一页地看（侧边栏会播放配图）。详见 [更新后的新内容](getting-started.md#whats-new-after-an-update)。 |
 | 显示新内容 | 开 | 更新到新版本后，导览会自动打开一次。关闭后就再也不会自动打开，但仍可以从 **新内容** 那一行打开。 |
 | 自动检查 | 开 | Tandem 开着时每天检查一次新版本，有的话提醒你一次，并显示在 Start 面板里。关闭后，只有在 **更新** 上按 <kbd>A</kbd> 才会检查。 |
-| 发送错误报告 | | 保存 `ROMs/tandem/reports/tandem-report-<date>.zip`：`report.txt`（Tandem 版本、设备、Android 版本、会改变行为的设置、每个平台的游戏数量和模拟器）和 `logcat.txt`（Tandem 自己的日志）。保存前会先脱敏：账号密钥和登录信息、密码、令牌、电子邮件和 IP 地址、隐藏游戏的名称，以及路径里除 Tandem 和平台之外的所有文件夹名和文件名。然后 **分享…** 会打开 Android 的分享面板；任何东西都不会自动上传。详见 [报告错误](faq.md#reporting-a-bug)。 |
+| 发送错误报告 | | 在 Tandem 的私有存储里生成 `tandem-report-<date>.zip`（保留最近三份）：`report.txt`（Tandem 版本、设备、Android 版本、会改变行为的设置、每个平台的游戏数量和模拟器）和 `logcat.txt`（Tandem 自己的日志）。保存前会先脱敏：账号密钥和登录信息、密码、令牌、电子邮件和 IP 地址、隐藏游戏的名称、每个游戏的键和文件名、`file://` 和 `content://` 链接，以及路径里除 Tandem 和平台之外的所有文件夹名和文件名。其他应用读不到它；**分享…** 会打开 Android 的分享面板，任何东西都不会自动上传。详见 [报告错误](faq.md#reporting-a-bug)。 |
 
 **游玩与系统 › 折腾党专区**
 

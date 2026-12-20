@@ -273,13 +273,13 @@
     <string name="settings_report">Enviar un reporte de error</string>
     <string name="settings_report_value">Nada se envía solo</string>
     <string name="settings_report_action">Guardar</string>
-    <string name="settings_report_help">Guarda un zip en ROMs/tandem/reports con la versión de Tandem, tu dispositivo y versión de Android, los ajustes relevantes y el registro propio de Tandem. Antes se quitan las claves de cuentas, contraseñas, correos, direcciones IP, nombres de juegos ocultos y los nombres de tus carpetas y archivos. Luego tú eliges: compartirlo (en un issue de GitHub o un correo) o dejarlo donde está.</string>
+    <string name="settings_report_help">Crea un zip con la versión de Tandem, tu dispositivo y versión de Android, los ajustes relevantes y el registro propio de Tandem. Antes se quitan las claves de cuentas, contraseñas, correos, direcciones IP, nombres de juegos y los nombres de tus carpetas y archivos. Se queda en el almacenamiento privado de Tandem, donde ninguna otra app puede leerlo, hasta que lo compartas (en un issue de GitHub o un correo).</string>
     <string name="settings_report_making">Guardando un reporte de error…</string>
     <string name="settings_report_failed">No se pudo guardar el reporte de error</string>
-    <string name="settings_report_saved">Reporte de error guardado</string>
-    <string name="settings_report_saved_detail">Está en %1$s. No se envió nada. Compártelo para adjuntarlo a un issue de GitHub o un correo, o cópialo por USB más tarde.</string>
+    <string name="settings_report_saved">Reporte de error listo</string>
+    <string name="settings_report_saved_detail">No se envió nada y ninguna otra app puede leerlo. Compártelo para adjuntarlo a un issue de GitHub o un correo.</string>
     <string name="settings_report_share">Compartir…</string>
-    <string name="settings_report_share_failed">No se pudo compartir; el archivo sigue en ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">No se pudo compartir; crea un reporte nuevo para volver a intentarlo</string>
     <string name="settings_sub_companion">Compañero y capturas</string>
     <string name="settings_sub_companion_help">Lo que abre en un juego el botón central (AYN Thor) o tu botón del Monitor, la fila de apps del compañero, tu voz en los clips y el aviso que deja una captura o un clip.</string>
 </resources>

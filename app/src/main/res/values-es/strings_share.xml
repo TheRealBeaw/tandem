@@ -98,4 +98,5 @@
     <string name="share_error_not_found">La galería todavía no existe o ese look ya no está</string>
     <string name="share_error_offline">No se pudo conectar. ¿Tienes conexión?</string>
     <string name="share_error_https">Solo enlaces https://</string>
+    <string name="share_error_local">Solo enlaces de internet, no de este dispositivo ni de tu red</string>
 </resources>

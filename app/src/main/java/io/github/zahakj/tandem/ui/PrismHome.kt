@@ -630,7 +630,7 @@ private class PrismLogoTrim(stamp: Int) : Transformation {
 
     override suspend fun transform(input: Bitmap, size: coil.size.Size): Bitmap {
         val bounds = checkNotNull(WebArt.opaqueBounds(input)) { "Empty logo" }
-        return Bitmap.createBitmap(input, bounds.left, bounds.top, bounds.width(), bounds.height())
+        return Bitmap.createBitmap(input, bounds.left, bounds.top, bounds.width(), bounds.height()).onGpu()
     }
 }
 

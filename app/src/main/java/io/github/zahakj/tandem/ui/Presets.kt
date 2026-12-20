@@ -59,7 +59,7 @@ object Presets {
     fun press(ctx: Context, p: LookPreset) {
         if (undoable == p.id) { undo(ctx); return }
         // Undo always goes back to how things were before the first of a run of presets.
-        if (undoable == null) before = Snapshot(Store.settings, HomeStore.settings, WidgetStore.config, io.github.zahakj.tandem.data.IconGridStore.config)
+        if (undoable == null) before = Snapshot(Store.allSettings, HomeStore.settings, WidgetStore.config, io.github.zahakj.tandem.data.IconGridStore.config)
         io.github.zahakj.tandem.data.Backups.auto(ctx, "Quick look") // tx-ok: the reason is saved with the backup
         p.apply(ctx)
         undoable = p.id

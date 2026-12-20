@@ -70,14 +70,14 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
     val look = Store.settings.look
     val theme = Themes.live
     // Resolve to something stable to cross-fade between.
-    val key = remember(slot, look.wallTop, look.wallBottom, theme) { wallpaperKey(slot, look, theme) }
+    val key = remember(slot, look.wallTop, look.wallBottom, theme) { wallpaperKey(slot, look.wallTop, look.wallBottom, theme) }
     // Both screens calm down inside Settings: a still, softened, dimmed picture instead of motion between the rows
     // (and nothing decoding or animating behind them), and the same full-bleed wash behind the details screen's
     // greeting and setting help, so neither shows a busy wallpaper half covered.
     val calm = Nav.inSettings
     // The same video on both screens is decoded once: the bottom screen shows a still frame of it.
     val shared = slot == ScreenSlot.Bottom && key.startsWith("file:") && isVideoKey(key) &&
-        remember(look.wallTop, theme) { wallpaperKey(ScreenSlot.Top, look, theme) } == key
+        remember(look.wallTop, theme) { wallpaperKey(ScreenSlot.Top, look.wallTop, look.wallBottom, theme) } == key
     Crossfade(key, modifier.fillMaxSize(), animationSpec = Motion.fade(600), label = "wallpaper") { k ->
         when {
             k.startsWith("file:") -> MediaWallpaper(File(k.removePrefix("file:")), look.wallDim, calm, shared, slot)
@@ -93,8 +93,12 @@ fun Wallpaper(slot: ScreenSlot, tint: Color, modifier: Modifier = Modifier) {
 }
 
 /** What a screen's wallpaper setting comes to: "file:<path>", "hero" or a backdrop style id. Reads one stat. */
-internal fun wallpaperKey(slot: ScreenSlot, look: io.github.zahakj.tandem.data.Look, theme: ThemeSpec): String {
-    val choice = if (slot == ScreenSlot.Top) look.wallTop else look.wallBottom
+internal fun wallpaperKey(slot: ScreenSlot, look: io.github.zahakj.tandem.data.Look, theme: ThemeSpec): String =
+    wallpaperKey(slot, look.wallTop, look.wallBottom, theme)
+
+/** [wallpaperKey] from the two wallpaper choices alone. */
+internal fun wallpaperKey(slot: ScreenSlot, wallTop: String, wallBottom: String, theme: ThemeSpec): String {
+    val choice = if (slot == ScreenSlot.Top) wallTop else wallBottom
     val packFile = if (slot == ScreenSlot.Top) theme.wallpaperTop else theme.wallpaperBottom
     return when {
         choice == "theme" && packFile != null -> "file:${packFile.path}"

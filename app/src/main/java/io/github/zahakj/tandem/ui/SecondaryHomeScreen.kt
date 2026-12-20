@@ -145,7 +145,7 @@ fun SecondaryHomeScreen(activity: SecondaryHomeActivity) {
 private fun StillWallpaper(dimmed: Boolean = true) {
     val look = Store.settings.look
     val theme = Themes.live
-    val key = remember(look.wallBottom, theme) { wallpaperKey(ScreenSlot.Bottom, look, theme) }
+    val key = remember(look.wallBottom, theme) { wallpaperKey(ScreenSlot.Bottom, look.wallTop, look.wallBottom, theme) }
     Box(Modifier.fillMaxSize()) {
         when {
             key.startsWith("file:") && isVideoKey(key) -> WallpaperStill(File(key.removePrefix("file:")), soft = false)

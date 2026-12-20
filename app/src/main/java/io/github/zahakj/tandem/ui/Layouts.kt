@@ -77,6 +77,8 @@ import io.github.zahakj.tandem.Selected
 import io.github.zahakj.tandem.data.HomeStore
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import kotlinx.coroutines.launch
 import java.io.File
 import kotlin.math.abs
@@ -220,7 +222,12 @@ data class HomeEntry(
     val selected: Selected,
     val game: Game? = null,
     val open: () -> Unit,
-)
+) {
+    // Hashed from its key and words only: AnimatedContent keeps its entries in a hash map and hashed every game of an
+    // entry (and each game's system) on every recomposition, about a sixth of the main thread coming back to the home.
+    // Equal entries still hash the same.
+    override fun hashCode(): Int = (key.hashCode() * 31 + title.hashCode()) * 31 + subtitle.hashCode()
+}
 
 /** The Continue entry's key, whichever game it holds. */
 private const val CONTINUE_ENTRY = "c:continue"
@@ -313,34 +320,36 @@ private fun homeEntries(libs: List<PlatformLibrary>): List<HomeEntry> {
 
 /** Every home layout except Shelves (which lives in Screens.kt). */
 @Composable
-fun HomeLayout(libs: List<PlatformLibrary>) {
+fun HomeLayout(libs: List<PlatformLibrary>, layout: String = Store.settings.look.homeLayout) {
     // The icon grid lives in IconGrid.kt, Orbit in Orbit.kt, Spotlight in SpotlightHome.kt, Stage in StageHome.kt.
     // A system's world is the Console's alone: any other layout leaves it.
-    if (Store.settings.look.homeLayout != "console" && ConsoleWorld.system != null) androidx.compose.runtime.SideEffect { ConsoleWorld.reset() }
+    // (Not from a layout composed ahead while layouts are tried: LayoutSwitch does it when that one is put on.)
+    val asleepAhead = LocalSlotAsleep.current
+    if (layout != "console" && ConsoleWorld.system != null) androidx.compose.runtime.SideEffect { if (!asleepAhead()) ConsoleWorld.reset() }
     // Coming back to Tandem while a game runs lands on its card (ConsoleWorld.kt).
-    if (Store.settings.look.homeLayout == "console") ConsoleLanding(libs)
-    if (Store.settings.look.homeLayout == "grid") return IconGridHome(libs)
-    if (Store.settings.look.homeLayout == "orbit") return OrbitHome(libs)
-    if (Store.settings.look.homeLayout == "spotlight") return SpotlightHome(libs)
-    if (Store.settings.look.homeLayout == "stage") return StageHome(libs)
+    if (layout == "console") ConsoleLanding(libs)
+    if (layout == "grid") return IconGridHome(libs)
+    if (layout == "orbit") return OrbitHome(libs)
+    if (layout == "spotlight") return SpotlightHome(libs)
+    if (layout == "stage") return StageHome(libs)
     // Carousel, the cinema of games (CarouselHome.kt); with no games yet, the entries below say what to do.
-    if (Store.settings.look.homeLayout == "carousel" && Collections.visibleGames().isNotEmpty()) return CarouselHome(libs)
+    if (layout == "carousel" && Collections.visibleGames().isNotEmpty()) return CarouselHome(libs)
     // Library, the power view of every game (LibraryHome.kt); with no games yet, the entries below say what to do.
-    if (Store.settings.look.homeLayout == "list" && Collections.visibleGames().isNotEmpty()) return LibraryHome(libs)
+    if (layout == "list" && Collections.visibleGames().isNotEmpty()) return LibraryHome(libs)
     // A system's world on the Console (ConsoleWorld.kt); any other layout leaves it.
     val world = ConsoleWorld.system
-    if (world != null && Store.settings.look.homeLayout == "console") {
+    if (world != null && layout == "console") {
         val lib = libs.firstOrNull { it.platform.id == world }
         if (lib != null) return ConsoleWorldHome(lib)
     }
     val base = homeEntries(libs)
-    if (Store.settings.look.homeLayout == "prism") return PrismHome(base)
-    val entries = if (Store.settings.look.homeLayout == "console") consoleEntries(base) else base
+    if (layout == "prism") return PrismHome(base)
+    val entries = if (layout == "console") consoleEntries(base) else base
     // The Continue entry can keep the highlight while its game changes (the running one closed, say), and its card only
     // says what it holds when the highlight arrives: say the new game, so the other screen and Y act on it.
     val continuing = entries.firstOrNull { it.key == CONTINUE_ENTRY }
     LaunchedEffect(continuing?.game?.key) {
-        if (continuing != null && FocusMemory.get(Route.Home.key) == CONTINUE_ENTRY && Nav.route == Route.Home && !Nav.overlayOpen &&
+        if (!asleepAhead() && continuing != null && FocusMemory.get(Route.Home.key) == CONTINUE_ENTRY && Nav.route == Route.Home && !Nav.overlayOpen &&
             io.github.zahakj.tandem.Selection.current is Selected.GameItem
         ) io.github.zahakj.tandem.Selection.current = continuing.selected
     }
@@ -357,7 +366,7 @@ fun HomeLayout(libs: List<PlatformLibrary>) {
         Nav.focusTick++
         true
     }
-    when (Store.settings.look.homeLayout) {
+    when (layout) {
         "carousel" -> HomeCarousel(entries)
         "list" -> HomeList(entries)
         else -> HomeConsole(entries)
@@ -627,16 +636,22 @@ private fun EntryPreview(e: HomeEntry) {
 private fun HomeConsole(entries: List<HomeEntry>) {
     val route = Route.Home.key
     var focusedKey by remember { mutableStateOf(FocusMemory.get(route)?.takeIf { k -> entries.any { it.key == k } } ?: entries.firstOrNull()?.key) }
-    // L1 / R1 (HomeLayout) and a tab tap move the remembered entry and tick: follow it to its section.
+    // L1 / R1 (HomeLayout) and a tab tap move the remembered entry and tick: follow it to its section. Moving along a
+    // row stays in its section, so the section is derived: the home recomposes when it changes, not on every step.
     val remembered = Nav.focusTick.let { FocusMemory.get(route) }
-    val anchor = entries.firstOrNull { it.key == remembered }?.key ?: focusedKey
-    val focused = entries.firstOrNull { it.key == focusedKey } ?: entries.firstOrNull()
-    val section = GroupPaging.section(anchor ?: "")
+    val section by remember(entries, remembered) {
+        androidx.compose.runtime.derivedStateOf { GroupPaging.section(entries.firstOrNull { it.key == remembered }?.key ?: focusedKey ?: "") }
+    }
     val sections = remember(entries, Lang.revision.intValue) { homeSections(entries) }
-    val row = entries.filter { GroupPaging.section(it.key) == section && !it.key.startsWith("empty:") }.ifEmpty { entries }
-    // What the words and the backdrop show: the highlight once it rests, so skimming the row loads no art.
-    var rested by remember { mutableStateOf(focused) }
-    LaunchedEffect(focused?.key, focused?.hero) { if (rested != null) delay(140); rested = focused }
+    val row = remember(entries, section) { entries.filter { GroupPaging.section(it.key) == section && !it.key.startsWith("empty:") }.ifEmpty { entries } }
+    // What the words and the backdrop show: the highlight once it rests, so skimming the row loads no art. Watched in
+    // an effect, so a step along the row recomposes none of this.
+    var rested by remember { mutableStateOf(entries.firstOrNull { it.key == focusedKey } ?: entries.firstOrNull()) }
+    LaunchedEffect(entries) {
+        androidx.compose.runtime.snapshotFlow { entries.firstOrNull { it.key == focusedKey } ?: entries.firstOrNull() }
+            .distinctUntilChangedBy { it?.key to it?.hero }
+            .collectLatest { f -> if (rested != null && (rested?.key != f?.key || rested?.hero != f?.hero)) delay(140); rested = f }
+    }
     // The rested entry as the entries have it now: a language change rebuilds their words (Continue · its system).
     val shown = rested?.let { r -> entries.firstOrNull { it.key == r.key && it.hero == r.hero } ?: r }
 
@@ -670,7 +685,8 @@ private fun HomeConsole(entries: List<HomeEntry>) {
                 val items = if (s == section) row else entries.filter { GroupPaging.section(it.key) == s }
                 ConsoleRow(items, entries, route) { e ->
                     FocusMemory.remember(route, e.key); GroupPaging.last = e.key; focusedKey = e.key
-                    io.github.zahakj.tandem.Selection.current = e.selected
+                    // The other screen's details follow once a held D-pad rests (Selection.follow), as on every layout.
+                    io.github.zahakj.tandem.Selection.follow { io.github.zahakj.tandem.Selection.current = e.selected }
                 }
             }
             if (!Store.settings.look.dockTop) DockBar() else Spacer(Modifier.height(20.dp))

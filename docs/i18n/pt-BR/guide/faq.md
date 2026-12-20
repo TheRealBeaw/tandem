@@ -173,6 +173,6 @@ Sessões com menos de dez segundos não contam (o jogo ainda vira o último joga
 
 ### Relatar um bug
 
-Logo depois do problema, escolha **Configurações › Jogo e sistema › Atualizações › Enviar um relatório de bug**. O Tandem salva um zip em `ROMs/tandem/reports/` com a versão, o aparelho e o Android, as configurações relevantes e o próprio log, sem chaves de conta, senhas, e-mails, endereços IP, nomes de jogos ocultos e nomes de pastas e arquivos. Nada é enviado: compartilhe pela janela, ou copie por USB.
+Logo depois do problema, escolha **Configurações › Jogo e sistema › Atualizações › Enviar um relatório de bug**. O Tandem cria um zip com a versão, o aparelho e o Android, as configurações relevantes e o próprio log, sem chaves de conta, senhas, e-mails, endereços IP, nomes de jogos e nomes de pastas e arquivos. Ele fica no armazenamento privado do Tandem, que nenhum outro app consegue ler, e nada é enviado: compartilhe pela janela.
 
 Depois abra um [relatório de bug](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), anexe o zip e diga qual emulador estava envolvido e os passos até o problema. (Com um computador, `adb logcat -s Tandem` enquanto acontece também serve.)

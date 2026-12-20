@@ -12,16 +12,22 @@ class Redactor(
     secrets: Collection<String> = emptyList(),
     hidden: Collection<String> = emptyList(),
     safeNames: Collection<String> = emptyList(),
+    games: Collection<String> = emptyList(),
 ) {
     private val secrets = secrets.map { it.trim() }.filter { it.length >= 3 }.distinct().sortedByDescending { it.length }
     private val hidden = hidden.map { it.trim() }.filter { it.length >= 2 }.distinct().sortedByDescending { it.length }
+    /** Every game's key ("psx/Game (USA).chd") and file name: a log line that names one says which game it is. */
+    private val games = games.map { it.trim() }.filter { it.length >= 3 }.distinct().sortedByDescending { it.length }
     private val safe = (SAFE + safeNames.map { it.lowercase() }).toSet()
 
     fun line(text: String): String {
         var t = text
         for (s in secrets) t = t.replace(s, SECRET, ignoreCase = true)
         for (h in hidden) t = t.replace(h, HIDDEN, ignoreCase = true)
+        for (g in games) t = t.replace(g, GAME, ignoreCase = true)
+        t = FILE_URI.replace(t) { m -> m.groupValues[1] + path(m.groupValues[2]) }
         t = CONTENT.replace(t) { m -> m.groupValues[1] + "/" + REDACTED }
+        t = DOC_ID.replace(t) { m -> m.groupValues[1] + path("/" + m.groupValues[2]).drop(1) }
         t = URL_USER.replace(t) { m -> m.groupValues[1] + REDACTED + "@" }
         t = EMAIL.replace(t, "<email>")
         t = BEARER.replace(t) { m -> m.groupValues[1] + REDACTED }
@@ -57,6 +63,7 @@ class Redactor(
         const val REDACTED = "<redacted>"
         const val SECRET = "<secret>"
         const val HIDDEN = "<hidden game>"
+        const val GAME = "<game>"
 
         /** Folder and file names that are Android's, Tandem's or a frontend's, never a person's or a game's. */
         val SAFE = setOf(
@@ -68,7 +75,11 @@ class Redactor(
             "io.github.zahakj.tandem", "base.apk", "platforms.json", "settings.json", "library.json", "home.json",
             "sessions.json", "icon-grid.json", "download", "documents", "pictures", "music", "movies", "dcim", "0",
         )
-        private val CONTENT = Regex("""(content://[A-Za-z0-9._-]+)/\S+""")
+        private val CONTENT = Regex("""(content://[A-Za-z0-9._-]+)/\S+""", RegexOption.IGNORE_CASE)
+        /** A file:// link: its path is cleaned like any other (the three slashes keep [PATH] from seeing it). */
+        private val FILE_URI = Regex("""(file://)(/[^\s"'<>,;]*)""", RegexOption.IGNORE_CASE)
+        /** A storage document id, "primary:ROMs/psx/Game.chd" or "1A2B-3C4D:…", as Android's document links write them. */
+        private val DOC_ID = Regex("""(?<![\w%])((?:primary|[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}):)([^\s"'<>,;:]+/[^\s"'<>,;:]*|[^\s"'<>,;:/]+\.[A-Za-z0-9]{1,5}\b)""")
         private val URL_USER = Regex("""(\b[a-z][a-z0-9+.-]*://)[^\s/@:]+(?::[^\s/@]*)?@""", RegexOption.IGNORE_CASE)
         private val EMAIL = Regex("""[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}""")
         private val PARAM = Regex(

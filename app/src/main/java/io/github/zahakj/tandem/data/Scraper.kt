@@ -443,7 +443,7 @@ object Scraper {
 
     /** Logs why one game's scrape went wrong; the run goes on with the next. */
     private fun gameFailed(g: Game, e: Throwable) {
-        android.util.Log.w("Tandem", "Scrape of ${g.key} failed", e)
+        android.util.Log.w("Tandem", "Scrape of ${io.github.zahakj.tandem.LogSafe.game(g.key)} failed", e)
         // Whatever it held is garbage now: give the memory back before the next big picture.
         if (e is OutOfMemoryError) System.gc()
     }

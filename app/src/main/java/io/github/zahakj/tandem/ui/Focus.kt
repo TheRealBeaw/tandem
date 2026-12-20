@@ -379,9 +379,13 @@ val LocalScreenLeaving = staticCompositionLocalOf<() -> Boolean> { { false } }
 /**
  * The layer of a screen kept composed while hidden (KeptScreen in App.kt). Its items may take focus only while
  * [dormant] is false. A state, not a different layer value, so showing or hiding the screen recomposes nothing.
+ * One inside another ([parent]: a home layout composed ahead inside the kept home, LayoutWarm) is dormant while either is.
  */
-class KeptLayer {
-    var dormant by mutableStateOf(true)
+class KeptLayer(private val parent: KeptLayer? = null) {
+    private var own by mutableStateOf(true)
+    var dormant: Boolean
+        get() = own || parent?.dormant == true
+        set(value) { own = value }
 }
 
 /** True when items in [layer] may take focus. Reads state: call it in composition or in a snapshotFlow. */
@@ -699,9 +703,11 @@ fun KeyEvent.isNavKey(): Boolean = when (key) {
 @Composable
 fun InterceptButtons(enabled: Boolean, front: Boolean = false, handler: (Button) -> Boolean) {
     val current by rememberUpdatedState(handler)
+    // A home layout composed ahead (LayoutWarm) sees no buttons until it is put on.
+    val asleep = LocalSlotAsleep.current
     val owner = androidx.compose.ui.platform.LocalContext.current.let { it as? io.github.zahakj.tandem.MainActivity ?: (it as? android.content.ContextWrapper)?.baseContext as? io.github.zahakj.tandem.MainActivity }
     DisposableEffect(enabled, front) {
-        val remove = if (enabled) Buttons.intercept({ current(it) }, owner, front) else null
+        val remove = if (enabled) Buttons.intercept({ !asleep() && current(it) }, owner, front) else null
         onDispose { remove?.invoke() }
     }
 }

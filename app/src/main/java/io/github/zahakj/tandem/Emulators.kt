@@ -32,6 +32,9 @@ object Emulators {
 
     fun isInstalled(pkg: String): Boolean = pkg in installed
 
+    /** True once package changes are watched ([changes] counts them). */
+    val watching: Boolean get() = ready
+
     /** Reads the installed list the first time; later calls are free. Safe from any thread. */
     fun refresh(ctx: Context) {
         if (ready) return

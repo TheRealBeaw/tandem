@@ -42,7 +42,7 @@ object CompanionApps {
         val options = ActivityOptions.makeBasic().setLaunchDisplayId(display.displayId).toBundle()
         if (AndroidApps.open(ctx, app, options)) {
             up = Up(app, meta.companionAppClose)
-            Log.i("Tandem", "Started companion app $app with ${game.key}")
+            Log.i("Tandem", "Started companion app $app with ${LogSafe.game(game.key)}")
         }
     }
 

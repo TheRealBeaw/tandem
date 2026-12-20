@@ -187,11 +187,12 @@ object PadLink {
         running = h
     }
 
-    /** Runs a short command through Shizuku, else root; its output or null. */
-    private fun command(vararg cmd: String): String? = Shell.run(*cmd) ?: Root.run(cmd.joinToString(" "))
+    /** Runs a short command through Shizuku, else root (each argument quoted); its output or null. */
+    private fun command(vararg cmd: String): String? = Shell.run(*cmd) ?: Root.run(cmd.asList())
 
     private fun readLayout(path: String?): KeyLayout {
-        if (path == null) return KeyLayout(emptyMap(), emptyMap())
+        // Only a plain .kl path from dumpsys: it goes to `cat` through root.
+        if (path == null || !PadArgs.layout(path)) return KeyLayout(emptyMap(), emptyMap())
         val text = runCatching { File(path).readText() }.getOrNull() ?: command("cat", path).orEmpty()
         return KeyLayout.parse(text)
     }
@@ -202,6 +203,8 @@ object PadLink {
         val nodes = InputNodes.parse(command("dumpsys", "input") ?: return null)
         val from = nodes.firstOrNull { it.descriptor == want.pad } ?: return null.also { Log.w(TAG, "No input node for the pad") }
         val to = nodes.firstOrNull { it.descriptor == target.descriptor } ?: return null.also { Log.w(TAG, "No input node for ${target.name}") }
+        // The helper runs as root on these: only /dev/input/eventN (a pad's name, which it chooses itself, never goes there).
+        if (!PadArgs.node(from.path) || !PadArgs.node(to.path)) return null.also { Log.w(TAG, "Unexpected input node path") }
         val nintendo = want.pad in ControllerStore.nintendo
         val source = readLayout(from.keyLayout ?: "/system/usr/keylayout/Generic.kl")
         val rules = PadMap.build(source, readLayout(to.keyLayout), nintendo).map { it.arg }
@@ -288,11 +291,12 @@ object Root {
     fun present(): Boolean = places.any { File(it).exists() }
 
     fun spawn(cmd: List<String>): Process? = if (!present()) null else runCatching {
-        ProcessBuilder("su", "-c", cmd.joinToString(" ")).start()
+        // One line for `su -c`, each argument quoted (ShellCalls.kt), so the shell reads none of it.
+        ProcessBuilder("su", "-c", shellLine(cmd)).start()
     }.getOrNull()
 
-    fun run(cmd: String): String? {
-        val p = spawn(listOf(cmd)) ?: return null
+    fun run(cmd: List<String>): String? {
+        val p = spawn(cmd) ?: return null
         return runCatching {
             p.outputStream.close()
             val out = p.inputStream.bufferedReader().readText()

@@ -111,4 +111,5 @@
     <string name="share_error_not_found">المعرض غير موجود بعد، أو أُزيلت هذه الإطلالة</string>
     <string name="share_error_offline">تعذّر الوصول. هل أنت متصل بالإنترنت؟</string>
     <string name="share_error_https">روابط https://‎ فقط</string>
+    <string name="share_error_local">روابط الإنترنت فقط، لا روابط هذا الجهاز أو شبكتك</string>
 </resources>

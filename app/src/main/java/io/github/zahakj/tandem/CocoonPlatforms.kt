@@ -163,7 +163,8 @@ object CocoonPlatforms {
                 "-d" -> data = next()
                 "-t" -> type = next()
                 "-c" -> next()?.let { categories += it }
-                "-f" -> next()?.let { f -> flags = flags or (if (f.startsWith("0x")) f.drop(2).toLong(16).toInt() else f.toIntOrNull() ?: 0) }
+                // Only activity flags: a URI grant from a file anyone can write would hand out what Tandem can read (LaunchGuard).
+                "-f" -> next()?.let { f -> flags = flags or LaunchGuard.activityFlags(if (f.startsWith("0x")) f.drop(2).toLong(16).toInt() else f.toIntOrNull() ?: 0) }
                 "-e", "--es" -> { val k = next(); val v = next(); if (k != null && v != null) extras[k] = Extra("string", listOf(v)) }
                 "--esn" -> next()?.let { extras[it] = Extra("string", listOf("")) }
                 "--esa" -> { val k = next(); val v = next(); if (k != null && v != null) extras[k] = Extra("strings", v.split(',')) }

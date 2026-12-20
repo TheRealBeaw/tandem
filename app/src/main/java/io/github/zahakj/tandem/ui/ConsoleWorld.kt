@@ -56,6 +56,8 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 
 /*
  * Console's system worlds: A on a system (with Folders open as on System world, Console's own way) turns the whole
@@ -164,15 +166,21 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     // The remembered entry (L1 / R1 and a tab tap move it, then tick) says which tab is open.
     val remembered = Nav.focusTick.let { FocusMemory.get(route) }?.takeIf { it in keys }
     var focusedKey by remember(id) { mutableStateOf(remembered ?: tabs.firstOrNull()?.entries?.firstOrNull()?.key) }
-    val anchor = remembered ?: focusedKey
-    val tab = tabs.indexOfFirst { t -> t.entries.any { it.key == anchor } }.coerceAtLeast(0)
+    // Moving along a row stays in its tab: derived, so the world recomposes when the tab changes, not on every step.
+    val tab by remember(tabs, remembered) {
+        androidx.compose.runtime.derivedStateOf { val anchor = remembered ?: focusedKey; tabs.indexOfFirst { t -> t.entries.any { it.key == anchor } }.coerceAtLeast(0) }
+    }
     val row = tabs.getOrNull(tab)?.entries.orEmpty()
-    val focused = row.firstOrNull { it.key == focusedKey } ?: row.firstOrNull()
     val systemHero = remember(id, Store.meta) { ThemePacks.systemHero(id) ?: heroOf(Collections.visible(lib.games)) }
     val systemLogo = remember(id) { ThemePacks.systemLogo(id) }
-    // The highlight's art once it rests; the system's own while nothing with art is highlighted.
-    var shown by remember(id) { mutableStateOf(focused) }
-    LaunchedEffect(focused?.key) { if (shown != null) delay(140); shown = focused }
+    // The highlight's art once it rests; the system's own while nothing with art is highlighted. Watched in an effect, so
+    // a step along the row recomposes none of this.
+    var shown by remember(id) { mutableStateOf(row.firstOrNull { it.key == focusedKey } ?: row.firstOrNull()) }
+    LaunchedEffect(row) {
+        androidx.compose.runtime.snapshotFlow { row.firstOrNull { it.key == focusedKey } ?: row.firstOrNull() }
+            .distinctUntilChangedBy { it?.key }
+            .collectLatest { f -> if (shown != null && shown?.key != f?.key) delay(140); shown = f }
+    }
     val back = shown?.takeIf { it.hero != null } ?: HomeEntry("world:$id", lib.platform.name, "", "", color, emptyList(), systemHero, Selected.System(lib)) {}
 
     // L1 / R1: the tab before or after, wrapping round. B: back to the Console.
@@ -209,7 +217,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
                 val items = tabs.getOrNull(t)?.entries.orEmpty()
                 ConsoleRow(items, items, route) { e ->
                     FocusMemory.remember(route, e.key); focusedKey = e.key
-                    Selection.current = e.selected
+                    Selection.follow { Selection.current = e.selected }
                 }
             }
             Row(Modifier.padding(start = 30.dp, bottom = 14.dp, top = 2.dp).awayWhileTrying(), verticalAlignment = Alignment.CenterVertically) {
@@ -258,10 +266,11 @@ internal fun liveTab(sections: List<StripGroup>, entries: List<HomeEntry>): Stri
 @Composable
 internal fun ConsoleLanding(libs: List<PlatformLibrary>) {
     val ctx = LocalContext.current
+    val asleep = LocalSlotAsleep.current
     val returns = (ctx as? io.github.zahakj.tandem.MainActivity)?.returnCount?.intValue ?: 0
     val game = nowPlaying()?.game
     LaunchedEffect(returns, game?.key) {
-        if (game == null || returns < 1 || ConsoleWorld.landedFor == returns) return@LaunchedEffect
+        if (game == null || returns < 1 || ConsoleWorld.landedFor == returns || asleep()) return@LaunchedEffect
         if (!Store.settings.look.nowPlaying || !io.github.zahakj.tandem.data.ExtrasStore.settings.resumeLanding) return@LaunchedEffect
         ConsoleWorld.landedFor = returns
         if (Nav.route != Route.Home || Nav.overlayOpen || FolderPopup.route != null) return@LaunchedEffect

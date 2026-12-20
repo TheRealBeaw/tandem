@@ -321,6 +321,10 @@ fun GetLookScreen() {
     }
     // Asked each time the page opens: a list that hasn't changed costs one small "not modified" answer.
     LaunchedEffect(Unit) { load(true) }
+    // A look file at an address: nothing is fetched until the user says yes, seeing where it comes from.
+    fun askWeb(url: String) = Confirm.ask(
+        Tx.s(R.string.share_link_ask), Tx.s(R.string.share_link_ask_web, Uri.parse(url).host.orEmpty()), Tx.s(R.string.share_link_get),
+    ) { staging { LookShare.fromUrl(ctx, url) } }
     // Opened from a link (a QR code, a web page): ask before going online for it.
     val link = LookShare.link
     LaunchedEffect(link) {
@@ -328,9 +332,7 @@ fun GetLookScreen() {
         LookShare.link = null
         when (link) {
             is GalleryUrls.Link.Gallery -> Confirm.ask(Tx.s(R.string.share_link_ask), Tx.s(R.string.share_link_ask_gallery, link.id), Tx.s(R.string.share_link_get)) { fromGallery(link.id) }
-            is GalleryUrls.Link.Web -> Confirm.ask(
-                Tx.s(R.string.share_link_ask), Tx.s(R.string.share_link_ask_web, Uri.parse(link.url).host.orEmpty()), Tx.s(R.string.share_link_get),
-            ) { staging { LookShare.fromUrl(ctx, link.url) } }
+            is GalleryUrls.Link.Web -> askWeb(link.url)
         }
     }
 
@@ -342,8 +344,13 @@ fun GetLookScreen() {
             val t = text.trim()
             when (val l = GalleryUrls.parse(t)) {
                 is GalleryUrls.Link.Gallery -> fromGallery(l.id)
-                is GalleryUrls.Link.Web -> staging { LookShare.fromUrl(ctx, l.url) }
-                null -> if (GalleryUrls.safeUrl(t) != null) staging { LookShare.fromUrl(ctx, t) } else Toasts.show(Tx.s(R.string.share_error_https))
+                is GalleryUrls.Link.Web -> askWeb(l.url)
+                null -> when {
+                    GalleryUrls.safeUrl(t) != null -> askWeb(t)
+                    // https, but to this device or the local network: never fetched.
+                    runCatching { java.net.URI(t).scheme.equals("https", true) }.getOrDefault(false) -> Toasts.show(Tx.s(R.string.share_error_local))
+                    else -> Toasts.show(Tx.s(R.string.share_error_https))
+                }
             }
         }
     }

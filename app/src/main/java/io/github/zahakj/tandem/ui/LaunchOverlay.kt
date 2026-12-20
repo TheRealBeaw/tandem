@@ -97,6 +97,17 @@ object LaunchFx {
 
     fun endCloseAsk() { closeAsk = null; Nav.focusTick++ }
 
+    /** A launch waiting for the user to say yes to a player from a platform file in ROMs/ (PlayerAsk.kt). */
+    var playerAsk by mutableStateOf<PlayerAsk?>(null)
+        private set
+
+    fun askPlayer(ctx: Context, game: io.github.zahakj.tandem.Game, bottom: Boolean?, spec: io.github.zahakj.tandem.LaunchSpec) {
+        FocusMemory.forget(PlayerAsk.ROUTE)
+        playerAsk = PlayerAsk(ctx, game, bottom, spec, ++serial)
+    }
+
+    fun endPlayerAsk() { playerAsk = null; Nav.focusTick++ }
+
     internal fun done() { playing = null; Nav.focusTick++ }
     internal fun attach() { hosts++ }
     internal fun detach() { hosts-- }
@@ -132,6 +143,7 @@ fun LaunchOverlay() {
     }
     LaunchFx.playing?.let { LaunchAnimation(it) }
     CloseAskPanel()
+    PlayerAskPanel()
     ProblemPanel()
 }
 

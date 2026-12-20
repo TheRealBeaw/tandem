@@ -274,13 +274,13 @@
     <string name="settings_report">不具合を報告</string>
     <string name="settings_report_value">自動送信はしません</string>
     <string name="settings_report_action">保存</string>
-    <string name="settings_report_help">Tandem のバージョン、端末と Android のバージョン、関係する設定、Tandem 自身のログを zip にして ROMs/tandem/reports に保存します。アカウントのキー、パスワード、メールアドレス、IP アドレス、隠したゲームの名前、フォルダやファイルの名前は先に取り除きます。あとは共有するか（GitHub の Issue やメールへ）、そのまま置いておくか選べます。</string>
+    <string name="settings_report_help">Tandem のバージョン、端末と Android のバージョン、関係する設定、Tandem 自身のログを zip にまとめます。アカウントのキー、パスワード、メールアドレス、IP アドレス、ゲームの名前、フォルダやファイルの名前は先に取り除きます。共有するまで（GitHub の Issue やメールへ）、ほかのアプリからは読めない Tandem の非公開ストレージに置いておきます。</string>
     <string name="settings_report_making">不具合レポートを保存中…</string>
     <string name="settings_report_failed">不具合レポートを保存できませんでした</string>
-    <string name="settings_report_saved">不具合レポートを保存しました</string>
-    <string name="settings_report_saved_detail">%1$s にあります。何も送信していません。共有して GitHub の Issue やメールに添付するか、あとで USB でコピーしてください。</string>
+    <string name="settings_report_saved">不具合レポートができました</string>
+    <string name="settings_report_saved_detail">何も送信していません。ほかのアプリからも読めません。共有して GitHub の Issue やメールに添付してください。</string>
     <string name="settings_report_share">共有…</string>
-    <string name="settings_report_share_failed">共有できませんでした。ファイルは ROMs/tandem/reports に残っています</string>
+    <string name="settings_report_share_failed">共有できませんでした。もう一度レポートを作って試してください</string>
     <string name="settings_sub_companion">おともとキャプチャ</string>
     <string name="settings_sub_companion_help">プレイ中に中央ボタン（AYN Thor）かモニター用のボタンで開くもの、おともの列のアプリ、クリップに入れる声、スクショやクリップのお知らせ。</string>
 </resources>

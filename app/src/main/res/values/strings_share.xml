@@ -136,4 +136,5 @@
     <string name="share_error_not_found">The gallery isn\'t there yet, or that look is gone</string>
     <string name="share_error_offline">Couldn\'t reach it. Are you online?</string>
     <string name="share_error_https">Only https:// links</string>
+    <string name="share_error_local">Only links to the internet, not to this device or your network</string>
 </resources>

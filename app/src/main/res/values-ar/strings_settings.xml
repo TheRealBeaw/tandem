@@ -335,13 +335,13 @@
     <string name="settings_report">إرسال تقرير خطأ</string>
     <string name="settings_report_value">لا يُرسَل شيء تلقائيًا</string>
     <string name="settings_report_action">حفظ</string>
-    <string name="settings_report_help">يحفظ ملف zip في ROMs/tandem/reports فيه إصدار Tandem، وجهازك وإصدار Android، والإعدادات المهمّة، وسجلّ Tandem نفسه. تُزال منه أولًا مفاتيح الحسابات وكلمات المرور والبريد الإلكتروني وعناوين IP وأسماء الألعاب المخفية وأسماء مجلداتك وملفاتك. ثم تختار: تشاركه (في بلاغ على GitHub أو في بريد)، أو تتركه مكانه.</string>
+    <string name="settings_report_help">ينشئ ملف zip فيه إصدار Tandem، وجهازك وإصدار Android، والإعدادات المهمّة، وسجلّ Tandem نفسه. تُزال منه أولًا مفاتيح الحسابات وكلمات المرور والبريد الإلكتروني وعناوين IP وأسماء الألعاب وأسماء مجلداتك وملفاتك. ويبقى في تخزين Tandem الخاص، حيث لا يقرؤه أي تطبيق آخر، إلى أن تشاركه (في بلاغ على GitHub أو في بريد).</string>
     <string name="settings_report_making">جارٍ حفظ تقرير الخطأ…</string>
     <string name="settings_report_failed">تعذّر حفظ تقرير الخطأ</string>
-    <string name="settings_report_saved">حُفظ تقرير الخطأ</string>
-    <string name="settings_report_saved_detail">إنه في %1$s. لم يُرسَل شيء. شاركه لترفقه ببلاغ على GitHub أو ببريد، أو انسخه عبر USB لاحقًا.</string>
+    <string name="settings_report_saved">تقرير الخطأ جاهز</string>
+    <string name="settings_report_saved_detail">لم يُرسَل شيء، ولا يستطيع أي تطبيق آخر قراءته. شاركه لترفقه ببلاغ على GitHub أو ببريد.</string>
     <string name="settings_report_share">مشاركة…</string>
-    <string name="settings_report_share_failed">تعذّرت المشاركة؛ ما زال الملف في ROMs/tandem/reports</string>
+    <string name="settings_report_share_failed">تعذّرت المشاركة؛ أنشئ تقريرًا جديدًا لتحاول مرة أخرى</string>
     <string name="settings_sub_companion">الرفيق والالتقاط</string>
     <string name="settings_sub_companion_help">ما يفتحه الزر الأوسط (AYN Thor) أو زرّ المراقب الذي اخترته أثناء اللعب، وصف تطبيقات الرفيق، وصوتك في المقاطع، والتنبيه الذي تتركه اللقطة أو المقطع.</string>
 </resources>

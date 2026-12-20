@@ -173,7 +173,7 @@ object BackupFiles {
                 val uses = categoriesOf(file).filter { it in categories }
                 if (uses.isEmpty()) continue
                 val raw = sources[file]?.invoke() ?: continue
-                texts[file] = trim(file, raw, categories, withKeys)
+                texts[file] = trim(file, raw, categories, withKeys) ?: continue
             }
             texts.forEach { (file, text) -> atomicWrite(File(temp, file), text) }
             val manifest = BackupManifest(
@@ -199,8 +199,11 @@ object BackupFiles {
         return name
     }
 
-    /** What of [raw] goes into a snapshot of [categories]: shared files lose other categories' fields, keys go unless asked. */
-    private fun trim(file: String, raw: String, categories: Set<BackupCategory>, withKeys: Boolean): String {
+    /**
+     * What of [raw] goes into a snapshot of [categories]: shared files lose other categories' fields, keys go unless
+     * asked. Null for a file that holds keys and can't be read as JSON: the keys can't be taken out of it, so it stays out.
+     */
+    private fun trim(file: String, raw: String, categories: Set<BackupCategory>, withKeys: Boolean): String? {
         val drop = HashSet<String>()
         for ((cat, list) in parts) {
             if (cat in categories) continue
@@ -208,7 +211,7 @@ object BackupFiles {
         }
         if (!withKeys) secrets[file]?.let(drop::addAll)
         if (drop.isEmpty()) return raw
-        val obj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return raw
+        val obj = runCatching { json.parseToJsonElement(raw).jsonObject }.getOrNull() ?: return raw.takeIf { withKeys || file !in secrets }
         return json.encodeToString(JsonObject(obj.filterKeys { it !in drop }))
     }
 
@@ -378,7 +381,7 @@ object Backups {
     fun capture(ctx: Context): Map<String, () -> String?> {
         initAll(ctx)
         val meta = Store.meta
-        val settings = Store.settings
+        val settings = Store.allSettings
         val home = HomeStore.settings
         val sessions = HomeStore.sessions
         val ra = HomeStore.ra

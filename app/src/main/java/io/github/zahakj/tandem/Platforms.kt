@@ -250,6 +250,8 @@ object Platforms {
         }
         // Native ports of Vita games join the Vita system's players, whichever platforms.json is in use (VitaPorts.kt).
         parsed = parsed.map(VitaPorts::withPorts)
+        // Builds of Asterwake beside it join wherever Asterwake is (BananaNative.kt).
+        parsed = parsed.map(BananaNative::withVariants)
         builtIn = stamp to parsed
         return parsed
     }

@@ -35,7 +35,8 @@ with **Check automatically** (next to Updates); it is blocked in private mode, a
 `raw.githubusercontent.com/ZahakJ/tandem-gallery/main/` (asked again only when it changed, by its ETag), the preview
 pictures of the looks it shows, and a look's `.tandem` file when you pick one (its SHA-256 and size are checked against
 the index before anything is installed). **From a link**, and a `tandem://look?url=…` link Tandem is opened with, download
-one https file, after you say yes. Nothing about you or your library is sent; GitHub sees your IP address. Sharing a
+one https file, after you say yes, and never from this device, the local network or a reserved address (checked
+for the address, every address its name resolves to and each redirect, `GalleryUrls.safeUrl` in `data/LookGallery.kt`). Nothing about you or your library is sent; GitHub sees your IP address. Sharing a
 look to the gallery opens GitHub's form in your browser; Tandem itself uploads nothing. A `.tandem` file holds only
 look settings and pictures, from an allow-list (`SharedLook` in `data/LookFile.kt`): never games, play data, hidden
 games, the PIN, accounts, keys, folder paths or device ids, and its pictures are re-encoded, which drops their metadata.
@@ -94,7 +95,10 @@ Each source can be turned off in Settings › Library & art › Set up sources; 
 
 **Hidden games are never sent anywhere**, and neither is any game in a hidden folder or hidden system (or inside a
 hidden icon-grid folder). They are left out of every scrape, Tandem checks again right before
-each lookup in case you hid a game mid-scrape, and "Choose from results" refuses to run for them.
+each lookup in case you hid a game mid-scrape, and "Choose from results" refuses to run for them. Android's cloud
+backup takes nothing of Tandem's (`res/xml/data_extraction_rules.xml`, and `backup_rules.xml` for Android 11 takes files
+only for a direct transfer), since its files name your games; a direct transfer to your own new device carries them, but
+never account keys and logins or the no-backup folder.
 
 Pictures you pick from the device stay on the device.
 
@@ -118,7 +122,7 @@ characters), a preset greeting number, the bump count, the public key, the signi
 chose them a favourite game's title and the last-played title (never a hidden game's). The exchange is signed, not
 encrypted. Scanning is declared `neverForLocation`, and Tandem doesn't ask for location. Nothing runs in private mode,
 and behind a game only with Bump while playing on (a connected-device foreground service with a notification).
-`plaza.json` (people met, blocks, your card) is in Tandem's backups but excluded from Android's cloud backup; the
+`plaza.json` (people met, blocks, your card) is in Tandem's backups but never in Android's cloud backup; the
 identity seed (`pass-identity.bin`, sealed with an AES key held in the Android keystore) is in the no-backup folder.
 User-facing detail: [Bump and the Plaza](guide/plaza.md).
 
@@ -154,15 +158,19 @@ it, as Android would. In private mode the cards show only the app and the time.
   (the switch, a salt made once on the device, not-for-me keys, what showed in the last eight weeks, this week's
   re-rolls) is Tandem's private `week.json`: in Tandem's backups under game data, never in a shared look.
 - Account details (ScreenScraper login and developer credentials, IGDB client ID and secret, SteamGridDB key):
-  Tandem's private `scraping.json`. They are stored as plain text inside app-private storage, which other apps cannot read. They
-  are left out of the backups Tandem writes to `ROMs/tandem/backup`, because that folder is on shared storage,
-  unless the user switches on **Account keys and logins** when backing up. They are excluded from Android's own
-  cloud backup and device transfer.
+  Tandem's private `scraping.json`; the RetroAchievements key in `achievements.json` and the Steam Web API key in
+  `steam.json` next to it. Passwords, keys and secrets are sealed there (`data/SecretSeal.kt`): AES-256-GCM, bound to
+  their file and field, under a random key that is itself sealed by a key held in the Android keystore (`secrets.key`
+  in the no-backup storage). Only user names stay readable. Where a handheld's keystore doesn't work, that random key is
+  kept unwrapped in the no-backup storage, which other apps cannot read. Values from an older Tandem or a backup with
+  keys are sealed the first time they are read. They are left out of the backups Tandem writes to `ROMs/tandem/backup`, because that folder is on shared storage,
+  unless the user switches on **Account keys and logins** when backing up. They are never in Android's cloud backup
+  (which takes nothing of Tandem's) or a device transfer.
 - A cache of libretro folder listings in Tandem's cache folder (safe to clear at any time).
 - Cover addresses for the Discord status: the box art's public address in `library.json` (`coverUrl`, set by a
   scrape), and the ones looked up for the Discord status in `discord-covers.json` in the cache folder.
-- The Discord refresh token (only after connecting Discord, in builds with Discord's SDK): `discord.json` in
-  Tandem's no-backup storage (`noBackupFilesDir`), so it is never in Tandem's backups, Android's backups or
+- The Discord refresh token (only after connecting Discord, in builds with Discord's SDK), sealed the same way:
+  `discord.json` in Tandem's no-backup storage (`noBackupFilesDir`), so it is never in Tandem's backups, Android's backups or
   device transfers. Disconnect deletes it and revokes it with Discord.
 - The private mode PIN as a salted PBKDF2 hash, with the count of wrong tries (`private-pin.json`), and what Tandem
   changed to go offline for a hidden game (`offline.json`, only while it is offline): both in the no-backup storage,

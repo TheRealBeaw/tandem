@@ -260,36 +260,42 @@ object ScrapeConfig {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false; coerceInputValues = true }
     private val writer = Executors.newSingleThreadExecutor()
     private var file: File? = null
+    /** Passwords, keys and developer credentials are kept sealed ([SecretSeal]); user names stay as they are. */
+    private val seal = SealedFields("scraping.json", setOf("ssPassword", "ssDevId", "ssDevPassword", "sgdbKey", "igdbClientId", "igdbSecret"))
 
     var settings by mutableStateOf(ScrapeSettings())
         private set
 
     fun init(ctx: Context) {
         if (file != null) return
-        val f = File(ctx.filesDir, "scraping.json")
-        file = f
-        settings = runCatching { json.decodeFromString<ScrapeSettings>(f.readText()) }.getOrDefault(ScrapeSettings())
+        file = File(ctx.filesDir, "scraping.json")
+        reload()
         IidbKey.init(ctx)
         Media.init(ctx)
         LaunchBoxDb.init(ctx)
     }
 
-    /** Reads scraping.json again (after a restore). Blocking. */
+    /** Reads scraping.json again (after a restore). Blocking. Passwords and keys from before they were sealed are sealed now. */
     fun reload() {
         val f = file ?: return
-        val s = runCatching { json.decodeFromString<ScrapeSettings>(f.readText()) }.getOrDefault(ScrapeSettings())
+        val opened = runCatching { seal.open(f.readText()) }.getOrNull()
+        val s = opened?.let { runCatching { json.decodeFromString<ScrapeSettings>(it.text) }.getOrNull() } ?: ScrapeSettings()
         synchronized(this) { settings = s }
+        if (opened?.migrate == true) save(f, s)
     }
 
     fun update(change: (ScrapeSettings) -> ScrapeSettings) {
-        synchronized(this) { settings = change(settings) }
-        val snapshot = settings
-        val f = file ?: return
+        val snapshot = synchronized(this) { change(settings).also { settings = it } }
+        save(file ?: return, snapshot)
+    }
+
+    private fun save(f: File, snapshot: ScrapeSettings) {
         writer.execute {
             // A failed write (a full card) keeps the old file; thrown here it would end the app.
             runCatching {
+                val text = seal.seal(json.encodeToString(snapshot))
                 val tmp = File(f.path + ".tmp")
-                tmp.writeText(json.encodeToString(snapshot))
+                tmp.writeText(text)
                 tmp.renameTo(f)
             }
         }

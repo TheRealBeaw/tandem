@@ -157,7 +157,7 @@ off, when the battery matters.
 - **Children**: Bump is off until someone turns it on, greetings are presets, names are cleaned of control
   characters, and Block is one hold away.
 - **Your key** is made on the handheld the first time Bump runs, and kept sealed by the Android keystore in
-  Tandem's no-backup storage: never in a backup or anywhere else.
+  Tandem's no-backup storage: never in a backup or anywhere else. Whoever swaps with you gets your card, and its key is the same every time, so they can tell it is you the next time you are in reach.
 - **Clear Plaza** forgets everyone you've met (your card, blocks and bump count stay).
 
 More in [Privacy and scraping](privacy.md#bump).

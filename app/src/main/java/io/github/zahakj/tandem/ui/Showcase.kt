@@ -610,7 +610,7 @@ private fun DrawScope.screen(t: ThemeSpec, at: Offset, sz: Size, what: Shows, al
 @Composable
 internal fun SpotlightMotionScene(on: Boolean) {
     val clock = loopClock(6000)
-    LayoutPreview("spotlight", Modifier.fillMaxSize(), rounded = false, look = Store.settings.look.copy(spotlightBackdrop = "art"), drift = if (on) clock else null)
+    LayoutPreview("spotlight", Modifier.fillMaxSize(), rounded = false, look = Store.allSettings.look.copy(spotlightBackdrop = "art"), drift = if (on) clock else null)
 }
 
 /** Where an app opens: on the top screen, on the bottom one, or (Auto) on whichever you start it from. */

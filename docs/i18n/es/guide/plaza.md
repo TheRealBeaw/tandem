@@ -166,7 +166,7 @@ Bump al jugar desactivado, o Bump desactivado, cuando la batería importe.
 - **Niños**: Bump está desactivado hasta que alguien lo active, los saludos son predefinidos, los nombres se limpian
   de caracteres de control, y Bloquear está a una pulsación mantenida.
 - **Tu clave** se crea en la consola la primera vez que corre Bump, y se guarda sellada por el almacén de claves de
-  Android en el almacenamiento sin respaldo de Tandem: nunca en un respaldo ni en ningún otro lugar.
+  Android en el almacenamiento sin respaldo de Tandem: nunca en un respaldo ni en ningún otro lugar. Quien intercambia contigo se queda con tu tarjeta, y su clave es siempre la misma, así que la próxima vez que estés a su alcance sabrá que eres tú.
 - **Vaciar la Plaza** olvida a todas las personas que conociste (tu tarjeta, los bloqueos y tu cuenta de cruces se
   quedan).
 

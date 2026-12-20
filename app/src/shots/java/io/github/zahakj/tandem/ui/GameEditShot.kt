@@ -143,7 +143,7 @@ class GameEditShot {
     @Test fun noArtArabic() = shoot("ar", "gedit-noart-ar", edit({ raiders }))
     @Test fun noArtJapanese() = shoot("ja", "gedit-noart-ja", edit({ raiders }))
     @Test fun noArtFrench() = shoot("fr", "gedit-noart-fr", edit({ raiders }))
-    @Test fun fullArt() = shoot("en", "gedit-full-art-en", { GameEditor.close(); ScreenArtUi.open(full) })
+    @Test fun fullArt() = shoot("en", "gedit-full-art-en", { GameEditor.close(); ScreenArtUi.openScreen(full, io.github.zahakj.tandem.data.ArtScreen.Top) })
     @Test fun fullDetails() = shoot("en", "gedit-full-details-en", edit({ full }, GameEditSection.Details))
     @Test fun fullPlay() = shoot("en", "gedit-full-play-en", edit({ full }, GameEditSection.Play))
     @Test fun fullOrganize() = shoot("en", "gedit-full-organize-en", edit({ full }, GameEditSection.Organize))
@@ -165,10 +165,10 @@ class GameEditShot {
     @Test fun yMenu() = shoot("en", "gedit-ymenu-en", { GameEditor.close(); Nav.openMenu(raiders) }, menu = true)
 
     // The Art section: Find art, both screens with the picture each shows and who chose it, then the pictures.
-    @Test fun fullArtArabic() = shoot("ar", "gedit-full-art-ar", { GameEditor.close(); ScreenArtUi.open(full) })
-    @Test fun fullArtFrench() = shoot("fr", "gedit-full-art-fr", { GameEditor.close(); ScreenArtUi.open(full) })
-    @Test fun fullArtJapanese() = shoot("ja", "gedit-full-art-ja", { GameEditor.close(); ScreenArtUi.open(full) })
-    @Test fun fullArtChinese() = shoot("zh-CN", "gedit-full-art-zh", { GameEditor.close(); ScreenArtUi.open(full) })
+    @Test fun fullArtArabic() = shoot("ar", "gedit-full-art-ar", { GameEditor.close(); ScreenArtUi.openScreen(full, io.github.zahakj.tandem.data.ArtScreen.Top) })
+    @Test fun fullArtFrench() = shoot("fr", "gedit-full-art-fr", { GameEditor.close(); ScreenArtUi.openScreen(full, io.github.zahakj.tandem.data.ArtScreen.Top) })
+    @Test fun fullArtJapanese() = shoot("ja", "gedit-full-art-ja", { GameEditor.close(); ScreenArtUi.openScreen(full, io.github.zahakj.tandem.data.ArtScreen.Top) })
+    @Test fun fullArtChinese() = shoot("zh-CN", "gedit-full-art-zh", { GameEditor.close(); ScreenArtUi.openScreen(full, io.github.zahakj.tandem.data.ArtScreen.Top) })
 
     // A screen's page: the top screen chosen by Tandem (Let Tandem choose ticked), every picture under it.
     private val top = io.github.zahakj.tandem.data.ArtScreen.Top

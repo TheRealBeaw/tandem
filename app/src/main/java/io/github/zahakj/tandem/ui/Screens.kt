@@ -68,9 +68,10 @@ private val GameSize = 104.dp
 private class HomeRow(val id: String, val keys: List<String>)
 
 @Composable
-fun HomeScreen(libs: List<PlatformLibrary>) {
-    // Other home layouts (grid, carousel, list, console) live in Layouts.kt; "shelves" is the one below.
-    if (Store.settings.look.homeLayout != "shelves") return HomeLayout(libs)
+fun HomeScreen(libs: List<PlatformLibrary>, layout: String = Store.settings.look.homeLayout) {
+    // Other home layouts (grid, carousel, list, console) live in Layouts.kt; "shelves" is the one below. [layout] is the
+    // one in use, or one composed ahead while layouts are tried (LayoutWarm).
+    if (layout != "shelves") return HomeLayout(libs, layout)
     val ctx = LocalContext.current
     val route = Route.Home.key
     // Worked out once per change of the library, its details or what's shown, not on every recomposition.
@@ -132,9 +133,10 @@ fun HomeScreen(libs: List<PlatformLibrary>) {
     // L1 / R1 jump a whole row up or down.
     val latestRows by rememberUpdatedState(rows)
     val latestStates by rememberUpdatedState(rowStates)
+    val asleep = LocalSlotAsleep.current
     LaunchedEffect(Unit) {
         Buttons.events.collect { b ->
-            if ((b != Button.L1 && b != Button.R1) || Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null) return@collect
+            if ((b != Button.L1 && b != Button.R1) || asleep() || Nav.route != Route.Home || Nav.overlayOpen || Layers.top != null) return@collect
             val rows = latestRows.filter { it.keys.isNotEmpty() }
             if (rows.isEmpty()) return@collect
             val current = FocusMemory.get(route)

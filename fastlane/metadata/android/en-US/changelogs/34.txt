@@ -1,0 +1,6 @@
+Tandem 0.14.11
+- Smoother all round: layout try-on, the Y menu, Start panel, Settings and theme changes.
+- Saved keys, passwords and the Discord token are now encrypted on the device.
+- Safer imports, look links and bug reports.
+- Asterwake builds installed beside it show up as players.
+- Box art wins over screenshots in tall and square blocks.

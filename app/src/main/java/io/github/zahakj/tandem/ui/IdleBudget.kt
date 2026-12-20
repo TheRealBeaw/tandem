@@ -19,6 +19,17 @@ object IdleBudget {
     const val SETTLE_AFTER_MS = 30_000L
     const val REST_AFTER_MS = 3 * 60_000L
 
+    /**
+     * For this long after a button, stick or touch, the ambient clock steps at the [Stage.Calm] pace even while active:
+     * that input is moving something on screen (a scroll, a glide, a screen sliding in), and the other screen's
+     * floating logo or drifting art redrawing on every vsync took half the GPU and the shared render thread from it.
+     * Slow decorative motion at 30 fps for a moment looks the same.
+     */
+    const val BUSY_AFTER_INPUT_MS = 700L
+
+    /** True while decorative motion should leave the frames to what the input moves ([BUSY_AFTER_INPUT_MS]). */
+    fun busy(sinceInputMs: Long, dpadHeld: Boolean): Boolean = dpadHeld || sinceInputMs < BUSY_AFTER_INPUT_MS
+
     /** While a screensaver shows, how often to look again (it ends with input, which wakes everything anyway). */
     const val SCREENSAVER_RECHECK_MS = 60_000L
 

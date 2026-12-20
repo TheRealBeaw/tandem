@@ -131,4 +131,8 @@
     <string name="play_capture_clip_recording">Gravando um clipe</string>
     <string name="play_capture_clip_starting_line">%1$d segundos · Clipe de novo para parar</string>
     <string name="play_capture_saved_short">Salvo</string>
+    <string name="play_player_kicker">● EMULADOR NOVO</string>
+    <string name="play_player_title">Abrir %1$s com %2$s?</string>
+    <string name="play_player_body">%1$s vem de um arquivo de plataforma na sua pasta ROMs, não do Tandem, e vai receber o arquivo deste jogo. Só diga sim se foi você quem colocou esse arquivo lá.</string>
+    <string name="play_player_allow">Sim, usar</string>
 </resources>

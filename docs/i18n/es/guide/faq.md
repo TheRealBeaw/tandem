@@ -173,6 +173,6 @@ Las sesiones de menos de diez segundos no cuentan (aunque el juego sí pasa a se
 
 ### Reportar un error
 
-Justo después de que pase el problema, elige **Ajustes › Juego y sistema › Actualizaciones › Enviar un reporte de error**. Tandem guarda un zip en `ROMs/tandem/reports/` con su versión, tu dispositivo y tu versión de Android, los ajustes que importan y su propio registro, sin claves de cuentas, contraseñas, correos ni direcciones IP, nombres de juegos ocultos, ni los nombres de tus carpetas y archivos. No se envía nada: compártelo desde la ventana emergente o cópialo por USB.
+Justo después de que pase el problema, elige **Ajustes › Juego y sistema › Actualizaciones › Enviar un reporte de error**. Tandem crea un zip con su versión, tu dispositivo y tu versión de Android, los ajustes que importan y su propio registro, sin claves de cuentas, contraseñas, correos ni direcciones IP, nombres de juegos, ni los nombres de tus carpetas y archivos. Se queda en el almacenamiento privado de Tandem, donde ninguna otra app puede leerlo, y no se envía nada: compártelo desde la ventana emergente.
 
 Luego abre un [reporte de error](https://github.com/ZahakJ/tandem/issues/new?template=bug_report.yml), adjunta el zip y di qué emulador estaba involucrado y los pasos que llevan al problema. (Con una computadora, `adb logcat -s Tandem` mientras pasa también sirve.)

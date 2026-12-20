@@ -97,7 +97,7 @@ fun PackThemeRow(current: String, target: String?, onFocusKey: (String) -> Unit)
     GalleryRow("packs", packThemeKeys(), target) {
         items(packs, key = { it.id }) { p ->
             val key = "theme:${p.id}"
-            val spec = Themes.withParts(p.spec, Store.settings.look)
+            val spec = Themes.withParts(p.spec, Store.allSettings.look)
             ThemeCard(spec, p, p.id == current, key, key == target, onFocusKey) { applyTheme(p.id) }
         }
         item(key = MANAGE_PACKS_KEY) {

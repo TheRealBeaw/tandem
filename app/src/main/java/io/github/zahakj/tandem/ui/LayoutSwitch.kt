@@ -106,7 +106,7 @@ object LayoutSwitch {
             while (Nav.back()) Unit
             Nav.replace(Route.Home)
         }
-        val look = Store.settings.look
+        val look = Store.allSettings.look
         before = look
         spot = spotOf(Selection.current)
         index = options().indexOfFirst { it.first == current(look) }.coerceAtLeast(0)
@@ -130,7 +130,7 @@ object LayoutSwitch {
     fun size(by: Int) {
         val id = options().getOrNull(index)?.first ?: return
         val knob = knobFor(kind, id) ?: run { Sounds.error(); return }
-        val look = Store.settings.look
+        val look = Store.allSettings.look
         val i = knob.options.indexOfFirst { it.first == knob.get(look) }.coerceAtLeast(0)
         val next = (i + by).coerceIn(0, knob.options.size - 1)
         if (next == i) { Sounds.error(); return }
@@ -143,7 +143,7 @@ object LayoutSwitch {
     fun sizeLabel(): String? {
         val id = options().getOrNull(index)?.first ?: return null
         val knob = knobFor(kind, id) ?: return null
-        val look = Store.settings.look
+        val look = Store.allSettings.look
         return knob.options.firstOrNull { it.first == knob.get(look) }?.second ?: knob.options.first().second
     }
 
@@ -154,9 +154,15 @@ object LayoutSwitch {
     }
 
     private fun show(id: String) {
-        val look = Store.settings.look
+        val look = Store.allSettings.look
         if (current(look) == id) return
-        if (kind == Kind.Home) carryFocus(id)
+        if (kind == Kind.Home) {
+            carryFocus(id)
+            // The layout going off stays composed (hidden) while the try-on lasts: stepping back to it is as quick.
+            LayoutWarm.keep(look.homeLayout)
+            // A system's world is the Console's alone (HomeLayout lets it go when composed afresh).
+            if (id != "console" && ConsoleWorld.system != null) ConsoleWorld.reset()
+        }
         // Hidden in the frame the layout changes, then it rises in (SwapFx.arrive), as at startup.
         SwapFx.arrive(StartFlow.librarySlot())
         Store.previewSettings { s -> s.copy(look = if (kind == Kind.Home) s.look.copy(homeLayout = id) else s.look.withView(id)) }
@@ -185,7 +191,7 @@ object LayoutSwitch {
     fun keep() {
         if (!open) return
         tryHighlighted()
-        val saved = Store.settings
+        val saved = Store.allSettings
         Store.updateSettings { saved }
         Sounds.confirm()
         finish()
@@ -196,7 +202,7 @@ object LayoutSwitch {
         if (!open) return
         val b = before
         if (b != null) {
-            val shown = current(Store.settings.look)
+            val shown = current(Store.allSettings.look)
             if (kind == Kind.Home && shown != b.homeLayout) carryFocus(b.homeLayout)
             if (shown != current(b)) SwapFx.arrive(StartFlow.librarySlot())
             Store.previewSettings { it.copy(look = restore(it.look, b)) }
@@ -218,6 +224,24 @@ object LayoutSwitch {
         homeLayout = b.homeLayout, gameViews = b.gameViews, gridAcross = b.gridAcross, gridRows = b.gridRows,
         gridSize = b.gridSize, orbitGroups = b.orbitGroups, spotlightRail = b.spotlightRail, stageCovers = b.stageCovers,
     )
+
+    /**
+     * Before [layout] is composed ahead (LayoutWarm): its own memories point where it will be put on, and so does the
+     * home's remembered item while it composes; the function returned puts the home's item back for the layout on.
+     */
+    internal fun aimAhead(layout: String): () -> Unit {
+        val home = FocusMemory.get(Route.Home.key)
+        if (open && kind == Kind.Home) carryFocus(layout)
+        return { if (home != null) FocusMemory.remember(Route.Home.key, home) else FocusMemory.forget(Route.Home.key) }
+    }
+
+    /** The layouts to compose ahead now: either side of the one tried, and the one in use when the try-on opened. */
+    internal fun aheadIds(): List<String> {
+        val ids = options().map { it.first }
+        if (kind != Kind.Home || ids.isEmpty()) return emptyList()
+        val n = ids.size
+        return listOfNotNull(ids[Math.floorMod(index + 1, n)], ids[Math.floorMod(index - 1, n)], inUse()).distinct()
+    }
 
     /** The highlight goes where [layout] shows what was highlighted (LayoutFocus). */
     private fun carryFocus(layout: String) {
@@ -333,11 +357,33 @@ fun LayoutSwitchHost() {
         }
         true
     }
-    // The layout goes on once the shoulders rest a moment, so skimming past several never builds every one.
+    // The layout goes on once the shoulders rest a moment, so skimming past several never builds every one, and once
+    // the popup naming it has popped in (its spring is still by about 250 ms): building a layout takes a few frames
+    // whatever is done, and they land while nothing on screen is moving, so no motion stutters; the new layout then
+    // rises in from the next frame (SwapFx.arrive).
     LaunchedEffect(open, LayoutSwitch.index) {
         if (!open) return@LaunchedEffect
-        delay(160)
+        delay(260)
         LayoutSwitch.tryHighlighted()
+    }
+    // The layouts either side (and the one the try-on opened on) are composed ahead while it rests (LayoutWarm), one
+    // per quiet moment once the layout just put on has risen in, so putting one of them on only places it. They are let
+    // go a moment after the try-on ends, once its chrome has faded.
+    val onNow = Store.settings.look.homeLayout
+    LaunchedEffect(open, LayoutSwitch.index, onNow) {
+        if (!open) {
+            delay(600)
+            LayoutWarm.clear()
+            return@LaunchedEffect
+        }
+        delay(800)
+        val want = LayoutSwitch.aheadIds()
+        for (id in want) {
+            if (id == Store.settings.look.homeLayout || id in LayoutWarm.ids) continue
+            while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last < 350) delay(100)
+            LayoutWarm.warm(id, keepOnly = want.toSet())
+            delay(300)
+        }
     }
     val still = Motion.style == AnimationStyle.Off || Store.settings.reduceMotion
     AnimatedVisibility(open, enter = fadeIn(tween(if (still) 0 else 180)), exit = fadeOut(tween(if (still) 0 else 160))) {

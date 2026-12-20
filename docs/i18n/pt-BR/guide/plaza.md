@@ -164,7 +164,7 @@ Esbarrão desligado, quando a bateria importar.
 - **Crianças**: o Esbarrão fica desligado até alguém ligar, as saudações são prontas, os nomes são limpos de
   caracteres de controle, e bloquear está a um toque longo.
 - **A sua chave** é criada no portátil na primeira vez que o Esbarrão roda e guardada selada pelo cofre de chaves do
-  Android, no armazenamento sem backup do Tandem: nunca em um backup nem em outro lugar.
+  Android, no armazenamento sem backup do Tandem: nunca em um backup nem em outro lugar. Quem troca com você fica com o seu cartão, e a chave dele é sempre a mesma, então da próxima vez que você estiver por perto essa pessoa vai saber que é você.
 - **Limpar a Plaza** esquece todos que você encontrou (o seu cartão, os bloqueios e a contagem ficam).
 
 Mais em [Privacidade e busca de arte](privacy.md#bump).

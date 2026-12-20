@@ -112,4 +112,24 @@ class BananaNativeTest {
         assertFalse(BananaNative.fillsLowerScreen(BananaNative.ASTERWAKE, "Odin3"))
         assertFalse(BananaNative.fillsLowerScreen(BananaNative.BANANA, "AYN Thor"))
     }
+
+    @Test fun aBuildBesideAsterwakePlaysTheSameWayRightAfterIt() {
+        val switch2 = Platform(
+            id = "switch2", title = "Nintendo Switch 2", shortName = "Switch 2", folders = listOf("switch2"), extensions = emptySet(),
+            skipDirs = emptySet(), artIds = listOf("switch2"), allPlayers = listOf(aster, plus),
+        )
+        val with = BananaNative.withVariants(switch2)
+        val awk = with.allPlayers[1]
+        assertEquals(listOf(aster, awk, plus), with.allPlayers)
+        assertEquals("dev.nxnative.android.awk/dev.nxnative.android.awk.Launch", awk.component)
+        assertEquals(aster.game, awk.game)
+        assertEquals(aster.action, awk.action)
+        assertTrue(BananaNative.isBanana(awk.packageName))
+        assertTrue(BananaNative.isAsterwake(awk.packageName))
+        assertEquals(Does.NativeOrPrepare, PlayerChoices.does(awk))
+        // Once is enough, and a system without Asterwake is left alone.
+        assertEquals(with, BananaNative.withVariants(with))
+        val psp = switch2.copy(id = "psp", allPlayers = listOf(plus))
+        assertEquals(psp, BananaNative.withVariants(psp))
+    }
 }

@@ -57,7 +57,42 @@ Always judge smoothness on the release build; a debug build of Compose is severa
   A hidden kept screen is not placed or drawn, cannot take focus, and its lifecycle is capped at CREATED
   (`CappedLifecycleOwner`), so its videos and loops stop. Showing it is only a fade and slide in the graphics layer.
   Settings is composed ahead once Tandem is idle after start, or when the Start panel opens.
+- **The Start panel is composed ahead** once Tandem has been idle 4 s, kept measured but not placed (not drawn, out of
+  focus's reach), so the press that opens it only slides it in (composing it then took 25 to 30 ms). Its memory and
+  storage line is read on a background thread as it opens (`SystemUi.refreshStartLine`).
 - **Start panel pages** stay composed while the panel is open, so opening one is a layer slide.
+- **Trying layouts (Start › Layout).** Hidden Settings and the composed-ahead Start panel sit out a try-on (each layout
+  put on is a new look they would rebuild for, in the same frame as the layout) and are composed again once Tandem is
+  idle after it. A tried layout goes on 260 ms after the shoulders rest, once the popup naming it has popped in, so the
+  frames that build it land while nothing moves; it rises in (`SwapFx.arrive`) from the second frame after, past the
+  two long ones. `Dock.launchable` answers are kept until a package changes, so a layout built afresh asks the package
+  manager nothing.
+- **The layouts next to the highlighted one are composed ahead** while Start › Layout is open (ui/LayoutWarm.kt):
+  once the popup has rested, the layout either side and the one in use are composed one at a time into home slots that
+  are measured but not placed, their lifecycle capped at CREATED, their buttons and back handler off
+  (`LocalSlotAsleep`), their focus dormant (`KeptLayer` with a parent), and their focus aimed where the put-on will
+  carry it (`LayoutSwitch.aimAhead`). Putting one on then only places a slot that is already built: over a try-on of
+  all nine layouts the p99 frame went from 107 ms to 47-68 ms, and the longest frame per layout from about 117 ms
+  (median) to about 60 ms. What is left is the first draw of the new layout (its pictures reaching the GPU, up to
+  60-150 ms of render thread for Prism, Console and Orbit) and the settings change itself. The slots are let go 600 ms
+  after the popup closes.
+- **The Y menu and the Start panel blur a quarter-size copy** of the screen behind them (`menuBackdrop` in
+  ui/ActionMenu.kt): the content is recorded once into a layer, drawn scaled down into a second layer that carries the
+  blur, and that is scaled back up under the panel; the radius is soft enough that the smaller copy looks the same.
+  With the Y menu open the median frame went from 27 to 18 ms (draw 4.6 to 0.4 ms, render thread 19 to 16 ms); what
+  is left is mostly the home behind it at the GPU's lowest clock.
+- **Settings pages reuse the first Settings screen's catalog** (`SharedCatalog` in ui/SettingsCatalog.kt): that
+  screen stays composed while a page is open and builds every page's rows for its tiles anyway, so a page (and
+  search) takes them from there instead of composing every feature's rows again in the frame that opens it.
+- **A theme change is one crossfade** (`ThemeFade` in ui/SwapFx.kt): both screens' pictures are taken, the new theme
+  goes on in one frame under them and they fade out. Blending the colours instead recomposed everything that reads
+  the theme on every frame (about 20 ms per screen per frame: 20 to 30 fps for half a second). The blend is still
+  used when a picture can't be taken.
+- **Settings are read field by field** (`Store.settings`, data/LiveSettings.kt): each field of `Settings` and `Look` is
+  its own derived state, so a change to one (a layout tried on, a slider in Settings) recomposes only what read that
+  field, not the nearly four hundred places that read any setting. `Store.allSettings` is the whole value, for copying
+  or keeping it. Measured on the try-on it changed little (55 to 130 ms for the frame that puts a layout on, either
+  way): that frame is the new layout being composed, measured and drawn for the first time.
 - **One motion spec, GPU only.** Route changes use `Motion.screenIn` / `Motion.screenOut` (220 ms, 160 ms with
   Minimal; emphasized decelerate in, emphasized accelerate out) as a graphics-layer translation (`routeMotion`),
   never a layout offset.
@@ -168,6 +203,15 @@ without a Shizuku call while the screen is off.
   transitions), the sound visualizer, Spotlight's drifting story (`Ambient.awaitAwake`), a carried tile's wobble.
   Measured on the idle home before this: 312 frames in 5 s (both screens at the 30 fps tier) and about 25 % of one
   core; settled it should draw nothing but the minute clock. Any input wakes everything at once.
+- **Just after input** (700 ms, `IdleBudget.busy`) and while the D-pad is held, the ambient clock steps at the idle
+  pace (about 30 fps) even while active: what the input moves (a scroll, a glide, a screen sliding in) gets the frames,
+  and the other screen's floating logo or drifting art, redrawn on every vsync, no longer takes half the GPU and the
+  render thread both windows share.
+  Holding slow drift (Ken Burns, drawn wallpapers) still during input was tried: the other screen got cheaper, but with
+  less to do the Thor's GPU clocked down and the scrolled screen's frames came later (Spotlight held on Up or Down: 22 %
+  late frames before, 46 % with it), so it was left out. Fading a Y menu's blur in as a layer made once, instead of
+  growing its radius, was tried too and measured no better (both 46 to 90 % late frames on the top screen while the menu
+  moves).
 - **One tick for everything.** Short decorative animations (Pip's blinks and glances, a logo's shine) run on
   `AmbientFrames`: the display's frames while Tandem is in use, the ambient clock's ticks once idle, with their values
   written inside the tick's frame callback. So idle motion draws 30 frames a second per screen, never extra frames
@@ -203,6 +247,10 @@ without a Shizuku call while the screen is off.
 - **The library under an app.** While an app has the top screen, the bottom-screen home composes the library
   (`LibraryGuest`) under its own lifecycle, so it stops when covered or off. It starts no rescan or `Collections`
   warm-up of its own: the stopped top library's watchers still run.
+- **Spotlight's panel is its own layer** (`CompositingStrategy.Offscreen`): a held D-pad moves only the rail, and the
+  panel's words, shadows and chips beside it were drawn again on every frame of the scroll. Kept as a buffer while it
+  doesn't change, the top screen held on Up or Down went from 0 to 56 % late frames (p90 21 ms) to 0 to 2 % (p90 12 to
+  15 ms) on the Thor.
 - **Settings over a calm wallpaper.** Inside Settings both screens show a small, pre-blurred, dimmed still of their
   wallpaper (`WallpaperStill(soft = true)`, made on a background thread) and drawn backdrops stop moving.
 
@@ -227,6 +275,14 @@ The bottom screen during play (ui/CompanionScreen.kt) never sees the player's in
 - Never read files, list folders, query the package manager or call Shizuku while composing. Read in the
   background and keep the result as state (`Facts`, or `produceState` on `Dispatchers.IO`).
 - Don't filter or sort the whole library in a composable: use `Collections` or `remember` keyed on its inputs.
+- Read settings by field (`Store.settings.look.homeLayout`), never `Store.allSettings` while composing: the whole value
+  changes with every setting.
+- A layout's focus handler never writes state its whole layout reads while composing: a step along a row would recompose
+  the layout, its tabs and every visible card. Keep the focused key in state read only where it shows (an effect that
+  debounces the words and art, `derivedStateOf` for the section), and set `Selection.current` through
+  `Selection.follow`, so the other screen's details wait for a held D-pad to rest.
+- Pictures a transformation draws on Coil's worker (allowHardware false) are copied to a hardware bitmap there
+  (`onGpu`), or the render thread uploads them in the frame that first draws them.
 - Animate graphics-layer properties (alpha, translation, scale) read in the layer lambda, not layout offsets or
   sizes. Use `Motion.screenIn/screenOut` for screen changes and `Motion.focus/soft/move` for the rest.
 - Never animate a layout size (`expandVertically`, `animateContentSize`) of something that pushes a screen around.
@@ -236,8 +292,12 @@ The bottom screen during play (ui/CompanionScreen.kt) never sees the player's in
 - Nothing behind a popup moves. Pause videos and loops when covered.
 - Full-screen videos use `LoopingVideo(surface = true)`.
 - Don't keep a measured size in state to compute something visual; use `graphicsLayer` or `drawWithCache`.
+- What goes into `AnimatedContent`, `Crossfade` or a `remember` key is hashed on every recomposition: a data class
+  holding a list of games hashes every game and its system. Give such a class a cheap `hashCode` (`HomeEntry` hashes
+  its key and words) or pass a key.
 - Kept screens stay composed while hidden: anything in them that reacts to buttons (`Buttons.events`,
-  `InterceptButtons`, `BackHandler`) checks `Nav.route` first.
+  `InterceptButtons`, `BackHandler`) checks `Nav.route` first. A home layout can also be composed ahead for a try-on:
+  its button handlers and one-off effects check `LocalSlotAsleep` (`InterceptButtons` already does).
 - Work that can wait after a screen appears goes through `AfterFrames.run` or a delayed `LaunchedEffect`.
 - Short decorative animations (a blink, a shine) run in `withContext(AmbientFrames)` and write their value inside the
   `withFrameNanos` block, so idle they draw on the ambient tick.

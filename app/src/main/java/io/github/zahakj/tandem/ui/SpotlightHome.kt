@@ -469,7 +469,9 @@ fun SpotlightHome(libs: List<PlatformLibrary>) {
         // The panel fills everything beside the rail, its words at the bottom: the art shows whole above them.
         Box(
             Modifier.absoluteOffset(x = frame.panelX.dp).width(frame.panelW.dp).fillMaxHeight().padding(top = headerH, bottom = 16.dp)
-                .graphicsLayer { alpha = chrome.value },
+                // Its own buffer, kept while it doesn't change: a held D-pad moves only the rail, and the panel's words, shadows
+                // and chips were drawn again on every frame of the scroll (the top screen's render thread took 11 ms a frame).
+                .graphicsLayer { alpha = chrome.value; compositingStrategy = CompositingStrategy.Offscreen },
             contentAlignment = Alignment.BottomStart,
         ) {
             SpotPanel(st, h - headerH - 16.dp)
@@ -1116,7 +1118,7 @@ private fun PanelHints(a: String, menu: Boolean, story: Boolean, expanded: Boole
 /** Spotlight's rows in Home & layout › Home screen (shown while Spotlight is the layout). */
 @Composable
 fun spotlightHomeSettings(): SettingSection {
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     return SettingSection(Tx.s(R.string.home_spotlight_settings), en = "Spotlight",
         rows = listOf(
             choice(

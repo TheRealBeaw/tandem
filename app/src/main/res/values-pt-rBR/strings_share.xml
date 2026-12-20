@@ -98,4 +98,5 @@
     <string name="share_error_not_found">A galeria ainda não existe, ou esse visual foi removido</string>
     <string name="share_error_offline">Não foi possível acessar. Você está online?</string>
     <string name="share_error_https">Somente links https://</string>
+    <string name="share_error_local">Somente links da internet, não deste aparelho nem da sua rede</string>
 </resources>

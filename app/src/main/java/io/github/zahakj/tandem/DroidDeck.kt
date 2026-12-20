@@ -41,7 +41,7 @@ object DroidDeck {
                 val out = ArrayList<AppGame>()
                 while (cur.moveToNext()) {
                     val appId = DroidDeckLibrary.normalId(text(c.COL_APP_ID)) ?: continue
-                    val source = DroidDeckLibrary.normalSource(text(c.COL_SOURCE))
+                    val source = DroidDeckLibrary.normalSource(text(c.COL_SOURCE)) ?: continue
                     out += AppGame(
                         app = AppLibrary.DROIDDECK,
                         source = source,

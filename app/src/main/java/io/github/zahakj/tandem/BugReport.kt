@@ -23,16 +23,22 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 /**
- * Settings › Play & system › Updates › Send a bug report: a zip in ROMs/tandem/reports/ with what helps find a
- * problem, so nobody needs adb. It holds report.txt (Tandem's version, the device, Android, the settings that change
+ * Settings › Play & system › Updates › Send a bug report: a zip with what helps find a problem, so nobody needs adb.
+ * It is kept in Tandem's private storage (`files/reports/`, the last few only), never on shared storage where other
+ * apps could read it, and leaves only when the user shares it, through Tandem's FileProvider with a one-off grant.
+ * It holds report.txt (Tandem's version, the device, Android, the settings that change
  * how things behave) and logcat.txt (Tandem's own log lines, of its own process: an app may read those without any
  * permission). Both are redacted first ([Redactor]): account keys, passwords and user names Tandem keeps, hidden
- * games' names, e-mails, IP addresses, tokens, and every folder or file name in a path that isn't Tandem's or a
- * system's. Nothing is sent: Tandem offers Android's share sheet, and the file stays where it is.
+ * games' names, every game's key and file name, e-mails, IP addresses, tokens, file:// and content:// links, and every
+ * folder or file name in a path that isn't Tandem's or a system's. Nothing is sent: Tandem offers Android's share sheet.
  */
 object BugReport {
     private const val TAG = "Tandem"
-    val dir: File get() = File(Library.romsDir, "tandem/reports")
+    /** Reports kept: older ones are deleted when a new one is made. */
+    private const val KEEP = 3
+
+    /** Tandem's private reports folder, shared only through the FileProvider (res/xml/shot_paths.xml). */
+    fun dir(ctx: Context): File = File(ctx.filesDir, "reports")
 
     /** A asks for it: made in the background, then Share or just where it is. */
     fun make(ctx: Context) {
@@ -41,8 +47,7 @@ object BugReport {
             val zip = runCatching { write(ctx) }.onFailure { Log.w(TAG, "Couldn't save a bug report", it) }.getOrNull()
             Handler(Looper.getMainLooper()).post {
                 if (zip == null) { Toasts.show(Tx.s(R.string.settings_report_failed)); return@post }
-                val where = zip.relativeToOrNull(Library.romsDir.parentFile ?: Library.romsDir)?.path ?: zip.path
-                Confirm.ask(Tx.s(R.string.settings_report_saved), Tx.s(R.string.settings_report_saved_detail, where), Tx.s(R.string.settings_report_share)) {
+                Confirm.ask(Tx.s(R.string.settings_report_saved), Tx.s(R.string.settings_report_saved_detail), Tx.s(R.string.settings_report_share)) {
                     share(ctx, zip)
                 }
             }
@@ -53,7 +58,8 @@ object BugReport {
     fun write(ctx: Context): File {
         val redactor = redactor()
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.ROOT).format(Date())
-        dir.mkdirs()
+        val dir = dir(ctx).apply { mkdirs() }
+        dir.listFiles { f -> f.name.startsWith("tandem-report-") }.orEmpty().sortedByDescending { it.name }.drop(KEEP - 1).forEach { it.delete() }
         val zip = File(dir, "tandem-report-$stamp.zip")
         val report = redactor.text(summary(ctx))
         val log = ReportLog.ours(readLog()).joinToString("\n") { redactor.line(it) }
@@ -73,7 +79,9 @@ object BugReport {
         val hidden = Libraries.games.filter { it.meta.hidden || Privacy.isHidden(it) }.flatMap { listOf(it.title, it.fileTitle, it.stem, it.file.name) } +
             Store.settings.hiddenFolders.mapNotNull { it.folder }
         val safe = Libraries.all.orEmpty().flatMap { lib -> listOf(lib.platform.id) + lib.platform.folders.filter { !it.startsWith("/") } + lib.platform.artIds }
-        return Redactor(secrets, hidden, safe)
+        // Every game's key and file name: a log line naming one says which game (Launcher logs only LogSafe tags now).
+        val games = Libraries.games.flatMap { listOf(it.key, it.file.name) }
+        return Redactor(secrets, hidden, safe, games)
     }
 
     /** This process's log, newest last (at most the last few thousand lines). */
@@ -123,12 +131,7 @@ object BugReport {
     }
 
     private fun share(ctx: Context, zip: File) {
-        val uri = runCatching {
-            val d = File(ctx.cacheDir, "share").apply { mkdirs() }
-            d.listFiles()?.forEach { it.delete() }
-            val copy = File(d, zip.name).also { zip.copyTo(it, overwrite = true) }
-            androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.shots", copy)
-        }.getOrNull()
+        val uri = runCatching { androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.shots", zip) }.getOrNull()
         if (uri == null) { Toasts.show(Tx.s(R.string.settings_report_share_failed)); return }
         val send = Intent(Intent.ACTION_SEND).setType("application/zip")
             .putExtra(Intent.EXTRA_STREAM, uri)

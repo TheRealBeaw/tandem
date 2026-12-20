@@ -188,7 +188,7 @@ private class PrismBackdrop(
         paint.shader = LinearGradient(if (rtl) w else 0f, 0f, if (rtl) 0f else w, 0f,
             intArrayOf(0x73050812, 0x53050812, 0x00050812), floatArrayOf(0f, 0.24f, 0.76f), Shader.TileMode.CLAMP)
         canvas.drawRect(0f, 0f, w, h, paint)
-        return result
+        return result.onGpu()
     }
 }
 
@@ -215,3 +215,11 @@ private fun prismSilk(): ImageBitmap {
     }
     return mask
 }
+
+/**
+ * A copy of a picture made on Coil's worker as a hardware bitmap: it goes to the GPU there, once, instead of on the
+ * render thread in the frame that first draws it (a 1280-wide backdrop was a few MB uploaded mid-glide, a dropped
+ * frame on every system or game change). Only for pictures nothing reads back.
+ */
+internal fun Bitmap.onGpu(): Bitmap =
+    if (android.os.Build.VERSION.SDK_INT >= 26 && config != Bitmap.Config.HARDWARE) copy(Bitmap.Config.HARDWARE, false) ?: this else this

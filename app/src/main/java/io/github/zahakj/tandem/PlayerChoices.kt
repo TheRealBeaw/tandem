@@ -71,6 +71,7 @@ object PlayerChoices {
         OtherApps.isOther(spec) -> OtherApps.label(spec.packageName)
         spec.packageName == PeanutsNative.PLUS && spec.name.trim() == CUSTOM_PEANUTS -> customPeanuts()
         VitaPorts.isPort(spec.packageName) -> nativePort()
+        BananaNative.isVariant(spec.packageName) -> OtherApps.label(spec.packageName)
         else -> spec.name
     }
 

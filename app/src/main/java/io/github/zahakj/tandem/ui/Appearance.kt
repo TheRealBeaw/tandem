@@ -353,7 +353,7 @@ fun AppearanceScreen() {
 fun appearanceSections(): List<SettingSection> {
     val ctx = LocalContext.current
     val activity = ctx as? MainActivity
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     val settings = Store.settings
     val bindings = ControllerStore.live
     val rebound = Bindings.changed(bindings)
@@ -780,7 +780,7 @@ fun layoutHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
 
 /** The side panel for a theme or pack card in the galleries. */
 private fun themeGalleryRow(key: String): SettingRow? {
-    val look = Store.settings.look
+    val look = Store.allSettings.look
     if (key == MANAGE_PACKS_KEY) {
         return SettingRow(
             Tx.s(R.string.look_gallery_packs),
@@ -1116,7 +1116,7 @@ private fun LayoutGallery(routeKey: String, current: String, target: String?, on
 @Composable
 fun LayoutPreview(
     id: String, modifier: Modifier = Modifier, rounded: Boolean = true, sketch: Boolean = false,
-    look: Look = Store.settings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
+    look: Look = Store.allSettings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
     drift: androidx.compose.runtime.State<Float>? = null,
 ) {
     val t = Themes.live

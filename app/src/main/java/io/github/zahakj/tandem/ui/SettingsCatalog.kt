@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import io.github.zahakj.tandem.Bindings
@@ -535,6 +536,31 @@ private fun subSummary(id: String, rows: List<SettingRow>): String {
         else -> null
     } ?: rows.firstOrNull()?.shownValue.orEmpty()
 }
+
+/**
+ * The catalog the first Settings screen built last ([SettingsScreen] stays composed, hidden, while a page is open, and
+ * builds it anyway for its tiles): a page and search take it from there instead of composing every feature's rows again
+ * in the frame that opens them (about half of opening a page). Null while that screen isn't composed.
+ */
+object SharedCatalog {
+    var latest by androidx.compose.runtime.mutableStateOf<List<SettingsCategory>?>(null)
+        internal set
+}
+
+/**
+ * Builds the catalog for [SharedCatalog] in a scope of its own, so it is built again only when something it reads
+ * changes: [SettingsScreen] recomposing for its own reasons (its focus, a page opening over it) then hands the open page
+ * the same catalog, and the page doesn't recompose. Written while composing, before the screen reads it.
+ */
+@Composable
+fun CatalogSource() {
+    SharedCatalog.latest = settingsCatalog()
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SharedCatalog.latest = null } }
+}
+
+/** [settingsCatalog], from the first Settings screen when it is composed ([SharedCatalog]). */
+@Composable
+fun sharedSettingsCatalog(): List<SettingsCategory> = SharedCatalog.latest ?: settingsCatalog()
 
 /**
  * Every Settings page, with live values: the seven, then their subpages. Composes every feature's rows (they are
