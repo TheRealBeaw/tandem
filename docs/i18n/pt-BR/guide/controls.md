@@ -40,17 +40,17 @@ Em todos os layouts do início os botões de ombro fazem o próximo movimento ma
 | Destaque | O grupo anterior ou o próximo, a partir do começo | Como nas Prateleiras | Dos dois lados do nome do grupo, acima do trilho |
 | Palco | Desliza para a página anterior ou a próxima | Na linha: a letra anterior ou a próxima | A faixa de nomes curtos no alto |
 | Prism | Categoria anterior ou seguinte, ou sistema ao navegar pelos jogos | Como nas Prateleiras | A fileira horizontal de ícones |
-| Grade de ícones | Ícones maiores ou menores (a grade é você quem arruma, então não há grupos para paginar) | <kbd>L2</kbd> a faixa Jogados recentemente; no cartão Continuar, o jogo anterior ou o próximo | **L1 Zoom R1** no canto superior |
+| Grade de ícones | Ícones maiores ou menores (a grade é você quem arruma, então não há grupos para paginar) | <kbd>L2</kbd> a faixa Jogados recentemente; no cartão Continuar, o jogo anterior ou o próximo | <kbd>L1</kbd> e <kbd>R1</kbd> em volta de uma lupa (ou **Zoom**) no canto superior |
 
 Nas Prateleiras, na Órbita e na grade de ícones, a pílula de botões da outra tela também nomeia os botões de ombro (**L1 R1 Linhas**, **Grupos**, **Zoom**). Os outros layouts já os mostram na tela superior (as abas, os rolos, a ordem, a faixa), então não os repetem embaixo.
 
 ### L1 e R1 nas pastas
 
-Dentro de um sistema, coleção ou gênero, aberto como página ou como janela sobre o início, e dentro de uma pasta da grade de ícones, só a **grade** tem zoom. Os botões de ombro nunca trocam para outro sistema ou gênero ali: aperte <kbd>B</kbd> e escolha outro, como em um console. Todas as outras exibições usam os botões de ombro para levar o cursor bem longe, do jeito que a exibição é organizada, e a linha de dicas (a da própria pasta e a pílula da outra tela) diz qual:
+Dentro de um sistema, coleção ou gênero, aberto como página ou como janela sobre o início, e dentro de uma pasta da grade de ícones, só a **grade** tem zoom. Os botões de ombro nunca trocam para outro sistema ou gênero ali: aperte <kbd>B</kbd> e escolha outro, como em um console. Todas as outras exibições usam os botões de ombro para levar o cursor bem longe, do jeito que a exibição é organizada, e a pílula de dicas da outra tela diz qual:
 
 | Exibição | <kbd>L1</kbd> / <kbd>R1</kbd> | Dica |
 | --- | --- | --- |
-| Grade | Blocos maiores ou menores | **Zoom** |
+| Grade | Blocos maiores ou menores | Uma lupa com um mais (**Zoom** em palavras) |
 | Lista | Uma página acima ou abaixo (cinco linhas) | **Página** |
 | Carrossel | Cinco capas para trás ou para a frente (em árabe, para a frente é à esquerda) | **Pular 5** |
 | Estante | A prateleira de cima ou de baixo | **Estante** |
@@ -66,6 +66,17 @@ As dicas de botões nomeiam Start e Select (<kbd>Start</kbd>, <kbd>Select</kbd>)
 Gatilhos analógicos que só informam o quanto foram puxados (sem eventos de botão) apertam <kbd>L2</kbd> / <kbd>R2</kbd> quando você passa da metade e soltam quando você solta, então um gatilho nunca dispara duas vezes.
 
 </details>
+
+### Dicas de botões
+
+As dicas de botões moram na tela de baixo, numa pílula suave no canto: seja o que for que esteja em cima, a tela de baixo conta o que cada botão faz ali. Tocar numa dica é o mesmo que apertar o botão dela. A grade de ícones guarda algumas lá em cima, onde fazem falta: o zoom no canto enquanto você navega, e <kbd>X</kbd> e <kbd>Y</kbd> como botõezinhos redondos dos dois lados do dock.
+
+**Configurações › Controles › Dicas de botões** escolhe como elas aparecem:
+
+- **Ícones** (o padrão): um desenhinho do lado do botão. A lupa é buscar, duas setas (uma pra cima, outra pra baixo) trocam as telas, três tracinhos abrem um menu, uma lupa com um mais dá zoom, um X fecha. Uma dica cujo sentido muda (a próxima exibição, Retomar) fica com as palavras.
+- **Palavras**: cada dica escrita por extenso.
+
+Um leitor de tela fala as palavras de qualquer jeito. Quer um lembrete lá em cima também? **Configurações › Controles › Dicas no canto** (desligado no começo) põe um pequenininho num canto da tela de cima.
 
 ### Histórias longas
 
@@ -148,14 +159,11 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 | Trocar de jogo | Só enquanto um jogo roda: o seletor de jogos |
 | Todos os apps | A gaveta de apps |
 | Buscar | Buscar em todos os jogos |
-| Estatísticas e troféus | A tela de Estatísticas; ao lado, os troféus ganhos até agora |
 | Memória e armazenamento | O app [Sistema](system.md): o que está rodando e o que enche o portátil |
-| Plaza | Todo mundo em quem você esbarrou (veja [Esbarrão e a Plaza](plaza.md)), com quantos são novos ao lado, ou “Esbarrão desativado”. Não no modo privado |
-| Ferramentas ▸ | Arquivos, Notas, Teste de controle, Temas e o Guia |
+| Ferramentas ▸ | Todos os apps do próprio Tandem num só lugar (veja [Ferramentas](#tools)) |
 | Novo ▸ | Na grade de ícones: Nova pasta…, Pasta inteligente…, Adicionar ao início…, Widget…. Nos outros: Widget… |
 | Ordenar ▸ | Na grade de ícones: fechar os buracos, ou a grade do início de A a Z, por jogados recentemente ou mais jogados, ou sistemas primeiro; depois, como os jogos são ordenados |
 | Layout | Experimentar todos os layouts no próprio início (veja [Trocar de layout](#switching-layouts)); o que está em uso é nomeado ao lado. Entre os jogos de um sistema ou coleção, esta linha é **Pastas abrem como**, do mesmo jeito |
-| Editar widgets | Nos layouts com widgets (não na grade de ícones, onde <kbd>Y</kbd> levanta um bloco e segurar <kbd>Y</kbd> o move) |
 | Desfazer | Por 15 minutos depois de uma mudança na grade de ícones, com o que ele desfaz ao lado (passos mais antigos: <kbd>Y</kbd> em um espaço vazio › **Editar grade › Desfazer a última alteração**) |
 | Ocultos | Só enquanto algo está oculto: veja [Jogos ocultos](privacy.md#hidden-games-folders-and-systems) |
 | Configurações | O começo das Configurações, onde ficam todas as páginas e a busca |
@@ -163,17 +171,25 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 
 Temas, sons e música ficam em **Configurações › Aparência** e **Configurações › Som e música**, e no app **Temas**.
 
-![O painel do Start desdobrado pela esquerda: Todos os apps, Buscar, Estatísticas e troféus, Memória e armazenamento e Ferramentas, depois Novo, Ordenar, Layout e Editar widgets, depois Configurações. (A Plaza não aparece aqui porque o modo privado está ativado.)](../../site/assets/screenshots/start-panel.webp "O painel do Start")
+![O painel do Start desdobrado pela esquerda: Todos os apps, Buscar, Memória e armazenamento e Ferramentas (destacada), depois Novo, Ordenar e Layout (Grade de ícones), depois Configurações.](../../site/assets/screenshots/start-panel.webp "O painel do Start")
+
+### Ferramentas
+
+<kbd>Start</kbd> › **Ferramentas** é a casa de todos os apps do próprio Tandem, então cada um fica a dois toques mesmo com a barra do sistema desligada: a **Plaza** (com quantas pessoas novas há, ou "Esbarrão desligado"; não no modo privado), **Estatísticas**, **Troféus**, **Diário**, **Galeria** e **A seguir**, depois **Arquivos**, **Notas**, **Teste de controle**, **Temas** e o **Guia**.
+
+![Start › Ferramentas: Voltar, depois Estatísticas (destacada), Troféus, Diário, Galeria, Próximos, Arquivos e Notas, e mais embaixo. A Plaza não aparece porque o modo privado está ativado.](../../site/assets/screenshots/guide/start-tools.webp "Start › Ferramentas")
+
+Assim a primeira página do painel do Start fica curtinha: lugares para ir e jeitos de arrumar o início. Os widgets se editam onde estão (<kbd>Y</kbd> em um deles) ou em **Configurações › Início e layout › Dock e widgets › Personalizar widgets**.
 
 ### Trocar de layout
 
-<kbd>Start</kbd> › **Layout** põe o próprio início em modo de prova: o painel do Start fecha, nada cobre o início, e cantoneiras finas nos cantos dizem que você está experimentando layouts (a partir de outra tela, o Tandem vai para o início antes). Uma pílula toma o lugar da barra superior e diz o que os botões fazem (a barra superior e, na grade de ícones, o nome destacado saem da frente até você terminar). As dicas de botões dos próprios layouts (o L1 e R1 das faixas de grupos, o L1 e R1 da Órbita, as linhas de botões do Destaque e do Palco, o Zoom da grade e o L2 e R2 do cartão Continuar dela) esmaecem enquanto você experimenta, porque os botões valem as coisas da prova em todos os layouts, inclusive Destaque e Palco. A outra tela mostra um cartão do layout que você está experimentando, com os mesmos botões na pílula: **L1 R1 Layout · L2 R2 Tamanho · A Manter · B Cancelar**.
+<kbd>Start</kbd> › **Layout** põe o próprio início em modo de prova: o painel do Start fecha, nada cobre o início, e cantoneiras finas nos cantos dizem que você está experimentando layouts (a partir de outra tela, o Tandem vai para o início antes). Uma pílula toma o lugar da barra superior com o nome do layout e o tamanho dele (a barra superior e, na grade de ícones, o nome destacado saem da frente até você terminar). As dicas de botões dos próprios layouts (o L1 e R1 das faixas de grupos, o L1 e R1 da Órbita, as linhas de botões do Destaque e do Palco, o Zoom da grade e o L2 e R2 do cartão Continuar dela) esmaecem enquanto você experimenta, porque os botões valem as coisas da prova em todos os layouts, inclusive Destaque e Palco. A outra tela mostra um cartão do layout que você está experimentando, com os botões na pílula: **L1 R1 Layout · L2 R2 Tamanho · A Manter · B Cancelar**. O tamanho leva o nome do que ele muda: **Tamanho: Grande**, na Órbita **Mostra: Sistemas**, no Destaque **Lado: Esquerda**.
 
 | Aperte | O que faz |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | O layout anterior ou o próximo, dando a volta. Ele entra ao vivo, subindo, com o cursor no mesmo jogo, sistema ou coleção, e uma janela o nomeia por um momento: o Pip, o nome e um ponto para cada layout |
 | Direcional | Move dentro do layout como sempre, para você sentir como é |
-| <kbd>L2</kbd> / <kbd>R2</kbd> | O tamanho próprio do layout, ao vivo: o tamanho dos ícones da grade, o tamanho dos cartões das prateleiras, o que a Órbita carrega, o lado do trilho do Destaque, o tamanho das capas do Palco |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | O tamanho próprio do layout, ao vivo: o tamanho dos ícones da grade, o tamanho dos cartões das prateleiras, o que a Órbita mostra, o lado do trilho do Destaque, o tamanho das capas do Palco |
 | <kbd>A</kbd> | Manter o que está na tela (salvo) |
 | <kbd>B</kbd> ou <kbd>Start</kbd> | Voltar ao layout que você tinha, e ao tamanho dele, como se nada tivesse acontecido |
 
@@ -193,7 +209,7 @@ Uma barra no alto de todas as telas, menos o início em grade de ícones (e past
 | **◐ Rápido** | Só com **Botões Estatísticas e Rápido** ativado | Configurações rápidas |
 | Bateria, relógio | Como definido em **Configurações › Início e layout › Relógio** e **Bateria** | |
 
-Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Estatísticas e troféus** e segurar <kbd>Start</kbd> (ou o alto do painel lateral do <kbd>R2</kbd>) já os abrem. Ative **Configurações › Início e layout › Dock e widgets › Botões Estatísticas e Rápido** para tê-los na barra também.
+Estatísticas e Rápido começam desativados: <kbd>Start</kbd> › **Ferramentas** › **Estatísticas** e segurar <kbd>Start</kbd> (ou o alto do painel lateral do <kbd>R2</kbd>) já os abrem. Ative **Configurações › Início e layout › Dock e widgets › Botões Estatísticas e Rápido** para tê-los na barra também.
 
 Aperte <kbd>▲</kbd> no alto de uma página para chegar à barra, <kbd>◀</kbd> / <kbd>▶</kbd> para andar por ela e <kbd>▼</kbd> para voltar à página, no que você tinha destacado ali.
 
@@ -477,7 +493,7 @@ Com **1 linha** a grade fica como o menu HOME do 3DS com o zoom no máximo: uma 
 
 **O cursor deslizante.** O anel do cursor desliza de ícone em ícone em uma pequena mola e o ícone onde ele pousa se levanta; **Configurações › Aparência › Animações › Cursor deslizante** faz com que ele pule em vez disso (**Reduzir animações** também).
 
-**Mover um bloco.** Segure <kbd>Y</kbd> nele: ele sobe da grade, balança um pouco e desliza de espaço em espaço. As dicas no alto dizem o que cada botão faz:
+**Mover um bloco.** Segure <kbd>Y</kbd> nele: ele sobe da grade, balança um pouco e desliza de espaço em espaço. As dicas no alto (dentro de uma pasta, na outra tela) dizem o que cada botão faz:
 
 | Botão | O que faz |
 | --- | --- |
@@ -569,7 +585,7 @@ O Tandem dá um toque bem leve com o motor do portátil a cada vez que o cursor 
 
 ## Apps embutidos
 
-Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Troféus, Diário, Galeria, Próximos) e por <kbd>Start</kbd> › **Ferramentas** (Arquivos, Notas, Teste de controle, Temas, o Guia). Qualquer um deles também pode ficar na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o coloca lá, <kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** o tira):
+Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Troféus, Diário, Galeria, Próximos) e todos por <kbd>Start</kbd> › **Ferramentas**, que também tem Arquivos, Notas, Teste de controle, Temas, o Guia. Qualquer um deles também pode ficar na grade de ícones como qualquer outro bloco (<kbd>Y</kbd> em um espaço vazio › **Novo ›** › **App do Tandem…** o coloca lá, <kbd>Y</kbd> › **Editar** › **Organizar** › **Remover do início** o tira):
 
 | App | Botões |
 | --- | --- |

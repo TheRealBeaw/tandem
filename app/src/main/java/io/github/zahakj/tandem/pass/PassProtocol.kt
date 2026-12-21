@@ -16,9 +16,17 @@ import java.util.UUID
  * 1. read [NONCE]: the other side's `version ‖ 16-byte nonce ‖ 32-byte public key`, the nonce fresh for this
  *    connection; a finder that has that key blocked stops here, and sends nothing of its own;
  * 2. write [HELLO]: `version ‖ my 16-byte nonce ‖ my 8-byte beacon token ‖ my card` (the card signed over their
- *    nonce; the token tells them not to connect back to the beacon they would find next);
+ *    nonce; the token is unsigned, so Tandem takes it as nothing: a key swapped with lately is what stops a second
+ *    swap under the next token, PassPlanner.metLately);
  * 3. read [CARD]: `their card ‖ wave byte` (signed over my nonce), sent only once my card checked out;
  * 4. write [WAVE]: my wave byte for them. Then the finder disconnects.
+ *
+ * **What this doesn't hide.** Someone has to go first, and neither side can tell a Tandem from anything else speaking this
+ * protocol, so anyone who connects learns who this is: the NONCE read names the key (Tandems already out there need it,
+ * and it lets a finder stay silent to a key it blocked), and the card follows for anyone who sends a card of their own,
+ * made with a throwaway key if they like. A determined tracker with its own radio can therefore recognise a handheld
+ * across rotations, a blocked one too; and two radios can relay a swap between Tandems that are far apart. The
+ * rotating token only stops tracking by listening. Both are said plainly in the guide (plaza.md, privacy.md).
  *
  * A wave byte is 1 when its sender waved back at the reader on the Plaza (shown to them as "waved at you"). Waves ride
  * the connection whose cards both checked out, so they are never shown for a key that didn't prove itself.
@@ -84,6 +92,8 @@ class ServerSession(
     private val cardFor: (theirNonce: ByteArray) -> ByteArray,
     private val waveFor: (PassCard) -> Boolean,
     private val blocked: (String) -> Boolean,
+    /** Whether a swap may go ahead at [now] (the hourly cap), asked before the card's signature is checked. */
+    private val mayAnswer: (now: Long) -> Boolean = { true },
 ) {
     val nonceMessage: ByteArray = PassProtocol.nonceMessage(nonce, self)
     var peer: PassCard? = null
@@ -93,12 +103,20 @@ class ServerSession(
         private set
     var problem: CardProblem? = null
         private set
-    /** The finder's beacon token, from its hello. */
+    /** The finder's beacon token, from its hello: unsigned, anyone could send anyone's, so it is never acted on. */
     var peerToken: ByteArray? = null
         private set
 
-    /** Step 2. Returns what came of it; a blocked key is told nothing more. */
+    /** A hello has come (good or not): a connection gets one, so one connection can't make us check card after card. */
+    private var helloSeen = false
+    private var waveSeen = false
+
+    /** Step 2. Returns what came of it; a blocked key is told nothing more. Only the first hello is read. */
     fun onHello(msg: ByteArray, now: Long): PassResult {
+        if (helloSeen) return refuse(CardProblem.Malformed)
+        helloSeen = true
+        if (msg.size > PassProtocol.MAX_VALUE) return refuse(CardProblem.Malformed)
+        if (!mayAnswer(now)) return refuse(CardProblem.Busy)
         if (msg.isEmpty() || msg[0].toInt() != PassProtocol.VERSION) return refuse(CardProblem.Version)
         if (msg.size <= PassProtocol.HELLO_HEAD) return refuse(CardProblem.Malformed)
         val theirNonce = msg.copyOfRange(1, 1 + CardCodec.NONCE_BYTES)
@@ -119,9 +137,10 @@ class ServerSession(
     /** Step 3: our card for them, made once (a long read asks again at each offset), or null before a good hello. */
     fun cardMessage(): ByteArray? = reply
 
-    /** Step 4. True when the wave was taken (after a good hello). */
+    /** Step 4. True when the wave was taken (once, after a good hello). */
     fun onWave(msg: ByteArray): Boolean {
-        if (peer == null || msg.size != 1) return false
+        if (peer == null || waveSeen || msg.size != 1) return false
+        waveSeen = true
         theirWave = msg[0].toInt() == 1
         return true
     }
@@ -154,7 +173,7 @@ class ClientSession(
 
     /** Step 3: their card, checked against our nonce and the key they announced. */
     fun onCard(msg: ByteArray, now: Long): PassResult {
-        if (msg.size < 2) return PassResult.Refused(CardProblem.Malformed)
+        if (msg.size < 2 || msg.size > PassProtocol.MAX_VALUE || announced == null || peer != null) return PassResult.Refused(CardProblem.Malformed)
         val wire = msg.copyOfRange(0, msg.size - 1)
         return when (val c = CardCodec.open(wire, nonce, now, self)) {
             is CardCheck.Bad -> PassResult.Refused(c.problem)

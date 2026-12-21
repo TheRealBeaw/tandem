@@ -1,7 +1,7 @@
 # Settings: where everything lives
 
 Settings opens on eight boxy tiles, three to a row: one per page, then Search (two columns wide), each with its glyph and
-name on one line and a tiny live sketch of what is set.
+name on one line and a tiny sketch of what is set (only the highlighted tile's moves).
 Each page is a few short groups, the rows people change most first, and nothing folds away: a page fits in about a
 screen and a half. A coherent set of rarer rows (the wallpapers, the dock and widgets, accounts, performance) is a
 short **subpage**, opened from one › row on its page; B goes back to the page. X searches every row of every page and
@@ -111,8 +111,10 @@ A "›" step after a page is its subpage.
 | `Look.orbitGroups`, `orbitContinue` | Home & layout › Home screen › Orbit holds / Continue card (Orbit) | choice / toggle |
 | `Look.spotlightRail`, `spotlightBackdrop`, `spotlightMotion` | Home & layout › Home screen › Spotlight rail (left, right) / Spotlight backdrop (art, blurred cover, dim) / Spotlight motion (Spotlight) | choice / choice / toggle |
 | `Look.gameView`, `gridSize`, `cardShape`, `shelfLook`, `Settings.showTitles` | Home & layout › How games show (also Start › Games view in a system or collection; Shelf look: Wood, Matte or Open bookcase for the Shelf view) | choice / toggle |
+| `Look.worldStart` | Home & layout › How games show › Systems open on (Console's System world: recent, all, last) | choice |
 | `WeekState.on` (`week.json`) | Home & layout › How games show › Weekly picks; Reset suggestions beside it clears `notForMe`, `shown`, `rerolls` and `skipped` | toggle / action |
 | `HomeSettings.showDock`, `dock`, `Look.dockStyle`, `dockTop`, `dockAutoHide` | Home & layout › Dock & widgets › Dock › Apps dock / Choose dock apps / Dock style / Dock on top / Auto-hide dock | toggle / link / choice |
+| `Look.systemBar`, `barButtons` | Home & layout › Dock & widgets › Dock › System bar / Bar buttons (colourful, muted) | toggle / choice |
 | `WidgetStore.widgets`, `WidgetConfig.homeEnabled` | Home & layout › Dock & widgets › Widgets › Customize widgets / Widgets on the home screen | link / toggle |
 | `WidgetConfig.gridPlace` | Home & layout › Dock & widgets › Widgets › Widgets on the grid (icon grid: In cells, As a row) | choice |
 | `IconGridConfig.spans` | Y on a widget on the icon grid › Resize | menu |
@@ -140,6 +142,7 @@ A "›" step after a page is its subpage.
 | `Look.music`, `myMusic`, `soundtrack`, `soundtrackPicked`, `musicVolume` | Sound & music › Music › Music (Off, My music, Plaza, Lagoon, Terrace; `soundtrack` null reads as Plaza; picking one sets `soundtrackPicked`; an id Tandem no longer has, such as the removed `"calm"` or `"meadow"`, is forgotten on load and reads as Plaza) / Music volume | choice / slider |
 | `Look.musicShuffle` | Sound & music › Music › Shuffle my music | toggle |
 | (next song) | Sound & music › Music › Next song | action |
+| `Look.hintStyle` | Controls › Buttons › Button hints (icons, words: how the bottom screen's hints read) | choice |
 | `Look.prompts`, `xButton` | Controls › Buttons › Button prompts / X button (swap on the icon grid and Orbit homes, everywhere, or search; on Spotlight the first opens the story) | choice |
 | `ControllerSettings.bindings` (Swap A and B, Swap X and Y) | Controls › Buttons › Swap A and B (Open on B, Back on A) / Swap X and Y | toggle |
 | `ControllerSettings.bindings` | Controls › Buttons › Rebind buttons (a page: every command with its button, chord or hold; A listens for 5 s, X resets one, Y clears one, Reset all) | link |
@@ -175,7 +178,7 @@ A "›" step after a page is its subpage.
 | (none) | Play & system › Performance & sleep › Performance profiles: the one row that stands in for the three above on a device without AYN's modes ("AYN devices only"), or while Shizuku is not running ("Needs Shizuku": Android lets only the shell write AYN's keys) | action |
 | `GameMeta.perf` | Y on a game › More › Performance mode / Fan mode / Refresh rate (Default, Keep, or a value for this game) | menu |
 | `HomeSettings.freezeAsleep` | Play & system › Performance & sleep › Pause games in sleep (shows "Needs root Shizuku" without it) | toggle |
-| External `dropcache.conf` | Play & system › Performance & sleep › AynRamScript (last saved report, script folder and watchlist) | action |
+| External `dropcache.conf` | Play & system › Performance & sleep › AynRamScript (last saved report, script folder and watchlist; only once the AYNRAMSCRIPT folder is found in Download or a folder chosen before) | action |
 | `MonitorSettings.shortcut`, `shortcutKey`, `shortcutGesture` | Two screens › Tandem Monitor › Open the Monitor with (the device's button, a picked key with Press / Double press / Hold, or off; null follows the device: the middle button on the Thor, off elsewhere), Button, Gesture, Retroid's monitor button | choice, action |
 | `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Two screens › Tandem Monitor › Middle button (AYN's panel, Tandem Monitor, or press for one and hold for the other) | choice |
 | `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
@@ -187,7 +190,7 @@ A "›" step after a page is its subpage.
 | (what the card carries) | Play & system › Bump › What others see (a popup, `PassPrivacy`) | action |
 | `PlazaData.visitors` | Play & system › Bump › Open the Plaza / Clear Plaza (hold) | link / action |
 | `PlazaData.blocked` | Play & system › Bump › Blocked people (hold A unblocks all) | action |
-| (`pass-identity.bin`, no-backup) | Play & system › Bump › Bump ID (the key's safety number) | action |
+| (`pass-identity.bin`, no-backup) | Play & system › Bump › Bump ID (the key's safety number; when the keystore can't open it, Can't be read and Start fresh behind a hold, which deletes the file and its keystore key and makes a new identity) | action |
 | `HomeSettings.privateMode` | Play & system › Privacy & hidden › Private mode | toggle |
 | `Settings.showHidden` | Play & system › Privacy & hidden › Show hidden games (in private mode it asks for the PIN) | toggle |
 | `HomeSettings.offlineHidden`, `offlineUntilClosed` | Play & system › Privacy & hidden › Offline for hidden games (Off, Until closed, While playing) | choice |
@@ -196,7 +199,7 @@ A "›" step after a page is its subpage.
 | Home app role | Play & system › Tandem › Use Tandem as the Home screen | link |
 | Backups (`data/Backup.kt`, `ui/BackupScreen.kt`) | Play & system › Your data › Back up (parts to include, account keys) and Restore (backups newest first, X deletes; then parts to put back) | link |
 | (import my Cocoon setup, import gamelists) | Play & system › Your data › Import my Cocoon setup / Undo Cocoon import / Import details | action |
-| Play stats, export | Start › Stats & trophies (the Stats screen); Play & system › Your data › Export play stats (CSV in `ROMs/tandem`) | link / action |
+| Play stats, export | Start › Tools › Stats (the Stats screen); Play & system › Your data › Export play stats (CSV in `ROMs/tandem`) | link / action |
 | Update check (`Updates.kt`) | Play & system › Updates › Updates (this version and the update's state: Up to date, 0.4.1 available, Downloading 42 %, Verifying, or what went wrong; A checks, or shows the update). Builds with `-PselfUpdate=false` show About Tandem (version and licence) instead | action |
 | What's new (`ui/whatsnew/`) | Play & system › Updates › What's new in 0.9 (opens the current version's deck; its slides play in the side panel). In every build | action |
 | `Settings.whatsNew` | Play & system › Updates › Show what's new (the deck opens by itself once on the first start of a new minor version; off, never, and the version counts as seen) | toggle |

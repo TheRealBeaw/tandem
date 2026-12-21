@@ -13,11 +13,12 @@
     <string name="panels_start_sort">並べ替え</string>
     <string name="panels_start_edit_grid">グリッドを編集</string>
     <string name="panels_start_undo">元に戻す</string>
-    <string name="panels_start_edit_widgets">ウィジェットを編集</string>
     <string name="panels_start_hidden">非表示</string>
     <string name="panels_start_settings">設定</string>
     <string name="panels_start_layout">レイアウト</string>
     <string name="panels_layout_hint_size">サイズ：%1$s</string>
+    <string name="panels_layout_hint_shows">表示：%1$s</string>
+    <string name="panels_layout_hint_side">位置：%1$s</string>
     <string name="panels_layout_hint_keep">決定</string>
     <string name="panels_layout_hint_cancel">キャンセル</string>
     <string name="panels_layout_hint_layout">レイアウト</string>

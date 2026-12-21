@@ -46,7 +46,7 @@ Shared looks carry the view of their layout.
 
 ## The top bar
 
-Pip and Tandem, the crumb, Scraping and Open game pills when they matter, the games view chip inside a folder,
+Pip and Tandem (the name goes first when the bar is short of room), the crumb, Scraping and Open game pills when they matter, the games view chip inside a folder,
 the radios, battery and clock. **Stats and Quick are gone by default** (Start and holding Start already open them);
 **Dock & widgets › Stats and Quick buttons** brings them back.
 
@@ -71,6 +71,8 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   its own buttons, A Resume and Y Close game; Y asks in that hint (Again to close, four seconds) and the card says
   Close it?. A long press on the card opens its options. The shared pieces (LiveDot, LiveBadge, CloseHint in
   ui/LiveGame.kt) are the same on the Resume page, Now playing, the switcher and the bottom screen.
+- **Opens on:** Recent, or All games, or the tab it was left on this run (Home & layout › How games show › Systems
+  open on, `Look.worldStart`).
 - **States:** a system never played opens on All games (empty tabs are dropped); no art leaves the system's ground;
   long names ellipsize in the header, whole on the bottom screen; RTL mirrors tabs and rows.
 
@@ -82,8 +84,8 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   to two lines. The art shows whole above; the logo stands on it with up to three screenshots beside it. Everything
   to read sits **on the art**, which falls softly into the theme's ground from a little above where the words begin
   (measured, so it follows them), in heavier type with the art's text shadow; coloured facts are measured against
-  that ground: chips (system, year, rating, the first genres), the story beside the details (genres, developer,
-  publisher, players), the play stats, the buttons. The buttons and play stats keep their room first; the story and
+  that ground: one quiet line of facts (system, year, rating), the story beside the details (every genre, developer,
+  publisher, players; the genres only there), the play stats, the buttons. The buttons and play stats keep their room first; the story and
   details give up lines. No L1 R1 hint among the buttons: the strip over the rail shows the groups.
 - **Interaction:** ▲▼ the rail, L1 / R1 the group, X the whole story (scrolling), ▶ away from the rail: only the art.
 - **States:** no story: the words say how to get one (Y › Edit game › Find art); no logo: the name in display type;
@@ -119,7 +121,7 @@ the radios, battery and clock. **Stats and Quick are gone by default** (Start an
   everywhere.
 - **The story:** on a dual-screen device the details on the other screen tell it, so the top keeps to the logo, a
   line of facts and the art. With nothing below (one screen, Tandem's bottom screen not up, or showing art or the
-  clock) it sits beside the words in a card as tall as their room (`StoryCard`, `storyBelow`).
+  clock) it sits beside the words, plain on the art, as tall as their room (`PlainStory`, `storyBelow`).
 
 ### Shelves, Icon grid, Orbit
 
@@ -178,6 +180,10 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
   eases back to the top. Any input puts it back at the top to wait again, so it never moves while you navigate; it
   holds still with Reduce motion, animations off or Battery saver. One float in a graphics layer: no recomposition.
 - R3, the hint or a tap opens `StoryReader`, the whole story with its paragraphs, in a popup: ▲▼ scroll, A or B close.
+- The details on the other screen set the story plain on the art (`PlainStory`, ui/StoryBox.kt): only the soft
+  art-tinted shade (`artScrim`) and the words' glow behind it, the last line fading, and the Read hint inline at its
+  end with no pill. The logo gives way first (`detailsLogoCap`), so the story always keeps four whole lines; trophies
+  and the play status share one line under the facts and the green played line (`TrophyStatusLine`).
 
 ### Motion
 

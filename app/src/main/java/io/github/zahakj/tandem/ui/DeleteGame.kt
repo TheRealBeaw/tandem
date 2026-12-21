@@ -2,7 +2,6 @@ package io.github.zahakj.tandem.ui
 
 import android.content.Context
 import android.content.Intent
-import android.text.format.Formatter
 import android.util.Log
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -210,7 +209,7 @@ object DeleteGame {
             val hidden = Privacy.isHidden(g)
             forget(g, keep)
             if (!hidden) Log.i("Tandem", "Deleted ${io.github.zahakj.tandem.LogSafe.game(g.key)}: ${res.deleted} items, ${res.freed} bytes, ${res.failed.size} failed")
-            val freed = Formatter.formatShortFileSize(Tx.context, res.freed)
+            val freed = Tx.size(res.freed)
             Toasts.show(
                 if (res.failed.isEmpty()) Tx.s(R.string.library_delete_done, name, freed)
                 else Tx.p(R.plurals.library_delete_done_failed, res.failed.size, name, freed, res.failed.size),
@@ -284,7 +283,7 @@ object DeleteGame {
 }
 
 @Suppress("UNUSED_PARAMETER")
-private fun size(ctx: Context, bytes: Long): String = Formatter.formatShortFileSize(Tx.context, bytes)
+private fun size(ctx: Context, bytes: Long): String = Tx.size(bytes)
 
 /** Rendered once in the app root, below the confirm popup. */
 @Composable

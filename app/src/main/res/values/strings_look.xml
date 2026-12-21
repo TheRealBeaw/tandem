@@ -235,6 +235,9 @@
 
     <string name="look_controls_prompts">Button prompts</string>
     <string name="look_controls_prompts_help">How buttons are drawn in hints: Tandem\'s pastels, or Xbox, PlayStation or Nintendo style.</string>
+    <string name="look_controls_hints">Button hints</string>
+    <string name="look_controls_hints_icons">Icons</string>
+    <string name="look_controls_hints_words">Words</string>
     <string name="look_controls_swap_ab">Swap A and B</string>
     <string name="look_controls_swap_ab_help">Confirm with B and go back with A, like on a Nintendo console. Hints follow along.</string>
     <string name="look_controls_swap_xy">Swap X and Y</string>
@@ -633,6 +636,10 @@
     </plurals>
     <string name="look_system_bar">System bar</string>
     <string name="look_system_bar_help">Plaza, Stats, Trophies and the rest as small glyphs in the top bar, instead of tiles on the home screen</string>
+    <string name="look_bar_buttons">Bar buttons</string>
+    <string name="look_bar_buttons_help">The system bar\'s round buttons each in their own colour, or all in one quiet tone.</string>
+    <string name="look_bar_buttons_colourful">Colourful</string>
+    <string name="look_bar_buttons_muted">Muted</string>
     <string name="look_group_app_icons">App icons</string>
     <string name="look_app_icon_pack">Icon pack</string>
     <string name="look_app_icon_pack_help">An Android icon pack you installed (the kind made for Nova, Lawnchair and other launchers) redraws your app icons in the dock, All apps, the icon grid, Android Games and the companion. None keeps each app\'s own icon. A picture you chose for an app (Choose icon) still wins.</string>
@@ -644,4 +651,9 @@
     <string name="look_wall_own_title">A picture for the wallpaper</string>
     <string name="look_wall_own_failed">Couldn\'t copy that picture</string>
     <string name="look_wall_own_done">%1$s is your wallpaper now</string>
+    <string name="look_world_start">Systems open on</string>
+    <string name="look_world_start_help">Which tab a system opens on when Console opens folders as System world: Recent (when you have played something there), All games A to Z, or the tab you were on last time.</string>
+    <string name="look_world_start_recent">Recent</string>
+    <string name="look_world_start_all">All games</string>
+    <string name="look_world_start_last">Where I left off</string>
 </resources>

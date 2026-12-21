@@ -170,7 +170,7 @@ object Dates {
     fun at(ms: Long): ZonedDateTime = Instant.ofEpochMilli(ms).atZone(zone)
 
     private fun timeOf(t: ZonedDateTime): String =
-        android.text.format.DateFormat.getTimeFormat(Tx.context).format(java.util.Date(t.toInstant().toEpochMilli()))
+        Tx.time(java.util.Date(t.toInstant().toEpochMilli()))
 
     private fun other(sys: CalendarSystem, t: ZonedDateTime, kind: DateKind, weekday: TextStyle?): String {
         val d = day(sys, t.toLocalDate())

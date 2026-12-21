@@ -40,17 +40,17 @@ En todos los diseños del inicio, los botones superiores dan el siguiente salto 
 | Spotlight | El grupo anterior o siguiente, desde su inicio | Como en Estantes | A cada lado del nombre del grupo, sobre el riel |
 | Escenario | Desliza a la página anterior o siguiente | En la fila: la letra anterior o siguiente | La franja de nombres cortos arriba |
 | Prism | Categoría anterior o siguiente, o sistema al explorar juegos | Como en Estantes | La fila horizontal de iconos |
-| Cuadrícula de íconos | Íconos más grandes o más pequeños (la cuadrícula la organizas tú, así que no tiene grupos que pasar) | <kbd>L2</kbd> la franja Jugados recientemente; en la tarjeta Continuar, el juego anterior o siguiente | **L1 Zoom R1** en la esquina de arriba |
+| Cuadrícula de íconos | Íconos más grandes o más pequeños (la cuadrícula la organizas tú, así que no tiene grupos que pasar) | <kbd>L2</kbd> la franja Jugados recientemente; en la tarjeta Continuar, el juego anterior o siguiente | <kbd>L1</kbd> y <kbd>R1</kbd> alrededor de una lupa (o **Zoom**) en la esquina de arriba |
 
 En Estantes, Órbita y la cuadrícula de íconos, la píldora de botones de la otra pantalla también nombra los botones superiores (**L1 R1 Filas**, **Grupos**, **Zoom**). Los otros diseños ya los muestran en la pantalla de arriba (las pestañas, los carretes, el orden, la franja), así que no los repiten abajo.
 
 ### L1 y R1 en carpetas
 
-Dentro de un sistema, colección o género, abierto como página o como ventana sobre el inicio, y dentro de una carpeta de la cuadrícula de íconos, solo la **cuadrícula** tiene zoom. Ahí los botones superiores nunca cambian a otro sistema o género: presiona <kbd>B</kbd> y elige otro, como en una consola. Todas las demás vistas usan los botones superiores para llevar el resaltado lejos, según cómo esté armada esa vista, y la fila de indicaciones (la de la carpeta y la píldora de la otra pantalla) te dice cuál:
+Dentro de un sistema, colección o género, abierto como página o como ventana sobre el inicio, y dentro de una carpeta de la cuadrícula de íconos, solo la **cuadrícula** tiene zoom. Ahí los botones superiores nunca cambian a otro sistema o género: presiona <kbd>B</kbd> y elige otro, como en una consola. Todas las demás vistas usan los botones superiores para llevar el resaltado lejos, según cómo esté armada esa vista, y la píldora de ayudas de la otra pantalla te dice cuál:
 
 | Vista | <kbd>L1</kbd> / <kbd>R1</kbd> | Indicación |
 | --- | --- | --- |
-| Cuadrícula | Íconos más grandes o más pequeños | **Zoom** |
+| Cuadrícula | Íconos más grandes o más pequeños | Una lupa con un más (**Zoom** en palabras) |
 | Lista | Una página arriba o abajo (cinco filas) | **Página** |
 | Carrusel | Cinco portadas atrás o adelante (en árabe, adelante es a la izquierda) | **Saltar 5** |
 | Estante | El estante de arriba o de abajo | **Estante** |
@@ -66,6 +66,17 @@ Las indicaciones nombran Start y Select (<kbd>Start</kbd>, <kbd>Select</kbd>) ta
 Los gatillos analógicos que solo informan cuánto se presionan (sin eventos de botón) presionan <kbd>L2</kbd> / <kbd>R2</kbd> cuando pasas de la mitad y lo sueltan cuando los liberas, así que un gatillo nunca se dispara dos veces.
 
 </details>
+
+### Ayudas de botones
+
+Las ayudas de botones viven en la pantalla de abajo, en una píldora suave en su esquina: tengas lo que tengas arriba, la pantalla de abajo te dice qué hace cada botón ahí. Toca una ayuda y es como presionar su botón. La cuadrícula de íconos se queda con unas pocas arriba, justo donde hacen falta: el zoom en su esquina mientras navegas, y <kbd>X</kbd> y <kbd>Y</kbd> como botoncitos redondos a cada lado del dock.
+
+**Ajustes › Controles › Ayudas de botones** elige cómo se leen:
+
+- **Iconos** (de serie): un dibujito al lado del botón. La lupa es buscar, dos flechas (una arriba, otra abajo) intercambian las pantallas, tres rayas abren un menú, una lupa con un más hace zoom, una cruz cierra. Una ayuda cuyo sentido cambia (la vista siguiente, Continuar) se queda con sus palabras.
+- **Palabras**: cada ayuda escrita con todas sus letras.
+
+Un lector de pantalla dice las palabras de todos modos. ¿Quieres un recordatorio arriba también? **Ajustes › Controles › Indicaciones en la esquina** (apagado al principio) pone uno pequeñito en una esquina de la pantalla de arriba.
 
 ### Historias largas
 
@@ -148,14 +159,11 @@ Los interruptores del dispositivo (brillo, Wi-Fi, Ahorro de batería, el salvapa
 | Cambiar de juego | Solo mientras corre un juego: el selector de juegos |
 | Todas las apps | El cajón de apps |
 | Buscar | Busca en todos los juegos |
-| Estadísticas y trofeos | La pantalla de Estadísticas; al lado, los trofeos ganados hasta ahora |
 | Memoria y espacio | La app [Sistema](system.md): qué está corriendo y qué llena la consola |
-| Plaza | Todas las personas con que te cruzaste (mira [Bump y la Plaza](plaza.md)), con cuántas son nuevas al lado, o “Bump está desactivado”. No aparece en modo privado |
-| Herramientas ▸ | Archivos, Notas, Prueba del mando, Temas y la Guía |
+| Herramientas ▸ | Todas las apps propias de Tandem en un solo lugar (mira [Herramientas](#tools)) |
 | Nuevo ▸ | En la cuadrícula de íconos: Nueva carpeta…, Carpeta inteligente…, Agregar al inicio…, Widget…. Si no: Widget… |
 | Ordenar ▸ | En la cuadrícula de íconos: cerrar huecos, o el inicio de la A a la Z, por jugados recientemente o más jugados, o sistemas primero; luego cómo se ordenan los juegos |
 | Diseño | Prueba cada diseño del inicio sobre el inicio mismo (mira [Cambiar de diseño](#switching-layouts)); al lado aparece el que usas. Entre los juegos de un sistema o colección esta fila es **Las carpetas abren como**, de la misma forma |
-| Editar widgets | En los diseños con widgets (no en la cuadrícula de íconos, donde <kbd>Y</kbd> levanta un ícono y mantener <kbd>Y</kbd> lo mueve) |
 | Deshacer | Durante 15 minutos después de un cambio en la cuadrícula de íconos, con lo que revierte al lado (pasos anteriores: <kbd>Y</kbd> en un lugar vacío › **Editar cuadrícula › Deshacer el último cambio**) |
 | Ocultos | Solo mientras hay algo oculto: mira [Juegos ocultos](privacy.md#hidden-games-folders-and-systems) |
 | Ajustes | La portada de Ajustes, donde están todas las páginas y la búsqueda |
@@ -163,17 +171,25 @@ Los interruptores del dispositivo (brillo, Wi-Fi, Ahorro de batería, el salvapa
 
 Los temas, sonidos y música están en **Ajustes › Aspecto** y **Ajustes › Sonido y música**, y en la app **Temas**.
 
-![El panel Start desplegado desde la izquierda: Todas las apps, Buscar, Estadísticas y trofeos, Memoria y espacio y Herramientas; luego Nuevo, Ordenar, Diseño y Editar widgets; luego Ajustes. (Falta Plaza porque el modo privado está activado.)](../../site/assets/screenshots/start-panel.webp "El panel Start")
+![El panel Start desplegado desde la izquierda: Todas las apps, Buscar, Memoria y espacio y Herramientas (resaltada); luego Nuevo, Ordenar y Diseño (Cuadrícula de íconos); luego Ajustes.](../../site/assets/screenshots/start-panel.webp "El panel Start")
+
+### Herramientas
+
+<kbd>Start</kbd> › **Herramientas** es la casa de todas las apps propias de Tandem, así que cada una queda a dos toques aunque apagues la barra del sistema: la **Plaza** (con cuántas personas nuevas hay, o "Bump está apagado"; no en modo privado), **Estadísticas**, **Trofeos**, **Diario**, **Galería** y **A continuación**, y después **Archivos**, **Notas**, **Prueba del mando**, **Temas** y la **Guía**.
+
+![Start › Herramientas: Atrás, luego Estadísticas (resaltada), Trofeos, Diario, Galería, A continuación, Archivos y Notas, y más abajo. Falta Plaza porque el modo privado está activado.](../../site/assets/screenshots/guide/start-tools.webp "Start › Herramientas")
+
+Así la primera página del panel Start queda corta: lugares a los que ir y formas de acomodar el inicio. Los widgets se editan donde están (<kbd>Y</kbd> sobre uno) o en **Ajustes › Inicio y diseño › Dock y widgets › Personalizar widgets**.
 
 ### Cambiar de diseño
 
-<kbd>Start</kbd> › **Diseño** pone el inicio mismo en modo de prueba: el panel Start se cierra, nada tapa el inicio y unos corchetes finos en sus esquinas te avisan que estás probando diseños (desde otra pantalla, Tandem va primero al inicio). Una píldora ocupa el lugar de la barra superior y dice qué hace cada botón (la barra superior, y en la cuadrícula de íconos el nombre resaltado, se hacen a un lado hasta que termines). Las indicaciones de botones de cada diseño (L1 y R1 en las franjas de grupos, L1 y R1 de Órbita, las líneas de botones de Spotlight y Escenario, el Zoom de la cuadrícula y L2 y R2 de su tarjeta Continuar) se desvanecen mientras pruebas, porque los botones hacen lo de la prueba en todos los diseños, Spotlight y Escenario incluidos. La otra pantalla muestra una tarjeta del diseño que estás probando, con los mismos botones en su píldora: **L1 R1 Diseño · L2 R2 Tamaño · A Conservar · B Cancelar**.
+<kbd>Start</kbd> › **Diseño** pone el inicio mismo en modo de prueba: el panel Start se cierra, nada tapa el inicio y unos corchetes finos en sus esquinas te avisan que estás probando diseños (desde otra pantalla, Tandem va primero al inicio). Una píldora ocupa el lugar de la barra superior con el nombre del diseño y su tamaño (la barra superior, y en la cuadrícula de íconos el nombre resaltado, se hacen a un lado hasta que termines). Las indicaciones de botones de cada diseño (L1 y R1 en las franjas de grupos, L1 y R1 de Órbita, las líneas de botones de Spotlight y Escenario, el Zoom de la cuadrícula y L2 y R2 de su tarjeta Continuar) se desvanecen mientras pruebas, porque los botones hacen lo de la prueba en todos los diseños, Spotlight y Escenario incluidos. La otra pantalla muestra una tarjeta del diseño que estás probando, con los botones en su píldora: **L1 R1 Diseño · L2 R2 Tamaño · A Conservar · B Cancelar**. El tamaño se llama por lo que cambia: **Tamaño: Grande**, en Órbita **Muestra: Sistemas**, en Spotlight **Lado: Izquierda**.
 
 | Presiona | Qué hace |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | El diseño anterior o siguiente, dando la vuelta. Se aplica en vivo, apareciendo desde abajo, con el resaltado en el mismo juego, sistema o colección, y una ventana lo nombra un momento: Pip, su nombre y un punto por cada diseño |
 | Cruceta | Te mueves dentro del diseño como siempre, para que lo sientas |
-| <kbd>L2</kbd> / <kbd>R2</kbd> | El tamaño propio del diseño, en vivo: el tamaño de íconos de la cuadrícula, el tamaño de tarjetas de los estantes, lo que contiene Órbita, el lado del riel de Spotlight, el tamaño de portadas de Escenario |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | El tamaño propio del diseño, en vivo: el tamaño de íconos de la cuadrícula, el tamaño de tarjetas de los estantes, lo que muestra Órbita, el lado del riel de Spotlight, el tamaño de portadas de Escenario |
 | <kbd>A</kbd> | Conserva lo que se ve (guardado) |
 | <kbd>B</kbd> o <kbd>Start</kbd> | Regresa el diseño que tenías, y su tamaño, como si nada |
 
@@ -193,7 +209,7 @@ Una barra arriba de cada pantalla, salvo el inicio en cuadrícula de íconos (y 
 | **◐ Rápido** | Solo con **Botones Estadísticas y Rápido** activado | Ajustes rápidos |
 | Batería, reloj | Según **Ajustes › Inicio y diseño › Reloj** y **Batería** | |
 
-Estadísticas y Rápido vienen desactivados: <kbd>Start</kbd> › **Estadísticas y trofeos** y mantener <kbd>Start</kbd> (o la parte de arriba del panel lateral de <kbd>R2</kbd>) ya los abren. Activa **Ajustes › Inicio y diseño › Dock y widgets › Botones Estadísticas y Rápido** para tenerlos también en la barra.
+Estadísticas y Rápido vienen desactivados: <kbd>Start</kbd> › **Herramientas** › **Estadísticas** y mantener <kbd>Start</kbd> (o la parte de arriba del panel lateral de <kbd>R2</kbd>) ya los abren. Activa **Ajustes › Inicio y diseño › Dock y widgets › Botones Estadísticas y Rápido** para tenerlos también en la barra.
 
 Presiona <kbd>▲</kbd> desde lo más alto de una página para llegar a la barra, <kbd>◀</kbd> / <kbd>▶</kbd> para moverte por ella y <kbd>▼</kbd> para volver a la página, a lo que tenías resaltado.
 
@@ -477,7 +493,7 @@ Con **1 fila**, la cuadrícula se ve como el menú HOME de la 3DS con todo el zo
 
 **El resaltado viajero.** El anillo de resaltado se desliza de ícono en ícono con un pequeño rebote y el ícono donde cae se eleva; **Ajustes › Aspecto › Movimiento › Resaltado viajero** hace que salte (igual que **Reducir movimiento**).
 
-**Mover un ícono.** Mantén <kbd>Y</kbd> sobre él: se despega de la cuadrícula, se balancea un poco y se desliza de lugar en lugar. Las indicaciones de arriba dicen qué hace cada botón:
+**Mover un ícono.** Mantén <kbd>Y</kbd> sobre él: se despega de la cuadrícula, se balancea un poco y se desliza de lugar en lugar. Las ayudas de arriba (dentro de una carpeta, en la otra pantalla) dicen qué hace cada botón:
 
 | Botón | Qué hace |
 | --- | --- |
@@ -569,7 +585,7 @@ Tandem da un toquecito muy suave con el motor de la consola cada vez que se muev
 
 ## Apps integradas
 
-Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Estadísticas, Trofeos, Diario, Galería, A continuación) y desde <kbd>Start</kbd> › **Herramientas** (Archivos, Notas, Prueba del mando, Temas, la Guía). Cualquiera puede estar también en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la pone ahí, <kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** la quita):
+Las apps propias de Tandem se abren desde la barra del sistema (Plaza, Estadísticas, Trofeos, Diario, Galería, A continuación) y todas desde <kbd>Start</kbd> › **Herramientas**, que además tiene Archivos, Notas, Prueba del mando, Temas, la Guía. Cualquiera puede estar también en la cuadrícula de íconos como cualquier otro ícono (<kbd>Y</kbd> en un lugar vacío › **Nuevo ›** › **App de Tandem…** la pone ahí, <kbd>Y</kbd> › **Editar** › **Organizar** › **Quitar del inicio** la quita):
 
 | App | Botones |
 | --- | --- |

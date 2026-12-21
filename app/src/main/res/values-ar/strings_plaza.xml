@@ -96,8 +96,6 @@
     <string name="plaza_status_no_bt">لا بلوتوث في هذا الجهاز</string>
     <string name="plaza_empty_off">شغّل «صدفة» وتعرّف إلى أجهزة Tandem أخرى وأنت تتنقّل في يومك.</string>
     <string name="plaza_empty_off_action">جهّز «صدفة»</string>
-    <string name="plaza_empty_none">لا أحد بعد. خذ جهازك معك في جولة!</string>
-    <string name="plaza_empty_none_action">عدّل «أنا»</string>
     <string name="plaza_empty_new">لا وجوه جديدة منذ آخر زيارة.</string>
     <string name="plaza_empty_new_action">اعرض الجميع</string>
     <string name="plaza_private_title">الساحة تستريح</string>
@@ -203,6 +201,11 @@
     <string name="plaza_settings_id_help_none">يُصنع مفتاح «صدفة» على هذا الجهاز أول مرة تشغّلها فيها.</string>
     <string name="plaza_settings_id_action">اعرض</string>
     <string name="plaza_settings_id_toast">رقم الأمان: %1$s</string>
+    <string name="plaza_settings_id_lost">تعذّرت قراءته</string>
+    <string name="plaza_settings_id_lost_help">لم يعد مخزن مفاتيح هذا الجهاز قادرًا على فتح مفتاح «صدفة» الخاص بك. «بداية جديدة» تصنع مفتاحًا جديدًا: سيراك من قابلتهم شخصًا جديدًا.</string>
+    <string name="plaza_settings_id_reset">بداية جديدة</string>
+    <string name="plaza_id_reset_title">البدء من جديد بمفتاح جديد؟</string>
+    <string name="plaza_settings_id_reset_done">صُنع مفتاح «صدفة» جديد.</string>
 
     <string name="plaza_on_toast">«صدفة» تعمل. أجمل الصدف بانتظارك!</string>
     <string name="plaza_bt_off_toast">«صدفة» تعمل. شغّل البلوتوث لتبدأ الصدف.</string>

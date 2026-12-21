@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -91,7 +90,7 @@ internal fun SettingsHomeTile(
         val accent = Palette.Accent
         val ink = Palette.readable(accent)
         val still = showcaseStill()
-        val f = animateFloatAsState(if (focused) 1f else 0f, tween(240), label = "tile-focus")
+        val f = animateFloatAsState(if (focused) 1f else 0f, Motion.timed(240), label = "tile-focus")
         // The sway runs on the shared ambient clock, only on the highlighted tile, and fades with the highlight.
         val swaying = rememberAmbient(focused && !still)
         val px = with(LocalDensity.current) { 1.dp.toPx() }
@@ -160,10 +159,20 @@ internal fun SettingsHomeTile(
                         alpha = 0.78f + 0.22f * f.value
                     },
                 contentAlignment = Alignment.Center,
-            ) { Box(Modifier.heightIn(max = SketchHeight).fillMaxHeight(), contentAlignment = Alignment.Center) { hint() } }
+            ) {
+                Box(Modifier.heightIn(max = SketchHeight).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalTileFocused provides focused) { hint() }
+                }
+            }
         }
     }
 }
+
+/** True inside the highlighted tile's sketch: a sketch moves only there, every other tile shows a still frame. */
+internal val LocalTileFocused = androidx.compose.runtime.compositionLocalOf { false }
+
+/** Whether a tile sketch may move: only on the highlighted tile, never while showcases hold still. */
+internal fun sketchMoves(focused: Boolean, still: Boolean): Boolean = focused && !still
 
 private val TileHeader = 36.dp
 private val SketchHeight = 44.dp
@@ -301,14 +310,14 @@ private fun ScreensHint() {
     }
 }
 
-/** Sound & music: an equaliser, dancing while sounds or music are on, flat and dim when both are off. */
+/** Sound & music: an equaliser, dancing on the highlighted tile while sounds or music are on (a still frame elsewhere), flat and dim when both are off. */
 @Composable
 private fun EqualizerHint() {
     val look = Store.settings.look
     val on = look.sounds || look.music
     val accent = Palette.Accent
     val muted = Palette.Muted
-    val moving = rememberAmbient(on && !showcaseStill() && layerActive())
+    val moving = rememberAmbient(on && sketchMoves(LocalTileFocused.current, showcaseStill()) && layerActive())
     Canvas(Modifier.fillMaxHeight().aspectRatio(1.5f)) {
         val n = 5
         val h = size.height

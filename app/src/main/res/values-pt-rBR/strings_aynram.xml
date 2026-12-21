@@ -1,0 +1,29 @@
+<resources>
+    <string name="aynram_group">Último relatório</string>
+    <string name="aynram_help">Abra a lista de vigia para escolher os apps. Este é o último relatório salvo; o script pode ter parado desde então.</string>
+    <string name="aynram_boot">Início automático: %1$s</string>
+    <string name="aynram_reading">Lendo…</string>
+    <string name="aynram_invalid">Confira a configuração</string>
+    <string name="aynram_choose">Escolha a pasta</string>
+    <string name="aynram_missing">Escolha a pasta AYNRAMSCRIPT já extraída. O Tandem só edita a lista de vigia; instalar e iniciar o script fica com você.</string>
+    <string name="aynram_bad_help">Confira o acesso aos arquivos e se o dropcache.conf tem no máximo uma linha APPS ativa, só com nomes de pacote. Para trocar de instalação, escolha outra pasta.</string>
+    <string name="aynram_stopped">Parado</string>
+    <string name="aynram_unknown">Desconhecido</string>
+    <string name="aynram_running">Rodando</string>
+    <string name="aynram_basic">Rodando · Basic</string>
+    <string name="aynram_plus">Rodando · Plus</string>
+    <string name="aynram_save">Salvar lista de vigia</string>
+    <string name="aynram_saving">Salvando…</string>
+    <string name="aynram_pending">Não salva</string>
+    <string name="aynram_saved">Salva</string>
+    <string name="aynram_save_help">Escolha os apps abaixo e salve antes de sair desta página. Depois inicie ou reinicie o AynRamScript para aplicar as mudanças.</string>
+    <string name="aynram_empty">Deixe pelo menos um app na lista de vigia.</string>
+    <string name="aynram_restart">Lista salva! Inicie ou reinicie o AynRamScript para aplicar.</string>
+    <string name="aynram_changed">A configuração mudou fora do Tandem. Dê uma olhada na lista recarregada.</string>
+    <string name="aynram_failed">Não foi possível salvar a lista de vigia. Confira o acesso à pasta.</string>
+    <string name="aynram_refresh">Atualizar relatório</string>
+    <string name="aynram_refresh_help">Lê de novo o status e a lista de vigia. Uma configuração mais recente substitui as edições não salvas.</string>
+    <string name="aynram_folder">Pasta do script</string>
+    <string name="aynram_self">%1$s\nVigie o Tandem para manter a checagem de memória ativa enquanto você navega. Isso pode gastar mais bateria.</string>
+    <string name="aynram_app">%1$s\nEste app é vigiado enquanto estiver aberto. Salve a lista acima para aplicar sua escolha.</string>
+</resources>

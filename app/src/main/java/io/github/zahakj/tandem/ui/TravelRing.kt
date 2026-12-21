@@ -3,7 +3,6 @@ package io.github.zahakj.tandem.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -101,7 +100,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
             if (pending === start) pending = null
             if (from != null) lag.animateTo(Rect.Zero, spring(0.7f, 600f), initialVelocity = velocity)
         }
-        scope.launch { shown.animateTo(1f, tween(90)) }
+        scope.launch { shown.animateTo(1f, Motion.timed(90)) }
     }
 
     /** The ring's offset set by the last [report] whose spring hasn't started yet. */
@@ -113,7 +112,7 @@ class TravelRing internal constructor(private val scope: CoroutineScope) {
     fun leave(key: String) {
         if (this.key != key) return
         this.key = null
-        scope.launch { shown.animateTo(0f, tween(140)) }
+        scope.launch { shown.animateTo(0f, Motion.timed(140)) }
     }
 
     /** Draws the ring, grown by [grow] about its middle as the tile is; nothing while [hidden] (a swap arriving). */

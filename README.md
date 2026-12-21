@@ -32,13 +32,13 @@
 
 <table>
   <tr>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console.webp" alt="Console on Continue: Captain Toad: Treasure Tracker's logo over its art, a row of recent games from the 3DS, Wii U and Switch, and the dock."><br><b>Console, your games up front</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console-world.webp" alt="The Nintendo 3DS's own world on the Console: its tabs, Kirby: Planet Robobot over its art, and a row of 3DS covers."><br><b>Every system, its own world</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console.webp" alt="Console on Continue: Captain Toad: Treasure Tracker's logo over its art, a row of recent games from the 3DS, Wii U, PC and DS, and the dock."><br><b>Console, your games up front</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/console-world.webp" alt="The Nintendo 3DS's own world on the Console: its tabs, Captain Toad: Treasure Tracker over its art, and a row of 3DS covers."><br><b>Every system, its own world</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/carousel.webp" alt="Carousel on the Recent reel: Mario Kart 8's box in the middle, the boxes either side turning away, its art behind."><br><b>Carousel turns the box</b></td>
   </tr>
   <tr>
     <td width="33%" align="center"><img src="site/assets/screenshots/spotlight.webp" alt="Spotlight on the Wii U group: The Wind Waker HD's art fills the screen, a rail of covers on the left, its logo, story and play time."><br><b>Spotlight on the art</b></td>
-    <td width="33%" align="center"><img src="site/assets/screenshots/guide/library.webp" alt="Library in Recently played order: the filter chips, a list of games with when each was last played, and Mario Kart 8's art and story beside it."><br><b>Library, every game, one list</b></td>
+    <td width="33%" align="center"><img src="site/assets/screenshots/guide/library.webp" alt="Library in Most played order: the filter chips, a list of games with their play time, and Chants of Sennaar's art and story beside it."><br><b>Library, every game, one list</b></td>
     <td width="33%" align="center"><img src="site/assets/screenshots/guide/stage.webp" alt="Stage on the Nintendo 3DS page: the strip of groups along the top, Captain Toad's logo over its art and a row of 3DS covers."><br><b>Stage, a page per system</b></td>
   </tr>
   <tr>
@@ -133,6 +133,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   kept only as a Peanuts `.nup` package count as games too; a game you have both ways shows once.
 - **Other app…** plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.
 - Stream PC games with Moonlight; per-game performance and fan modes on AYN handhelds; Do Not Disturb while you play.
+  With AynRamScript installed, its last report and app watchlist sit in **Settings › Play & system › Performance & sleep**.
 
 **Your library**
 
@@ -163,11 +164,11 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 
 - Nine home layouts, tried live from **Start › Layout**: Shelves, an icon grid, the Carousel cinema (one game at a
   time, X turns its box round), Library (every game in one list with filters and orders), the Console dashboard
-  (tabs, and each system opens as its own world), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
+  (tabs, and each system opens as its own world, on the tab you choose), Orbit, Spotlight, Stage and Prism. L1 and R1 always make the next bigger
   move: a tab, a reel, a page, an order.
 - Covers drawn by one rule everywhere: the game's best picture for the spot, cropped to fill, never blown up.
 - Built-in themes and theme packs (Cocoon's work too), animated or picture wallpapers, your own pictures and GIFs as
-  tile art, 15 widgets.
+  tile art, 15 widgets, picked from a gallery of live previews.
 - Real system art from the web, or Tandem's own drawn art sets.
 - Android icon packs (the ones made for Nova, Lawnchair and other launchers) on every app icon.
 - Three original background grooves (Plaza, Lagoon, Terrace), nine UI sound packs, or your own music. With iiDB,
@@ -180,8 +181,9 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
 - Home-screen mode with an apps drawer, a dock and a screensaver.
 - **The system bar:** the Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the middle of the
   top bar, on every layout. The other screen shows a live card of the one you highlight (your week, latest
-  trophies, newest pictures, what is up next), and a tap on anything there opens it. Files, Notes and the other tools are
-  in **Start › Tools** ([The top bar](docs/guide/controls.md#the-top-bar)).
+  trophies, newest pictures, what is up next), and a tap on anything there opens it. Colourful, or one quiet grey.
+  **Start › Tools** holds every one of Tandem's own apps, Files, Notes and the Handbook too, bar or no bar
+  ([The top bar](docs/guide/controls.md#the-top-bar)).
 - A **Gallery** of your screenshots and clips, sorted by game: share one, or select several and delete them at once.
 - Quick settings (hold Start), a notifications panel, Bluetooth pads with a working Home button and Nintendo-style
   A/B per controller. Wi-Fi and Bluetooth show green when connected and grey when not, on the tiles and the status
@@ -199,6 +201,7 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   real button glyphs, and **Y › Learn more** on any setting opens its part ([The Handbook](docs/guide/handbook.md)).
 - A tour of what's new after each update, updates in one press, and a bug report without adb.
 - Settings on eight tiles with a search, and a small glyph for every row.
+- Button hints on the bottom screen, as little pictures or in words.
 - Light when idle: half a minute after your last press, Tandem stops animating and draws almost nothing.
 
 **Bump and the Plaza**
@@ -211,7 +214,8 @@ walks through it, and [Importing](docs/guide/importing.md) has the details.
   phone included, you swap a small card.
 - Everyone you met walks around your Plaza, a deck above a sea of clouds whose sky follows the clock, under a
   constellation that grows with each new friend. Wave back, hide or block anyone.
-- Off until you turn it on; no internet, no account. Android 12 or newer. ([How it works](docs/guide/plaza.md))
+- Off until you turn it on; no internet, no account. Cards are signed (Ed25519) and swaps are rate limited. Android 12
+  or newer. ([How it works](docs/guide/plaza.md))
 
 </details>
 

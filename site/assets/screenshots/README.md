@@ -35,6 +35,8 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `plaza.webp` | Top | The Plaza (the Dock) at dusk with made-up visitors, Bump on |
 | `plaza-bottom.webp` | Bottom | A visitor's card in the Plaza: Duo, name, greeting, games |
 | `start-panel.webp` | Top | The Start panel on Tools (private mode on, so no Plaza row) |
+| `guide/start-tools.webp` | Top | Start › Tools, Stats highlighted (private mode on, so no Plaza row) |
+| `guide/widget-gallery.webp` | Top | The widget gallery (Start › New › Widget…), Storage highlighted |
 | `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
 | `screensaver.webp` | Top | The screensaver |
 
@@ -68,7 +70,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/console-world.webp` | Top | The Nintendo 3DS's world on the Console: its name, own tabs and row |
 | `guide/carousel.webp` | Top | Carousel, the cinema: one box in the middle of the Recent reel, the reels above |
 | `guide/carousel-back.webp` | Top | Carousel with the box turned round to its back |
-| `guide/library.webp` | Top | Library in Recently played order: filters, the list with when each was played, the pane |
+| `guide/library.webp` | Top | Library in Most played order: filters, the list with each game's play time, the pane |
 | `guide/spotlight-layout.webp` | Top | Spotlight: big rail cover with its whole name, the words on the art |
 | `guide/stage.webp` | Top | Stage on the 3DS page after Find landed on a game |
 | `guide/stage-find.webp` | Top | X on Stage: Find in Nintendo 3DS with "mar" typed |
@@ -104,6 +106,11 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 - Only Tandem's own art: a built-in theme (these use Pastel Night) with Icon pack set to Tandem's drawn icons,
   no community theme packs, and no third-party app icons (keep app tiles, app folders and Android apps off the
   grid, and put only Tandem's own apps in the dock).
+
+A setup that works (the 0.14.13 shots): `look.theme` "pastel-night", `look.iconPack` "none", `privateMode` on and a dock of
+Tandem's own tools (Files, Notes, Themes, Handbook, Settings) in `home.json`, so the system bar keeps all six buttons;
+hidden flags in `library.json` for anything that must not show, and a few recent plays on other systems than the Switch.
+Put every file back afterwards and check `thor-owner-state check`.
 
 Renders from `app/src/shots` are only for states a handheld can't show without real personal data (Wi-Fi networks, Bluetooth devices) or can't easily reach; their captions say they are illustrations.
 

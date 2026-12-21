@@ -241,7 +241,7 @@
     <string name="settings_search_where_layouts">主页与布局 › 布局</string>
     <string name="settings_search_where_scrape">游戏库与图片 › 刮削游戏库</string>
     <string name="settings_search_where_sources">游戏库与图片 › 配置来源</string>
-    <string name="settings_search_where_stats">Start › 统计与奖杯</string>
+    <string name="settings_search_where_stats">Start › 工具 › 统计</string>
     <string name="settings_search_theme">主题</string>
     <string name="settings_search_layout">布局</string>
     <string name="settings_search_kinds">要下载的图片</string>

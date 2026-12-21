@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -62,7 +61,6 @@ import io.github.zahakj.tandem.Libraries
 import io.github.zahakj.tandem.RunningGames
 import io.github.zahakj.tandem.data.Store
 import io.github.zahakj.tandem.everPlayed
-import io.github.zahakj.tandem.Lang
 import io.github.zahakj.tandem.Dates
 import io.github.zahakj.tandem.DateKind
 import io.github.zahakj.tandem.R
@@ -277,7 +275,8 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 AppBigIcon(pkg, l?.icon, tint, iconSize)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(kind.uppercase(Lang.locale), style = MaterialTheme.typography.labelLarge, color = lerp(tint, Palette.Text, if (dark) 0.35f else 0.55f), maxLines = 1)
+                    // A quiet kicker in sentence case, not shouted capitals.
+                    Text(kind, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
                     Text(label, style = MaterialTheme.typography.displaySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val sub = when {
                         builtIn != null -> builtIn.blurb
@@ -327,11 +326,7 @@ fun AppDetails(pkg: String, chrome: Boolean, shift: () -> Float = { 0f }, topCle
             if (drawer) apps?.first?.takeIf { it.isNotEmpty() }?.let { AppPeek(it) }
         }
         if (chrome) {
-            Row(
-                Modifier.align(Alignment.BottomEnd).padding(14.dp).heightIn(min = AppHintsHeight)
-                    .background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) { AppHints(pkg) }
+            HintBar(Modifier.align(Alignment.BottomEnd).padding(14.dp).awayUnderMenus()) { AppHints(pkg) }
         }
     }
 }
@@ -342,9 +337,17 @@ fun AppHints(pkg: String) {
     ButtonHint("A", Tx.s(R.string.library_app_hint_open), Palette.Mint)
     // Tandem's own apps (and the All apps button) have no Android app menu; in the All apps drawer Y pins to the dock.
     if (Panels.apps) ButtonHint("Y", Tx.s(R.string.library_app_hint_pin), Palette.Butter)
-    else if (Dock.builtIn(pkg) == null && pkg != Dock.ALL_APPS) ButtonHint("Y", Tx.s(R.string.library_app_hint_options), Palette.Butter)
-    if (ScreenRoles.xSwaps()) ButtonHint("X", Tx.s(R.string.library_app_hint_swap), Palette.Sky)
+    else if (Dock.builtIn(pkg) == null && pkg != Dock.ALL_APPS) ButtonHint("Y", Tx.s(R.string.library_app_hint_options), Palette.Butter, glyph = Glyph.Menu)
+    // In the All apps drawer X searches its apps.
+    if (Panels.apps) ButtonHint("X", Tx.s(R.string.home_apps_hint_search), Palette.Sky, glyph = Glyph.Search)
+    else if (xSwapHint()) ButtonHint("X", Tx.s(R.string.library_app_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
 }
+
+/**
+ * Whether the other screen's hints say X swaps the screens: when it does, except on the icon grid's home, whose
+ * corner already shows it (once is enough).
+ */
+fun xSwapHint(): Boolean = ScreenRoles.xSwaps() && !(IconGrid.enabled && Nav.route == Route.Home && FolderPopup.route == null)
 
 /**
  * The backdrop: the icon's artwork stretched over the whole screen and blurred into soft colour, on the theme's

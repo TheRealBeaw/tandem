@@ -529,15 +529,18 @@ private fun StageBackdrop(game: Game?, mode: String) {
 }
 
 /**
- * The logo (or the name), a line of facts and the play line, rising in on a change, with the game's story in a card
- * beside them (StoryCard) on a wide screen, as tall as the room, or under them in up to two lines on a narrow one. It
- * always fits the room above the row: the story gives way first, then the logo shrinks, so the play line (how long,
- * how lately) is never the line that gets cut. While the bottom screen shows the game's details it tells the story
- * there ([storyBelow]) and the top shows none.
+ * The logo (or the name), a line of facts and the play line, rising in on a change, with the game's story beside
+ * them, plain on the art (PlainStory), on a wide screen, as tall as the room, or under them in up to two lines on a
+ * narrow one. It always fits the room above the row: the story gives way first, then the logo shrinks, so the play
+ * line (how long, how lately) is never the line that gets cut. While the bottom screen shows the game's details it
+ * tells the story there ([storyBelow]) and the top shows none.
  */
 @Composable
 private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
-    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomStart) {
+    // Over bright art a soft scrim of the art's own dark colour gathers behind the words (ArtSpot), their shadows grow.
+    val spot = rememberArtSpot(if (wide) StageWordsWide else StageWordsNarrow)
+    BoxWithConstraints(Modifier.fillMaxSize().artScrim(spot, ArtScrim.Soft), contentAlignment = Alignment.BottomStart) {
+      ProvideArtNeed(spot) {
         val room = maxHeight
         // Facts and play line about 22 dp each with 5 dp between the lines, a story line about 21; the logo keeps 34 dp
         // before a story line is given up. Beside the words (wide), the story takes none of their room.
@@ -555,11 +558,11 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                             val m = g.meta
                             val facts = listOfNotNull(m.year?.toString(), m.developer, m.genres.firstOrNull()?.let { Collections.tidyGenre(it) }, g.platform.shortName)
                             if (facts.isNotEmpty()) Text(
-                                facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.onArt(),
+                                facts.joinParts(), Modifier.riseIn(g.key, 1, 12.dp), style = MaterialTheme.typography.labelLarge.artText(),
                                 color = lerp(page.color, Color.White, 0.55f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                             )
                             if (storyLines > 0 && story != null) {
-                                ClippedStory(story, MaterialTheme.typography.bodyMedium.onArt().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Color.White.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = storyLines)
+                                ClippedStory(story, MaterialTheme.typography.bodyMedium.artText().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content), Color.White.copy(alpha = 0.9f), Modifier.riseIn(g.key, 2, 12.dp), game = g, lines = storyLines)
                             }
                             val runs = RunningGames.list.any { it.game?.key == g.key }
                             val play = listOfNotNull(
@@ -567,23 +570,28 @@ private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
                                 m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) },
                                 m.lastPlayed.takeIf { it > 0 }?.let { playedAgo(it) },
                             )
-                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.onArt(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (play.isNotEmpty()) Text(play.joinParts(), style = MaterialTheme.typography.titleSmall.artText(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         entry?.all != null -> {
-                            Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
+                            Text(page.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).artText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(Tx.p(R.plurals.home_stage_see_all_games, page.games, page.games), style = MaterialTheme.typography.titleSmall.artText(), color = page.color, maxLines = 1)
                         }
                         entry != null -> {
-                            Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.onArt(), color = page.color, maxLines = 1)
+                            Text(entry.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold).artText(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(entry.item?.type?.ifBlank { null } ?: Tx.s(R.string.home_orbit_app), style = MaterialTheme.typography.titleSmall.artText(), color = page.color, maxLines = 1)
                         }
                     }
                 }
-                if (wide && g != null && story != null) StoryCard(story, g, Modifier.weight(1f).padding(start = 24.dp).riseIn(g.key, 2, 12.dp))
+                if (wide && g != null && story != null) PlainStory(story, g, Modifier.weight(1f).padding(start = 24.dp).riseIn(g.key, 2, 12.dp), white = true)
             }
         }
+      }
     }
 }
+
+/** Where Stage's words sit in their room: the start half (wide) or nearly all of it, the lower part. */
+private val StageWordsWide = androidx.compose.ui.geometry.Rect(0f, 0.35f, 0.5f, 1f)
+private val StageWordsNarrow = androidx.compose.ui.geometry.Rect(0f, 0.35f, 0.92f, 1f)
 
 /**
  * The row of covers. Each is placed from the glide (one Animatable) in the layout phase only; the highlighted one is
@@ -695,15 +703,12 @@ private fun StageFooter(page: StagePage, e: StageEntry?, modifier: Modifier) {
         Spacer(Modifier.width(8.dp))
         Text(
             listOfNotNull(page.title, page.games.takeIf { it > 0 }?.let { Tx.p(R.plurals.home_games_count, it) }).joinParts(),
-            Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.onArt(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            Modifier.weight(1f), style = MaterialTheme.typography.labelLarge.artText(), color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         val g = e?.game
         val runs = g != null && RunningGames.list.any { it.game?.key == g.key }
         // Trying layouts A keeps the layout instead (the try-on pill says so).
-        Row(
-            Modifier.awayWhileTrying().darkChip().padding(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
+        HintPill(Modifier.awayWhileTrying()) {
             ButtonHint(
                 "A", Tx.s(if (g == null) R.string.screens_hint_open else if (runs) R.string.home_resume_hint_resume else R.string.screens_hint_play),
                 Palette.Mint,

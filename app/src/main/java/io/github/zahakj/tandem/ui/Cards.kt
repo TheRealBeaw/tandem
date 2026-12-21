@@ -164,9 +164,11 @@ fun GroupCard(
     if (art != null) {
         FocusCard(faded, glow = color, onFocus = onFocus, entry = true, onClick = onClick) {
             AsyncImage(art, title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // The count as words in the corner, as on the drawn tiles beside it (not a pill), over a soft shade.
+            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().fillMaxHeight(0.34f).background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.55f)))))
             Text(
-                subtitle ?: Tx.p(R.plurals.library_games, games.size), Modifier.align(Alignment.BottomEnd).padding(8.dp).darkChip().padding(horizontal = 8.dp, vertical = 2.dp),
-                style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1,
+                subtitle ?: Tx.p(R.plurals.library_games, games.size), Modifier.align(Alignment.BottomStart).padding(horizontal = 12.dp, vertical = 9.dp),
+                style = MaterialTheme.typography.labelMedium.onArt(), color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (hidden) Badge(HiddenMark, Palette.Muted, Modifier.align(Alignment.TopStart))
         }
@@ -346,7 +348,10 @@ fun SystemCard(
     val covers = remember(games, Store.meta) { games.asSequence().mapNotNull { lib.box(it) }.take(3).toList() }
     // Tile style from Appearance: pastel gradient (the original), flat colour, glass with a colour stripe, or minimal.
     val tiles = Store.settings.look.systemTiles
-    val ink = if (tiles == "pastel" || tiles == "solid") Palette.OnAccent else Palette.Text
+    // The pastel wash deepens into the card where the name sits, so the name is light with a shadow (as on art); a
+    // solid tile keeps the dark ink its colour needs.
+    val ink = if (tiles == "solid") Palette.OnAccent else Palette.Text
+    val named = if (tiles == "solid") MaterialTheme.typography.titleMedium.forNames() else MaterialTheme.typography.titleMedium.forNames().overArt()
     // A hidden system, showing while hidden games are revealed: dimmed, with the hidden mark.
     val hidden = io.github.zahakj.tandem.HiddenFolders.isHidden(lib.platform.id, null)
     FocusCard(if (hidden) modifier.dimWhole(HiddenAlpha) else modifier, glow = color, onFocus = onFocus, entry = true, onClick = onClick) { focused ->
@@ -366,8 +371,8 @@ fun SystemCard(
             BoxWithConstraints(Modifier.fillMaxHeight().aspectRatio(1f)) { SystemIcon(lib.platform, maxHeight) }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(lib.platform.name, style = MaterialTheme.typography.titleMedium.forNames(), color = if (tiles == "mono") color else ink, maxLines = if (fan) 1 else 2, overflow = TextOverflow.Ellipsis)
-                Text(Tx.p(R.plurals.library_games, games.size), style = MaterialTheme.typography.labelMedium, color = ink.copy(alpha = 0.7f), maxLines = 1)
+                Text(lib.platform.name, style = named, color = if (tiles == "mono") color else ink, maxLines = if (fan) 1 else 2, overflow = TextOverflow.Ellipsis)
+                Text(Tx.p(R.plurals.library_games, games.size), style = if (tiles == "solid") MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelMedium.overArt(), color = ink.copy(alpha = 0.8f), maxLines = 1)
                 if (fan) {
                     CoverFan(covers, spread = if (focused) 1.2f else 0.8f, modifier = Modifier.fillMaxWidth().height(44.dp).padding(top = 4.dp))
                 }

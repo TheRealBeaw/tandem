@@ -87,8 +87,6 @@
     <string name="plaza_status_no_bt">Este portátil não tem Bluetooth</string>
     <string name="plaza_empty_off">Ative o Esbarrão e conheça outros Tandems no seu dia a dia.</string>
     <string name="plaza_empty_off_action">Configurar o Esbarrão</string>
-    <string name="plaza_empty_none">Ninguém ainda. Leve o seu portátil para passear!</string>
-    <string name="plaza_empty_none_action">Editar o Eu</string>
     <string name="plaza_empty_new">Ninguém novo desde a última vez que você olhou.</string>
     <string name="plaza_empty_new_action">Mostrar todos</string>
     <string name="plaza_private_title">A Plaza está descansando</string>
@@ -169,6 +167,11 @@
     <string name="plaza_settings_id_help_none">A sua chave do Esbarrão é criada neste portátil na primeira vez que você ativa o Esbarrão.</string>
     <string name="plaza_settings_id_action">Mostrar</string>
     <string name="plaza_settings_id_toast">Número de segurança: %1$s</string>
+    <string name="plaza_settings_id_lost">Não dá para ler</string>
+    <string name="plaza_settings_id_lost_help">O cofre de chaves deste portátil não consegue mais abrir a sua chave do Esbarrão. Começar do zero cria uma chave nova: quem você conheceu vai ver você como outra pessoa.</string>
+    <string name="plaza_settings_id_reset">Começar do zero</string>
+    <string name="plaza_id_reset_title">Começar do zero com uma chave nova?</string>
+    <string name="plaza_settings_id_reset_done">Nova chave do Esbarrão criada.</string>
     <string name="plaza_on_toast">Esbarrão ativado. Bons esbarrões!</string>
     <string name="plaza_bt_off_toast">Esbarrão ativado. Ative o Bluetooth para começar a esbarrar.</string>
     <string name="plaza_old_android">O Esbarrão requer Android 12 ou mais novo.</string>

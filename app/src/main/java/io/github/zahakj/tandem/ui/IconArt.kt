@@ -9,7 +9,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -417,7 +416,7 @@ fun FolderArt(art: TileArt.Folder, size: Dp) {
                             }.background(Color.White.copy(alpha = if (a != null) 0.2f else 0.13f)),
                         ) {
                             if (a != null) {
-                                androidx.compose.animation.Crossfade(a, label = "folder-cell", animationSpec = tween(520)) { x -> TileArtView(x, cell) }
+                                androidx.compose.animation.Crossfade(a, label = "folder-cell", animationSpec = Motion.timed(520)) { x -> TileArtView(x, cell) }
                             }
                         }
                     }

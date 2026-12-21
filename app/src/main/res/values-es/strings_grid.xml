@@ -558,6 +558,6 @@
     <string name="grid_menu_size_sub">En grande luce el arte y el logo de la consola</string>
     <string name="grid_add_widgets_tab">Widgets</string>
     <string name="grid_add_tiles_tab">Íconos</string>
-    <string name="grid_add_widget_sizes">Todos los widgets, en cada tamaño que tienen. A lo añade.</string>
+    <string name="grid_add_widget_sizes">Todos los widgets, tal como se verán. L1 / R1 elige el tamaño, A lo añade.</string>
     <string name="grid_menu_add_widget">Añadir un widget aquí</string>
 </resources>

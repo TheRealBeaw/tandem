@@ -239,7 +239,7 @@
     <string name="settings_search_where_layouts">Início e layout › Layouts</string>
     <string name="settings_search_where_scrape">Biblioteca e arte › Buscar arte e detalhes</string>
     <string name="settings_search_where_sources">Biblioteca e arte › Configurar fontes</string>
-    <string name="settings_search_where_stats">Start › Estatísticas e troféus</string>
+    <string name="settings_search_where_stats">Start › Ferramentas › Estatísticas</string>
     <string name="settings_search_theme">Tema</string>
     <string name="settings_search_layout">Layout</string>
     <string name="settings_search_kinds">Arte a baixar</string>

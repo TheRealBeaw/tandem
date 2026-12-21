@@ -1,0 +1,29 @@
+<resources>
+    <string name="aynram_group">Dernier rapport</string>
+    <string name="aynram_help">Ouvre la liste de surveillance pour choisir les applis. C’est le dernier rapport enregistré : le script s’est peut-être arrêté depuis.</string>
+    <string name="aynram_boot">Démarrage auto : %1$s</string>
+    <string name="aynram_reading">Lecture…</string>
+    <string name="aynram_invalid">Vérifie la config</string>
+    <string name="aynram_choose">Choisir le dossier</string>
+    <string name="aynram_missing">Choisis le dossier AYNRAMSCRIPT décompressé. Tandem ne touche qu’à la liste de surveillance : le script, c’est toi qui l’installes et le lances.</string>
+    <string name="aynram_bad_help">Vérifie l’accès aux fichiers et que dropcache.conf contient au plus une ligne APPS active, avec des noms de paquets. Pour passer à une autre installation, choisis un autre dossier.</string>
+    <string name="aynram_stopped">Arrêté</string>
+    <string name="aynram_unknown">Inconnu</string>
+    <string name="aynram_running">En marche</string>
+    <string name="aynram_basic">En marche · Basic</string>
+    <string name="aynram_plus">En marche · Plus</string>
+    <string name="aynram_save">Enregistrer la liste</string>
+    <string name="aynram_saving">Enregistrement…</string>
+    <string name="aynram_pending">Pas enregistrée</string>
+    <string name="aynram_saved">Enregistrée</string>
+    <string name="aynram_save_help">Choisis les applis ci-dessous et enregistre avant de quitter la page. Puis lance ou relance AynRamScript pour appliquer les changements.</string>
+    <string name="aynram_empty">Garde au moins une appli dans la liste de surveillance.</string>
+    <string name="aynram_restart">Liste enregistrée ! Lance ou relance AynRamScript pour l’appliquer.</string>
+    <string name="aynram_changed">La config a changé en dehors de Tandem. Jette un œil à la liste rechargée.</string>
+    <string name="aynram_failed">Impossible d’enregistrer la liste. Vérifie l’accès au dossier.</string>
+    <string name="aynram_refresh">Actualiser le rapport</string>
+    <string name="aynram_refresh_help">Relit l’état et la liste de surveillance. Une config plus récente remplace les modifications non enregistrées.</string>
+    <string name="aynram_folder">Dossier du script</string>
+    <string name="aynram_self">%1$s\nSurveille Tandem pour garder le contrôle de la mémoire actif pendant que tu navigues. Ça peut consommer plus de batterie.</string>
+    <string name="aynram_app">%1$s\nCette appli est surveillée tant qu’elle est ouverte. Enregistre la liste ci-dessus pour appliquer ta sélection.</string>
+</resources>

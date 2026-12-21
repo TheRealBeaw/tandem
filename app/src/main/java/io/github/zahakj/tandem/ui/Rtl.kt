@@ -44,6 +44,12 @@ object Sides {
      * built in code): a left-to-right isolate, so its pieces never swap round the slashes, dots or signs.
      */
     fun ltr(text: String): String = "⁦$text⁩"
+
+    /**
+     * The chevron of a row that opens a page or steps on ("›"), pointing towards the end: "‹" in right to left. [back]
+     * points towards the start instead (a stepper's other arrow). A lone "›" is not mirrored by the text itself.
+     */
+    fun chevron(rtl: Boolean, back: Boolean = false): String = if (rtl != back) "‹" else "›"
 }
 
 /** The app lays out right to left now (any thread: key handlers, click handlers). */
@@ -56,6 +62,10 @@ val isRtl: Boolean
 /** +1 left to right, -1 right to left, for translationX "towards the end". */
 val startSign: Float
     @Composable @ReadOnlyComposable get() = Sides.sign(isRtl)
+
+/** "›" for a row that opens a page, pointing towards the end here ([Sides.chevron]). */
+val endChevron: String
+    @Composable @ReadOnlyComposable get() = Sides.chevron(isRtl)
 
 /**
  * The step a D-pad Left or Right press makes along something that runs from the start side (see the rule above):

@@ -75,7 +75,7 @@ Tandem looks through every game folder and `ROMs` once each, when it starts and 
 
 ### Multi-disc games
 
-A game on several discs is **one tile**, with a **3 discs** chip on the bottom screen.
+A game on several discs is **one tile**, and the bottom screen says **3 discs** in its line of facts.
 
 - **With an `.m3u` playlist** in the folder, the playlist is the game, and the discs it lists (beside it or in a subfolder) are not games of their own.
 - **Without one**, files in the same folder whose names differ only in a disc mark are one game: `Final Fantasy VII (USA) (Disc 1).chd`, `(Disc 2)`, `(Disc 3)`. `[CD 2]`, `(Disk 2 of 3)` and a trailing ` CD2` count too, for files of the same kind. The game is disc 1.
@@ -248,7 +248,7 @@ If you use your own copy of `platforms.json` (`ROMs/tandem/platforms.json`), cop
 
 </details>
 
-![The bottom screen's details for a highlighted game: its art filling the screen and fading into the logo, chips, play time and description.](../../site/assets/screenshots/guide/game-details-bottom.webp "A game's details on the bottom screen")
+![The bottom screen's details for a highlighted game: its art filling the screen and fading into the logo, one line of facts, play time and its story, right on the art.](../../site/assets/screenshots/guide/game-details-bottom.webp "A game's details on the bottom screen")
 
 ## Collections
 
@@ -550,7 +550,7 @@ For each game you get the total time played, the number of times you started it,
 
 ### Stats
 
-The **Stats** screen opens from <kbd>Start</kbd> › **Stats & trophies**, the **Stats** or **Trophies** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. <kbd>L1</kbd> / <kbd>R1</kbd> switch its tabs:
+The **Stats** screen opens from the **Stats** button in the system bar, <kbd>Start</kbd> › **Tools** › **Stats**, the **Stats** or **Trophies** app on the icon grid, or the **★ Stats** chip in the top bar when it is turned on. <kbd>L1</kbd> / <kbd>R1</kbd> switch its tabs:
 
 | Tab | What it shows |
 | --- | --- |

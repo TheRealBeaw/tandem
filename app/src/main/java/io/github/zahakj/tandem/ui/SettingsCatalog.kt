@@ -205,7 +205,7 @@ object SettingsPlan {
         "controls" to listOf(
             Group(
                 "Buttons", R.string.settings_group_buttons,
-                p("Controls", "Button prompts", "Swap A and B", "Swap X and Y") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Feel each move") +
+                p("Controls", "Button prompts", "Button hints", "Swap A and B", "Swap X and Y") + p("Icon grid", "X button") + p("Controls", "Rebind buttons", "Feel each move") +
                     p("Layout", "Corner hints"),
                 // Replaced with the live bindings when the page is built (buttonsNote).
                 note = R.string.settings_group_buttons_note,
@@ -239,11 +239,11 @@ object SettingsPlan {
         ),
         "home/grid" to listOf(Group("Grid shape", R.string.settings_group_grid_shape, grid("Icon grid", "Rows of icons", "Icon roundness", "Space between icons", "Hero split", "Animated icons") + grid("Extras", "Continue card", "Flip through recent games"))),
         "home/games" to listOf(
-            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Grid size", "Card shape", "Shelf look", "Game titles", "Keep cover proportions")),
+            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Systems open on", "Grid size", "Card shape", "Shelf look", "Game titles", "Keep cover proportions")),
             Group("This week", R.string.week_settings_group, p("This week", "Weekly picks", "Reset suggestions")),
         ),
         "home/dock" to listOf(
-            Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock", "System bar") + p("Top bar", "Stats and Quick buttons")),
+            Group("Dock", R.string.settings_group_dock, p("Dock", "Apps dock") + p("Home & play", "Choose dock apps") + p("Dock", "Dock style", "Dock on top", "Auto-hide dock", "System bar", "Bar buttons") + p("Top bar", "Stats and Quick buttons")),
             Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid", "Move the widget row onto the grid")),
         ),
         "screens/companion" to listOf(
@@ -341,9 +341,9 @@ object SettingsPlan {
         "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver,
         "Rows of icons" to Glyph.GridRows, "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
         "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
-        "Games view" to Glyph.Views, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
+        "Games view" to Glyph.Views, "Systems open on" to Glyph.Home, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
         "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Reset suggestions" to Glyph.Undo,
-        "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle,
+        "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle, "Bar buttons" to Glyph.Drop,
         "Auto-hide dock" to Glyph.EyeOff, "Customize widgets" to Glyph.Widgets, "Widgets on the home screen" to Glyph.Home,
         "Widgets on the grid" to Glyph.Grid, "Move the widget row onto the grid" to Glyph.Move,
         // Two screens
@@ -358,7 +358,7 @@ object SettingsPlan {
         "Music" to Glyph.Music, "Music volume" to Glyph.Headphones, "Shuffle my music" to Glyph.Shuffle, "Next song" to Glyph.Skip,
         "Game soundbites" to Glyph.Play, "Soundbite volume" to Glyph.Speaker, "Soundbite delay" to Glyph.Clock,
         // Controls
-        "Button prompts" to Glyph.Buttons, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
+        "Button prompts" to Glyph.Buttons, "Button hints" to Glyph.Menu, "Swap A and B" to Glyph.SwapAB, "Swap X and Y" to Glyph.SwapXY, "X button" to Glyph.XButton,
         "Rebind buttons" to Glyph.Rebind, "Feel each move" to Glyph.Vibrate, "Corner hints" to Glyph.CornerHint,
         "Controller in games" to Glyph.Plug, "Always use a connected pad" to Glyph.Link,
         "Controller Home button" to Glyph.HomeButton, "Hold the Home button" to Glyph.HoldButton,
@@ -412,6 +412,7 @@ private val Synonyms = mapOf(
     "Icon size" to "bigger smaller zoom columns across",
     "Grid size" to "bigger smaller cards columns",
     "Games view" to "list grid coverflow",
+    "Systems open on" to "console world tab recent all games start first",
     "Card shape" to "box art portrait square circle",
     "Keep cover proportions" to "box art whole fit crop cut aspect ratio stretch 4x5",
     "Shelf look" to "bookcase wood matte open spines shelves wallpaper",
@@ -424,6 +425,7 @@ private val Synonyms = mapOf(
     "UI sounds" to "clicks beeps sfx effects mute sound pack recorded cocoon",
     "Music" to "soundtrack bgm mute quiet background music from folder songs built-in plaza lagoon terrace grooves",
     "Button prompts" to "xbox playstation nintendo glyphs",
+    "Button hints" to "icons words pictures labels symbols",
     "Swap A and B" to "nintendo confirm cancel back",
     "Swap X and Y" to "search options",
     "Rebind buttons" to "remap controller mapping chord hold bind shortcut",

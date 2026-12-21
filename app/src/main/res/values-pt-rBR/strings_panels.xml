@@ -12,11 +12,12 @@
     <string name="panels_start_sort">Ordenar</string>
     <string name="panels_start_edit_grid">Editar grade</string>
     <string name="panels_start_undo">Desfazer</string>
-    <string name="panels_start_edit_widgets">Editar widgets</string>
     <string name="panels_start_hidden">Ocultos</string>
     <string name="panels_start_settings">Configurações</string>
     <string name="panels_start_layout">Layout</string>
     <string name="panels_layout_hint_size">Tamanho: %1$s</string>
+    <string name="panels_layout_hint_shows">Mostra: %1$s</string>
+    <string name="panels_layout_hint_side">Lado: %1$s</string>
     <string name="panels_layout_hint_keep">Manter</string>
     <string name="panels_layout_hint_cancel">Cancelar</string>
     <string name="panels_layout_hint_layout">Layout</string>

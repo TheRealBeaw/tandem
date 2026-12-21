@@ -5,7 +5,6 @@ import io.github.zahakj.tandem.Tx
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -119,8 +118,8 @@ fun QuickJumpBubble() {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AnimatedVisibility(
             visible,
-            enter = scaleIn(spring(Spring.DampingRatioMediumBouncy), initialScale = 0.6f) + fadeIn(tween(90)),
-            exit = scaleOut(tween(160), targetScale = 0.9f) + fadeOut(tween(160)),
+            enter = scaleIn(spring(Spring.DampingRatioMediumBouncy), initialScale = 0.6f) + fadeIn(Motion.timed(90)),
+            exit = scaleOut(Motion.timed(160), targetScale = 0.9f) + fadeOut(Motion.timed(160)),
         ) {
             Column(
                 Modifier.widthIn(min = 110.dp, max = 360.dp).background(Palette.CardHigh, RoundedCornerShape(28.dp)).padding(horizontal = 26.dp, vertical = 14.dp),

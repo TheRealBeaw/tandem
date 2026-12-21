@@ -87,8 +87,6 @@
     <string name="plaza_status_no_bt">Esta consola no tiene Bluetooth</string>
     <string name="plaza_empty_off">Activa Bump y conoce otros Tandem en tu día a día.</string>
     <string name="plaza_empty_off_action">Configurar Bump</string>
-    <string name="plaza_empty_none">Nadie todavía. ¡Saca a pasear tu consola!</string>
-    <string name="plaza_empty_none_action">Editar Yo</string>
     <string name="plaza_empty_new">Nadie nuevo desde la última vez que miraste.</string>
     <string name="plaza_empty_new_action">Mostrar a todos</string>
     <string name="plaza_private_title">La Plaza está descansando</string>
@@ -169,6 +167,11 @@
     <string name="plaza_settings_id_help_none">Tu clave de Bump se crea en esta consola la primera vez que activas Bump.</string>
     <string name="plaza_settings_id_action">Mostrar</string>
     <string name="plaza_settings_id_toast">Número de seguridad: %1$s</string>
+    <string name="plaza_settings_id_lost">No se puede leer</string>
+    <string name="plaza_settings_id_lost_help">El almacén de claves de esta consola ya no puede abrir tu clave de Bump. Empezar de cero crea una clave nueva: la gente que conociste te verá como alguien nuevo.</string>
+    <string name="plaza_settings_id_reset">Empezar de cero</string>
+    <string name="plaza_id_reset_title">¿Empezar de cero con una clave nueva?</string>
+    <string name="plaza_settings_id_reset_done">Nueva clave de Bump creada.</string>
     <string name="plaza_on_toast">Bump está activado. ¡A cruzarse con gente!</string>
     <string name="plaza_bt_off_toast">Bump está activado. Activa el Bluetooth para empezar.</string>
     <string name="plaza_old_android">Bump necesita Android 12 o más nuevo.</string>

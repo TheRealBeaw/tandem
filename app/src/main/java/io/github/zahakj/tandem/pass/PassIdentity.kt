@@ -19,12 +19,15 @@ import java.security.MessageDigest
  * Concord's per-device key (its device seed and DeviceCert) is not made here: Tandem's card speaks for the account,
  * and a later chat build adds its device key beside it, certified by this seed, as Concord's linking does.
  */
-class PassIdentity(private val seed: ByteArray) {
+class PassIdentity(seed: ByteArray) {
     init { require(seed.size == Ed25519.SEED_BYTES) }
 
     val publicKey: ByteArray = Ed25519.publicKey(seed)
 
-    fun sign(message: ByteArray): ByteArray = Ed25519.sign(seed, message)
+    /** Holds the expanded secret, not the seed itself. */
+    private val signer = Ed25519.Signer(seed)
+
+    fun sign(message: ByteArray): ByteArray = signer.sign(message)
 
     val fingerprint: String get() = fingerprintOf(publicKey)
     val peerId: String get() = peerIdOf(publicKey)

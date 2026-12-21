@@ -213,12 +213,11 @@ fun steamLookUp(quiet: Boolean = false) {
 // --- The bottom screen ---------------------------------------------------------------------------------------------
 
 /**
- * Progress in a Steam game under its play time on the bottom screen, like the RetroAchievements strip: a Steam pill,
- * the count, a bar, then the latest unlocks and the next few to get in grey. Looked up again after a short pause on
- * the game when the record is old, so scrolling past games sends nothing.
+ * Progress in a Steam game for the details' one line of trophies (TrophyStatusLine): unlocked and total, null until
+ * known. Looked up again after a short pause on the game when the record is old, so scrolling past games sends nothing.
  */
 @Composable
-fun SteamStrip(game: Game) {
+internal fun steamTrophies(game: Game): TrophyCount? {
     val record = SteamAchievements.cached(game)
     LaunchedEffect(game.key) {
         if (record == null || SteamAchievements.stale(record, SteamAchievements.BROWSE_MAX_AGE_MS)) {
@@ -226,27 +225,7 @@ fun SteamStrip(game: Game) {
             runCatching { SteamAchievements.progress(game) }
         }
     }
-    AnimatedVisibility(record != null && record.total > 0, enter = fadeIn() + expandVertically()) {
-        val p = record ?: return@AnimatedVisibility
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Pill("Steam", SteamColor) // tx-ok: a name
-                Spacer(Modifier.width(8.dp))
-                Text("🏆 ${p.unlocked} / ${p.total}", style = MaterialTheme.typography.titleSmall, color = SteamColor, maxLines = 1)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)).background(Palette.NightDeep)) {
-                    Box(Modifier.fillMaxWidth(p.fraction).fillMaxHeight().clip(RoundedCornerShape(50)).background(SteamColor))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(if (p.unlocked == p.total) Tx.s(R.string.accounts_steam_all_done) else "${(p.fraction * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = SteamColor, maxLines = 1)
-            }
-            Spacer(Modifier.height(6.dp))
-            val shown = remember(p) { SteamApi.displayOrder(p.achievements).let { it.filter { a -> a.unlocked }.take(6) + it.filter { a -> !a.unlocked } }.take(9) }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (a in shown) SteamIcon(a, 34.dp)
-            }
-        }
-    }
+    return record?.takeIf { it.total > 0 }?.let { TrophyCount(it.unlocked, it.total, SteamColor) }
 }
 
 /** An achievement's icon: coloured when unlocked, Steam's grey one faded while locked. */

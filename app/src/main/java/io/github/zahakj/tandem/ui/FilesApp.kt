@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import android.os.StatFs
-import android.text.format.Formatter
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -89,7 +88,7 @@ fun FilesScreen() {
         if (b != Button.Y) return@InterceptButtons false
         val f = list.orEmpty().firstOrNull { it.path == FocusMemory.get(route) } ?: return@InterceptButtons true
         val size = if (f.isDirectory) FilesState.sizes[f.path] else f.length()
-        val sized = size?.let { Formatter.formatShortFileSize(Tx.context, it) }
+        val sized = size?.let { Tx.size(it) }
         val detail = when {
             f.isDirectory && sized != null -> Tx.s(R.string.apps_files_delete_folder_size, f.name, sized)
             f.isDirectory -> Tx.s(R.string.apps_files_delete_folder, f.name)
@@ -143,15 +142,15 @@ fun FilesScreen() {
                             val color = if (f.isDirectory) systemColorFor(f) else Palette.Sky
                             ToolRow(
                                 f.name,
-                                if (f.isDirectory) size?.let { Tx.s(R.string.apps_files_folder_size, Formatter.formatShortFileSize(Tx.context, it)) } ?: Tx.s(R.string.apps_files_folder_measuring)
+                                if (f.isDirectory) size?.let { Tx.s(R.string.apps_files_folder_size, Tx.size(it)) } ?: Tx.s(R.string.apps_files_folder_measuring)
                                 else f.extension.uppercase().ifEmpty { Tx.s(R.string.apps_files_file) },
                                 color, Modifier.takesFocus(route, f.path, f.path == target), height = 56.dp,
-                                tag = if (!f.isDirectory) Formatter.formatShortFileSize(Tx.context, f.length()) else null,
+                                tag = if (!f.isDirectory) Tx.size(f.length()) else null,
                                 onFocus = { Selection.current = Selected.Group(f.name, if (f.isDirectory) Tx.s(R.string.apps_files_folder) else Tx.s(R.string.apps_files_file), emptyList(), color) },
                                 onClick = {
                                     if (f.isDirectory) { FilesState.stack.add(f); Nav.focusTick++ }
                                     else if (picking && ImagePick.accepts(f)) ImagePick.pick(f)
-                                    else Toasts.show(Tx.s(R.string.apps_files_said, f.name, Formatter.formatFileSize(Tx.context, f.length())))
+                                    else Toasts.show(Tx.s(R.string.apps_files_said, f.name, Tx.size(f.length(), short = false)))
                                 },
                             ) {
                                 TandemIconTile(if (f.isDirectory) TIcon.Files else TIcon.Diamond, color)

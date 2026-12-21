@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.BoxWithConstraintsScope
@@ -65,8 +64,8 @@ val TextInset = 12.dp
  */
 @Composable
 fun Modifier.fadingEdges(state: ScrollableState, horizontal: Boolean = false, length: Dp = FadeEdge, dpad: Boolean = true): Modifier {
-    val start = animateFloatAsState(if (state.canScrollBackward) 1f else 0f, tween(180), label = "fade-start")
-    val end = animateFloatAsState(if (state.canScrollForward) 1f else 0f, tween(180), label = "fade-end")
+    val start = animateFloatAsState(if (state.canScrollBackward) 1f else 0f, Motion.timed(180), label = "fade-start")
+    val end = animateFloatAsState(if (state.canScrollForward) 1f else 0f, Motion.timed(180), label = "fade-end")
     // Every lazy list and grid that scrolls with faded edges also steps Up and Down onto lines not laid out yet
     // (LazyDpad.kt); [dpad] false for one that moves its focus itself (the icon grid's slots).
     return edgeFade(horizontal, length, { start.value }, { end.value }).let { if (dpad) it.lazyDpad(state) else it }
@@ -120,7 +119,12 @@ fun Modifier.bleed(horizontal: Dp): Modifier = layout { measurable, constraints 
 }
 
 /** A soft shadow under text that sits on artwork, so it reads without a dark band behind it. */
-fun TextStyle.onArt(): TextStyle = copy(shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 1.5f), 8f))
+fun TextStyle.onArt(): TextStyle = copy(shadow = ArtBaseShadow)
+
+/** [onArt]'s shadow growing with the art's brightness behind ([artShadow], [artText]): [onArt] itself at 0. */
+fun TextStyle.onArt(need: Float, maxBlurPx: Float): TextStyle = if (need <= 0f) onArt() else copy(shadow = artShadow(need, ArtBaseShadow, maxBlurPx))
+
+private val ArtBaseShadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 1.5f), 8f)
 
 /**
  * The area a popup may use: the whole screen less [PanelMargin] on every side, centred. [content] gets the room as

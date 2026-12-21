@@ -148,8 +148,10 @@ private fun PrismGameBackdrop(game: Game?, w: Dp, h: Dp, still: Boolean) {
     val opaque by remember { derivedStateOf { opacity.value >= 1f } }
     WallpaperCover.Cover(slot, home && opaque && base != null)
     // Both textures are opaque. Only the one on top fades during a game-to-game swap.
+    // Measured once (ArtLights) for the band under the lists, which deepens over bright art (PrismHome).
+    val report = rememberArtReport(file)
     base?.let {
-        Image(remember(it) { it.asImageBitmap() }, null, Modifier.fillMaxSize().graphicsLayer {
+        Image(remember(it) { it.asImageBitmap() }, null, Modifier.fillMaxSize().then(report).graphicsLayer {
             compositingStrategy = CompositingStrategy.ModulateAlpha
             alpha = opacity.value
         }, contentScale = ContentScale.FillBounds)

@@ -31,7 +31,7 @@ class PassCard(
 class CardExtension(val type: Int, val data: ByteArray)
 
 /** Why a card wasn't taken. */
-enum class CardProblem { Malformed, Version, Signature, Clock, Nonce, Self }
+enum class CardProblem { Malformed, Version, Signature, Clock, Nonce, Self, Busy }
 
 sealed interface CardCheck {
     class Good(val card: PassCard) : CardCheck
@@ -73,6 +73,10 @@ object CardCodec {
     /** A body and its signature fit one BLE attribute (512 bytes) with room for the protocol's byte. */
     const val MAX_WIRE = MAX_BODY + Ed25519.SIGNATURE_BYTES
     const val MAX_SKEW_MS = 2L * 24 * 60 * 60 * 1000
+    /** The most passes a card is believed to claim: a stranger can write any u32, the Plaza shows at most this. */
+    const val MAX_PASSES = 999_999
+    /** Combining marks kept on one character: enough for every script (and a keycap emoji), not a tower of them. */
+    const val MAX_MARKS = 3
 
     fun body(card: PassCard): ByteArray {
         val out = ByteArrayOutputStream()
@@ -125,9 +129,11 @@ object CardCodec {
         if (body[0].toInt() != VERSION) return CardCheck.Bad(CardProblem.Version)
         val card = parse(body) ?: return CardCheck.Bad(CardProblem.Malformed)
         if (nonce.size != NONCE_BYTES) return CardCheck.Bad(CardProblem.Nonce)
-        if (!Ed25519.verify(card.publicKey, message(body, nonce), sig)) return CardCheck.Bad(CardProblem.Signature)
-        if (kotlin.math.abs(now - card.time) > MAX_SKEW_MS) return CardCheck.Bad(CardProblem.Clock)
+        // The cheap checks before the signature, the one costly step. The time is never negative, so the difference
+        // can't overflow (abs(Long.MIN_VALUE) is itself negative, and such a card used to pass).
+        if (card.time < 0 || now < 0 || kotlin.math.abs(now - card.time) > MAX_SKEW_MS) return CardCheck.Bad(CardProblem.Clock)
         if (self != null && self.contentEquals(card.publicKey)) return CardCheck.Bad(CardProblem.Self)
+        if (!Ed25519.verify(card.publicKey, message(body, nonce), sig)) return CardCheck.Bad(CardProblem.Signature)
         return CardCheck.Good(card)
     }
 
@@ -141,7 +147,8 @@ object CardCodec {
         repeat(8) { time = (time shl 8) or r.u8().toLong() }
         val avatar = AvatarCodec.decode(r.blob(AvatarCodec.MAX_BYTES)) ?: return null
         val name = cleanName(String(r.blob(MAX_NAME_BYTES), Charsets.UTF_8))
-        val greeting = r.u8()
+        // A preset number only, one this Tandem knows (a newer card's reads as the default).
+        val greeting = Greetings.known(r.u8())
         var passes = 0L
         repeat(4) { passes = (passes shl 8) or r.u8().toLong() }
         val fav = cleanTitle(String(r.blob(MAX_TITLE_BYTES), Charsets.UTF_8)).ifEmpty { null }
@@ -149,7 +156,7 @@ object CardCodec {
         val n = r.u8()
         val ext = List(n) { CardExtension(r.u8(), r.blob(255)) }
         if (!r.done) return null
-        PassCard(key, time, avatar, name, greeting, passes.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), fav, recent, ext)
+        PassCard(key, time, avatar, name, greeting, passes.coerceAtMost(MAX_PASSES.toLong()).toInt(), fav, recent, ext)
     }.getOrNull()
 
     private class Reader(val b: ByteArray) {
@@ -177,21 +184,49 @@ object CardCodec {
         var i = 0
         var count = 0
         var space = false
+        var marks = 0
+        // A zero-width joiner or non-joiner waiting for the character after it: kept only between two that show.
+        var joiner = 0
         while (i < text.length && count < chars) {
             val cp = text.codePointAt(i)
             i += Character.charCount(cp)
             val type = Character.getType(cp)
+            // Persian, the Indic scripts and emoji sequences need them between letters; anywhere else they hide things.
+            if (cp == ZWNJ || cp == ZWJ) { if (sb.isNotEmpty() && !space && joiner == 0) joiner = cp; continue }
             // Controls, formatting (direction overrides, zero widths), unassigned and private-use characters go.
             if (type == Character.CONTROL.toInt() || type == Character.FORMAT.toInt() || type == Character.UNASSIGNED.toInt() ||
-                type == Character.PRIVATE_USE.toInt() || type == Character.SURROGATE.toInt()
+                type == Character.PRIVATE_USE.toInt() || type == Character.SURROGATE.toInt() || cp in BLANKS
             ) continue
-            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) { space = sb.isNotEmpty(); continue }
-            if (space) { sb.append(' '); count++; space = false; if (count >= chars) break }
+            if (Character.isWhitespace(cp) || Character.isSpaceChar(cp)) { space = sb.isNotEmpty(); joiner = 0; continue }
+            val mark = type == Character.NON_SPACING_MARK.toInt() || type == Character.ENCLOSING_MARK.toInt() ||
+                type == Character.COMBINING_SPACING_MARK.toInt()
+            if (mark) {
+                // On nothing (the start, or after a space that went) or past a few on one character: dropped.
+                joiner = 0
+                if (sb.isEmpty() || space || marks >= MAX_MARKS) continue
+                marks++
+            } else {
+                marks = 0
+                if (space) {
+                    // A space only with room for something after it: never a name that ends in one.
+                    if (count + 1 >= chars) break
+                    sb.append(' '); count++; space = false
+                }
+                if (joiner != 0) {
+                    if (count + 1 < chars) { sb.appendCodePoint(joiner); count++ }
+                    joiner = 0
+                }
+            }
             sb.appendCodePoint(cp)
             count++
         }
         return sb.toString()
     }
+
+    /** Letters and symbols that draw as nothing at all (Hangul fillers, the blank Braille pattern): a name of them would look empty. */
+    private val BLANKS = setOf(0x115F, 0x1160, 0x3164, 0xFFA0, 0x2800)
+    private const val ZWNJ = 0x200C
+    private const val ZWJ = 0x200D
 
     private fun String.dropLastCodePoint(): String {
         if (isEmpty()) return this

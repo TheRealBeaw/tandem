@@ -113,7 +113,8 @@ object TandemPass {
             val r = radio ?: PassRadio(c, Host).also { radio = it }
             worker.execute {
                 // The identity's first use reads the keystore (and may make the key): never on the main thread.
-                identity = identity ?: IdentityStore.get(c)?.also { id -> main.post { known = id } } ?: return@execute
+                identity = identity ?: IdentityStore.get(c)?.also { id -> main.post { known = id; unreadable = false } }
+                    ?: run { val lost = IdentityStore.unreadable; main.post { unreadable = lost }; return@execute }
                 r.start(duty)
                 r.setDuty(duty)
             }
@@ -166,14 +167,31 @@ object TandemPass {
     /** The identity once loaded, as Compose state (Settings' Pass ID row). */
     private var known by mutableStateOf<PassIdentity?>(null)
 
+    /** The identity file exists but can't be opened (Compose state): the Bump ID row offers to start fresh. */
+    var unreadable by mutableStateOf(false)
+        private set
+
+    /**
+     * Starts fresh with a new identity ([IdentityStore.reset]), off the main thread, then passes again if it should and
+     * calls [then] with the new identity on the main thread.
+     */
+    fun resetIdentity(ctx: Context, then: (PassIdentity) -> Unit) {
+        val c = ctx.applicationContext
+        worker.execute {
+            val id = IdentityStore.reset(c) ?: return@execute
+            identity = id
+            main.post { known = id; unreadable = false; refresh(c); then(id) }
+        }
+    }
+
     /** Loads (or makes) the identity off the main thread, then calls [then] on the main thread. */
     fun withIdentity(ctx: Context, then: (PassIdentity) -> Unit) {
         val c = ctx.applicationContext
         identity?.let { then(it); return }
         worker.execute {
-            val id = IdentityStore.get(c) ?: return@execute
+            val id = IdentityStore.get(c) ?: run { val lost = IdentityStore.unreadable; main.post { unreadable = lost }; return@execute }
             identity = id
-            main.post { known = id }
+            main.post { known = id; unreadable = false }
             main.post { then(id) }
         }
     }
@@ -189,6 +207,9 @@ object TandemPass {
         override fun blocked(key: String): Boolean = PassBook.isBlocked(PlazaStore.data, key)
 
         override fun waveFor(key: String): Boolean = PassBook.waveFor(PlazaStore.data, key)
+
+        // Private mode stops the radio through refresh, which waits for Tandem to notice; this closes the gap.
+        override val active: Boolean get() = !Privacy.enabled
 
         override fun met(card: PassCard) {
             main.post {

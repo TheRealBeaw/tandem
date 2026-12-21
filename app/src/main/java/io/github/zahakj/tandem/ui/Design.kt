@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -93,6 +95,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.data.Store
 import kotlin.math.min
@@ -616,12 +620,15 @@ fun Modifier.outerShadow(shape: Shape, elevation: () -> Float, ambient: Color, s
  * [textColor] and [labelStyle] set the label's colour and type where the theme's won't do (the Plaza's dark glass).
  */
 @Composable
-fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null) {
+fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onClick: (() -> Unit)? = null, tappable: Boolean = true, textColor: Color = Color.Unspecified, labelStyle: androidx.compose.ui.text.TextStyle? = null, glyph: Glyph? = null) {
+    // An everyday hint ([glyph]: search, swap, menu, zoom) shows a small picture in place of its word, unless the
+    // Button hints setting asks for words; a screen reader still hears the word.
+    val pictured = glyph != null && label.isNotEmpty() && Store.settings.look.hintStyle != "words"
     val press = remember(button) { HintPress.of(button) }
     val active = tappable && !LocalInFocusCard.current && (onClick != null || press != null)
     val own by rememberUpdatedState(onClick)
     var pressed by remember { mutableStateOf(false) }
-    val sink = animateFloatAsState(if (pressed) 1f else 0f, tween(if (pressed) 60 else 160), label = "hint-press")
+    val sink = animateFloatAsState(if (pressed) 1f else 0f, Motion.timed(if (pressed) 60 else 160), label = "hint-press")
     val touch = if (!active) Modifier else Modifier
         .graphicsLayer { val s = 1f - 0.08f * sink.value; scaleX = s; scaleY = s }
         .drawWithCache {
@@ -644,7 +651,8 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
                 },
             )
         }
-    Row(touch, verticalAlignment = Alignment.CenterVertically) {
+    val said = if (pictured) Modifier.semantics(mergeDescendants = true) { contentDescription = "$button: $label" } else Modifier
+    Row(touch.then(said), verticalAlignment = Alignment.CenterVertically) {
         if (button == "◀▶" || button == "▲▼") {
             DpadGlyph(horizontal = button == "◀▶", color = color)
         } else {
@@ -652,17 +660,37 @@ fun ButtonHint(button: String, label: String, color: Color = Palette.Text, onCli
             // Longer labels (L1, R1) get a pill instead of a circle, so they're never squeezed.
             Box(
                 Modifier.height(20.dp).widthIn(min = 20.dp)
-                    .clip(if (p.square) RoundedCornerShape(6.dp) else RoundedCornerShape(50)).background(p.color ?: color)
+                    .clip(if (p.square) RoundedCornerShape(6.dp) else RoundedCornerShape(50)).background(p.color ?: hintBadgeColor(button, color))
                     .padding(horizontal = if (p.glyph.length > 1) 5.dp else 0.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(p.glyph, color = p.onColor ?: Palette.OnAccent, style = MaterialTheme.typography.labelMedium, maxLines = 1)
             }
         }
-        if (label.isNotEmpty()) {
+        if (pictured) {
+            Spacer(Modifier.width(5.dp))
+            GlyphIcon(glyph!!, textColor.takeOrElse { Palette.Text }, Modifier.size(18.dp))
+        } else if (label.isNotEmpty()) {
             Spacer(Modifier.width(5.dp))
             FitText(label, labelStyle ?: MaterialTheme.typography.labelLarge, Modifier.weight(1f, fill = false), color = textColor.takeOrElse { Palette.Text })
         }
+    }
+}
+
+/**
+ * One rule for a hint badge's colour, on every screen: the button's own (A mint, B lavender, X sky, Y butter, the
+ * shoulders, Start and Select lavender). Only two asks from the caller stand: peach for a warning (Close, Delete)
+ * and muted for a deliberately quiet hint (the grid's corners).
+ */
+@Composable
+internal fun hintBadgeColor(button: String, asked: Color): Color = when (asked) {
+    Palette.Peach, Palette.Muted -> asked
+    else -> when (button) {
+        "A" -> Palette.Mint
+        "X" -> Palette.Sky
+        "Y" -> Palette.Butter
+        "B", "L1", "R1", "L2", "R2", "L3", "R3", "Start", "Select" -> Palette.Lavender
+        else -> asked
     }
 }
 
@@ -680,6 +708,26 @@ private fun DpadGlyph(horizontal: Boolean, color: Color) {
         drawRoundRect(if (horizontal) dim else color, Offset(c.x - arm / 2, 0f), Size(arm, u), r)
         drawCircle(Palette.NightDeep.copy(alpha = 0.5f), arm * 0.22f, c)
     }
+}
+
+/**
+ * The four corner radii, small to large: chips and small covers, rows and tiles, cards, panels and popups. Pills
+ * (fully round ends) are RoundedCornerShape(50). Components move onto these one at a time.
+ */
+object Radius {
+    val S = 10.dp
+    val M = 14.dp
+    val L = 18.dp
+    val XL = 24.dp
+}
+
+/** The one pill for a row of button hints over a screen: the theme's card, nearly opaque, round ends. */
+@Composable
+fun HintPill(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+    Row(
+        modifier.heightIn(min = 36.dp).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), content = content,
+    )
 }
 
 /** A small rounded tag, used for genres, years and counts. */

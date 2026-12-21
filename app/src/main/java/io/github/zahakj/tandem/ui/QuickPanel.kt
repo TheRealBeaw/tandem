@@ -8,7 +8,6 @@ import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.BatteryManager
 import android.provider.Settings
-import android.text.format.Formatter
 import io.github.zahakj.tandem.DiscordPresence
 import io.github.zahakj.tandem.RadioLinks
 import androidx.compose.ui.graphics.graphicsLayer
@@ -520,7 +519,7 @@ internal fun LinkBadge(modifier: Modifier) {
 internal fun batteryText(level: Int, charging: Boolean) = (if (charging) "⚡ " else "") + Tx.s(R.string.common_percent, level)
 
 /** The storage pill's words: "12 GB free", the size in Tandem's language too. */
-internal fun freeText(bytes: Long) = Tx.s(R.string.common_size_free, Formatter.formatShortFileSize(Tx.context, bytes))
+internal fun freeText(bytes: Long) = Tx.s(R.string.common_size_free, Tx.size(bytes))
 
 private fun askWriteSettings(ctx: Context) {
     Toasts.show(Tx.s(R.string.panels_quick_allow_write))

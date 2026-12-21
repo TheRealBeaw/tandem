@@ -375,7 +375,7 @@ fun SwapStage(slot: ScreenSlot, content: @Composable () -> Unit) {
     val density = LocalDensity.current.density
     CompositionLocalProvider(LocalScreenSlot provides slot) {
         Box(Modifier.fillMaxSize()) {
-            TandemTheme { Wallpaper(slot, selectionTint()) }
+            TandemTheme { Wallpaper(slot, selectionTint(), Modifier.recordWallpaper(slot)) }
             androidx.compose.runtime.CompositionLocalProvider(LocalOnStage provides true) { Box(
                 Modifier.fillMaxSize()
                     // Content without its own choreography arrives whole, the way the chosen style moves (Look.swapStyle).

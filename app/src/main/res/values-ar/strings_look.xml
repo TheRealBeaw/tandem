@@ -233,6 +233,9 @@
 
     <string name="look_controls_prompts">رموز الأزرار</string>
     <string name="look_controls_prompts_help">كيف تُرسم الأزرار في التلميحات: بألوان Tandem الباستيلية، أو على طريقة Xbox أو PlayStation أو Nintendo.</string>
+    <string name="look_controls_hints">تلميحات الأزرار</string>
+    <string name="look_controls_hints_icons">رسوم</string>
+    <string name="look_controls_hints_words">كلمات</string>
     <string name="look_controls_swap_ab">تبديل A وB</string>
     <string name="look_controls_swap_ab_help">التأكيد بالزر B والرجوع بالزر A، كما في أجهزة Nintendo. وتتغيّر التلميحات تبعًا لذلك.</string>
     <string name="look_controls_swap_xy">تبديل X وY</string>
@@ -602,6 +605,10 @@
     </plurals>
     <string name="look_system_bar">شريط Tandem</string>
     <string name="look_system_bar_help">الساحة والإحصاءات والجوائز وأخواتها رموزًا صغيرة في الشريط العلوي، بدل المربّعات على الشاشة الرئيسية</string>
+    <string name="look_bar_buttons">أزرار الشريط</string>
+    <string name="look_bar_buttons_help">أزرار شريط Tandem المستديرة، كل منها بلونه، أو كلها بلون هادئ واحد.</string>
+    <string name="look_bar_buttons_colourful">ملوّنة</string>
+    <string name="look_bar_buttons_muted">هادئة</string>
     <string name="look_group_app_icons">أيقونات التطبيقات</string>
     <string name="look_app_icon_pack">حزمة الأيقونات</string>
     <string name="look_app_icon_pack_help">ألبِس تطبيقاتك حزمة أيقونات Android ثبّتّها (من تلك المصنوعة لـ Nova وLawnchair وغيرهما من الواجهات): تتبدّل الأيقونات في شريط التطبيقات، وكل التطبيقات، وشبكة الأيقونات، وألعاب Android، والرفيق. «بلا حزمة» يُبقي لكل تطبيق أيقونته الأصلية. والصورة التي اخترتها أنت لتطبيقٍ ما («اختر أيقونة») تبقى صاحبة الكلمة.</string>
@@ -612,4 +619,9 @@
     <string name="look_wall_own_title">صورة للخلفية</string>
     <string name="look_wall_own_failed">تعذّر نسخ هذه الصورة</string>
     <string name="look_wall_own_done">صارت %1$s خلفيتك الآن</string>
+    <string name="look_world_start">تُفتح المنصّات على</string>
+    <string name="look_world_start_help">أي تبويب تُفتح عليه المنصّة حين يفتح «الكونسول» المجلدات بطريقة «عالم المنصّة»: الأحدث (إن لعبت عليها شيئًا)، أو كل الألعاب من الألف إلى الياء، أو التبويب الذي كنت عليه آخر مرة.</string>
+    <string name="look_world_start_recent">الأحدث</string>
+    <string name="look_world_start_all">كل الألعاب</string>
+    <string name="look_world_start_last">حيث توقفت</string>
 </resources>

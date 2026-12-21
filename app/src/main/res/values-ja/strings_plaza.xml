@@ -91,8 +91,6 @@
     <string name="plaza_status_no_bt">この端末には Bluetooth がありません</string>
     <string name="plaza_empty_off">「ばったり」をオンにして、出かけた先でほかの Tandem とばったり会いましょう。</string>
     <string name="plaza_empty_off_action">「ばったり」を設定</string>
-    <string name="plaza_empty_none">まだ誰もいません。端末を持って、おでかけしてみましょう！</string>
-    <string name="plaza_empty_none_action">「わたし」を編集</string>
     <string name="plaza_empty_new">前に見てから新しい人はいません。</string>
     <string name="plaza_empty_new_action">みんなを見る</string>
     <string name="plaza_private_title">ひろばはおやすみ中</string>
@@ -173,6 +171,11 @@
     <string name="plaza_settings_id_help_none">「ばったり」の鍵は、はじめてオンにしたときにこの端末で作られます。</string>
     <string name="plaza_settings_id_action">見る</string>
     <string name="plaza_settings_id_toast">安全番号：%1$s</string>
+    <string name="plaza_settings_id_lost">読み込めません</string>
+    <string name="plaza_settings_id_lost_help">この携帯機のキーストアが「ばったり」の鍵を開けなくなりました。「新しくはじめる」と新しい鍵を作ります。これまで出会った人には、別の人として表示されます。</string>
+    <string name="plaza_settings_id_reset">新しくはじめる</string>
+    <string name="plaza_id_reset_title">新しい鍵ではじめますか？</string>
+    <string name="plaza_settings_id_reset_done">新しい「ばったり」の鍵を作りました。</string>
 
     <string name="plaza_on_toast">「ばったり」がオンになりました。すてきな出会いがありますように！</string>
     <string name="plaza_bt_off_toast">「ばったり」がオンになりました。Bluetooth をオンにすると、ばったりが始まります。</string>

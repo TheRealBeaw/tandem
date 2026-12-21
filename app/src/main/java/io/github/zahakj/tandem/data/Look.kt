@@ -87,6 +87,8 @@ data class Look(
     val gridDetails: String = "spotlight",
     /** Folders opened from the icon grid: "popup" (a big panel over the grid) or "fullscreen" (a page). */
     val gridFolders: String = "popup",
+    /** Which tab a system's world on the Console opens on: "recent" (Recent, when anything was played), "all" (All games) or "last" (the tab it was left on). */
+    val worldStart: String = "recent",
     /** What X does: "swap-grid" (swaps screens on the icon grid, searches elsewhere), "swap" (always swaps) or "search". */
     val xButton: String = "swap-grid",
     /** How the screens trade places on X ([SwapFx]): "scatter", "push", "flip", "depth", "fade" or "instant". */
@@ -118,6 +120,8 @@ data class Look(
      * places its own way (ui/SystemBar.kt), instead of as tiles on the icon grid. Off: the tiles, as before.
      */
     val systemBar: Boolean = true,
+    /** The system bar's round buttons: "colourful" (each its own colour) or "muted" (one quiet tone). */
+    val barButtons: String = "colourful",
 
     // The apps dock.
     /** "bar" (floating bar), "shelf" (a row like the others) or "minimal" (icons only). */
@@ -165,6 +169,8 @@ data class Look(
 
     /** Button prompt style: "tandem", "xbox", "playstation", "nintendo". */
     val prompts: String = "tandem",
+    /** How the everyday hints (search, swap, menu, zoom) say what a button does: "icons" or "words". */
+    val hintStyle: String = "icons",
     val swapAB: Boolean = false,
     val swapXY: Boolean = false,
 

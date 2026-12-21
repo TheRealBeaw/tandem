@@ -527,11 +527,13 @@ private fun Modifier.railKeys(st: RailState, railLeft: Boolean, ctx: android.con
 private fun RailHeader(st: RailState, modifier: Modifier, railLeft: Boolean = true) {
     val g = st.currentGroup ?: return
     // L1 and R1 either side of the group's name: they turn to the group before and after (GroupStrip.kt).
+    val spot = rememberArtSpot()
     Row(
-        modifier, verticalAlignment = Alignment.CenterVertically,
+        modifier.artScrim(spot, ArtScrim.None), verticalAlignment = Alignment.CenterVertically,
         // Kept over the rail's side, in the reading order (R1, the next group, on the left in right to left).
         horizontalArrangement = if (railLeft != isRtl) Arrangement.Start else Arrangement.End,
     ) {
+      ProvideArtNeed(spot) {
         if (st.groups.size > 1) { Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }; Spacer(Modifier.width(6.dp)) }
         Box(Modifier.size(10.dp).clip(CircleShape).background(g.color))
         Spacer(Modifier.width(8.dp))
@@ -540,8 +542,9 @@ private fun RailHeader(st: RailState, modifier: Modifier, railLeft: Boolean = tr
             color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Spacer(Modifier.width(6.dp))
-        Text("${st.index + 1}/${st.count}", style = MaterialTheme.typography.labelSmall, color = Palette.Muted, maxLines = 1)
+        Text("${st.index + 1}/${st.count}", style = MaterialTheme.typography.labelSmall.let { if (spot.textNeed > 0f) it.overArt() else it }, color = Palette.Muted, maxLines = 1)
         if (st.groups.size > 1) { Spacer(Modifier.width(6.dp)); Box(Modifier.awayWhileTrying()) { ButtonHint("R1", "", Palette.Lavender) } }
+      }
     }
 }
 
@@ -844,14 +847,6 @@ private fun Modifier.spotlightFade(frame: SpotlightFrame, chrome: State<Float>, 
         }
     }
 
-/**
- * Text over the art: a soft dark shadow under light words on dark themes, a soft halo of the background around dark
- * words on light ones, so either reads where a bright or busy patch of art comes through the fade.
- */
-@Composable
-internal fun TextStyle.overArt(): TextStyle =
-    if (Themes.live.dark) onArt() else copy(shadow = Shadow(Palette.Night.copy(alpha = 0.9f), Offset.Zero, 10f))
-
 /** The panel: the game's or app's own, cross-fading when the highlight rests on another. */
 @Composable
 private fun SpotPanel(st: RailState, maxH: Dp) {
@@ -870,7 +865,7 @@ private val Spaces = Regex("""\s+""")
 /**
  * A game's panel, at the bottom beside the rail. Its logo (or name) stands on the art with up to three of its
  * screenshots beside it; under it the words sit straight on the art, which darkens (or pales, on a light theme) into
- * the theme's ground where they begin ([spotlightFade]): chips, the story beside the details (genres, who made and
+ * the theme's ground where they begin ([spotlightFade]): a line of facts, the story beside the details (genres, who made and
  * released it, the players), what you've played of it, and the buttons. The buttons and the play stats keep their
  * room first; the story and details give up lines to them, so nothing is ever cut at the bottom. X opens the whole
  * story, scrolling; tapping the words does too.
@@ -911,7 +906,7 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                 }
                 Spacer(Modifier.height(12.dp))
                 // Where the words begin: the art falls into the ground from a little above here.
-                Box(Modifier.onGloballyPositioned { st.wordsTopState.floatValue = it.positionInRoot().y }) { FactChips(game, running) }
+                Box(Modifier.onGloballyPositioned { st.wordsTopState.floatValue = it.positionInRoot().y }) { FactLine(game, running) }
                 Spacer(Modifier.height(10.dp))
                 // The story and details take what the stats and buttons below leave, and drop lines to fit it.
                 BoxWithConstraints(
@@ -998,6 +993,7 @@ private fun ShotStrip(shots: List<java.io.File>) {
 private fun gameDetails(game: Game): List<Pair<String, String>> {
     val m = game.meta
     return buildList {
+        // Every genre, here only: the chips over the story keep to the short facts.
         m.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.takeIf { it.isNotEmpty() }?.let {
             add(Tx.s(R.string.library_edit_genres) to it.joinToString(", "))
         }
@@ -1026,24 +1022,15 @@ private fun DetailList(details: List<Pair<String, String>>, modifier: Modifier) 
     }
 }
 
-/** The short facts on chips: running, the system, the year, the rating, a favourite. The longer ones (genres, names,
- * players) are in the details beside the story, where they show whole. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The short facts as one quiet line, as on the details screen: running, the system, the year, the rating. The
+ * genres, names and players are in the details beside the story, where they show whole. */
 @Composable
-private fun FactChips(game: Game, running: Boolean) {
-    val meta = game.meta
-    val l = legible()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        @Composable
-        fun chip(text: String, color: Color) = Pill(text, Palette.readable(color), Modifier.darkChip())
-        if (running) chip(Tx.s(R.string.home_spotlight_running), Palette.Mint)
-        chip(game.platform.shortName, SystemColors.of(game.platform.id))
-        meta.year?.let { chip("$it", Palette.Butter) }
-        meta.rating?.takeIf { it > 0f }?.let { chip("★ ${"%.1f".format(it * 5)}", Palette.Peach) }
-        if (meta.favorite) chip("♥", Palette.Peach)
-        // The first two genres as chips too: the details beside the story list them all.
-        meta.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.take(2).forEach { chip(it, Palette.Sky) }
-    }
+private fun FactLine(game: Game, running: Boolean) {
+    val line = listOfNotNull(Tx.s(R.string.home_spotlight_running).takeIf { running }, gameFactsLine(game, genres = false)).joinParts()
+    Text(
+        line, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold).overArt(), color = legible().text,
+        maxLines = 2, overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /** Play time, when it was last played, how many sessions, its status and achievements: the ones there are. */

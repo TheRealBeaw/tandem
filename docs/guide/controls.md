@@ -40,17 +40,17 @@ On every home layout the shoulders make the next bigger move than the D-pad. Whe
 | Spotlight | The group before or after, from its top | As on Shelves | Either side of the group's name over the rail |
 | Stage | Slide to the page before or after | On the row: the letter before or after | The strip of short names along the top |
 | Prism | The previous or next category, or system while browsing games | As on Shelves | The horizontal row of icons |
-| Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | **L1 Zoom R1** in the top corner |
+| Icon grid | Bigger or smaller icons (the grid is yours to arrange, so it has no groups to page) | <kbd>L2</kbd> the Recently played strip; on the Continue card, the game before or after | <kbd>L1</kbd> and <kbd>R1</kbd> round a magnifier (or **Zoom**) in the top corner |
 
 On Shelves, Orbit and the icon grid the other screen's button pill names the shoulders too (**L1 R1 Rows**, **Groups**, **Zoom**). The other layouts show them on the top screen already (the tabs, the reels, the order, the strip), so they don't repeat them below.
 
 ### L1 and R1 in folders
 
-Inside a system, collection or genre, opened as a page or as a popup over the home, and inside a folder of the icon grid, only the **grid** has a zoom. The shoulders never switch to another system or genre there: <kbd>B</kbd> and pick another, as on a console. Every other view uses the shoulders to move the highlight a long way, the way that view is laid out, and the hint row (the folder's own, and the other screen's pill) says which:
+Inside a system, collection or genre, opened as a page or as a popup over the home, and inside a folder of the icon grid, only the **grid** has a zoom. The shoulders never switch to another system or genre there: <kbd>B</kbd> and pick another, as on a console. Every other view uses the shoulders to move the highlight a long way, the way that view is laid out, and the other screen's hint pill says which:
 
 | View | <kbd>L1</kbd> / <kbd>R1</kbd> | Hint |
 | --- | --- | --- |
-| Grid | Bigger or smaller tiles | **Zoom** |
+| Grid | Bigger or smaller tiles | A magnifier with a plus (**Zoom** in words) |
 | List | A page up or down (five rows) | **Page** |
 | Carousel | Five covers back or on (in Arabic, on is to the left) | **Skip 5** |
 | Shelf | The shelf above or below | **Shelf** |
@@ -66,6 +66,17 @@ Button hints name Start and Select (<kbd>Start</kbd>, <kbd>Select</kbd>) as they
 Analog triggers that only report how far they are pulled (no button events) press <kbd>L2</kbd> / <kbd>R2</kbd> when you pull past halfway and let go of it when you release, so a trigger never fires twice.
 
 </details>
+
+### Button hints
+
+Button hints live on the bottom screen, in a soft pill in its corner: whatever is on top, the screen below says what each button does there. A tap on a hint presses its button. The icon grid keeps a few on top, where you need them: the zoom in its corner while you browse, and <kbd>X</kbd> and <kbd>Y</kbd> as small round buttons either side of the dock.
+
+**Settings › Controls › Button hints** picks how they read:
+
+- **Icons** (the default): a small picture beside the button. A magnifier is search, two arrows (one up, one down) swap the screens, three lines open a menu, a magnifier with a plus zooms, a cross closes. A hint whose meaning changes (the next view, Resume) keeps its words.
+- **Words**: every hint spelled out.
+
+A screen reader says the words either way. Want a reminder up top as well? **Settings › Controls › Corner hints** (off at first) puts a small one in a corner of the top screen.
 
 ### Long stories
 
@@ -148,14 +159,11 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | Switch games | Only while a game runs: the game switcher |
 | All apps | The apps drawer |
 | Search | Search all games |
-| Stats & trophies | The Stats screen; beside it, the trophies earned so far |
 | Memory & storage | The [System](system.md) app: what's running and what fills the handheld |
-| Plaza | Everyone you've bumped into (see [Bump and the Plaza](plaza.md)), with how many are new beside it, or "Bump is off". Not in private mode |
-| Tools ▸ | Files, Notes, Controller test, Themes and the Handbook |
+| Tools ▸ | Every one of Tandem's own apps in one place (see [Tools](#tools)) |
 | New ▸ | On the icon grid: New folder…, Smart folder…, Add to home…, Widget…. Otherwise: Widget… |
 | Sort ▸ | On the icon grid: close the gaps, or the home grid A to Z, by recently or most played, or systems first; then how games are sorted |
 | Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Folders open as**, the same way |
-| Edit widgets | On layouts with widgets (not the icon grid, where <kbd>Y</kbd> lifts a tile and holding <kbd>Y</kbd> moves it) |
 | Undo | For 15 minutes after a change on the icon grid, with what it takes back beside it (older steps: <kbd>Y</kbd> on an empty spot › **Edit grid › Undo last change**) |
 | Hidden | Only while something is hidden: see [Hidden games](privacy.md#hidden-games-folders-and-systems) |
 | Settings | Settings' home, where every page and the search are |
@@ -163,17 +171,25 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 
 Themes, sounds and music are in **Settings › Look & feel** and **Settings › Sound & music**, and in the **Themes** app.
 
-![The Start panel folded open from the left: Switch games, All apps, Search, Stats & trophies, Memory & storage, Tools (highlighted), then New and Sort. (Plaza is missing here because private mode is on.)](../../site/assets/screenshots/start-panel.webp "The Start panel")
+![The Start panel folded open from the left: All apps, Search, Memory & storage, Tools (highlighted), then New, Sort and Layout (Icon grid), then Settings.](../../site/assets/screenshots/start-panel.webp "The Start panel")
+
+### Tools
+
+<kbd>Start</kbd> › **Tools** is the one home for Tandem's own apps, so each is two presses away even with the system bar off: the **Plaza** (with how many people are new, or "Bump is off"; not in private mode), **Stats**, **Trophies**, **Journal**, **Gallery** and **Up next**, then **Files**, **Notes**, **Controller test**, **Themes** and the **Handbook**.
+
+![Start › Tools: Back, then Stats (highlighted), Trophies, Journal, Gallery, Up next, Files and Notes, more below. No Plaza here: private mode is on.](../../site/assets/screenshots/guide/start-tools.webp "Start › Tools")
+
+That keeps the Start panel's first page short: places to go, and ways to arrange the home. Widgets are edited where they sit (<kbd>Y</kbd> on one) or in **Settings › Home & layout › Dock & widgets › Customize widgets**.
 
 ### Switching layouts
 
-<kbd>Start</kbd> › **Layout** puts the home itself in try-on mode: the Start panel closes, nothing covers the home, and thin brackets in its corners say you're trying layouts (from another screen, Tandem goes home first). A pill takes the top bar's place and says what the buttons do (the top bar, and on the icon grid the highlighted name, step aside until you're done). The layouts' own button hints (the group strips' L1 and R1, Orbit's L1 and R1, Spotlight's and Stage's button lines, the grid's Zoom and its Continue card's L2 and R2) fade while you try, because the buttons mean the try-on's things on every layout, Spotlight and Stage included. The other screen shows a card of the layout you're trying, with the same buttons in its pill: **L1 R1 Layout · L2 R2 Size · A Keep · B Cancel**.
+<kbd>Start</kbd> › **Layout** puts the home itself in try-on mode: the Start panel closes, nothing covers the home, and thin brackets in its corners say you're trying layouts (from another screen, Tandem goes home first). A pill takes the top bar's place with the layout's name and its size (the top bar, and on the icon grid the highlighted name, step aside until you're done). The layouts' own button hints (the group strips' L1 and R1, Orbit's L1 and R1, Spotlight's and Stage's button lines, the grid's Zoom and its Continue card's L2 and R2) fade while you try, because the buttons mean the try-on's things on every layout, Spotlight and Stage included. The other screen shows a card of the layout you're trying, with the buttons in its pill: **L1 R1 Layout · L2 R2 Size · A Keep · B Cancel**. The size is named for what it changes: **Size: Large**, on Orbit **Shows: Systems**, on Spotlight **Side: Left**.
 
 | Press | What it does |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | The layout before or after, wrapping round. It goes on live, rising in, with the highlight on the same game, system or collection, and a popup names it for a moment: Pip, its name and a dot for each layout |
 | D-pad | Moves inside the layout as usual, so you can feel it |
-| <kbd>L2</kbd> / <kbd>R2</kbd> | The layout's own size, live: the icon grid's icon size, the shelves' card size, what Orbit holds, Spotlight's rail side, Stage's cover size |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | The layout's own size, live: the icon grid's icon size, the shelves' card size, what Orbit shows, Spotlight's rail side, Stage's cover size |
 | <kbd>A</kbd> | Keep what shows (saved) |
 | <kbd>B</kbd> or <kbd>Start</kbd> | Put back the layout you had, and its size, as if nothing happened |
 
@@ -193,7 +209,7 @@ A bar along the top of every screen but the icon grid home (and folders opened f
 | **◐ Quick** | Only with **Stats and Quick buttons** on | Quick settings |
 | Battery, clock | As set in **Settings › Home & layout › Clock** and **Battery** | |
 
-Stats and Quick are off at first: <kbd>Start</kbd> › **Stats & trophies** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Home & layout › Dock & widgets › Stats and Quick buttons** to have them in the bar too.
+Stats and Quick are off at first: <kbd>Start</kbd> › **Tools** › **Stats** and holding <kbd>Start</kbd> (or the top of the <kbd>R2</kbd> side panel) already open them. Turn on **Settings › Home & layout › Dock & widgets › Stats and Quick buttons** to have them in the bar too.
 
 Press <kbd>▲</kbd> from the top of a page to reach the bar, <kbd>◀</kbd> / <kbd>▶</kbd> to move along it, and <kbd>▼</kbd> to go back to the page, onto what you had highlighted there.
 
@@ -477,7 +493,7 @@ At **1 row** the grid looks like the 3DS HOME menu zoomed all the way in: one ro
 
 **The travelling highlight.** The highlight ring glides from icon to icon on a little spring and the icon it lands on lifts; **Settings › Look & feel › Motion › Travelling highlight** makes it jump instead (so does **Reduce motion**).
 
-**Moving a tile.** Hold <kbd>Y</kbd> on it: it rises off the grid, sways a little, and glides from spot to spot. The hints at the top say what each button does:
+**Moving a tile.** Hold <kbd>Y</kbd> on it: it rises off the grid, sways a little, and glides from spot to spot. The hints at the top (inside a folder, on the other screen) say what each button does:
 
 | Button | What it does |
 | --- | --- |
@@ -569,7 +585,7 @@ Tandem gives a very light tick from the handheld's motor each time the highlight
 
 ## Built-in apps
 
-Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gallery, Up next) and from <kbd>Start</kbd> › **Tools** (Files, Notes, Controller test, Themes, the Handbook). Any of them can also sit on the icon grid like any other tile (<kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** puts one there, <kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes it off):
+Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gallery, Up next) and all of them from <kbd>Start</kbd> › **Tools**, which also has Files, Notes, Controller test, Themes and the Handbook. Any of them can also sit on the icon grid like any other tile (<kbd>Y</kbd> on an empty spot › **New ›** › **Tandem app…** puts one there, <kbd>Y</kbd> › **Edit** › **Organize** › **Remove from home** takes it off):
 
 | App | Buttons |
 | --- | --- |

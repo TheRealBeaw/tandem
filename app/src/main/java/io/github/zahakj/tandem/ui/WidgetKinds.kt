@@ -2,7 +2,6 @@ package io.github.zahakj.tandem.ui
 
 import android.content.Context
 import android.os.SystemClock
-import android.text.format.Formatter
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -247,7 +246,7 @@ private fun play(ctx: Context, g: Game) = Launcher.launch(Host.activity ?: ctx, 
 
 // Sizes in the app's language ("GB", "Go"), whatever [ctx] is.
 @Suppress("UNUSED_PARAMETER")
-private fun bytes(ctx: Context, b: Long): String = Formatter.formatShortFileSize(Tx.context, b)
+private fun bytes(ctx: Context, b: Long): String = Tx.size(b)
 
 /** Minutes as "45m" or "2h 5m". */
 private fun hm(minutes: Long): String =

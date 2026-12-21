@@ -51,8 +51,12 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -90,6 +94,7 @@ import io.github.zahakj.tandem.data.IconGridStore
 import io.github.zahakj.tandem.data.SortOrder
 import io.github.zahakj.tandem.data.Store
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.util.Date
 
@@ -106,6 +111,56 @@ import java.util.Date
 object StartMenu {
     var open by mutableStateOf(false)
         private set
+    /**
+     * True once the panel has finished sliding in and unfolding its rows. Work that the open leads to (its other
+     * pages, Settings composed ahead, a fresh memory line) waits for it: composed mid-slide it dropped frames there.
+     */
+    var settled by mutableStateOf(false)
+        internal set
+
+    /**
+     * Drawing the panel once ahead, invisibly, a part at a time (0 not; see [PrimeStage]): the GPU compiles its shaders
+     * then rather than on the first open after an install or update, when that took 50 ms frames mid-slide. A part a
+     * frame, to spread the compiling over several while Tandem sits idle; the GPU's cache keeps them after.
+     */
+    var priming by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    private var primed = false
+
+    /**
+     * Whether the panel drawn ahead on [slot] can be hidden whole: the screens and the wallpaper are recorded (Android 12
+     * and up, menuBackdrop and recordWallpaper), and the wallpaper is drawn by Tandem itself. A video wallpaper plays on
+     * a surface of its own under the window, which no cover drawn in the window can put back: not drawn ahead then, and
+     * the first open is only slower.
+     */
+    private fun coverable(slot: ScreenSlot): Boolean {
+        if (ActionMenu.screens == null || ActionMenu.wallpapers[slot] == null) return false
+        val look = Store.settings.look
+        val key = wallpaperKey(slot, look.wallTop, look.wallBottom, Themes.live)
+        return !(key.startsWith("file:") && isVideoKey(key))
+    }
+
+    /** Draws the panel ahead once per process (see [priming]); returns when done or cancelled (Start pressed). */
+    internal suspend fun prime(still: Boolean, slot: ScreenSlot) {
+        if (primed || !coverable(slot)) return
+        try {
+            for (stage in PrimeStage.entries) {
+                // The wallpaper turned into one the cover can't hide meanwhile: left for the first open instead.
+                if (!coverable(slot)) return
+                if (stage == PrimeStage.Turning && still) continue
+                priming = stage.ordinal + 1
+                // The blur behind it and the dim, just past where they start to show (menuBackdrop draws from 0.02), the
+                // panel left out (nothing covers it then).
+                if (stage == PrimeStage.Behind) ActionMenu.panelDepth.floatValue = 0.021f
+                repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+            }
+            primed = true
+        } finally {
+            priming = 0
+            if (!open) ActionMenu.panelDepth.floatValue = 0f
+        }
+    }
+
     /** The page inside the panel: null for the main one, "new", "sort" or "hidden". */
     var page by mutableStateOf<String?>(null)
 
@@ -145,6 +200,22 @@ object StartMenu {
     const val ROUTE = "start"
 }
 
+/** What the panel draws at each step of [StartMenu.prime]. */
+internal enum class PrimeStage {
+    /** The card, its shadow, Pip and the time, the hints. */
+    Card,
+    /** The rows, unfolded. */
+    Rows,
+    /** The highlighted row's glow and ring. */
+    Glow,
+    /** The rows halfway through unfolding, turned in 3D. */
+    Turning,
+    /** The blur and the dim behind the panel. */
+    Behind,
+}
+
+private val primeStage: PrimeStage? get() = StartMenu.priming.takeIf { it > 0 }?.let { PrimeStage.entries[it - 1] }
+
 private val PanelWidth = 276.dp
 
 /** Room around the panel's rows for a focused row's halo (4 dp) and growth (2%). */
@@ -160,17 +231,25 @@ private val HairlineHeight = 7.dp
 @Composable
 fun StartPanelHost() {
     val ctx = LocalContext.current
+    val slot = LocalScreenSlot.current
     val open = StartMenu.open
     var visible by remember { mutableStateOf(false) }
     val slide = remember { Animatable(0f) }
     val unfold = remember { Animatable(0f) }
     val still = !Flair.entering
+    // Composed ahead (below), and kept composed once it has been open: closing used to throw the panel away unless
+    // Tandem had sat idle 4 s first, so opening it again soon after built it all over in the frame Start was pressed.
+    var warm by remember { mutableStateOf(false) }
     LaunchedEffect(open) {
         if (open) {
             visible = true
-            launch { slide.animateTo(1f, if (still) tween(0) else spring(0.8f, 420f)) }
-            launch { unfold.animateTo(1f, if (still) tween(0) else tween(620, easing = LinearEasing)) }
+            if (!LayoutSwitch.open) warm = true
+            val s = launch { slide.animateTo(1f, if (still) tween(0) else spring(0.8f, 420f)) }
+            val u = launch { unfold.animateTo(1f, if (still) tween(0) else tween(620, easing = LinearEasing)) }
+            s.join(); u.join()
+            StartMenu.settled = true
         } else if (visible) {
+            StartMenu.settled = false
             // Fold the rows away (last first), then slide the panel out.
             launch { unfold.animateTo(0f, if (still) tween(0) else tween(230, easing = LinearEasing)) }
             // No pause before it moves: the panel starts leaving on the next frame, folding as it goes.
@@ -181,7 +260,7 @@ fun StartPanelHost() {
     // The screen behind blurs with the panel (menuBackdrop reads this).
     LaunchedEffect(Unit) { snapshotFlow { slide.value }.collect { ActionMenu.panelDepth.floatValue = it } }
     // Never leave blur behind if the panel goes away mid-animation (a launch, Home, the activity stopping).
-    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ActionMenu.panelDepth.floatValue = 0f } }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { ActionMenu.panelDepth.floatValue = 0f; StartMenu.settled = false } }
     PanelGuard(open)
     InterceptButtons(open) { b ->
         when {
@@ -201,7 +280,6 @@ fun StartPanelHost() {
     // nor reachable by focus): the press that opens it only slides it in. Composing the panel in that frame took 25 to
     // 30 ms, two frames dropped at the start of its slide. Let go while layouts are tried on (each one put on is a new
     // look its rows name) and composed again once that is over and Tandem is idle.
-    var warm by remember { mutableStateOf(false) }
     val trying = LayoutSwitch.open
     if (!LocalLibraryGuest.current) LaunchedEffect(trying) {
         if (trying) { warm = false; return@LaunchedEffect }
@@ -209,8 +287,21 @@ fun StartPanelHost() {
         do delay(1000) while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last <= 4000 || Nav.overlayOpen)
         warm = true
     }
-    // Memory and storage, read on a background thread as the panel opens (or is composed ahead).
-    LaunchedEffect(open, warm) { if (open || warm) SystemUi.refreshStartLine() }
+    // Once composed ahead, drawn once (invisibly) so its shaders are compiled before the first open: after its other
+    // pages, and only while nobody is using Tandem; Start pressed meanwhile cancels it.
+    if (!LocalLibraryGuest.current) LaunchedEffect(warm, open) {
+        if (!warm || open) return@LaunchedEffect
+        delay(800)
+        while (android.os.SystemClock.elapsedRealtime() - io.github.zahakj.tandem.Idle.last < 1500 || Nav.overlayOpen) delay(500)
+        StartMenu.prime(still, slot)
+    }
+    // Memory and storage, read on a background thread when the panel is composed ahead or opens. With a line
+    // already showing, a fresh one waits until the rows have unfolded: arriving mid-unfold it recomposed every row.
+    LaunchedEffect(open, warm) {
+        if (!open && !warm) return@LaunchedEffect
+        if (open && SystemUi.startLineShown != null) snapshotFlow { StartMenu.settled }.first { it }
+        SystemUi.refreshStartLine()
+    }
     // Otherwise composed in the same frame as the press (not a frame later, after the effect above runs).
     if (!visible && !open && !warm) return
     val hidden = !visible && !open
@@ -219,15 +310,18 @@ fun StartPanelHost() {
     androidx.compose.ui.layout.Layout(content = { ProvideLayer(layer) {
         Box(Modifier.fillMaxSize()) {
             Box(
-                Modifier.fillMaxSize().graphicsLayer { alpha = slide.value.coerceIn(0f, 1f) }
+                Modifier.fillMaxSize().graphicsLayer { alpha = if (primeStage == PrimeStage.Behind) 0.004f else slide.value.coerceIn(0f, 1f) }
                     .background(Palette.NightDeep.copy(alpha = 0.42f)).swallowTaps { StartMenu.close() },
             )
             Column(
                 Modifier.fillMaxHeight().width(PanelWidth)
                     .graphicsLayer {
                         // From the start side: the left, or the right in right to left.
-                        translationX = -(1f - slide.value) * (size.width + 24f * density) * sign
-                        shadowElevation = 24f * density * slide.value.coerceIn(0f, 1f)
+                        // Drawn ahead (StartMenu.priming): in place, under the cover below. Not for the blur behind.
+                        val s = if (StartMenu.priming != 0) 1f else slide.value
+                        alpha = if (primeStage == PrimeStage.Behind) 0f else 1f
+                        translationX = -(1f - s) * (size.width + 24f * density) * sign
+                        shadowElevation = 24f * density * s.coerceIn(0f, 1f)
                         shape = RoundedCornerShape(topEnd = 30.dp, bottomEnd = 30.dp)
                         clip = true
                     }
@@ -238,34 +332,72 @@ fun StartPanelHost() {
                     .swallowTaps()
                     .padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 10.dp),
             ) {
-                StartHeader(unfold::value)
+                val progress = { primedUnfold(unfold.value) }
+                // Drawn ahead, Pip and the hints show whole, and halfway faded in while the rows turn (as they open).
+                val headerAhead = { when (primeStage) { null -> unfold.value; PrimeStage.Turning -> 0.2f; else -> 1f } }
+                val hintsAhead = { when (primeStage) { null -> unfold.value; PrimeStage.Turning -> 0.8f; else -> 1f } }
+                StartHeader(headerAhead)
                 Spacer(Modifier.height(4.dp))
                 // Every page of the panel stays composed while it is open: the main page at once, the others (New,
-                // Sort, Hidden) a few frames later, so opening one is only a slide in their layers, never a page
+                // Sort, Hidden, Tools) a few frames later, so opening one is only a slide in their layers, never a page
                 // composed in the frame A is pressed. Hidden pages are measured but not placed (no focus, no drawing).
-                // One page per frame.
+                // One page per frame, and never while the panel slides in and unfolds (each page took 10 to 30 ms
+                // there, a visible stall in the slide); composed ahead while closed, at once.
                 var warmPages by remember { androidx.compose.runtime.mutableIntStateOf(0) }
                 LaunchedEffect(Unit) {
                     delay(180)
-                    repeat(StartPages.size - 1) { androidx.compose.runtime.withFrameNanos { }; warmPages++ }
+                    repeat(StartPages.size - 1) {
+                        snapshotFlow { !StartMenu.open || StartMenu.settled }.first { it }
+                        androidx.compose.runtime.withFrameNanos { }
+                        warmPages++
+                    }
                 }
                 Box(Modifier.fillMaxWidth().weight(1f)) {
                     StartPages.forEachIndexed { i, page ->
                         val shown = StartMenu.page == page
-                        if (shown || i <= warmPages) androidx.compose.runtime.key(page) { StartPage(ctx, page, shown, still, unfold) }
+                        if (shown || i <= warmPages) androidx.compose.runtime.key(page) { StartPage(ctx, page, shown, still, progress) }
                     }
                 }
-                StartHints(unfold::value)
+                StartHints(hintsAhead)
             }
+            // Drawn ahead, the panel is covered with the screens behind it drawn again on top, so nothing shows. It
+            // has to be drawn whole and straight onto the screen: faded, or through a layer of its own, the GPU
+            // compiled other shaders than an open needs. The strip takes in its shadow; hints sit at the other end.
+            // What the window shows there is put back whole: its background, the wallpaper, then the screens (alone they
+            // are see-through where a layout draws straight on the wallpaper, the icon grid between its tiles). Never
+            // with a video wallpaper (StartMenu.coverable).
+            val screens = ActionMenu.screens
+            val wall = ActionMenu.wallpapers[slot]
+            if (StartMenu.priming != 0 && primeStage != PrimeStage.Behind && screens != null) Box(
+                Modifier.fillMaxSize().drawBehind {
+                    val w = (PanelWidth + 48.dp).toPx()
+                    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+                    val left = if (rtl) size.width - w else 0f
+                    val right = if (rtl) size.width else w
+                    clipRect(left = left, right = right) {
+                        drawRect(Themes.live.background.copy(alpha = 1f))
+                        if (wall != null) drawLayer(wall)
+                        drawLayer(screens)
+                    }
+                },
+            )
         }
     } }) { measurables, c ->
         // Hidden (composed ahead, closed): measured but not placed, so it is not drawn and focus search can't reach it.
         val placeables = measurables.map { it.measure(c) }
-        layout(c.maxWidth, c.maxHeight) { if (!hidden) placeables.forEach { it.place(0, 0) } }
+        layout(c.maxWidth, c.maxHeight) { if (!hidden || StartMenu.priming != 0) placeables.forEach { it.place(0, 0) } }
     }
 }
 
 private val StartPages = listOf(null, "new", "sort", "hidden", "tools")
+
+/** How far the rows have unfolded: the panel's own, or a fixed point while it is drawn ahead ([StartMenu.priming]). */
+private fun primedUnfold(v: Float): Float = when (primeStage) {
+    null -> v
+    PrimeStage.Card -> 0f
+    PrimeStage.Turning -> 0.45f
+    else -> 1f
+}
 
 /**
  * One page of the panel. Shown, it slides in from the side it was opened towards and its rows unfold; hidden, it
@@ -274,7 +406,7 @@ private val StartPages = listOf(null, "new", "sort", "hidden", "tools")
 @Composable
 private fun StartPage(
     ctx: android.content.Context, page: String?, shown: Boolean, still: Boolean,
-    unfold: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    unfold: () -> Float,
 ) {
     val rows = startRows(ctx, page)
     val routeKey = StartMenu.ROUTE + ":" + (page ?: "main")
@@ -318,7 +450,7 @@ private fun StartPage(
                     .fadingEdges(scroll).verticalScroll(scroll).padding(horizontal = RowRoom, vertical = RowRoom),
                 verticalArrangement = Arrangement.spacedBy(RowGap),
             ) {
-                val progress = { if (page == null) unfold.value else pageUnfold.value * unfold.value.coerceAtLeast(0f) }
+                val progress = { if (page == null) unfold() else pageUnfold.value * unfold().coerceAtLeast(0f) }
                 rows.forEachIndexed { i, a ->
                     // A hairline between the main page's groups (go places · the home screen · Settings).
                     if (i > 0 && a.id in StartGroupStarts) Box(
@@ -423,8 +555,17 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
     }
     return when (page) {
         "hidden" -> hiddenRows()
-        // Tandem's tools, each opening its own screen (the system bar has the rest: SystemBar.kt).
-        "tools" -> listOf(back) + SystemBar.tools.mapNotNull { id -> BuiltInApps.byId(id) }.map { app ->
+        // The one place for every one of Tandem's own apps, also with the system bar off: the bar's (the Plaza with
+        // its news, Stats with its line, Trophies, Journal...) then the tools. Settings has its own row.
+        "tools" -> listOf(back) + SystemBar.ids.filter { it != "settings" }.mapNotNull { id ->
+            when (id) {
+                PlazaUi.ID -> plazaStartRow()
+                "stats" -> MenuAction("stats", Tx.s(R.string.apps_stats_title), null, Palette.Mint, icon = TIcon.Stats) {
+                    StartMenu.go { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
+                }
+                else -> BuiltInApps.byId(id)?.let { app -> MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.go { app.open(ctx) } } }
+            }
+        } + SystemBar.tools.mapNotNull { id -> BuiltInApps.byId(id) }.map { app ->
             MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.go { app.open(ctx) } }
         }
         "new" -> listOf(back) + if (grid) listOf(
@@ -466,16 +607,12 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             )
             add(MenuAction("apps", Tx.s(R.string.panels_start_all_apps), null, Palette.Sky, icon = TIcon.AllApps) { StartMenu.go { Panels.openApps() } })
             add(MenuAction("search", Tx.s(R.string.panels_start_search), Glyph.Search, Palette.Sky) { StartMenu.go { Nav.search = true } })
-            // Play time, your games by status and your trophies, always one press from Start.
-            add(MenuAction("stats", Tx.s(R.string.panels_start_stats), null, Palette.Butter, icon = TIcon.Trophy, sub = startStatsLine()) {
-                StartMenu.go { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
-            })
+
             // Memory and storage: what runs, what fills the handheld (SystemApp.kt).
             add(MenuAction("system", Tx.s(R.string.system_start_row), null, Palette.Sky, icon = TIcon.System, sub = SystemUi.startLineShown) {
                 StartMenu.go { SystemUi.open(SystemUi.tab) }
             })
-            // The Plaza, with how many people are new there (PassSettings.kt).
-            plazaStartRow()?.let { add(it) }
+            // Stats, the Plaza and the rest of Tandem's own apps: in the system bar, and all of them under Tools.
             add(MenuAction("tools", Tx.s(R.string.panels_start_tools), Glyph.Layers, Palette.Lavender, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":tools"); StartMenu.page = "tools" })
             add(MenuAction("new", Tx.s(R.string.panels_start_new), Glyph.Plus, Palette.Mint, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":new"); StartMenu.page = "new" })
             add(MenuAction("sort", Tx.s(R.string.panels_start_sort), Glyph.Sort, Palette.Sky, value = "▸") { FocusMemory.forget(StartMenu.ROUTE + ":sort"); StartMenu.page = "sort" })
@@ -499,7 +636,8 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
                 IconGridStore.undoLabel?.takeIf { IconGridStore.undoAt > 0 && System.currentTimeMillis() - IconGridStore.undoAt < UNDO_FRESH_MS }?.let { label ->
                     add(MenuAction("undo", Tx.s(R.string.panels_start_undo), Glyph.Refresh, Palette.Butter, value = label) { StartMenu.go { GridUndoUi.undo() } })
                 }
-            } else add(MenuAction("edit", Tx.s(R.string.panels_start_edit_widgets), Glyph.Move, Palette.Butter) { StartMenu.go { Nav.go(Route.Widgets) } })
+            }
+            // No "Edit widgets" row: widgets are edited where they are (Y on one, or touch), and Settings leads to them.
             // Only when something is hidden, and in private mode only while revealed (HiddenAccess.startRow).
             if (HiddenItems.offered()) add(
                 MenuAction("hidden", Tx.s(R.string.panels_start_hidden), Glyph.Eye, Palette.Lavender, value = "${HiddenItems.count()}") { StartMenu.openHidden() },
@@ -637,18 +775,6 @@ private fun peekFocused() {
     Toasts.show(Tx.s(if (HiddenItems.peeking(item)) R.string.panels_start_hidden_peek else R.string.panels_start_hidden_again))
 }
 
-/** "3 playing · 12 trophies" for Start › Stats & trophies; null when there is nothing yet. */
-private fun startStatsLine(): String? {
-    val playing = Collections.byStatus().firstOrNull { it.id == Collections.PLAYING }?.games?.size ?: 0
-    val trophies = io.github.zahakj.tandem.data.ExtrasStore.trophies.unlocked.size
-    // One short detail, beside the label on the same line: the trophies, or what you're playing before the first.
-    return when {
-        trophies > 0 -> Tx.p(R.plurals.panels_start_trophies, trophies)
-        playing > 0 -> Tx.p(R.plurals.panels_start_playing, playing)
-        else -> null
-    }
-}
-
 /**
  * One row of the panel, on one line at any height from compact to roomy: an icon chip, the label, and on the right a
  * quiet word for its value or detail ("3", "Moved Emulators"), a ✓ for the chosen one, or a › for a row that opens a
@@ -663,7 +789,8 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
     LaunchedEffect(focused) { glow.animateTo(if (focused) 1f else 0f, if (Motion.style == AnimationStyle.Off) tween(0) else tween(160)) }
     val color = a.color
     val stroke = with(LocalDensity.current) { 2.dp.toPx() }
-    val click = { a.onClick(); Sounds.select() }
+    // Never while drawn ahead (StartMenu.priming): it is in place then, a tap could reach it.
+    val click = { if (StartMenu.priming == 0) { a.onClick(); Sounds.select() } }
     val requester = remember { FocusRequester() }
     Row(
         modifier.fillMaxWidth().height(height)
@@ -682,7 +809,8 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
                 val ring = Brush.linearGradient(listOf(lerp(color, Color.White, 0.55f), color, lerp(color, Color.White, 0.3f)), Offset.Zero, Offset(size.width, size.height))
                 val halo = startGradient(listOf(color.copy(alpha = 0.22f), Color.Transparent), rtl)
                 onDrawBehind {
-                    val g = glow.value
+                    // Drawn ahead, the row that will be highlighted draws its glow too (its gradients' shaders).
+                    val g = if (wanted && primeStage == PrimeStage.Glow) 1f else glow.value
                     if (g > 0.01f) {
                         drawRoundRect(halo, Offset(-stroke * 2, -stroke * 2), Size(size.width + stroke * 4, size.height + stroke * 4), CornerRadius(r.x + stroke * 2), alpha = g * 0.8f)
                         drawRoundRect(fill, cornerRadius = r, alpha = g)
@@ -690,6 +818,7 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
                     }
                 }
             }
+            .focusProperties { canFocus = StartMenu.priming == 0 }
             .focusable(interactionSource = interaction)
             .onKeyEvent { e ->
                 val select = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
@@ -725,7 +854,7 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
         val detail = a.value ?: a.sub
         when (detail) {
             null -> Unit
-            "▸" -> Text("›", style = MaterialTheme.typography.titleLarge, color = if (focused) color else Palette.Muted)
+            "▸" -> Text(endChevron, style = MaterialTheme.typography.titleLarge, color = if (focused) color else Palette.Muted)
             "✓" -> Text("✓", style = MaterialTheme.typography.titleSmall, color = Palette.Mint)
             else -> Text(
                 detail, Modifier.padding(start = 8.dp).widthIn(max = 130.dp), style = MaterialTheme.typography.labelLarge,

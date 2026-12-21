@@ -241,7 +241,16 @@ object Tx {
 
     internal fun rtlNumbers(text: String): String {
         val western = buildString(text.length) {
-            for (c in text) append(if (c in '\u0660'..'\u0669') '0' + (c - '\u0660') else if (c in '\u06F0'..'\u06F9') '0' + (c - '\u06F0') else c)
+            for (c in text) append(
+                when (c) {
+                    in '\u0660'..'\u0669' -> '0' + (c - '\u0660')
+                    in '\u06F0'..'\u06F9' -> '0' + (c - '\u06F0')
+                    // Arabic's decimal and thousands signs go with the Western digits.
+                    '\u066B' -> '.'
+                    '\u066C' -> ','
+                    else -> c
+                },
+            )
         }
         if ('%' !in western) return western
         // A value given as an argument is already isolated ("\u2068…\u2069%", from [bidi]): the sign joins it inside one
@@ -309,4 +318,14 @@ object Tx {
      * starting activities or anything else that needs an activity.
      */
     val context: Context get() { Lang.revision.intValue; return localized ?: error("Tx used before Lang.init") }
+
+    /**
+     * A file size ("1.2 GB", or the long form) in Tandem's language, with [numbers]' digits. Android's Formatter
+     * writes Arabic-Indic digits (١٠٦) even for Tandem's Western-digit Arabic, so never show its output directly.
+     */
+    fun size(bytes: Long, short: Boolean = true): String =
+        numbers(if (short) android.text.format.Formatter.formatShortFileSize(context, bytes) else android.text.format.Formatter.formatFileSize(context, bytes))
+
+    /** The time of day in Tandem's language and Android's 12 or 24 hour choice, with [numbers]' digits. */
+    fun time(date: java.util.Date): String = numbers(android.text.format.DateFormat.getTimeFormat(context).format(date))
 }

@@ -49,6 +49,8 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         fun met(card: PassCard)
         /** The waves of an exchange with [key]: whether ours went out, and theirs. */
         fun waves(key: String, sentOurs: Boolean, theirWave: Boolean)
+        /** False while passing must pause at once (private mode came on): nothing is answered or started. */
+        val active: Boolean get() = true
         /** Something worth a line in the log (never personal data). */
         fun note(what: String) = Log.i("TandemPass", what)
     }
@@ -73,7 +75,7 @@ class PassRadio(private val ctx: Context, private val host: Host) {
 
     // --- Switching on and off --------------------------------------------------------------------------------
 
-    fun start(d: PassPlanner.Duty) = handler.post {
+    fun start(d: PassPlanner.Duty) = post {
         if (running) return@post
         duty = d
         val adapter = manager?.adapter
@@ -87,18 +89,18 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         scanOn()
     }
 
-    fun setDuty(d: PassPlanner.Duty) = handler.post {
+    fun setDuty(d: PassPlanner.Duty) = post {
         val faster = d == PassPlanner.Duty.Front && duty != d
         duty = d
         // Back in Tandem: look now rather than after the slow pace's long rest.
         if (faster && running && !scanning) { handler.removeCallbacks(scanOnRun); scanOn() }
     }
 
-    fun stop() = handler.post {
+    fun stop() = post {
         if (!running) return@post
         running = false
         // Only its own timers: a start queued after this stop must still run.
-        for (r in listOf(rotation, scanOnRun, scanOffRun, deadline, mtuLate)) handler.removeCallbacks(r)
+        for (r in listOf(rotation, scanOnRun, scanOffRun, deadline, mtuLate, discoverLate, expiry)) handler.removeCallbacks(r)
         safe { if (scanning) scanner?.stopScan(scanCallback) }
         scanning = false
         safe { advertiser?.stopAdvertising(advertiseCallback) }
@@ -106,9 +108,10 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         client = null
         safe { server?.close() }
         server = null
-        sessions.clear()
-        writes.clear()
-        planner.clear()
+        answers.clear()
+        devices.clear()
+        handler.removeCallbacks(expiry)
+        // The planner is kept: its hourly budgets and the tokens met don't start over because the screen went off.
     }
 
     /** Stops for good (the process is leaving). */
@@ -118,9 +121,20 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         try { block() } catch (t: Throwable) { Log.w("TandemPass", "radio: ${t.javaClass.simpleName}") }
     }
 
+    /**
+     * Runs [block] on the radio thread, where whatever another handheld sent is handled: nothing it sends may throw out
+     * of there (an uncaught exception on this thread would take all of Tandem down with it).
+     */
+    private fun post(block: () -> Unit) {
+        handler.post { safe(block) }
+    }
+
     // --- Advertising and rotation ------------------------------------------------------------------------------
 
-    private val rotation = Runnable { rotate() }
+    /** A timer's work, under the same catch as every callback. */
+    private fun timer(block: () -> Unit) = Runnable { safe(block) }
+
+    private val rotation = timer { rotate() }
 
     /** A fresh token, advertised from now; the next rotation is planned. */
     private fun rotate() {
@@ -154,8 +168,8 @@ class PassRadio(private val ctx: Context, private val host: Host) {
 
     // --- Scanning ----------------------------------------------------------------------------------------------
 
-    private val scanOnRun = Runnable { scanOn() }
-    private val scanOffRun = Runnable { scanOff() }
+    private val scanOnRun = timer { scanOn() }
+    private val scanOffRun = timer { scanOff() }
 
     private fun scanOn() {
         if (!running) return
@@ -177,17 +191,17 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         override fun onScanResult(callbackType: Int, result: ScanResult) {
             val device = result.device ?: return
             val theirs = Beacon.token(result.scanRecord?.getServiceData(ParcelUuid(PassProtocol.SERVICE)))
-            handler.post { heard(device, theirs) }
+            post { heard(device, theirs) }
         }
 
         override fun onScanFailed(errorCode: Int) {
             host.note("scan failed $errorCode")
-            scanning = false
+            post { scanning = false }
         }
     }
 
     private fun heard(device: BluetoothDevice, theirs: ByteArray?) {
-        if (!running || client != null) return
+        if (!running || client != null || !host.active) return
         val id = theirs?.let { Beacon.hex(it) } ?: ("addr:" + device.address)
         if (theirs != null && theirs.contentEquals(token)) return
         if (!planner.shouldConnect(id, token, theirs, System.currentTimeMillis())) return
@@ -210,10 +224,10 @@ class PassRadio(private val ctx: Context, private val host: Host) {
     }
 
     private var client: Client? = null
-    private val deadline = Runnable { client?.let { host.note("exchange timed out"); endClient() } }
+    private val deadline = timer { client?.let { host.note("exchange timed out"); endClient() } }
 
     /** Some stacks never call back after an MTU request: go on with the default MTU after a moment. */
-    private val mtuLate = Runnable { client?.let { c -> c.gatt?.let { discover(c, it) } } }
+    private val mtuLate = timer { client?.let { c -> c.gatt?.let { discover(c, it) } } }
 
     private fun discover(c: Client, g: BluetoothGatt) {
         handler.removeCallbacks(mtuLate)
@@ -227,7 +241,7 @@ class PassRadio(private val ctx: Context, private val host: Host) {
      * Discovery that never answers: the AYN Thor's stack drops the answer when the MTU reply lands during discovery
      * (seen 2026-11-26: "Unhandled event (8)", then nothing). Asked once more; the second answer comes from its cache.
      */
-    private val discoverLate = Runnable { client?.let { c -> c.gatt?.let { rediscover(c, it) } } }
+    private val discoverLate = timer { client?.let { c -> c.gatt?.let { rediscover(c, it) } } }
 
     private fun rediscover(c: Client, g: BluetoothGatt) {
         handler.removeCallbacks(discoverLate)
@@ -277,7 +291,7 @@ class PassRadio(private val ctx: Context, private val host: Host) {
     }
 
     private val clientCallback = object : BluetoothGattCallback() {
-        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) = handler.post {
+        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) = post {
             val c = client?.takeIf { it.gatt == gatt || it.gatt == null } ?: run { safe { gatt.close() }; return@post }
             if (c.gatt == null) c.gatt = gatt
             when {
@@ -290,14 +304,14 @@ class PassRadio(private val ctx: Context, private val host: Host) {
             }
         }.let { }
 
-        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) = handler.post {
+        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) = post {
             val c = client?.takeIf { it.gatt == gatt } ?: return@post
             // The MTU reply came after discovery had started (the fallback ran first): ask again now, as that answer
             // is the one some stacks drop.
             if (c.discovering && !c.discovered) rediscover(c, gatt) else discover(c, gatt)
         }.let { }
 
-        override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) = handler.post {
+        override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) = post {
             val c = client?.takeIf { it.gatt == gatt } ?: return@post
             if (c.discovered) return@post
             c.discovered = true
@@ -306,18 +320,18 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         }.let { }
 
         override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) =
-            handler.post { onRead(gatt, characteristic.uuid, value, status) }.let { }
+            post { onRead(gatt, characteristic.uuid, value, status) }.let { }
 
         @Deprecated("Android 12 and older")
         @Suppress("DEPRECATION")
         override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
             if (Build.VERSION.SDK_INT >= 33) return
             val value = characteristic.value ?: ByteArray(0)
-            handler.post { onRead(gatt, characteristic.uuid, value, status) }
+            post { onRead(gatt, characteristic.uuid, value, status) }
         }
 
         override fun onCharacteristicWrite(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) =
-            handler.post { onWrote(gatt, characteristic.uuid, status) }.let { }
+            post { onWrote(gatt, characteristic.uuid, status) }.let { }
     }
 
     private fun onRead(gatt: BluetoothGatt, uuid: java.util.UUID, value: ByteArray, status: Int) {
@@ -325,13 +339,21 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         if (status != BluetoothGatt.GATT_SUCCESS) { endClient(); return }
         when (uuid) {
             PassProtocol.NONCE -> {
+                // A key we swapped with lately, under a new token: nothing more to say. (The token a finder gives in its
+                // hello isn't signed, so it is never taken as a reason to skip anyone: only a key we checked is.)
+                val announced = PassProtocol.readKey(value)?.let { PassIdentity.keyId(it) }
+                if (announced != null && (planner.metLately(announced, System.currentTimeMillis()) || host.blocked(announced))) {
+                    planner.finished(c.id, System.currentTimeMillis())
+                    endClient()
+                    return
+                }
                 val hello = c.session.hello(value)
                 if (hello == null || !write(gatt, PassProtocol.HELLO, hello)) endClient()
             }
             PassProtocol.CARD -> when (val r = c.session.onCard(value, System.currentTimeMillis())) {
                 is PassResult.Refused -> { host.note("card refused: ${r.problem}"); endClient() }
                 is PassResult.Met -> {
-                    planner.finished(c.id, System.currentTimeMillis())
+                    planner.finished(c.id, System.currentTimeMillis(), r.card.keyId)
                     c.met = r.card
                     c.theirWave = r.waved
                     host.met(r.card)
@@ -361,11 +383,37 @@ class PassRadio(private val ctx: Context, private val host: Host) {
 
     // --- Being found: the GATT server --------------------------------------------------------------------------
 
-    private class Answer(val session: ServerSession, var ourWave: Boolean = false)
+    /** What the server answers, connection by connection (PassServer, tested on its own). */
+    private val answers = PassServer(
+        planner,
+        nonce = { ByteArray(CardCodec.NONCE_BYTES).also { random.nextBytes(it) } },
+        self = { host.publicKey },
+        cardFor = { host.sealedCard(it) },
+        waveFor = { host.waveFor(it) },
+        blocked = { host.blocked(it) },
+        active = { host.active },
+        met = { host.met(it) },
+        waves = { key, sent, theirs -> host.waves(key, sent, theirs) },
+        note = { host.note(it) },
+    )
 
-    private val sessions = HashMap<String, Answer>()
-    /** Prepared (long) writes being put together, by device and characteristic. */
-    private val writes = HashMap<String, java.io.ByteArrayOutputStream>()
+    /** The devices behind the slots PassServer holds, to hang up on them when their time is up. */
+    private val devices = HashMap<String, BluetoothDevice>()
+
+    private val expiry = timer { expire() }
+
+    private fun expire() {
+        for (address in answers.expired(System.currentTimeMillis())) devices.remove(address)?.let { d -> safe { server?.cancelConnection(d) } }
+        planExpiry()
+    }
+
+    /** The next look at the slots, when the first one runs out. */
+    private fun planExpiry() {
+        devices.keys.retainAll(answers.holding)
+        handler.removeCallbacks(expiry)
+        val next = answers.nextDeadline() ?: return
+        handler.postDelayed(expiry, (next - System.currentTimeMillis()).coerceAtLeast(0) + 50)
+    }
 
     private fun openServer() {
         if (advertiser == null) return
@@ -384,101 +432,60 @@ class PassRadio(private val ctx: Context, private val host: Host) {
         server = s
     }
 
-    private fun respond(device: BluetoothDevice, requestId: Int, status: Int, offset: Int, value: ByteArray?) {
-        safe { server?.sendResponse(device, requestId, status, offset, value) }
+    private fun respond(device: BluetoothDevice, requestId: Int, status: PassServer.Status, offset: Int, value: ByteArray?) {
+        val code = when (status) {
+            PassServer.Status.Ok -> BluetoothGatt.GATT_SUCCESS
+            PassServer.Status.BadOffset -> BluetoothGatt.GATT_INVALID_OFFSET
+            PassServer.Status.Fail -> BluetoothGatt.GATT_FAILURE
+        }
+        safe { server?.sendResponse(device, requestId, code, offset, if (status == PassServer.Status.Ok) value else null) }
     }
 
     /** Our own client's connection shows up here too: never treat it as someone finding us. */
     private fun ours(device: BluetoothDevice) = client?.device?.address == device.address
 
+    /** Whether a request from [device] is one to answer at all. */
+    private fun answerable(device: BluetoothDevice) = running && !ours(device)
+
+    /** After any request: the device of a slot just taken is remembered, and the next expiry planned. */
+    private fun track(device: BluetoothDevice) {
+        if (device.address in answers.holding) devices[device.address] = device
+        planExpiry()
+    }
+
     private val serverCallback = object : BluetoothGattServerCallback() {
-        override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) = handler.post {
-            if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                sessions.remove(device.address)
-                writes.keys.removeAll { it.startsWith(device.address) }
-            }
+        // Every Bluetooth LE link shows up here (gamepads, earbuds): a connection alone is never acted on, beyond
+        // dropping what an earlier connection of the same address left behind.
+        override fun onConnectionStateChange(device: BluetoothDevice, status: Int, newState: Int) = post {
+            val now = System.currentTimeMillis()
+            if (newState == BluetoothProfile.STATE_CONNECTED) answers.connected(device.address, now)
+            else if (newState == BluetoothProfile.STATE_DISCONNECTED) answers.disconnected(device.address, now)
+            planExpiry()
         }.let { }
 
-        override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) =
-            handler.post { serverRead(device, requestId, offset, characteristic.uuid) }.let { }
+        override fun onCharacteristicReadRequest(device: BluetoothDevice, requestId: Int, offset: Int, characteristic: BluetoothGattCharacteristic) = post {
+            if (!answerable(device)) { respond(device, requestId, PassServer.Status.Fail, offset, null); return@post }
+            val r = answers.read(device.address, characteristic.uuid, offset, System.currentTimeMillis())
+            respond(device, requestId, r.status, offset, r.value)
+            track(device)
+        }.let { }
 
         override fun onCharacteristicWriteRequest(
             device: BluetoothDevice, requestId: Int, characteristic: BluetoothGattCharacteristic,
             preparedWrite: Boolean, responseNeeded: Boolean, offset: Int, value: ByteArray?,
-        ) = handler.post { serverWrite(device, requestId, characteristic.uuid, preparedWrite, responseNeeded, offset, value ?: ByteArray(0)) }.let { }
-
-        override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) = handler.post {
-            val prefix = device.address + "/"
-            val pending = writes.filterKeys { it.startsWith(prefix) }
-            writes.keys.removeAll { it.startsWith(prefix) }
-            var ok = true
-            if (execute) for ((k, buf) in pending) ok = handleWrite(device, java.util.UUID.fromString(k.removePrefix(prefix)), buf.toByteArray()) && ok
-            respond(device, requestId, if (ok) BluetoothGatt.GATT_SUCCESS else BluetoothGatt.GATT_FAILURE, 0, null)
+        ) = post {
+            val v = value ?: ByteArray(0)
+            val status = if (!answerable(device)) PassServer.Status.Fail
+            else answers.write(device.address, characteristic.uuid, preparedWrite, offset, v, System.currentTimeMillis())
+            if (responseNeeded) respond(device, requestId, status, offset, v)
+            track(device)
         }.let { }
-    }
 
-    private fun serverRead(device: BluetoothDevice, requestId: Int, offset: Int, uuid: java.util.UUID) {
-        if (!running || ours(device)) { respond(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null); return }
-        val value: ByteArray? = when (uuid) {
-            PassProtocol.NONCE -> {
-                var a = sessions[device.address]
-                if (a == null && offset == 0) {
-                    // Someone found us: it counts against the hour, like a connection we make.
-                    if (planner.answered(System.currentTimeMillis())) {
-                        a = Answer(
-                            ServerSession(
-                                ByteArray(CardCodec.NONCE_BYTES).also { random.nextBytes(it) }, host.publicKey,
-                                { host.sealedCard(it) }, { host.waveFor(it.keyId).also { w -> sessions[device.address]?.ourWave = w } }, { host.blocked(it) },
-                            ),
-                        )
-                        sessions[device.address] = a
-                    }
-                }
-                a?.session?.nonceMessage
-            }
-            PassProtocol.CARD -> sessions[device.address]?.session?.cardMessage()
-            else -> null
-        }
-        if (value == null) { respond(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null); return }
-        if (offset > value.size) { respond(device, requestId, BluetoothGatt.GATT_INVALID_OFFSET, offset, null); return }
-        respond(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value.copyOfRange(offset, value.size))
-    }
-
-    private fun serverWrite(device: BluetoothDevice, requestId: Int, uuid: java.util.UUID, prepared: Boolean, needed: Boolean, offset: Int, value: ByteArray) {
-        if (!running || ours(device)) { if (needed) respond(device, requestId, BluetoothGatt.GATT_FAILURE, offset, null); return }
-        if (prepared) {
-            val buf = writes.getOrPut(device.address + "/" + uuid) { java.io.ByteArrayOutputStream() }
-            if (offset != buf.size() || buf.size() + value.size > PassProtocol.MAX_VALUE) {
-                if (needed) respond(device, requestId, BluetoothGatt.GATT_INVALID_OFFSET, offset, null)
-                return
-            }
-            buf.write(value)
-            if (needed) respond(device, requestId, BluetoothGatt.GATT_SUCCESS, offset, value)
-            return
-        }
-        val ok = offset == 0 && handleWrite(device, uuid, value)
-        if (needed) respond(device, requestId, if (ok) BluetoothGatt.GATT_SUCCESS else BluetoothGatt.GATT_FAILURE, offset, value)
-    }
-
-    private fun handleWrite(device: BluetoothDevice, uuid: java.util.UUID, value: ByteArray): Boolean {
-        val a = sessions[device.address] ?: return false
-        val now = System.currentTimeMillis()
-        return when (uuid) {
-            PassProtocol.HELLO -> when (val r = a.session.onHello(value, now)) {
-                is PassResult.Refused -> { host.note("hello refused: ${r.problem}"); false }
-                is PassResult.Met -> {
-                    a.session.peerToken?.let { planner.finished(Beacon.hex(it), now) }
-                    host.met(r.card)
-                    true
-                }
-            }
-            PassProtocol.WAVE -> {
-                val ok = a.session.onWave(value)
-                val peer = a.session.peer
-                if (ok && peer != null) host.waves(peer.keyId, a.ourWave && a.session.cardMessage() != null, a.session.theirWave)
-                ok
-            }
-            else -> false
-        }
+        override fun onExecuteWrite(device: BluetoothDevice, requestId: Int, execute: Boolean) = post {
+            val status = if (!answerable(device)) PassServer.Status.Fail
+            else answers.execute(device.address, execute, System.currentTimeMillis())
+            respond(device, requestId, status, 0, null)
+            track(device)
+        }.let { }
     }
 }

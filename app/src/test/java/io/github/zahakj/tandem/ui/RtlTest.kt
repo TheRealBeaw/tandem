@@ -25,6 +25,14 @@ class RtlTest {
         assertEquals(70f, Sides.x(30f, 100f, rtl = true))
     }
 
+    @Test fun chevronsPointTowardsTheEnd() {
+        assertEquals("›", Sides.chevron(rtl = false))
+        assertEquals("‹", Sides.chevron(rtl = true))
+        // A stepper's other arrow points towards the start.
+        assertEquals("‹", Sides.chevron(rtl = false, back = true))
+        assertEquals("›", Sides.chevron(rtl = true, back = true))
+    }
+
     @Test fun ltrIsolatesItsText() {
         assertEquals("⁦/sdcard/ROMs⁩", Sides.ltr("/sdcard/ROMs"))
     }

@@ -91,8 +91,6 @@
     <string name="plaza_status_no_bt">这台设备没有蓝牙</string>
     <string name="plaza_empty_off">打开“偶遇”，出门在外也能和别的 Tandem 不期而遇。</string>
     <string name="plaza_empty_off_action">设置“偶遇”</string>
-    <string name="plaza_empty_none">还没有人。带上掌机出去逛逛吧！</string>
-    <string name="plaza_empty_none_action">编辑“我”</string>
     <string name="plaza_empty_new">上次看过之后没有新人来。</string>
     <string name="plaza_empty_new_action">看看所有人</string>
     <string name="plaza_private_title">广场休息中</string>
@@ -173,6 +171,11 @@
     <string name="plaza_settings_id_help_none">第一次打开“偶遇”时，会在这台设备上生成你的密钥。</string>
     <string name="plaza_settings_id_action">查看</string>
     <string name="plaza_settings_id_toast">安全码：%1$s</string>
+    <string name="plaza_settings_id_lost">无法读取</string>
+    <string name="plaza_settings_id_lost_help">这台掌机的密钥库再也打不开你的“偶遇”密钥了。“重新开始”会生成新的密钥：你遇见过的人会把你当成新朋友。</string>
+    <string name="plaza_settings_id_reset">重新开始</string>
+    <string name="plaza_id_reset_title">用新密钥重新开始？</string>
+    <string name="plaza_settings_id_reset_done">已生成新的“偶遇”密钥。</string>
 
     <string name="plaza_on_toast">“偶遇”已开启，愿你处处有惊喜！</string>
     <string name="plaza_bt_off_toast">“偶遇”已开启。打开蓝牙就能开始偶遇了。</string>

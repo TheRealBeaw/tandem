@@ -1,0 +1,29 @@
+<resources>
+    <string name="aynram_group">آخر تقرير</string>
+    <string name="aynram_help">افتح قائمة المراقبة لتختار التطبيقات. هذا آخر تقرير حفظه السكربت، وربما توقّف منذ ذلك الحين.</string>
+    <string name="aynram_boot">التشغيل التلقائي: %1$s</string>
+    <string name="aynram_reading">لحظة، أقرأ…</string>
+    <string name="aynram_invalid">راجع الإعدادات</string>
+    <string name="aynram_choose">اختر المجلد</string>
+    <string name="aynram_missing">اختر مجلد AYNRAMSCRIPT بعد فكّ ضغطه. لا يعدّل Tandem إلا قائمة المراقبة؛ أمّا تثبيت السكربت وتشغيله فعليك أنت.</string>
+    <string name="aynram_bad_help">تأكّد من صلاحية الوصول إلى الملفات، ومن أن dropcache.conf فيه سطر APPS مفعّل واحد على الأكثر، بأسماء حِزم فقط. وللتبديل إلى نسخة أخرى، اختر مجلدًا آخر.</string>
+    <string name="aynram_stopped">متوقّف</string>
+    <string name="aynram_unknown">غير معروف</string>
+    <string name="aynram_running">يعمل</string>
+    <string name="aynram_basic">يعمل · Basic</string>
+    <string name="aynram_plus">يعمل · Plus</string>
+    <string name="aynram_save">احفظ قائمة المراقبة</string>
+    <string name="aynram_saving">أحفظ…</string>
+    <string name="aynram_pending">غير محفوظة</string>
+    <string name="aynram_saved">محفوظة</string>
+    <string name="aynram_save_help">اختر التطبيقات في الأسفل واحفظ قبل أن تغادر هذه الصفحة. ثم شغّل AynRamScript أو أعد تشغيله ليأخذ بالتغييرات.</string>
+    <string name="aynram_empty">أبقِ تطبيقًا واحدًا على الأقل في قائمة المراقبة.</string>
+    <string name="aynram_restart">حُفظت قائمة المراقبة! شغّل AynRamScript أو أعد تشغيله لتسري.</string>
+    <string name="aynram_changed">تغيّرت الإعدادات من خارج Tandem. ألقِ نظرة على القائمة بعد تحديثها.</string>
+    <string name="aynram_failed">تعذّر حفظ قائمة المراقبة. تأكّد من صلاحية الوصول إلى المجلد.</string>
+    <string name="aynram_refresh">حدّث التقرير</string>
+    <string name="aynram_refresh_help">يقرأ الحالة وقائمة المراقبة من جديد. وإن وُجدت إعدادات أحدث، حلّت محلّ تعديلاتك غير المحفوظة.</string>
+    <string name="aynram_folder">مجلد السكربت</string>
+    <string name="aynram_self">%1$s\nراقِب Tandem ليبقى فحص الذاكرة شغّالًا وأنت تتصفّح. قد يزيد هذا استهلاك البطارية.</string>
+    <string name="aynram_app">%1$s\nيُراقَب هذا التطبيق ما دام مفتوحًا. احفظ قائمة المراقبة في الأعلى لتسري اختياراتك.</string>
+</resources>

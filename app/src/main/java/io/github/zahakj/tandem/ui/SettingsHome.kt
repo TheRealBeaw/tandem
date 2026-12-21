@@ -1,7 +1,6 @@
 package io.github.zahakj.tandem.ui
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -121,7 +120,7 @@ fun SettingsScreen() {
             Modifier.weight(0.75f).fillMaxHeight().padding(top = FocusRoom, bottom = 22.dp)
                 .clip(RoundedCornerShape(24.dp)).background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
         ) {
-            AnimatedContent(focused, transitionSpec = { fadeIn(tween(160, delayMillis = 70)) togetherWith fadeOut(tween(70)) }, label = "settings-side") { key ->
+            AnimatedContent(focused, transitionSpec = { fadeIn(Motion.timed(160, delayMillis = 70)) togetherWith fadeOut(Motion.timed(70)) }, label = "settings-side") { key ->
                 when {
                     key.startsWith("cat:") -> cats.firstOrNull { "cat:${it.id}" == key }?.let { CategoryPanel(it, tint = accent) }
                     else -> SearchPanel()
@@ -182,19 +181,20 @@ fun CategoryPanel(c: SettingsCategory, inside: Boolean = false, tint: Color? = n
                 }
             }
         }
+        // The hints go to the details screen (HintsBelow), the only screen with button hints.
         if (!inside) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HintsBelow.Show(ownsA = true) {
                 ButtonHint("A", Tx.s(R.string.settings_a_open), tint ?: c.color)
-                ButtonHint("X", Tx.s(R.string.settings_hint_search), tint ?: Palette.Sky)
-                ButtonHint("B", Tx.s(R.string.common_back), Palette.Muted)
+                ButtonHint("X", Tx.s(R.string.settings_hint_search), tint ?: Palette.Sky, glyph = Glyph.Search)
+                ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
             }
         } else {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            HintsBelow.Show {
                 ButtonHint("L1", "")
                 ButtonHint("R1", Tx.s(R.string.settings_home_pages), Palette.Lavender)
-                ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky)
+                ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky, glyph = Glyph.Search)
                 // A subpage goes back to its page.
-                if (c.parent != null) ButtonHint("B", SettingsCategories.title(c.parent), Palette.Muted)
+                if (c.parent != null) ButtonHint("B", SettingsCategories.title(c.parent), Palette.Lavender)
             }
         }
     }
@@ -216,7 +216,7 @@ private fun SearchPanel() {
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             ButtonHint("A", Tx.s(R.string.settings_hint_search), Palette.Accent)
-            ButtonHint("B", Tx.s(R.string.common_back), Palette.Muted)
+            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
         }
     }
 }

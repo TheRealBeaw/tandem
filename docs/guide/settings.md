@@ -4,7 +4,7 @@ Every row in Tandem's Settings, page by page: what it does in plain words, and w
 
 ![Settings opened on its eight tiles: Look & feel, Home & layout, Two screens, Sound & music, Controls, Library & art, Play & system and Search.](../../site/assets/screenshots/guide/settings-home.webp "Settings: one tile per page, and Search")
 
-**Finding a setting.** Settings opens on eight boxy tiles, three to a row: the seven pages, then **Search**, two columns wide. Each has its glyph and name along the top. They all wear your theme's accent, and each shows a tiny live sketch of what is set inside, so a glance tells you where things stand: your theme's colours on **Look & feel**, your home layout on **Home & layout**, which screen has the games on **Two screens** (the other only an outline with one screen), an equaliser on **Sound & music** that dances while sounds or music play, which buttons select and go back on **Controls**, how many games you have on **Library & art**, and the battery (with a dot when an update is waiting) on **Play & system**. The panel beside them lists the main settings of the highlighted page with their values. A page is a few short groups, the settings people change most first, and nothing is folded away.
+**Finding a setting.** Settings opens on eight boxy tiles, three to a row: the seven pages, then **Search**, two columns wide. Each has its glyph and name along the top. They all wear your theme's accent, and each shows a tiny sketch of what is set inside, so a glance tells you where things stand (only the highlighted tile's sketch moves; the rest hold still): your theme's colours on **Look & feel**, your home layout on **Home & layout**, which screen has the games on **Two screens** (the other only an outline with one screen), an equaliser on **Sound & music** that dances while sounds or music are on, which buttons select and go back on **Controls**, how many games you have on **Library & art**, and the battery (with a dot when an update is waiting) on **Play & system**. The panel beside them lists the main settings of the highlighted page with their values. A page is a few short groups, the settings people change most first, and nothing is folded away.
 
 - <kbd>X</kbd> (or the **Search** tile) searches every row on every page by its name or by what it does ("nintendo", "bigger", "quiet"); <kbd>A</kbd> on a result takes you to it.
 - A row with **›** that names a group of settings (**Wallpaper ›**, **Dock & widgets ›**, **Accounts ›**) opens a short page of its own; <kbd>B</kbd> goes back to the page it came from.
@@ -17,7 +17,7 @@ Every row has a small glyph of its own, so you can find a setting again by its p
 
 **You see what a look setting does.** For a setting that changes how anything looks, the panel beside the rows plays it: a switch shows its Off and On looks in turn, a choice each of its options, with a chip naming what is on screen and **In use** on yours. With Reduce motion they stand side by side, still.
 
-![Home & layout: System tiles and Open folders show their options on the row (Pastel, Solid colour, Glass, Minimal; Page, Fullscreen, Popup), Now playing is a switch, and the panel on the right plays Open folders' Page look with In use under it.](../../site/assets/screenshots/guide/settings-showcase.webp "Choices on the row, and a showcase")
+![Home & layout: Scrolling, Icon names and Folders open show their options on the row (Sideways, Pages, Up and down; Always, Highlighted, Off; Over the grid, Full page), and the panel on the right plays Folders open's Over the grid look with In use under it.](../../site/assets/screenshots/guide/settings-showcase.webp "Choices on the row, and a showcase")
 
 ![The Accent colour cards: Theme (ticked, in use), Mint, Peach, Lavender, Sky, Butter, Sakura, Coral, Hot pink, Grape, Ocean and Teal, each a little switch and bar in that colour.](../../site/assets/screenshots/guide/settings-picker.webp "A choice with many options opens as cards")
 
@@ -45,7 +45,7 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 
 ![Settings in Arabic: the page tiles read from the right, Look & feel highlighted on the far right, and the side panel on the left lists its accent colour, highlight style, surface and wallpaper.](../../site/assets/screenshots/guide/settings-arabic.webp "العربية: every screen mirrors")
 
-![The Calendar cards: Gregorian (in use), Hijri, Chinese, Gregorian + Hijri (highlighted, with 11 Jumada al-Akhirah 1448 AH under 21 Nov 2026) and Gregorian + Chinese.](../../site/assets/screenshots/guide/settings-calendar.webp "Settings › Look & feel › Calendar")
+![The Calendar cards: Gregorian (in use), Hijri, Chinese, Gregorian + Hijri (highlighted, with 11 Rajab 1448 AH under 20 Dec 2026) and Gregorian + Chinese.](../../site/assets/screenshots/guide/settings-calendar.webp "Settings › Look & feel › Calendar")
 
 **Look & feel › Wallpaper**
 
@@ -129,6 +129,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Folders open as <!-- row: Games view --> | The layout's own | How a system or collection opens on the home layout in use: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case), and on Console, **System world**. Each layout keeps its own: Shelves opens folders on a shelf, Carousel in a carousel, Library in a list, Console as the system's world, the others as a grid, until you pick another. The view chip in the top bar steps through them too. |
+| Systems open on | Recent | Which tab a system opens on when Console opens folders as **System world**: **Recent** (when you have played something there), **All games** A to Z, or **Where I left off** (the tab you were on last time). |
 | Grid size | Medium | Small, Medium, Large, Huge, or a fixed 4 to 8 columns. |
 | Card shape | Rounded | Rounded, Square, Circle, Box art (tall) or Wide. |
 | Shelf look | Wood | The bookcase behind the Shelf view: Wood, Matte (the theme's colours) or Open (only a thin shelf line). |
@@ -145,7 +146,8 @@ What the home screen is made of, and how games show inside a system. The page op
 | Dock | Choose dock apps | | Which apps sit on the dock, and their order (opens the apps drawer). |
 | Dock | Dock style | Floating bar | Floating bar, Shelf (full width) or Icons only. Every layout but Shelves. |
 | Dock | Dock on top, Auto-hide dock | Off, Off | The dock above the tiles; the dock small and faded until you move into it. |
-| Dock | System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Up next (and Settings, unless it is on the dock) as round coloured buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
+| Dock | System bar | On | The Plaza, Stats, Trophies, Journal, Gallery and Up next (and Settings, unless it is on the dock) as round coloured buttons in the middle of the top bar, on every home layout (in the caption strip on the icon grid). Up reaches them; a highlighted one shows its name and what is new, and the other screen previews it. Their tiles leave the grid; Start › Tools has all of them, plus Files, Notes, Controller test, Themes and the Handbook. Off, the tiles come back. |
+| Dock | Bar buttons | Colourful | The system bar's round buttons: **Colourful** gives each its own colour, **Muted** puts them all in one quiet grey with light glyphs. |
 | Top bar | Stats and Quick buttons | Off | **★ Stats** and **◐ Quick** chips in the top bar. <kbd>Start</kbd> and holding <kbd>Start</kbd> open them anyway. |
 | Widgets | Customize widgets | | The widget editor: add, move, resize and remove widgets. See [Widgets](widgets.md). |
 | Widgets | Widgets on the home screen | On | The widget row on the home screen. |
@@ -231,6 +233,7 @@ How buttons are drawn and mapped, and which controller plays in your games.
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
 | Buttons | Button prompts | Tandem | How buttons are drawn in hints: Tandem, Xbox, PlayStation or Nintendo (+ and − for Start and Select). |
+| Buttons | Button hints | Icons | How the hints on the bottom screen read: **Icons** puts a small picture beside the button (a magnifier for search, two arrows for swapping the screens, three lines for a menu, a magnifier with a plus for zoom, a cross for close), **Words** spells every one out. A screen reader says the words either way. See [Button hints](controls.md#button-hints). |
 | Buttons | Swap A and B | Off | Confirm with <kbd>B</kbd> and go back with <kbd>A</kbd>, like a Nintendo console. |
 | Buttons | Swap X and Y | Off | Search with <kbd>Y</kbd>, options with <kbd>X</kbd>. |
 | Buttons | X button | Swap on grid and Orbit | What <kbd>X</kbd> does: swap the screens on the icon grid and Orbit homes (search everywhere else), Swap everywhere, or Search. Carousel, Stage and Library keep <kbd>X</kbd> for their own thing (turning the box, Find) unless it is Swap everywhere; Spotlight's story too, unless it is Swap everywhere or Search. |
@@ -262,7 +265,7 @@ How buttons are drawn and mapped, and which controller plays in your games.
 
 Where your games are, how they're sorted, and where their art and achievements come from.
 
-![The Library & art page: Game folders (highlighted, its help on the right), Rescan games, Watch game folders, Sort games by, Systems and emulators and Android apps.](../../site/assets/screenshots/guide/settings-library-art.webp "Settings › Library & art")
+![The Library & art page: Game folders (highlighted, its help on the right), Rescan games, Watch game folders, Sorting & discs, Systems and emulators and Android apps.](../../site/assets/screenshots/guide/settings-library-art.webp "Settings › Library & art")
 
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
@@ -330,7 +333,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | --- | --- | --- |
 | Performance mode, Fan mode, Refresh rate <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Keep | AYN handhelds: the modes while any game plays; Keep leaves them alone. Needs Shizuku. Elsewhere a single **Performance profiles** row says why they're missing. See [Performance profiles](ayn-thor.md#performance-profiles). |
 | Pause games in sleep | On | A minute after the screen goes off, games left open are paused so the handheld really sleeps. Needs Shizuku running as root. |
-| AynRamScript | — | Open the last saved status and choose apps to watch. Select Save watchlist, then start or restart the script separately. The report can be out of date. Tandem edits only the APPS list in dropcache.conf. |
+| AynRamScript | — | Open the last saved status and choose apps to watch. Select Save watchlist, then start or restart the script separately. The report can be out of date. Tandem edits only the APPS list in dropcache.conf. Shows only when the AYNRAMSCRIPT folder is found in Download, or where you chose it before. |
 
 **Play & system › Bump**
 
@@ -343,7 +346,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Open the Plaza | | Everyone you've bumped into. |
 | Blocked people | None | How many are blocked; hold <kbd>A</kbd> to unblock everyone. |
 | Clear Plaza | | Forgets everyone you've met (hold <kbd>A</kbd>). Your card, blocks and pass count stay. |
-| Bump ID | | Your key's safety number; <kbd>A</kbd> shows it whole. |
+| Bump ID | | Your key's safety number; <kbd>A</kbd> shows it whole. If the keystore can't open your key any more, it says **Can't be read** and offers **Start fresh** (hold <kbd>A</kbd>): a new key, so people you've met will see you as someone new. |
 
 **Play & system › Privacy & hidden**
 
@@ -362,7 +365,7 @@ What happens when you start a game, plus privacy, your data and updates.
 | Import my Cocoon setup | | Brings your Cocoon home grid, folders, theme pack and look over from your newest Cocoon backup. See [Importing](importing.md). |
 | Undo Cocoon import | | Puts back the grid, look and dock you had before importing. Shown after an import. |
 | Import details | | Fills in names, descriptions and artwork links from `gamelist.xml` files (ES-DE, Cocoon backups). Only blanks are filled. |
-| Export play stats | | Writes `ROMs/tandem/play-stats.csv`. Your stats themselves are under <kbd>Start</kbd> › **Stats & trophies**. |
+| Export play stats | | Writes `ROMs/tandem/play-stats.csv`. Your stats themselves are under <kbd>Start</kbd> › **Tools** › **Stats**. |
 
 **Play & system › Updates**
 
@@ -388,7 +391,7 @@ A few settings live on the screen they belong to, and Settings search (<kbd>X</k
 - What a scrape fetches (which pictures and details), Region and Language: **Settings › Library & art › Scrape library**.
 - Each art source and the order they are asked in: **Settings › Library & art › Set up sources**.
 - Your hidden folders and games, each with Unhide: <kbd>Start</kbd> › **Hidden**.
-- Play stats: <kbd>Start</kbd> › **Stats & trophies** (or the **★ Stats** chip in the top bar, with **Stats and Quick buttons** on).
+- Play stats: the system bar's **Stats** button or <kbd>Start</kbd> › **Tools** › **Stats** (or the **★ Stats** chip in the top bar, with **Stats and Quick buttons** on).
 
 ## Quick settings
 

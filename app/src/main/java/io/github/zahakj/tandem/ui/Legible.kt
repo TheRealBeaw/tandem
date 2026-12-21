@@ -31,6 +31,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.pow
+import kotlinx.coroutines.asCoroutineDispatcher
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.layout.findRootCoordinates
 
 /*
  * Text that always reads, whatever is behind it (docs/UI-RULES.md, "Text on wallpaper").
@@ -133,7 +145,7 @@ fun legible(): Legible {
 @Composable
 fun LegibleSurface(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(20.dp),
+    shape: Shape = RoundedCornerShape(Radius.L),
     padding: Dp = 16.dp,
     content: @Composable ColumnScope.(Legible) -> Unit,
 ) {
@@ -208,4 +220,393 @@ fun TabSwitchHint(label: String) {
         Spacer(Modifier.width(6.dp))
         ButtonHint("R1", label, l.muted)
     }
+}
+
+/*
+ * Text over art (docs/UI-RULES.md, "Text on art"), the way a console's home screen does it: measured, not guessed.
+ *
+ * Every picture shown as a backdrop (KenBurns, Prism's) is measured once, off the main thread, from a tiny decode
+ * (about 64 px, a JPEG's own downscale, so no full decode): a 32 x 18 grid of its brightness as cropped on screen and
+ * the colour of its darker parts. Text over it ([ArtSpot]) asks how bright the art is behind its own place and gets
+ * a scrim only as deep as that needs: nothing on dark art (which therefore looks exactly as before), more on a white
+ * sky or snow, tinted from the art's own shadows so it reads as part of the picture, and fading in with the art. The
+ * words keep their colour; only their soft shadow ([overArt], [artText]) grows with the scrim. No layers, blurs or
+ * bitmaps are drawn: one cached gradient per spot, its alpha animated.
+ */
+
+/** A picture's brightness where text can sit on it: a [COLS] x [ROWS] grid of luma (0 to 1) as cropped on screen. */
+@androidx.compose.runtime.Immutable
+class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepened: the scrim's tint. */ val shade: Color) {
+    /**
+     * How much text over the share [l], [t], [r], [b] of the picture (0 to 1) needs help: 0 on dark art, 1 on bright
+     * art for [lightText] (the other way round for a light theme's dark text). Leans on the brightest tenth, since a
+     * single white patch behind a word is what loses it.
+     */
+    fun need(l: Float, t: Float, r: Float, b: Float, lightText: Boolean = true): Float {
+        val c0 = (l.coerceIn(0f, 1f) * COLS).toInt().coerceIn(0, COLS - 1)
+        val c1 = (kotlin.math.ceil(r.coerceIn(0f, 1f) * COLS).toInt() - 1).coerceIn(c0, COLS - 1)
+        val r0 = (t.coerceIn(0f, 1f) * ROWS).toInt().coerceIn(0, ROWS - 1)
+        val r1 = (kotlin.math.ceil(b.coerceIn(0f, 1f) * ROWS).toInt() - 1).coerceIn(r0, ROWS - 1)
+        val n = (c1 - c0 + 1) * (r1 - r0 + 1)
+        val v = FloatArray(n)
+        var i = 0
+        var sum = 0f
+        for (y in r0..r1) for (x in c0..c1) { val l2 = luma[y * COLS + x]; v[i++] = l2; sum += l2 }
+        v.sort()
+        val avg = sum / n
+        return if (lightText) ramp(0.4f * avg + 0.6f * v[((n - 1) * 0.9f).toInt()], 0.42f, 0.78f)
+        else 1f - ramp(0.4f * avg + 0.6f * v[((n - 1) * 0.1f).toInt()], 0.22f, 0.58f)
+    }
+
+    companion object {
+        const val COLS = 32
+        const val ROWS = 18
+
+        private fun ramp(v: Float, a: Float, b: Float): Float { val t = ((v - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
+
+        /** From [w] x [h] ARGB pixels of the picture as cropped on screen (already small). Pure, for tests. */
+        fun of(px: IntArray, w: Int, h: Int): ArtLight {
+            val luma = FloatArray(COLS * ROWS)
+            val rs = FloatArray(COLS * ROWS); val gs = FloatArray(COLS * ROWS); val bs = FloatArray(COLS * ROWS)
+            for (cy in 0 until ROWS) for (cx in 0 until COLS) {
+                val x0 = cx * w / COLS; val x1 = maxOf(x0 + 1, (cx + 1) * w / COLS).coerceAtMost(w)
+                val y0 = cy * h / ROWS; val y1 = maxOf(y0 + 1, (cy + 1) * h / ROWS).coerceAtMost(h)
+                var r = 0f; var g = 0f; var b = 0f; var n = 0
+                for (y in y0 until y1) for (x in x0 until x1) {
+                    val p = px[y * w + x]
+                    r += (p shr 16 and 0xff); g += (p shr 8 and 0xff); b += (p and 0xff); n++
+                }
+                val k = cy * COLS + cx
+                if (n > 0) { rs[k] = r / n / 255f; gs[k] = g / n / 255f; bs[k] = b / n / 255f }
+                luma[k] = 0.2126f * rs[k] + 0.7152f * gs[k] + 0.0722f * bs[k]
+            }
+            // The darker third of the picture, its colour kept but deepened to a scrim's darkness.
+            val order = luma.indices.sortedBy { luma[it] }.take(COLS * ROWS / 3)
+            var r = 0f; var g = 0f; var b = 0f
+            for (k in order) { r += rs[k]; g += gs[k]; b += bs[k] }
+            r /= order.size; g /= order.size; b /= order.size
+            val l = 0.2126f * r + 0.7152f * g + 0.0722f * b
+            val k = minOf(0.6f, 0.07f / maxOf(l, 0.001f))
+            return ArtLight(luma, Color(r * k, g * k, b * k))
+        }
+    }
+}
+
+/**
+ * Measures pictures for [ArtLight], once each: a small LRU by picture (and crop), filled on one background-priority
+ * thread, never the main one, and only for art that stays on screen a moment ([SETTLE_MS]), so skimming a row decodes
+ * nothing extra. A file is read straight from its own downscale (a JPEG decodes at 1/8 size or less), about 64 px.
+ */
+object ArtLights {
+    private val cache = android.util.LruCache<String, ArtLight>(96)
+    private val thread = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
+        Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "ArtLight").apply { isDaemon = true }
+    }.asCoroutineDispatcher()
+
+    /** How long a picture stays before it is measured. */
+    const val SETTLE_MS = 320L
+
+    /** The time the last measurement took, in ms (logged, for the perf check). */
+    @Volatile var lastMs = 0f
+
+    private fun keyOf(data: Any): String =
+        if (data is java.io.File) data.path + "@" + Images.stampOf(data.path) else data.toString()
+
+    /** [model] (a file or a Coil request) as shown cropped into a box of [aspect] at [align]. */
+    suspend fun measure(ctx: android.content.Context, model: Any, aspect: Float, align: Alignment, rtl: Boolean): ArtLight? {
+        if (aspect <= 0f) return null
+        val data = (model as? coil.request.ImageRequest)?.data ?: model
+        val key = keyOf(data) + "|" + (aspect * 50).toInt() + "|" + align + "|" + rtl
+        cache.get(key)?.let { return it }
+        kotlinx.coroutines.delay(SETTLE_MS)
+        return kotlinx.coroutines.withContext(thread) {
+            cache.get(key) ?: run {
+                val t0 = android.os.SystemClock.currentThreadTimeMillis()
+                val bmp = small(ctx, data) ?: return@run null
+                val w = bmp.width; val h = bmp.height
+                if (w <= 0 || h <= 0) return@run null
+                val cw: Int; val ch: Int
+                if (w.toFloat() / h > aspect) { ch = h; cw = (h * aspect).toInt().coerceIn(1, w) } else { cw = w; ch = (w / aspect).toInt().coerceIn(1, h) }
+                val at = align.align(androidx.compose.ui.unit.IntSize(cw, ch), androidx.compose.ui.unit.IntSize(w, h),
+                    if (rtl) androidx.compose.ui.unit.LayoutDirection.Rtl else androidx.compose.ui.unit.LayoutDirection.Ltr)
+                val px = IntArray(cw * ch)
+                bmp.getPixels(px, 0, cw, at.x.coerceIn(0, w - cw), at.y.coerceIn(0, h - ch), cw, ch)
+                if (data is java.io.File) bmp.recycle()
+                ArtLight.of(px, cw, ch).also {
+                    lastMs = (android.os.SystemClock.currentThreadTimeMillis() - t0).toFloat()
+                    android.util.Log.d("ArtLight", "measured ${w}x$h in ${lastMs.toInt()} ms cpu")
+                    cache.put(key, it)
+                }
+            }
+        }
+    }
+
+    /** About 64 px of the picture: a file by its own downscale, anything else through Coil at that size. */
+    private suspend fun small(ctx: android.content.Context, data: Any): android.graphics.Bitmap? {
+        if (data is java.io.File) return runCatching {
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            android.graphics.BitmapFactory.decodeFile(data.path, o)
+            if (o.outWidth <= 0 || o.outHeight <= 0) return null
+            var sample = 1
+            while (minOf(o.outWidth, o.outHeight) / (sample * 2) >= 64) sample *= 2
+            android.graphics.BitmapFactory.decodeFile(data.path, android.graphics.BitmapFactory.Options().apply { inSampleSize = sample })
+        }.getOrNull()
+        val req = coil.request.ImageRequest.Builder(ctx).data(data).size(64, 64)
+            .precision(coil.size.Precision.INEXACT).scale(coil.size.Scale.FILL).allowHardware(false)
+            .memoryCachePolicy(coil.request.CachePolicy.DISABLED).build()
+        return ((coil.Coil.imageLoader(ctx).execute(req) as? coil.request.SuccessResult)?.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
+    }
+}
+
+/** One backdrop on screen: where it lies (root px, uncropped) and, once measured, its [ArtLight]. */
+@androidx.compose.runtime.Stable
+class ArtReport internal constructor(val slot: ScreenSlot) {
+    var bounds by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
+    var light by androidx.compose.runtime.mutableStateOf<ArtLight?>(null)
+}
+
+/** The backdrops on screen now, newest last. */
+object ArtUnder {
+    private val reports = androidx.compose.runtime.mutableStateListOf<ArtReport>()
+
+    internal fun add(r: ArtReport) { reports.add(r) }
+    internal fun remove(r: ArtReport) { reports.remove(r) }
+
+    /** The newest measured backdrop on [slot] covering at least half of [rect] (root px). */
+    fun under(slot: ScreenSlot, rect: androidx.compose.ui.geometry.Rect): ArtReport? {
+        if (rect.width <= 0f || rect.height <= 0f) return null
+        for (i in reports.indices.reversed()) {
+            val r = reports[i]
+            if (r.slot != slot || r.light == null) continue
+            val o = r.bounds.intersect(rect)
+            if (o.width > 0f && o.height > 0f && o.width * o.height >= 0.5f * rect.width * rect.height) return r
+        }
+        return null
+    }
+
+    /** [ArtLight.need] of whatever art is under [rect] on [slot]; 0 with none. */
+    fun need(slot: ScreenSlot, rect: androidx.compose.ui.geometry.Rect, lightText: Boolean): Float {
+        val r = under(slot, rect) ?: return 0f
+        val b = r.bounds
+        if (b.width <= 0f || b.height <= 0f) return 0f
+        return r.light!!.need((rect.left - b.left) / b.width, (rect.top - b.top) / b.height, (rect.right - b.left) / b.width, (rect.bottom - b.top) / b.height, lightText)
+    }
+
+    private val whole = HashMap<ScreenSlot, androidx.compose.runtime.State<Float>>()
+
+    /** The need over the whole of the newest backdrop on [slot], stepped: for text with no [ArtSpot] of its own. */
+    fun wholeNeed(slot: ScreenSlot): androidx.compose.runtime.State<Float> = whole.getOrPut(slot) {
+        androidx.compose.runtime.derivedStateOf {
+            val dark = Themes.live.dark
+            val r = reports.lastOrNull { it.slot == slot && it.light != null }
+            step(r?.light?.need(0f, 0f, 1f, 1f, dark) ?: 0f)
+        }
+    }
+
+    /** Text shadows change in quarter steps, so a new picture recomposes text only when it matters. */
+    internal fun step(v: Float): Float = kotlin.math.round(v * 4f) / 4f
+}
+
+/**
+ * Reports the picture this modifier's node shows ([model], cropped at [alignment]) to [ArtUnder], measured once.
+ * Put it on a backdrop's image before any graphicsLayer that moves it.
+ */
+@Composable
+fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center): Modifier {
+    if (model == null) return Modifier
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val slot = LocalScreenSlot.current
+    val rtl = isRtl
+    val report = remember(slot) { ArtReport(slot) }
+    androidx.compose.runtime.DisposableEffect(report) { ArtUnder.add(report); onDispose { ArtUnder.remove(report) } }
+    val aspect = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    val a = aspect.floatValue
+    androidx.compose.runtime.LaunchedEffect(model, a, alignment, rtl) {
+        if (a > 0f) report.light = runCatching { ArtLights.measure(ctx, model, a, alignment, rtl) }.getOrNull()
+    }
+    return remember(report) {
+        Modifier.onGloballyPositioned { c ->
+            val p = c.positionInRoot()
+            val b = androidx.compose.ui.geometry.Rect(p.x, p.y, p.x + c.size.width, p.y + c.size.height)
+            if (b != report.bounds) report.bounds = b
+            val ar = c.size.width.toFloat() / c.size.height.coerceAtLeast(1)
+            if (kotlin.math.abs(ar - aspect.floatValue) > 0.01f) aspect.floatValue = ar
+        }
+    }
+}
+
+/** How the scrim behind an [ArtSpot] is shaped. */
+enum class ArtScrim {
+    /** None: only the words' shadow follows the art. */
+    None,
+    /** A soft ellipse behind a block of words (a logo and its facts). */
+    Soft,
+    /** A band from the top edge down past the words (tabs, headers under the top bar), across the whole width. */
+    Top,
+}
+
+/**
+ * The place of some text over art and how much help it needs there: [need] (animated, for the scrim), [shade] (the
+ * art's own dark colour) and [textNeed] (stepped, for the words' shadow). [region] is the share of the place the
+ * words take (mirrored in right to left).
+ */
+@androidx.compose.runtime.Stable
+class ArtSpot internal constructor(val region: androidx.compose.ui.geometry.Rect) {
+    internal val rect = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
+    internal val box = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
+    internal var rootWidth = 0f
+    internal val anim = androidx.compose.animation.core.Animatable(0f)
+    internal lateinit var target: androidx.compose.runtime.State<Float>
+    internal lateinit var shadeState: androidx.compose.runtime.State<Color?>
+    internal lateinit var stepped: androidx.compose.runtime.State<Float>
+
+    val need: Float get() = anim.value
+    val shade: Color? get() = shadeState.value
+    val textNeed: Float get() = stepped.value
+}
+
+/** An [ArtSpot] for text placed by [artScrim] (or [ArtSpot.place]). */
+@Composable
+fun rememberArtSpot(region: androidx.compose.ui.geometry.Rect = WholeRegion): ArtSpot {
+    val slot = LocalScreenSlot.current
+    val lightText = Themes.live.dark
+    val spot = remember(region) { ArtSpot(region) }
+    remember(spot, slot, lightText) {
+        spot.target = androidx.compose.runtime.derivedStateOf { ArtUnder.need(slot, spot.rect.value, lightText) }
+        spot.shadeState = androidx.compose.runtime.derivedStateOf { ArtUnder.under(slot, spot.rect.value)?.light?.shade }
+        spot.stepped = androidx.compose.runtime.derivedStateOf { ArtUnder.step(spot.target.value) }
+        Unit
+    }
+    val still = Motion.style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
+    androidx.compose.runtime.LaunchedEffect(spot, slot, lightText, still) {
+        androidx.compose.runtime.snapshotFlow { spot.target.value }.collect { t ->
+            if (still) spot.anim.snapTo(t) else spot.anim.animateTo(t, Motion.timed(450))
+        }
+    }
+    return spot
+}
+
+/** The whole place. */
+val WholeRegion = androidx.compose.ui.geometry.Rect(0f, 0f, 1f, 1f)
+
+/** Measures where this spot's text lies; [artScrim] does it too. */
+@Composable
+fun Modifier.placeArtSpot(spot: ArtSpot): Modifier {
+    val rtl = isRtl
+    return this.then(remember(spot, rtl) {
+        Modifier.onGloballyPositioned { c ->
+            val p = c.positionInRoot()
+            val w = c.size.width.toFloat(); val h = c.size.height.toFloat()
+            spot.rootWidth = c.findRootCoordinates().size.width.toFloat()
+            val g = spot.region
+            val (l, r) = if (rtl) (1f - g.right) to (1f - g.left) else g.left to g.right
+            val b = androidx.compose.ui.geometry.Rect(p.x, p.y, p.x + w, p.y + h)
+            if (b != spot.box.value) spot.box.value = b
+            val rr = androidx.compose.ui.geometry.Rect(p.x + l * w, p.y + g.top * h, p.x + r * w, p.y + g.bottom * h)
+            if (rr != spot.rect.value) spot.rect.value = rr
+        }
+    })
+}
+
+/**
+ * Places [spot] and draws its scrim behind this node: [shape] of the art's own dark colour (the theme's ground under
+ * a light theme's dark words), at an alpha that is the spot's [ArtSpot.need], so zero on dark art. One cached brush,
+ * rebuilt only when the art or the place changes; drawing outside the node's bounds, never clipped by it.
+ */
+@Composable
+fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
+    val placed = placeArtSpot(spot)
+    if (shape == ArtScrim.None) return placed
+    val dark = Themes.live.dark
+    val ground = Palette.Night
+    // Remembered: a recomposition around it (the Start panel opening) neither rebuilds the brush nor redraws.
+    return placed.then(remember(spot, shape, dark, ground) { Modifier.drawWithCache {
+        val ink = (if (dark) spot.shade ?: Color.Black else ground.copy(alpha = 1f))
+        val box = spot.box.value
+        val rect = spot.rect.value
+        val clear = ink.copy(alpha = 0f)
+        // The words' share of this node, in its own px.
+        val l = rect.left - box.left; val t = rect.top - box.top
+        val rw = rect.width; val rh = rect.height
+        when (shape) {
+            ArtScrim.Soft -> {
+                val rx = rw * 0.5f + 56.dp.toPx(); val ry = rh * 0.5f + 44.dp.toPx()
+                val c = androidx.compose.ui.geometry.Offset(l + rw / 2f, t + rh / 2f)
+                val brush = Brush.radialGradient(0f to ink.copy(alpha = 0.6f), 0.5f to ink.copy(alpha = 0.38f), 1f to clear, center = c, radius = rx)
+                val sy = ry / rx
+                onDrawWithContent {
+                    val a = spot.need
+                    if (a > 0.004f) scale(1f, sy, c) {
+                        drawRect(brush, androidx.compose.ui.geometry.Offset(c.x - rx, c.y - rx), androidx.compose.ui.geometry.Size(rx * 2f, rx * 2f), alpha = a)
+                    }
+                    drawContent()
+                }
+            }
+            else -> {
+                // From the screen's top edge (above this node) to a word-height past the words.
+                val top = -box.top
+                val end = t + rh + rh * 1.4f
+                val brush = Brush.verticalGradient(0f to ink.copy(alpha = 0.5f), ((t + rh - top) / (end - top)).coerceIn(0.05f, 0.95f) to ink.copy(alpha = 0.36f), 1f to clear, startY = top, endY = end)
+                val x0 = -box.left
+                val wide = maxOf(spot.rootWidth, size.width + box.left)
+                onDrawWithContent {
+                    val a = spot.need
+                    if (a > 0.004f) drawRect(brush, androidx.compose.ui.geometry.Offset(x0, top), androidx.compose.ui.geometry.Size(wide, end - top), alpha = a)
+                    drawContent()
+                }
+            }
+        }
+    } })
+}
+
+/** Hands [spot]'s stepped need to the [overArt] and [artText] words inside. */
+@Composable
+fun ProvideArtNeed(spot: ArtSpot, content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalArtNeed provides spot.textNeed, content = content)
+
+/** How much the words here need help from their shadow (0 to 1, stepped); null: ask the whole backdrop. */
+val LocalArtNeed = androidx.compose.runtime.compositionLocalOf<Float?> { null }
+
+/** The words' need here: their [ArtSpot]'s, else the whole backdrop's. */
+@Composable
+fun artNeed(): Float = LocalArtNeed.current ?: ArtUnder.wholeNeed(LocalScreenSlot.current).value
+
+/** The widest blur an art shadow grows to on bright art. */
+private val GlowMax = 11.dp
+
+/**
+ * Text over the art: a soft dark shadow under light words on dark themes, a soft halo of the background around dark
+ * words on light ones, growing into a wide soft glow where the art behind is bright ([artNeed]); on dark art it is the
+ * plain shadow it always was.
+ */
+@Composable
+fun TextStyle.overArt(): TextStyle {
+    val need = artNeed()
+    val px = with(androidx.compose.ui.platform.LocalDensity.current) { GlowMax.toPx() }
+    return if (Themes.live.dark) onArt(need, px) else halo(need, px)
+}
+
+/** White words over art whatever the theme (a dark shadow always), growing with the art's brightness like [overArt]. */
+@Composable
+fun TextStyle.artText(): TextStyle {
+    val need = artNeed()
+    return onArt(need, with(androidx.compose.ui.platform.LocalDensity.current) { GlowMax.toPx() })
+}
+
+/** A light theme's halo: the ground around dark words, widening with [need]. */
+fun TextStyle.halo(need: Float, maxBlurPx: Float): TextStyle =
+    copy(shadow = Shadow(Palette.Night.copy(alpha = 0.9f + 0.1f * need), Offset.Zero, 10f + (maxBlurPx - 10f).coerceAtLeast(0f) * need))
+
+/**
+ * [base] (null: none) as a shadow that grows with [need] into a wide soft glow of [ink]: [base] itself at 0, so text
+ * over dark art is drawn exactly as it was.
+ */
+fun artShadow(need: Float, base: Shadow?, maxBlurPx: Float, ink: Color = Color.Black): Shadow? {
+    if (need <= 0f) return base
+    val b = base ?: Shadow(ink.copy(alpha = 0f), Offset.Zero, 0f)
+    return Shadow(
+        ink.copy(alpha = b.color.alpha + (0.9f - b.color.alpha).coerceAtLeast(0f) * need),
+        Offset(b.offset.x, b.offset.y + (1f - b.offset.y) * need),
+        b.blurRadius + (maxBlurPx - b.blurRadius).coerceAtLeast(0f) * need,
+    )
 }

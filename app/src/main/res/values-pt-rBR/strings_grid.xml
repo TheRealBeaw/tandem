@@ -558,6 +558,6 @@
     <string name="grid_menu_size_sub">Maior, o bloco mostra a arte e o logo do console</string>
     <string name="grid_add_widgets_tab">Widgets</string>
     <string name="grid_add_tiles_tab">Blocos</string>
-    <string name="grid_add_widget_sizes">Todos os widgets, em cada tamanho que têm. A adiciona.</string>
+    <string name="grid_add_widget_sizes">Todos os widgets, do jeito que vão ficar. L1 / R1 escolhe o tamanho, A adiciona.</string>
     <string name="grid_menu_add_widget">Adicionar um widget aqui</string>
 </resources>

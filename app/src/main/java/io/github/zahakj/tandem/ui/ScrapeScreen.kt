@@ -16,7 +16,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -803,7 +802,7 @@ internal fun runSummary(run: ScrapeRun, size: Boolean = true): String = listOfNo
 fun ProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val target = fraction.coerceIn(0f, 1f)
     val f = remember { Animatable(target) }
-    LaunchedEffect(target) { f.animateTo(target, tween(400)) }
+    LaunchedEffect(target) { f.animateTo(target, Motion.timed(400)) }
     val colors = listOf(Palette.Mint, Palette.Sky)
     Box(
         modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(50)).background(Palette.CardHigh).drawBehind {

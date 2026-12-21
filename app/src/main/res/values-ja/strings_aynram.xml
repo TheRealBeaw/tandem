@@ -1,0 +1,29 @@
+<resources>
+    <string name="aynram_group">最新のレポート</string>
+    <string name="aynram_help">監視リストを開いてアプリを選べます。これは最後に保存されたレポートなので、その後スクリプトが止まっている場合もあります。</string>
+    <string name="aynram_boot">自動起動：%1$s</string>
+    <string name="aynram_reading">読み込み中…</string>
+    <string name="aynram_invalid">設定を確認</string>
+    <string name="aynram_choose">フォルダを選択</string>
+    <string name="aynram_missing">展開済みの AYNRAMSCRIPT フォルダを選んでください。Tandem が編集するのは監視リストだけです。スクリプトのインストールと起動は別途行ってください。</string>
+    <string name="aynram_bad_help">ファイルへのアクセスを確認し、dropcache.conf の有効な APPS 行がパッケージ名だけの 1 行以内になっているか確かめてください。別のインストールに切り替えるには、ほかのフォルダを選びます。</string>
+    <string name="aynram_stopped">停止中</string>
+    <string name="aynram_unknown">不明</string>
+    <string name="aynram_running">実行中</string>
+    <string name="aynram_basic">実行中・Basic</string>
+    <string name="aynram_plus">実行中・Plus</string>
+    <string name="aynram_save">監視リストを保存</string>
+    <string name="aynram_saving">保存中…</string>
+    <string name="aynram_pending">未保存</string>
+    <string name="aynram_saved">保存済み</string>
+    <string name="aynram_save_help">下のアプリを選び、このページを離れる前に保存しましょう。反映するには AynRamScript を起動または再起動します。</string>
+    <string name="aynram_empty">監視リストには少なくとも 1 つアプリを残してください。</string>
+    <string name="aynram_restart">監視リストを保存しました！AynRamScript を起動または再起動すると反映されます。</string>
+    <string name="aynram_changed">Tandem の外で設定が変わりました。読み込み直したリストを確認してください。</string>
+    <string name="aynram_failed">監視リストを保存できませんでした。フォルダへのアクセスを確認してください。</string>
+    <string name="aynram_refresh">レポートを更新</string>
+    <string name="aynram_refresh_help">状態と監視リストを読み直します。新しい設定があれば、未保存の変更は置き換えられます。</string>
+    <string name="aynram_folder">スクリプトのフォルダ</string>
+    <string name="aynram_self">%1$s\nTandem も監視すると、メニューを見ている間もメモリチェックが続きます。バッテリーの消費が増えることがあります。</string>
+    <string name="aynram_app">%1$s\nこのアプリを開いている間、監視します。選んだ内容は上の「監視リストを保存」で反映されます。</string>
+</resources>

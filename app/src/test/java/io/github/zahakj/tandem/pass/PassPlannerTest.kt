@@ -61,16 +61,57 @@ class PassPlannerTest {
         assertFalse(p.shouldConnect("c", low, high, t))
     }
 
-    @Test fun hourlyCapCoversBothSides() {
-        val p = PassPlanner(maxPerHour = 3)
-        p.started("x", t0)
-        assertTrue(p.answered(t0 + 1))
-        p.started("y", t0 + 2)
-        assertFalse(p.shouldConnect("z", low, high, t0 + 3))
-        assertFalse(p.answered(t0 + 4))
-        assertEquals(3, p.recent(t0 + 5))
+    @Test fun swapsAreCappedEachWayAndOnlyOnceTheyCheckOut() {
+        val p = PassPlanner(maxPerHour = 2, maxUnproven = 3)
+        // Two swaps we started, both checked out: the outgoing cap is reached, answering others still has room.
+        p.started("x", t0); p.finished("x", t0 + 1, "k1")
+        p.started("y", t0 + 2); p.finished("y", t0 + 3, "k2")
+        assertFalse(p.shouldConnect("z", low, high, t0 + 4))
+        assertTrue(p.canAnswer(t0 + 4))
+        assertTrue(p.answering(t0 + 5)); p.answered(t0 + 6, "k3")
+        assertTrue(p.answering(t0 + 7)); p.answered(t0 + 8, "k4")
+        assertFalse(p.canAnswer(t0 + 9))
+        assertEquals(4, p.recent(t0 + 10))
         // An hour later there is room again.
         assertTrue(p.shouldConnect("z", low, high, t0 + PassPlanner.HOUR_MS + 3))
+        assertTrue(p.canAnswer(t0 + PassPlanner.HOUR_MS + 9))
+    }
+
+    @Test fun unprovenAttemptsCantUseUpRealSwaps() {
+        val p = PassPlanner(maxPerHour = 2, maxUnproven = 3)
+        // A stranger reads our nonce three times and leaves: no more unproven answers, but the swap budget is whole.
+        repeat(3) { assertTrue(p.answering(t0 + it)) }
+        assertFalse(p.answering(t0 + 5))
+        assertTrue(p.canAnswer(t0 + 5))
+        // Made-up tokens we connect to and that never bring a card: three, then no more connecting out this hour...
+        for (i in 0 until 3) { assertTrue(p.shouldConnect("fake$i", low, high, t0 + i)); p.started("fake$i", t0 + i) }
+        assertFalse(p.shouldConnect("real", low, high, t0 + 10))
+        // ...while a swap that checks out is given back its unproven charge.
+        val q = PassPlanner(maxPerHour = 2, maxUnproven = 1)
+        q.started("a", t0); q.finished("a", t0 + 1, "ka")
+        assertTrue(q.shouldConnect("b", low, high, t0 + 2))
+        assertTrue(q.answering(t0 + 3)); q.answered(t0 + 4, "kb")
+        assertTrue(q.answering(t0 + 5))
+    }
+
+    @Test fun aKeySwappedLatelyIsKnownUnderItsNextToken() {
+        val p = PassPlanner()
+        p.started("t1", t0); p.finished("t1", t0 + 1, "key")
+        assertTrue(p.metLately("key", t0 + 60_000))
+        assertFalse(p.metLately("other", t0 + 60_000))
+        assertFalse(p.metLately("key", t0 + 2 + PassPlanner.TOKEN_MEMORY_MS))
+        // A token finished without a card (blocked, or met lately) is done but charges no swap.
+        p.started("t2", t0 + 10); p.finished("t2", t0 + 11)
+        assertFalse(p.shouldConnect("t2", low, high, t0 + 12))
+        assertEquals(1, p.recent(t0 + 12))
+    }
+
+    @Test fun madeUpTokensCantPushOutTokensMet() {
+        val p = PassPlanner(maxPerHour = 100, maxUnproven = 100)
+        p.started("met", t0); p.finished("met", t0, "k")
+        // A flood of new tokens, far past what is kept: the token met is still remembered as done.
+        for (i in 0 until PassPlanner.MAX_SEEN * 3) p.shouldConnect("junk$i", high, low, t0 + 1 + i)
+        assertFalse(p.shouldConnect("met", low, high, t0 + 10_000))
     }
 
     @Test fun dutyCyclesAreLight() {

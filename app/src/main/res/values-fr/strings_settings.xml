@@ -320,7 +320,7 @@
     <string name="settings_search_where_layouts">Accueil et disposition › Dispositions</string>
     <string name="settings_search_where_scrape">Bibliothèque et visuels › Scraper la bibliothèque</string>
     <string name="settings_search_where_sources">Bibliothèque et visuels › Configurer les sources</string>
-    <string name="settings_search_where_stats">Start › Stats et trophées</string>
+    <string name="settings_search_where_stats">Start › Outils › Stats</string>
     <!-- What a theme or layout result is, in its value tag. -->
     <string name="settings_search_theme">Thème</string>
     <string name="settings_search_layout">Disposition</string>

@@ -77,6 +77,9 @@ internal object AynRam {
 
     fun installed(dir: File) = scripts.all { File(dir, it).isFile }
 
+    /** The script's folder: the one chosen before, else the stock one, whichever holds the scripts; null when neither does. */
+    fun locate(chosen: File?, stock: File): File? = listOfNotNull(chosen, stock).distinct().firstOrNull(::installed)
+
     fun load(dir: File): Snapshot {
         require(installed(dir))
         val config = parse(read(File(dir, "dropcache.conf")))

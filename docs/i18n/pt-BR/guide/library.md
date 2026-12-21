@@ -75,7 +75,7 @@ O Tandem passa por cada pasta de jogos e pela `ROMs` uma vez, quando abre e semp
 
 ### Jogos de vários discos
 
-Um jogo em vários discos é **um bloco só**, com um aviso **3 discos** na tela inferior.
+Um jogo em vários discos é **um bloco só**, e a tela inferior diz **3 discos** na sua linha de informações.
 
 - **Com uma playlist `.m3u`** na pasta, a playlist é o jogo, e os discos que ela lista (ao lado dela ou em uma subpasta) não são jogos à parte.
 - **Sem ela**, arquivos da mesma pasta cujos nomes só diferem na marca do disco são um jogo só: `Final Fantasy VII (USA) (Disc 1).chd`, `(Disc 2)`, `(Disc 3)`. `[CD 2]`, `(Disk 2 of 3)` e um ` CD2` no fim também contam, para arquivos do mesmo tipo. O jogo é o disco 1.
@@ -248,7 +248,7 @@ Se você usa a sua própria cópia de `platforms.json` (`ROMs/tandem/platforms.j
 
 </details>
 
-![Os detalhes de um jogo destacado na tela inferior: a arte preenchendo a tela e se desfazendo no logo, os selos, o tempo de jogo e a descrição.](../../site/assets/screenshots/guide/game-details-bottom.webp "Os detalhes de um jogo na tela inferior")
+![Os detalhes de um jogo destacado na tela inferior: a arte preenchendo a tela e se desfazendo no logo, uma linha de informações, o tempo de jogo e a história, direto sobre a arte.](../../site/assets/screenshots/guide/game-details-bottom.webp "Os detalhes de um jogo na tela inferior")
 
 ## Coleções
 
@@ -550,7 +550,7 @@ Para cada jogo você tem o tempo total jogado, quantas vezes o iniciou e quando 
 
 ### Estatísticas
 
-A tela de **Estatísticas** abre por <kbd>Start</kbd> › **Estatísticas e troféus**, pelo app **Estatísticas** ou **Troféus** na grade de ícones, ou pelo selo **★ Estatísticas** na barra superior quando ativado. <kbd>L1</kbd> / <kbd>R1</kbd> trocam de aba:
+A tela de **Estatísticas** abre por <kbd>Start</kbd> › **Ferramentas** › **Estatísticas**, pelo app **Estatísticas** ou **Troféus** na grade de ícones, ou pelo selo **★ Estatísticas** na barra superior quando ativado. <kbd>L1</kbd> / <kbd>R1</kbd> trocam de aba:
 
 | Aba | O que mostra |
 | --- | --- |

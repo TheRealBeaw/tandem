@@ -84,6 +84,10 @@ fica desativado até você ativar em **Configurações › Jogo e sistema › Es
   para o outro. A troca em si é uma conexão Bluetooth curta; cada cartão é assinado sobre um número aleatório novo
   do outro lado, então não pode ser forjado nem gravado e repetido. Ele não é criptografado: alguém escutando
   por perto poderia ler o cartão enquanto ele passa, o que não é mais do que qualquer pessoa em quem você esbarra vê na Plaza dela.
+  Quem se conecta fica sabendo a sua chave do Esbarrão e quem troca com você recebe o seu cartão, então um aparelho feito
+  para falar Esbarrão consegue reconhecer o seu portátil depois que o código muda (até alguém que você bloqueou, com uma
+  chave nova dele): o código que muda só impede o rastreamento por escuta. Alguém com dois rádios também poderia
+  retransmitir uma troca entre dois Tandem que não estão perto.
 - **Quando roda**: só enquanto o Tandem está na frente, a menos que você ative **Esbarrão ao jogar**, que o mantém funcionando
   nos jogos, com uma notificação. O modo privado o pausa e fecha a Plaza.
 - **As pessoas que você encontrou** ficam no seu portátil (`plaza.json`). **Ocultar**, **Bloquear** (pela chave: os cartões delas são recusados e

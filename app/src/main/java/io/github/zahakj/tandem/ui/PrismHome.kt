@@ -24,6 +24,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -176,6 +177,9 @@ private fun PreparePrismEntry(entry: HomeEntry, w: Dp, h: Dp) {
         }
     }
 }
+
+/** Where Prism's lists sit: the start half (mirrored in right to left), below the rail's top. */
+private val PrismListsStart = androidx.compose.ui.geometry.Rect(0f, 0.25f, 0.45f, 0.9f)
 
 @Composable
 internal fun PrismHome(entries: List<HomeEntry>) {
@@ -370,6 +374,23 @@ private fun PrismContent(entries: List<HomeEntry>, w: Dp, h: Dp) {
         val accent = lerp(Palette.highlightFor(item.color), Color.White, 0.25f)
         Box(Modifier.fillMaxSize().clipToBounds()) {
             PrismAtmosphere(item, accent, still, focused, w, h, railY, axis, selectedY)
+            // A soft dark band under the lists, deepest at the rail and gone by the far side, so the white names and
+            // counts read on a bright wallpaper as well as a dark one.
+            // Over bright art (measured, ArtSpot) a second band of the art's own dark colour joins it, as deep as the
+            // art behind the lists needs; on dark art the band is as it was.
+            val bandSpot = rememberArtSpot(PrismListsStart)
+            Box(Modifier.fillMaxSize().placeArtSpot(bandSpot).then(remember(bandSpot, direction) { Modifier.drawWithCache {
+                val band = listOf(Color.Black.copy(alpha = 0.5f), Color.Black.copy(alpha = 0.28f), Color.Transparent)
+                val base = Brush.horizontalGradient(if (direction > 0) band else band.reversed())
+                val ink = bandSpot.shade ?: Color.Black
+                val more = listOf(ink.copy(alpha = 0.45f), ink.copy(alpha = 0.3f), ink.copy(alpha = 0f))
+                val extra = Brush.horizontalGradient(if (direction > 0) more else more.reversed())
+                onDrawBehind {
+                    drawRect(base)
+                    val a = bandSpot.need
+                    if (a > 0.004f) drawRect(extra, alpha = a)
+                }
+            } }))
             Box(
                 Modifier.fillMaxSize()
                     .pointerInput(swipeStep, direction) {
@@ -434,7 +455,7 @@ private fun PrismPage.Draw(
     val textSize = with(LocalDensity.current) { (h * 0.042f).toSp() }
     val label = MaterialTheme.typography.bodyMedium.copy(
         fontSize = textSize, lineHeight = textSize * 1.15f,
-        shadow = Shadow(Color.Black, Offset(0f, 1f), 4f),
+        shadow = Shadow(Color.Black.copy(alpha = 0.85f), Offset(0f, 1.5f), 10f),
     )
     val railCount = if (games) systems.size else categories.size
     val headerStart = w - headerSystemBarWidth() - 24.dp

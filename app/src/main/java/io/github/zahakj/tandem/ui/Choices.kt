@@ -107,6 +107,10 @@ fun SegmentTrack(labels: List<String>, selected: Int, color: Color, modifier: Mo
     // The tap handlers outlive a recomposition; they call the row's latest pick, not the one they were made with.
     val pick by rememberUpdatedState(onPick)
     val lit = selected in labels.indices
+    // Where each option sits (px, from the start), as last laid out: the pill glides between them. Options share
+    // the width evenly when that fits each one's name; otherwise each takes its own name's width, so the longest
+    // ("PlayStation") keeps its size instead of shrinking.
+    val starts = remember(n) { IntArray(n + 1) }
     Layout(
         content = {
             labels.forEachIndexed { i, label ->
@@ -124,20 +128,32 @@ fun SegmentTrack(labels: List<String>, selected: Int, color: Color, modifier: Mo
         // The pill is drawn, so its glide doesn't recompose the labels.
         modifier = modifier.height(TrackHeight).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.1f)).padding(3.dp)
             .drawBehind {
-                if (!lit) return@drawBehind
-                val w = size.width / n
+                if (!lit || starts[n] == 0) return@drawBehind
+                val i = at.toInt().coerceIn(0, n - 1)
+                val f = at - i
+                val j = (i + 1).coerceAtMost(n - 1)
+                val x = starts[i] + (starts[j] - starts[i]) * f
+                val w = (starts[i + 1] - starts[i]) + ((starts[j + 1] - starts[j]) - (starts[i + 1] - starts[i])) * f
                 // Options run from the start side, so in right to left the first is on the right and the pill with it.
-                mirroredInRtl { drawRoundRect(color, Offset(w * at, 0f), Size(w, size.height), CornerRadius(size.height / 2)) }
+                mirroredInRtl { drawRoundRect(color, Offset(x, 0f), Size(w, size.height), CornerRadius(size.height / 2)) }
             },
     ) { measurables, constraints ->
         val h = constraints.maxHeight
-        val seg = if (constraints.hasFixedWidth) constraints.maxWidth / n else {
-            val natural = measurables.maxOf { it.maxIntrinsicWidth(h) }
-            val room = if (constraints.hasBoundedWidth) constraints.maxWidth / n else natural
-            natural.coerceAtMost(room).coerceAtLeast(constraints.minWidth / n)
+        val naturals = measurables.map { it.maxIntrinsicWidth(h) }
+        val natural = naturals.max()
+        val room = if (constraints.hasBoundedWidth) constraints.maxWidth else natural * n
+        val widths: List<Int> = when {
+            natural * n <= room -> List(n) { if (constraints.hasFixedWidth) room / n else natural.coerceAtLeast(constraints.minWidth / n) }
+            // Even shares would squeeze the longest name: each its own width, the spare room shared out.
+            naturals.sum() <= room -> { val spare = (room - naturals.sum()) / n; naturals.map { it + spare } }
+            // Not room for every name whole: share it out by length, so the short ones give their spare to the long.
+            else -> { val sum = naturals.sum().coerceAtLeast(1); naturals.map { (it.toLong() * room / sum).toInt() } }
         }
-        val placeables = measurables.map { it.measure(Constraints.fixed(seg, h)) }
-        layout(seg * n, h) { placeables.forEachIndexed { i, p -> p.placeRelative(i * seg, 0) } }
+        val placeables = measurables.mapIndexed { i, m -> m.measure(Constraints.fixed(widths[i], h)) }
+        var x = 0
+        for (i in 0 until n) { starts[i] = x; x += widths[i] }
+        starts[n] = x
+        layout(x, h) { placeables.forEachIndexed { i, p -> p.placeRelative(starts[i], 0) } }
     }
 }
 
@@ -207,10 +223,11 @@ fun SwitchCard(label: String, detail: String?, on: Boolean, color: Color, modifi
 @Composable
 fun PickValue(value: String, color: Color, modifier: Modifier = Modifier) {
     Row(
-        modifier.heightIn(min = TrackHeight).clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.16f)).padding(start = 12.dp, end = 8.dp),
+        // The value as plain words (not a pill), with the grid mark.
+        modifier.heightIn(min = TrackHeight).padding(start = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(value, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(value, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(6.dp))
         // The mark for "opens a grid of options", where a stepper had its arrows.
         GlyphIcon(Glyph.Grid, color.copy(alpha = 0.8f), Modifier.size(14.dp))

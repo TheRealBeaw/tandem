@@ -169,6 +169,10 @@
     <string name="look_dock_auto_hide_help">El dock queda pequeño y atenuado hasta que te mueves a él.</string>
     <string name="look_system_bar">Barra del sistema</string>
     <string name="look_system_bar_help">La Plaza, Estadísticas, Trofeos y lo demás como pequeños botones en la barra superior, en vez de íconos en el inicio</string>
+    <string name="look_bar_buttons">Botones de la barra</string>
+    <string name="look_bar_buttons_help">Los botones redondos de la barra del sistema, cada uno de su color, o todos en un tono tranquilo.</string>
+    <string name="look_bar_buttons_colourful">De colores</string>
+    <string name="look_bar_buttons_muted">Discretos</string>
     <string name="look_bottom_style">Estilo</string>
     <string name="look_bottom_style_help">Detalles muestra el arte del juego fundiéndose con su información. Arte + info deja que el arte en movimiento llene la pantalla con la información encima. Arte animado es puro adorno. Reloj lo mantiene tranquilo.</string>
     <string name="look_bottom_logo_size">Tamaño del logo</string>
@@ -196,6 +200,9 @@
     <string name="look_top_clock_hidden">Oculto</string>
     <string name="look_controls_prompts">Indicaciones de botones</string>
     <string name="look_controls_prompts_help">Cómo se dibujan los botones en las indicaciones: los pasteles de Tandem, o estilo Xbox, PlayStation o Nintendo.</string>
+    <string name="look_controls_hints">Ayudas de botones</string>
+    <string name="look_controls_hints_icons">Iconos</string>
+    <string name="look_controls_hints_words">Palabras</string>
     <string name="look_controls_swap_ab">Intercambiar A y B</string>
     <string name="look_controls_swap_ab_help">Confirma con B y vuelve con A, como en una consola de Nintendo. Las indicaciones también cambian.</string>
     <string name="look_controls_swap_xy">Intercambiar X e Y</string>
@@ -513,4 +520,9 @@
     <string name="look_wall_own_title">Una imagen para el fondo</string>
     <string name="look_wall_own_failed">No se pudo copiar esa imagen</string>
     <string name="look_wall_own_done">%1$s ya es tu fondo</string>
+    <string name="look_world_start">Los sistemas abren en</string>
+    <string name="look_world_start_help">En qué pestaña abre un sistema cuando Consola abre las carpetas como Mundo del sistema: Recientes (si ya jugaste algo ahí), Todos los juegos de la A a la Z, o la pestaña donde estabas la última vez.</string>
+    <string name="look_world_start_recent">Recientes</string>
+    <string name="look_world_start_all">Todos los juegos</string>
+    <string name="look_world_start_last">Donde lo dejé</string>
 </resources>

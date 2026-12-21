@@ -420,7 +420,7 @@ private fun Cards(snap: Snapshot, game: NowPlaying?, timing: Boolean) {
     val core = snap.cores.mapNotNull { it.khz }.maxOrNull()
     val coreMax = snap.cores.mapNotNull { it.maxKhz }.maxOrNull()
     fun ghz(khz: Long) = String.format(java.util.Locale.ROOT, "%.1f", khz / 1e6f)
-    fun size(b: Long) = io.github.zahakj.tandem.Tx.numbers(android.text.format.Formatter.formatShortFileSize(ctx, b))
+    fun size(b: Long) = io.github.zahakj.tandem.Tx.size(b)
     val m = snap.mem
     val now = if (snap.at > 0) snap.at else System.currentTimeMillis()
     val first = if (timing) listOf(

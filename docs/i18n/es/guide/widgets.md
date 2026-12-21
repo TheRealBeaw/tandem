@@ -34,11 +34,27 @@ En la pantalla de abajo (dos columnas), Ancho es una tarjeta grande de dos filas
 
 Con la cuadrícula de íconos como inicio, los widgets también pueden ir en la cuadrícula misma, entre los íconos.
 
-1. <kbd>Start</kbd> › **Nuevo ›** › **Widget…** muestra todos los widgets con sus tamaños; <kbd>A</kbd> en un tamaño lo añade donde quepa. <kbd>X</kbd> en **Añadir al inicio**, <kbd>Y</kbd> en un ícono › **Añadir un widget aquí** y **Nuevo ›** › **Widget…** en un lugar vacío abren la misma lista.
+1. <kbd>Start</kbd> › **Nuevo ›** › **Widget…** abre la [galería de widgets](#the-widget-gallery). <kbd>X</kbd> en **Añadir al inicio**, <kbd>Y</kbd> en un ícono › **Añadir un widget aquí** y **Nuevo ›** › **Widget…** en un lugar vacío también la abren.
 2. Un widget en la cuadrícula ocupa 1×1, 2×1, 1×2 o 2×2 celdas; Pequeño, Mediano, Alto y Ancho se dibujan así.
 3. <kbd>Y</kbd> sobre él da **Opciones del widget…** (los mismos ajustes de arriba) y **Editar**, que lo reúne todo en su página **Opciones** (un widget tiene muy poco para llenar páginas propias de **Aspecto** y **Organizar**): **Cambiar tamaño** (<kbd>A</kbd> lista sus tamaños, con palomita en el que tiene), sus propias acciones y **Quitar widget**. Mantén <kbd>Y</kbd> para moverlo; mientras lo mueves, <kbd>Y</kbd> lo cambia al siguiente tamaño que quepa.
 
 **Ajustes › Inicio y diseño › Dock y widgets › Widgets en la cuadrícula** elige dónde pone un widget nuevo **Nuevo › Widget…** en un lugar vacío: **En celdas** (el predeterminado) o **Como fila**, en la fila de widgets al final de una cuadrícula que se desplaza hacia arriba y abajo. Los widgets ya colocados se quedan donde están.
+
+### La galería de widgets
+
+La galería muestra cada widget de Tandem como una tarjeta en vivo, dibujada tal como se ve de verdad: tu batería, tu reloj, tus juegos. El resaltado aparece en grande a la izquierda, sobre un boceto de las casillas de la cuadrícula, en el tamaño que va a ocupar. Debajo están sus tamaños como formitas de casillas, con el elegido relleno.
+
+![Agregar un widget: Almacenamiento resaltado y dibujado en grande sobre un boceto de las celdas de la cuadrícula, sus tamaños debajo entre L1 y R1, y los demás widgets como tarjetas en vivo: Batería, Reloj, Jugando ahora, Seguir jugando y Favoritos.](../../site/assets/screenshots/guide/widget-gallery.webp "La galería de widgets")
+
+| Botón | En la galería de widgets |
+| --- | --- |
+| Cruceta | Elegir un widget |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Más chico o más grande (o toca un tamaño) |
+| <kbd>A</kbd> | Ponerlo en la cuadrícula, donde quepa |
+| <kbd>X</kbd> | Los íconos para añadir en su lugar (sistemas, carpetas, apps) |
+| <kbd>B</kbd> | Cerrar |
+
+**Widget de Android** también está en la galería: <kbd>A</kbd> sobre él abre la lista de widgets de tus apps (mira [Widgets de Android](#android-widgets)).
 
 ## Consolas y widgets juntos
 

@@ -40,17 +40,17 @@ Sur toutes les dispositions de l’accueil, les boutons de tranche font un cran 
 | Vedette | Le groupe d’avant ou d’après, depuis son début | Comme sur Rayons | De part et d’autre du nom du groupe, au-dessus du bandeau |
 | Scène | Glisse vers la page d’avant ou d’après | Sur la rangée : la lettre d’avant ou d’après | La bande de noms courts en haut |
 | Prism | Catégorie précédente ou suivante, ou système pendant la navigation dans les jeux | Comme sur Rayons | La rangée horizontale d’icônes |
-| Grille d’icônes | Icônes plus grandes ou plus petites (la grille, c’est toi qui l’arranges, donc pas de groupes à feuilleter) | <kbd>L2</kbd> le bandeau Joués récemment ; sur la carte Continuer, le jeu d’avant ou d’après | **L1 Zoom R1** dans le coin du haut |
+| Grille d’icônes | Icônes plus grandes ou plus petites (la grille, c’est toi qui l’arranges, donc pas de groupes à feuilleter) | <kbd>L2</kbd> le bandeau Joués récemment ; sur la carte Continuer, le jeu d’avant ou d’après | <kbd>L1</kbd> et <kbd>R1</kbd> autour d’une loupe (ou **Zoom**) dans le coin du haut |
 
 Sur Rayons, Orbite et la grille d’icônes, la pastille de boutons de l’autre écran nomme aussi ce que font les boutons de tranche (**L1 R1 Rayons**, **Groupes**, **Zoom**). Les autres dispositions les montrent déjà sur l’écran du haut (les onglets, les bobines, l’ordre, la bande) : pas besoin de les répéter en bas.
 
 ### L1 et R1 dans les dossiers
 
-Dans un système, une collection ou un genre, ouvert en page ou en fenêtre par-dessus l’accueil, et dans un dossier de la grille d’icônes, seule la **grille** a un zoom. Là, les boutons de tranche ne changent jamais de système ni de genre : <kbd>B</kbd>, puis choisis-en un autre, comme sur une console. Toutes les autres vues s’en servent pour envoyer le curseur loin, selon leur forme, et la ligne d’aide (celle du dossier, et la pastille de l’autre écran) dit comment :
+Dans un système, une collection ou un genre, ouvert en page ou en fenêtre par-dessus l’accueil, et dans un dossier de la grille d’icônes, seule la **grille** a un zoom. Là, les boutons de tranche ne changent jamais de système ni de genre : <kbd>B</kbd>, puis choisis-en un autre, comme sur une console. Toutes les autres vues s’en servent pour envoyer le curseur loin, selon leur forme, et la pastille d’aide de l’autre écran dit comment :
 
 | Vue | <kbd>L1</kbd> / <kbd>R1</kbd> | Aide |
 | --- | --- | --- |
-| Grille | Vignettes plus grandes ou plus petites | **Zoom** |
+| Grille | Vignettes plus grandes ou plus petites | Une loupe avec un plus (**Zoom** en mots) |
 | Liste | Une page plus haut ou plus bas (cinq lignes) | **Page** |
 | Carrousel | Cinq jaquettes en arrière ou en avant (en arabe, en avant, c’est à gauche) | **Saut de 5** |
 | Étagère | L’étagère du dessus ou du dessous | **Étagère** |
@@ -66,6 +66,17 @@ L’aide des boutons nomme Start et Select (<kbd>Start</kbd>, <kbd>Select</kbd>)
 Les gâchettes analogiques qui indiquent seulement de combien elles sont enfoncées (sans événement de bouton) appuient sur <kbd>L2</kbd> / <kbd>R2</kbd> passé la moitié de la course, et relâchent quand tu les relâches : une gâchette ne se déclenche jamais deux fois.
 
 </details>
+
+### Aide des boutons
+
+L’aide des boutons vit sur l’écran du bas, dans une pastille douce posée dans son coin : quoi qu’il y ait en haut, l’écran du dessous te dit ce que fait chaque bouton. Toucher une aide appuie sur son bouton. La grille d’icônes en garde quelques-unes en haut, là où tu en as besoin : le zoom dans son coin pendant que tu navigues, et <kbd>X</kbd> et <kbd>Y</kbd> en petits boutons ronds de chaque côté du dock.
+
+**Paramètres › Commandes › Aide des boutons** choisit comment elle se lit :
+
+- **Icônes** (par défaut) : un petit dessin à côté du bouton. Une loupe pour chercher, deux flèches (une vers le haut, une vers le bas) pour échanger les écrans, trois traits pour un menu, une loupe avec un plus pour zoomer, une croix pour fermer. Une aide dont le sens change (la vue suivante, Reprendre) garde ses mots.
+- **Mots** : chaque aide écrite en toutes lettres.
+
+Un lecteur d’écran dit les mots dans tous les cas. Envie d’un rappel en haut aussi ? **Paramètres › Commandes › Aide dans le coin** (désactivée au départ) en pose un petit dans un coin de l’écran du haut.
 
 ### Longues histoires
 
@@ -148,14 +159,11 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 | Changer de jeu | Seulement quand un jeu tourne : le sélecteur de jeux |
 | Toutes les applis | Le tiroir d’applis |
 | Rechercher | Cherche dans tous les jeux |
-| Stats et trophées | L’écran Stats ; à côté, les trophées gagnés jusqu’ici |
 | Mémoire et stockage | L’appli [Système](system.md) : ce qui tourne et ce qui remplit la console |
-| La Place | Toutes les personnes croisées (voir [Bump et la Place](plaza.md)), avec le nombre de nouvelles à côté, ou « Bump est désactivé ». Pas en mode privé |
-| Outils ▸ | Fichiers, Notes, Test manette, Thèmes et le Guide |
+| Outils ▸ | Toutes les applis de Tandem au même endroit (voir [Outils](#tools)) |
 | Nouveau ▸ | Sur la grille d’icônes : Nouveau dossier…, Dossier intelligent…, Ajouter à l’accueil…, Widget…. Sinon : Widget… |
 | Trier ▸ | Sur la grille d’icônes : boucher les trous, ou la grille d’accueil de A à Z, par jeux récents ou les plus joués, ou systèmes d’abord ; puis comment les jeux sont triés |
 | Disposition | Essaie chaque disposition de l’accueil directement sur l’accueil (voir [Changer de disposition](#switching-layouts)) ; celle en place est nommée à côté. Parmi les jeux d’un système ou d’une collection, cette ligne devient **Les dossiers s’ouvrent en**, sur le même principe |
-| Modifier les widgets | Sur les dispositions avec widgets (pas la grille d’icônes, où <kbd>Y</kbd> soulève une vignette et <kbd>Y</kbd> maintenu la déplace) |
 | Annuler | Pendant 15 minutes après un changement sur la grille d’icônes, avec à côté ce que ça défait (étapes plus anciennes : <kbd>Y</kbd> sur une case vide › **Modifier la grille › Annuler la dernière modif**) |
 | Masqués | Seulement quand quelque chose est masqué : voir [Jeux masqués](privacy.md#hidden-games-folders-and-systems) |
 | Paramètres | L’accueil des Paramètres, avec toutes les pages et la recherche |
@@ -163,17 +171,25 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 
 Les thèmes, les sons et la musique sont dans **Paramètres › Apparence** et **Paramètres › Son et musique**, et dans l’appli **Thèmes**.
 
-![Le panneau Start déplié depuis la gauche : Toutes les applis, Rechercher, Stats et trophées, Mémoire et stockage et Outils, puis Nouveau, Trier, Disposition et Modifier les widgets, puis Paramètres. (La Place n’y est pas, car le mode privé est activé.)](../../site/assets/screenshots/start-panel.webp "Le panneau Start")
+![Le panneau Start déplié depuis la gauche : Toutes les applis, Rechercher, Mémoire et stockage et Outils (sélectionné), puis Nouveau, Trier et Disposition (Grille d’icônes), puis Paramètres.](../../site/assets/screenshots/start-panel.webp "Le panneau Start")
+
+### Outils
+
+<kbd>Start</kbd> › **Outils** est la maison de toutes les applis de Tandem : chacune reste à deux appuis, même barre système désactivée. La **Place** (avec le nombre de nouvelles personnes, ou « Bump est désactivé » ; pas en mode privé), **Stats**, **Trophées**, **Journal**, **Galerie** et **À suivre**, puis **Fichiers**, **Notes**, **Test manette**, **Thèmes** et le **Guide**.
+
+![Start › Outils : Retour, puis Stats (sélectionné), Trophées, Journal, Galerie, Prochains jeux, Fichiers et Notes, et la suite plus bas. Pas de Place ici : le mode privé est activé.](../../site/assets/screenshots/guide/start-tools.webp "Start › Outils")
+
+La première page du panneau Start reste ainsi courte : des endroits où aller, et de quoi arranger l’accueil. Les widgets se modifient là où ils sont (<kbd>Y</kbd> dessus) ou dans **Paramètres › Accueil et disposition › Dock et widgets › Personnaliser les widgets**.
 
 ### Changer de disposition
 
-<kbd>Start</kbd> › **Disposition** met l’accueil lui-même en mode essayage : le panneau Start se ferme, plus rien ne cache l’accueil, et de fins crochets dans ses coins rappellent que tu essaies des dispositions (depuis un autre écran, Tandem revient d’abord à l’accueil). Une pastille prend la place de la barre du haut et dit ce que font les boutons (la barre du haut, et sur la grille d’icônes le nom sélectionné, s’effacent le temps de l’essayage). Les aides propres aux dispositions (L1 et R1 des bandes de groupes, L1 et R1 d’Orbite, les lignes de boutons de Vedette et de Scène, le Zoom de la grille et le L2 et R2 de sa carte Continuer) s’estompent pendant l’essai, car les boutons servent alors à l’essayage sur toutes les dispositions, Vedette et Scène comprises. L’autre écran montre une carte de la disposition essayée, avec les mêmes boutons dans sa pastille : **L1 R1 Disposition · L2 R2 Taille · A Garder · B Annuler**.
+<kbd>Start</kbd> › **Disposition** met l’accueil lui-même en mode essayage : le panneau Start se ferme, plus rien ne cache l’accueil, et de fins crochets dans ses coins rappellent que tu essaies des dispositions (depuis un autre écran, Tandem revient d’abord à l’accueil). Une pastille prend la place de la barre du haut, avec le nom de la disposition et sa taille (la barre du haut, et sur la grille d’icônes le nom sélectionné, s’effacent le temps de l’essayage). Les aides propres aux dispositions (L1 et R1 des bandes de groupes, L1 et R1 d’Orbite, les lignes de boutons de Vedette et de Scène, le Zoom de la grille et le L2 et R2 de sa carte Continuer) s’estompent pendant l’essai, car les boutons servent alors à l’essayage sur toutes les dispositions, Vedette et Scène comprises. L’autre écran montre une carte de la disposition essayée, avec les boutons dans sa pastille : **L1 R1 Disposition · L2 R2 Taille · A Garder · B Annuler**. La taille porte le nom de ce qu’elle change : **Taille : Grand**, sur Orbite **Affiche : Systèmes**, sur Vedette **Côté : Gauche**.
 
 | Bouton | Ce qu’il fait |
 | --- | --- |
 | <kbd>L1</kbd> / <kbd>R1</kbd> | La disposition d’avant ou d’après, en boucle. Elle s’installe en direct, en douceur, avec le curseur sur le même jeu, système ou collection, et une fenêtre la nomme un instant : Pip, son nom et un point par disposition |
 | Croix | Se déplace dans la disposition comme d’habitude, pour la prendre en main |
-| <kbd>L2</kbd> / <kbd>R2</kbd> | La taille propre à la disposition, en direct : la taille des icônes de la grille, celle des cartes des rayons, ce que contient Orbite, le côté du bandeau de Vedette, la taille des jaquettes de Scène |
+| <kbd>L2</kbd> / <kbd>R2</kbd> | La taille propre à la disposition, en direct : la taille des icônes de la grille, celle des cartes des rayons, ce qu’affiche Orbite, le côté du bandeau de Vedette, la taille des jaquettes de Scène |
 | <kbd>A</kbd> | Garde ce qui est affiché (c’est enregistré) |
 | <kbd>B</kbd> ou <kbd>Start</kbd> | Remet la disposition d’avant, et sa taille, comme si de rien n’était |
 
@@ -193,7 +209,7 @@ Une barre en haut de chaque écran, sauf l’accueil en grille d’icônes (et l
 | **◐ Réglages** | Seulement avec **Boutons Stats et Rapide** activé | Les réglages rapides |
 | Batterie, horloge | Selon **Paramètres › Accueil et disposition › Horloge** et **Batterie** | |
 
-Stats et Réglages sont désactivés au départ : <kbd>Start</kbd> › **Stats et trophées** et <kbd>Start</kbd> maintenu (ou le haut du panneau latéral de <kbd>R2</kbd>) les ouvrent déjà. Active **Paramètres › Accueil et disposition › Dock et widgets › Boutons Stats et Rapide** pour les avoir aussi dans la barre.
+Stats et Réglages sont désactivés au départ : <kbd>Start</kbd> › **Outils** › **Stats** et <kbd>Start</kbd> maintenu (ou le haut du panneau latéral de <kbd>R2</kbd>) les ouvrent déjà. Active **Paramètres › Accueil et disposition › Dock et widgets › Boutons Stats et Rapide** pour les avoir aussi dans la barre.
 
 Appuie sur <kbd>▲</kbd> en haut d’une page pour atteindre la barre, sur <kbd>◀</kbd> / <kbd>▶</kbd> pour t’y déplacer, et sur <kbd>▼</kbd> pour revenir à la page, sur ce que tu y avais sélectionné.
 
@@ -477,7 +493,7 @@ L’accueil façon 3DS : une grille d’icônes, de dossiers et de widgets que 
 
 **Le curseur qui glisse.** L’anneau du curseur glisse d’icône en icône, comme sur un petit ressort, et l’icône où il se pose se soulève ; **Paramètres › Apparence › Animations › Curseur qui glisse** le fait sauter à la place (**Réduire les animations** aussi).
 
-**Déplacer une vignette.** Maintiens <kbd>Y</kbd> dessus : elle décolle de la grille, se balance un peu et glisse de case en case. L’aide en haut dit ce que fait chaque bouton :
+**Déplacer une vignette.** Maintiens <kbd>Y</kbd> dessus : elle décolle de la grille, se balance un peu et glisse de case en case. L’aide en haut (dans un dossier, sur l’autre écran) dit ce que fait chaque bouton :
 
 | Bouton | Ce qu’il fait |
 | --- | --- |
@@ -569,7 +585,7 @@ Tandem donne un tout petit tic avec le moteur de la console à chaque déplaceme
 
 ## Applis intégrées
 
-Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trophées, Journal, Galerie, Prochains jeux) et depuis <kbd>Start</kbd> › **Outils** (Fichiers, Notes, Test manette, Thèmes, le Guide). Chacune peut aussi se poser sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** l’y place, <kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** l’enlève) :
+Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trophées, Journal, Galerie, Prochains jeux) et toutes depuis <kbd>Start</kbd> › **Outils**, qui a aussi Fichiers, Notes, Test manette, Thèmes, le Guide. Chacune peut aussi se poser sur la grille d’icônes comme n’importe quelle vignette (<kbd>Y</kbd> sur une case vide › **Nouveau ›** › **Appli Tandem…** l’y place, <kbd>Y</kbd> › **Modifier** › **Organiser** › **Retirer de l’accueil** l’enlève) :
 
 | Appli | Boutons |
 | --- | --- |

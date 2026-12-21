@@ -24,21 +24,33 @@ private fun candidates(ctx: Context, packages: List<String>): Map<String, String
     }
 }
 
+/** AynRamScript's folder, as last found on its page (null: not found, or not looked for yet; the row hides). */
+private var scriptDir by mutableStateOf<File?>(null)
+
 @Composable
 internal fun aynRamSettings(): SettingSection {
     val title = Tx.s(R.string.aynram_title)
     val help = Tx.s(R.string.aynram_help)
     fun section(rows: List<SettingRow>) = SettingSection(title, rows, en = "AynRamScript")
+    val ctx = LocalContext.current
+    val open = Nav.route == Route.SettingsPage("play/perf")
+    // Look for the scripts each time this page opens, off the main thread; elsewhere only the last answer is used.
+    if (open) LaunchedEffect(Unit) {
+        scriptDir = withContext(Dispatchers.IO) {
+            val chosen = ctx.getSharedPreferences("aynram", Context.MODE_PRIVATE).getString("folder", null)?.let(::File)
+            AynRam.locate(chosen, File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AYNRAMSCRIPT"))
+        }
+    }
+    // Most devices have no AynRamScript: no row at all.
+    val found = scriptDir ?: return section(emptyList())
     // The catalog is built for search too. Only touch storage while this page is open.
-    if (Nav.route != Route.SettingsPage("play/perf")) return section(listOf(
+    if (!open) return section(listOf(
         SettingRow(title, "", Palette.Mint, Glyph.Memory, help, en = title) {},
     ))
 
-    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val prefs = remember { ctx.getSharedPreferences("aynram", Context.MODE_PRIVATE) }
-    val defaultDir = remember { File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "AYNRAMSCRIPT") }
-    var dir by remember { mutableStateOf(prefs.getString("folder", null)?.let { File(it) } ?: defaultDir) }
+    var dir by remember { mutableStateOf(found) }
     var snapshot by remember { mutableStateOf<AynRam.Snapshot?>(null) }
     var draft by remember { mutableStateOf(emptyList<String>()) }
     var labels by remember { mutableStateOf(emptyMap<String, String>()) }
@@ -74,6 +86,7 @@ internal fun aynRamSettings(): SettingSection {
             } else {
                 prefs.edit().putString("folder", folder.path).apply()
                 dir = folder
+                scriptDir = folder
                 refresh++
             }
         }

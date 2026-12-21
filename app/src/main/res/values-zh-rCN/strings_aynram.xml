@@ -1,0 +1,29 @@
+<resources>
+    <string name="aynram_group">最近报告</string>
+    <string name="aynram_help">打开监视列表来选应用。这是脚本最后保存的报告，之后它可能已经停了。</string>
+    <string name="aynram_boot">开机自启：%1$s</string>
+    <string name="aynram_reading">读取中…</string>
+    <string name="aynram_invalid">检查配置</string>
+    <string name="aynram_choose">选择文件夹</string>
+    <string name="aynram_missing">选择解压好的 AYNRAMSCRIPT 文件夹。Tandem 只改监视列表，脚本需要你另行安装和启动。</string>
+    <string name="aynram_bad_help">检查文件访问权限，并确认 dropcache.conf 里生效的 APPS 行最多一行，且只写包名。想换一份安装，就选另一个文件夹。</string>
+    <string name="aynram_stopped">已停止</string>
+    <string name="aynram_unknown">未知</string>
+    <string name="aynram_running">运行中</string>
+    <string name="aynram_basic">运行中 · Basic</string>
+    <string name="aynram_plus">运行中 · Plus</string>
+    <string name="aynram_save">保存监视列表</string>
+    <string name="aynram_saving">保存中…</string>
+    <string name="aynram_pending">未保存</string>
+    <string name="aynram_saved">已保存</string>
+    <string name="aynram_save_help">在下方选好应用，离开本页前记得保存。然后启动或重启 AynRamScript 让改动生效。</string>
+    <string name="aynram_empty">监视列表里至少留一个应用。</string>
+    <string name="aynram_restart">监视列表已保存！启动或重启 AynRamScript 即可生效。</string>
+    <string name="aynram_changed">配置在 Tandem 之外被改过了，看看重新载入的列表吧。</string>
+    <string name="aynram_failed">监视列表保存失败，请检查文件夹访问权限。</string>
+    <string name="aynram_refresh">刷新报告</string>
+    <string name="aynram_refresh_help">重新读取状态和监视列表。如果配置更新过，会覆盖未保存的修改。</string>
+    <string name="aynram_folder">脚本文件夹</string>
+    <string name="aynram_self">%1$s\n监视 Tandem，浏览时也能持续检查内存。可能会更耗电。</string>
+    <string name="aynram_app">%1$s\n这个应用打开时会被监视。保存上方的监视列表，选择才会生效。</string>
+</resources>

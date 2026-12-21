@@ -283,12 +283,8 @@ fun AppsDrawer() {
         }
         PanelSurface(Modifier.fillMaxSize()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Its button hints are on the details screen (AppHints), like every hint.
                 Text(Tx.s(R.string.home_apps_title), style = MaterialTheme.typography.headlineSmall, modifier = Modifier.weight(1f), maxLines = 1)
-                ButtonHint("A", Tx.s(R.string.home_apps_hint_open), Palette.Mint)
-                Spacer(Modifier.width(12.dp))
-                ButtonHint("Y", Tx.s(R.string.home_apps_hint_options), Palette.Butter)
-                Spacer(Modifier.width(12.dp))
-                ButtonHint("X", Tx.s(R.string.home_apps_hint_search), Palette.Sky)
             }
             Spacer(Modifier.height(6.dp))
             Row(

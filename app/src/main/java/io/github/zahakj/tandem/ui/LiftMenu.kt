@@ -13,6 +13,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -74,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.zahakj.tandem.data.Store
 import kotlin.math.roundToInt
 
@@ -142,15 +144,18 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
         ) { s.art() }
         // Its name under it, on the screen and clear of the card.
         if (s.showItem) {
-            val nameW = maxOf(tw, px(200.dp)).coerceAtMost(wPx - margin * 2)
-            val nameX = (target.center.x - nameW / 2).coerceIn(margin, wPx - margin - nameW)
+            // Never under the card: on the card's side it stops short of it (a long name wraps to a second line).
+            val lo = if (right) margin else maxOf(margin, listX + listW + px(8.dp))
+            val hi = if (right) minOf(wPx - margin, listX - px(8.dp)) else wPx - margin
+            val nameW = maxOf(tw, px(200.dp)).coerceAtMost((hi - lo).coerceAtLeast(tw))
+            val nameX = (target.center.x - nameW / 2).coerceIn(lo, (hi - nameW).coerceAtLeast(lo))
             Column(
                 Modifier.absoluteOffset { IntOffset(nameX.roundToInt(), (target.bottom + px(8.dp)).roundToInt()) }
                     .width(with(density) { nameW.toDp() })
                     .graphicsLayer { val p = lift().coerceIn(0f, 1f); alpha = p; translationY = (1f - p) * 12f * this.density },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                ShrinkText(s.title, MaterialTheme.typography.titleMedium.onArt(), maxLines = 1, textAlign = TextAlign.Center)
+                ShrinkText(s.title, MaterialTheme.typography.titleMedium.onArt(), maxLines = 2, textAlign = TextAlign.Center)
                 if (!s.subtitle.isNullOrBlank()) Text(
                     s.subtitle, style = MaterialTheme.typography.labelMedium.onArt(), color = lerp(s.color, Palette.Text, 0.45f),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -174,8 +179,10 @@ internal fun LiftLayout(s: MenuSpec, lift: () -> Float) {
     }
 }
 
-private val LiftCardWidth = 236.dp
+private val LiftCardWidth = 256.dp
 private val LiftRowHeight = 44.dp
+/** Room above the first row and below the last, inside the scroll, for the highlight's halo and growth. */
+private val LiftListRoom = 9.dp
 private val RowShape = RoundedCornerShape(percent = 50)
 
 /**
@@ -218,7 +225,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
             PerchedPip(s.pip, mood, level, fromRight, still, lift)
         }
         Column(
-            Modifier.fillMaxWidth()
+            Modifier.weight(1f, fill = false).fillMaxWidth()
                 .graphicsLayer {
                     val p = lift().coerceIn(0f, 1f)
                     alpha = p
@@ -226,7 +233,7 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                     val sc = 0.94f + 0.06f * p
                     scaleX = sc; scaleY = sc
                     transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (fromRight) 0f else 1f, 0.5f)
-                    shape = RoundedCornerShape(22.dp); clip = true; shadowElevation = 22f * density
+                    shape = RoundedCornerShape(Radius.XL); clip = true; shadowElevation = 22f * density
                 }
                 .background(Palette.Card.copy(alpha = 0.97f))
                 .swallowTaps()
@@ -238,9 +245,10 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                 transitionSpec = {
                     val forward = targetState != "main" && (initialState == "main" || targetState.startsWith("choose:") || targetState.startsWith("page:"))
                     if (still) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                    else (slideInHorizontally(tween(230)) { (if (forward) it / 2 else -it / 2) * toEnd } + fadeIn(tween(170)))
-                        .togetherWith(slideOutHorizontally(tween(170)) { (if (forward) -it / 3 else it / 3) * toEnd } + fadeOut(tween(110)))
+                    else (slideInHorizontally(Motion.timed(230)) { (if (forward) it / 2 else -it / 2) * toEnd } + fadeIn(Motion.timed(170)))
+                        .togetherWith(slideOutHorizontally(Motion.timed(170)) { (if (forward) -it / 3 else it / 3) * toEnd } + fadeOut(Motion.timed(110)))
                 },
+                modifier = Modifier.weight(1f, fill = false),
                 label = "lift-level",
             ) { key ->
                 val routeKey = s.routeKey + ":" + key
@@ -262,7 +270,8 @@ private fun LiftCard(s: MenuSpec, fromRight: Boolean, lift: () -> Float) {
                     key.startsWith("group:") && group != null -> listOf(back(group.label)) + group.children.orEmpty()
                     else -> s.actions
                 }
-                LiftRows(routeKey, rows, onFocus = { focusedAction = it })
+                val scroll = androidx.compose.foundation.rememberScrollState()
+                PaddedScrolling(LiftListRoom) { LiftRows(routeKey, rows, onFocus = { focusedAction = it }, scroll = scroll) }
             }
             // What else the button does here (hold to pick the tile up), on the first level only.
             if (s.footer != null && level == "main") Row(
@@ -361,6 +370,9 @@ internal fun LiftRows(
     routeKey: String, rows: List<MenuAction>, onFocus: (MenuAction) -> Unit,
     // The row to highlight; a screen with more than these rows on one focus route (the game edit screen's Art) passes its own.
     target: String? = rememberFocusTarget(routeKey, rows.map { it.id }),
+    // The card's own scroll, when the rows may be taller than the room it has (a screen that scrolls them itself
+    // passes none).
+    scroll: androidx.compose.foundation.ScrollState? = null,
 ) {
     val tops = remember(routeKey) { mutableStateMapOf<Int, Float>() }
     var focused by remember(routeKey) { mutableIntStateOf(-1) }
@@ -375,8 +387,10 @@ internal fun LiftRows(
     val rowH = with(density) { LiftRowHeight.toPx() }
     val stroke = with(density) { 2.dp.toPx() }
     val rtl = isRtl
+    // The padding is inside the scroll: room for the highlight's halo and growth at the first and last rows, which
+    // scrolling brings into view with the row (PaddedScrolling).
     Box(
-        Modifier.padding(horizontal = 8.dp, vertical = 9.dp).drawBehind {
+        (if (scroll != null) Modifier.verticalScroll(scroll) else Modifier).padding(horizontal = 8.dp, vertical = LiftListRoom).drawBehind {
             val pill = glide.pill(size.width, rowH, rtl) ?: return@drawBehind
             if (focused < 0) return@drawBehind
             val w = pill.width
@@ -475,7 +489,9 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             ShrinkText(a.label, MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.72f)
-            if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall, Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.8f, color = Palette.Muted)
+            // Two lines for the line under it: beside a value ("Peanuts Native") one line left it as "Plays the ve…".
+            // (Set close, so the two lines fit the row's height under the label.)
+            if (a.sub != null) ShrinkText(a.sub, MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp), Modifier.fillMaxWidth(), maxLines = 2, minScale = 0.8f, color = Palette.Muted)
         }
         if (a.preview != null) {
             Spacer(Modifier.width(8.dp))
@@ -486,7 +502,7 @@ private fun LiftRow(a: MenuAction, routeKey: String, wanted: Boolean, index: Int
         }
         if (opens) {
             Spacer(Modifier.width(4.dp))
-            GlyphIcon(Glyph.Forward, color.copy(alpha = if (focused) 0.95f else 0.6f), Modifier.size(14.dp))
+            GlyphIcon(Glyph.Chevron, color.copy(alpha = if (focused) 0.95f else 0.6f), Modifier.size(14.dp))
         }
     }
 }

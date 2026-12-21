@@ -95,7 +95,7 @@ class HoldState internal constructor(
             Feel.confirm()
             Sounds.confirm()
             onConfirm()
-            progress.animateTo(0f, tween(260))
+            progress.animateTo(0f, Motion.timed(260))
         }
     }
 
@@ -107,7 +107,7 @@ class HoldState internal constructor(
         job?.cancel()
         Sounds.stopHold(stream)
         val far = progress.value
-        job = scope.launch { progress.animateTo(0f, tween(180)) }
+        job = scope.launch { progress.animateTo(0f, Motion.timed(180)) }
         // A quick press means the user didn't know: say how. A long one let go on purpose: say nothing.
         if (early && far < 0.5f) Toasts.show(hint())
     }

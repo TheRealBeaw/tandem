@@ -321,7 +321,7 @@ private fun SystemTile(e: SystemEntry, art: Dp, modifier: Modifier, onFocus: () 
     // players reads the installed list, which is Compose state, so the tile follows installs and removals.
     val default = if (p.isApps) null else p.players.firstOrNull()
     val off = !config.enabled
-    FocusCard(modifier, glow = color, shape = RoundedCornerShape(20.dp), onFocus = onFocus, entry = true, onClick = onClick) {
+    FocusCard(modifier, glow = color, shape = RoundedCornerShape(Radius.L), onFocus = onFocus, entry = true, onClick = onClick) {
         Column(
             Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(color.copy(alpha = 0.2f), color.copy(alpha = 0.03f)))).padding(TilePad),
             horizontalAlignment = Alignment.CenterHorizontally,

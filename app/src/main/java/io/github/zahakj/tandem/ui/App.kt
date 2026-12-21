@@ -21,7 +21,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,6 +42,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,7 +60,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
@@ -90,6 +92,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
@@ -638,7 +641,7 @@ private fun Main(resumes: Int) {
         // popup can be moved to or started.
         // (Trying layouts, A and B never get here: MainActivity hands them to LayoutSwitch.onKey first.)
         // Y menus are composed below, outside this box: anything inside blurs while one is open (LocalBehindMenus).
-        Box(Modifier.fillMaxSize().menuBackdrop().onPreviewKeyEvent { (Nav.overlayOpen || Layers.top != null) && !Layers.focusInPopup && it.isNavKey() }) {
+        Box(Modifier.fillMaxSize().menuBackdrop(root = true).onPreviewKeyEvent { (Nav.overlayOpen || Layers.top != null) && !Layers.focusInPopup && it.isNavKey() }) {
           CompositionLocalProvider(LocalBehindMenus provides true) {
             // The top bar lies over the screens instead of pushing them down: each screen keeps a fixed room for it
             // (none on fullscreen ones), and the bar only fades and slides in its layer. Resizing the screen area
@@ -663,8 +666,10 @@ private fun Main(resumes: Int) {
                     settingsWarm = true
                 }
                 if (StartMenu.open && !settingsWarm) LaunchedEffect(Unit) {
-                    // After the panel has slid out (its first frames stay light), before a row is likely chosen.
-                    delay(260)
+                    // Once the panel has slid out and unfolded, and after its other pages (one a frame): built at
+                    // 260 ms it landed mid-unfold, a 20 to 30 ms frame there. Choosing Settings sooner composes it then.
+                    androidx.compose.runtime.snapshotFlow { StartMenu.settled }.first { it }
+                    delay(120)
                     settingsWarm = true
                 }
                 // Hidden Settings sits out a layout try-on (Start › Layout): every layout put on is a new look, and
@@ -802,6 +807,14 @@ private fun isFullscreen(route: Route, iconGrid: Boolean): Boolean =
         (route is Route.System || route is Route.Collection || route == Route.Genres) ||
         // The icon grid has no top bar: the icons get the whole screen.
         (iconGrid && route == Route.Home)
+
+/**
+ * Whether the top bar is up with the battery and the clock: not on the icon grid's home or a fullscreen folder, not
+ * on Prism (its bar is the system bar alone), not while trying layouts. The other screen's status pill stands in
+ * for it otherwise.
+ */
+fun topBarShowsStatus(): Boolean =
+    !isFullscreen(Nav.route, IconGrid.enabled) && !LayoutSwitch.open && !(Nav.route == Route.Home && Store.settings.look.homeLayout == "prism")
 
 /**
  * The top bar over the screens: fades and slides in or out in its layer only (the screens below never change size).
@@ -1043,28 +1056,47 @@ internal fun TopBar() {
         is Route.Manual -> Libraries.byKey(r.gameKey)?.title?.let { path(it, Tx.s(R.string.home_crumb_manual)) } ?: Tx.s(R.string.home_crumb_manual)
     }
     // On the home screen the bar's buttons sit on the art: a soft shade from the top edge keeps them (and the clock) legible.
-    val shade = Nav.route == Route.Home && SystemBar.shownIn()
+    // Deeper than it was and on every home layout (not only with the bar), since the clock and status icons sit on
+    // bright key art there too.
+    val shade = Nav.route == Route.Home
     // The system bar (SystemBar.kt) is centred on the screen, not squeezed between the title and the status icons;
     // the path beside the title ends short of it (with an ellipsis) so the two never meet.
     val bar = headerSystemBarWidth()
+    // Over bright art (measured, ArtSpot) the shade deepens in the art's own dark colour and reaches a little further
+    // down, and the words' shadows grow; over dark art it is the shade above, unchanged.
+    val spot = rememberArtSpot()
+    val need = if (shade) spot.textNeed else 0f
+    val glowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 11.dp.toPx() }
     androidx.compose.foundation.layout.BoxWithConstraints(
-        Modifier.fillMaxWidth().height(TopBarHeight)
-            .then(if (shade) Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Palette.NightDeep.copy(alpha = 0.55f), androidx.compose.ui.graphics.Color.Transparent))) else Modifier)
+        Modifier.fillMaxWidth().height(TopBarHeight).placeArtSpot(spot)
+            .then(if (shade) Modifier.topBarShade(spot) else Modifier)
             .topBarFocus(),
     ) {
-        val pad = 22.dp
         // Each side gets the room up to the bar's edge less a fixed gap, never more, so nothing ever runs into it:
         // on the start side the path gives way first, on the end side the running-games chip folds to its count.
-        val side = if (bar > 0.dp) ((maxWidth - bar) / 2 - BarGap - pad).coerceAtLeast(0.dp) else maxWidth
+        val centred = if (bar > 0.dp) ((maxWidth - bar) / 2 - BarGap - 22.dp) else maxWidth
+        // Too narrow for that (the 1240 px screen, or the home moved there by X), the wordmark goes first, then the
+        // bar slides off the centre into the room between Pip and the readouts, shrinking only if it still has to,
+        // so the battery and the clock are always whole.
+        val tight = bar > 0.dp && centred < TightSide
+        val pad = if (tight) 14.dp else 22.dp
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        var endWidth by remember { androidx.compose.runtime.mutableStateOf(TightSide) }
+        val side = if (tight) maxWidth * 0.45f else centred.coerceAtLeast(0.dp)
+        val barRoom = maxWidth - (pad + 26.dp + 12.dp) - (endWidth + pad + 12.dp)
+        val barScale = if (tight) (barRoom / bar).coerceIn(0.6f, 1f) else 1f
+        val barShift = if (tight) pad + 26.dp + 12.dp + barRoom / 2 - maxWidth / 2 else 0.dp
         Row(Modifier.fillMaxSize().padding(horizontal = pad), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) { Row(Modifier.widthIn(max = side), verticalAlignment = Alignment.CenterVertically) {
                 Pip(26.dp, bounce = false)
-                Spacer(Modifier.width(8.dp))
-                Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall, maxLines = 1)
-                // The crumb gives way (with an ellipsis, then altogether) to the clock and buttons, and to the bar.
-                Crumb(crumb, Modifier.weight(1f, fill = false))
+                if (!tight) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall.let { if (need > 0f) it.copy(shadow = artShadow(need, null, glowPx)) else it }, maxLines = 1)
+                    // The crumb gives way (with an ellipsis, then altogether) to the clock and buttons, and to the bar.
+                    Crumb(crumb, Modifier.weight(1f, fill = false), need, glowPx)
+                }
             } }
-            Row(Modifier.widthIn(max = side), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.widthIn(max = side).onSizeChanged { endWidth = with(density) { it.width.toDp() } }, verticalAlignment = Alignment.CenterVertically) {
                 // What is left after the device's readouts goes to Tandem's chips, which fit themselves to it.
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f, fill = false), contentAlignment = Alignment.CenterEnd) {
                     val room = maxWidth
@@ -1077,7 +1109,7 @@ internal fun TopBar() {
                 RadioStatusIcons(20.dp)
                 // The device's own readouts stay plain and neutral (the coloured buttons are Tandem's), with a soft shadow
                 // so they hold on bright art; the battery only takes a colour when it runs low.
-                val lift = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1.5f), 6f)
+                val lift = artShadow(need, TopBarLift, glowPx)
                 if (battery >= 0 && Store.settings.look.battery) {
                     Spacer(Modifier.width(12.dp))
                     Text(
@@ -1091,15 +1123,43 @@ internal fun TopBar() {
                 }
             }
         }
-        HeaderSystemBar(Modifier.align(Alignment.Center))
+        HeaderSystemBar(Modifier.align(Alignment.Center).offset(x = barShift).graphicsLayer { scaleX = barScale; scaleY = barScale })
     }
+}
+
+/** The readouts' own shadow, on any art (TopBar). */
+private val TopBarLift = androidx.compose.ui.graphics.Shadow(androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1.5f), 6f)
+
+/**
+ * The home's shade under the top bar (polish 24): the theme's deepest night from the top edge, and over bright art a
+ * second fall of the art's own dark colour, reaching under the bar's lower edge, at [ArtSpot.need]. Both brushes are
+ * cached; per frame only the second one's alpha changes.
+ */
+@Composable
+private fun Modifier.topBarShade(spot: ArtSpot): Modifier {
+    val deep = Palette.NightDeep
+    return this.then(remember(spot, deep) { Modifier.drawWithCache {
+        val base = androidx.compose.ui.graphics.Brush.verticalGradient(0f to deep.copy(alpha = 0.72f), 0.6f to deep.copy(alpha = 0.4f), 1f to androidx.compose.ui.graphics.Color.Transparent)
+        val ink = spot.shade ?: androidx.compose.ui.graphics.Color.Black
+        val reach = size.height * 1.8f
+        val extra = androidx.compose.ui.graphics.Brush.verticalGradient(0f to ink.copy(alpha = 0.5f), 0.55f to ink.copy(alpha = 0.34f), 1f to ink.copy(alpha = 0f), startY = 0f, endY = reach)
+        onDrawWithContent {
+            drawRect(base)
+            val a = spot.need
+            if (a > 0.004f) drawRect(extra, size = androidx.compose.ui.geometry.Size(size.width, reach), alpha = a)
+            drawContent()
+        }
+    } })
 }
 
 /** The least room kept clear between the centred system bar and whatever sits either side of it. */
 private val BarGap = 20.dp
 
+/** Less room than this either side of a centred bar and the top bar packs tighter (no wordmark, the bar off centre). */
+private val TightSide = 190.dp
+
 @Composable
-private fun Crumb(crumb: String?, modifier: Modifier) {
+private fun Crumb(crumb: String?, modifier: Modifier, need: Float = 0f, glowPx: Float = 0f) {
     val shown = rememberLatest(crumb)
     // Too narrow for a word or two (beside the centred system bar), it goes altogether rather than show only "…".
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
@@ -1108,7 +1168,7 @@ private fun Crumb(crumb: String?, modifier: Modifier) {
         AnimatedVisibility(crumb != null, enter = fadeIn() + slideInHorizontally { if (rtl) it / 3 else -it / 3 }, exit = fadeOut()) {
             Text(
                 // A right-to-left line even when the name is Latin, so the arrow points the way the path reads.
-                "  ›  ${shown.orEmpty()}", style = MaterialTheme.typography.titleMedium.let { if (rtl) it.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl) else it }, color = Palette.Muted,
+                "  ›  ${shown.orEmpty()}", style = MaterialTheme.typography.titleMedium.let { if (rtl) it.copy(textDirection = androidx.compose.ui.text.style.TextDirection.Rtl) else it }.let { if (need > 0f) it.copy(shadow = artShadow(need, null, glowPx)) else it }, color = Palette.Muted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
@@ -1150,7 +1210,7 @@ private fun ToastHost() {
             Row(
                 // A rounded rectangle, not a pill: a two-line message keeps its text clear of the curved ends.
                 Modifier.padding(horizontal = 14.dp, vertical = 6.dp).widthIn(max = 520.dp)
-                    .clip(RoundedCornerShape(22.dp)).background(Palette.CardHigh)
+                    .clip(RoundedCornerShape(Radius.XL)).background(Palette.CardHigh)
                     .then(if (action != null) Modifier.swallowTaps { Toasts.act() } else Modifier)
                     .padding(start = 10.dp, end = 18.dp, top = 7.dp, bottom = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1231,11 +1291,11 @@ private fun SetupStep(done: Boolean, title: String, detail: String, key: String,
 }
 
 /** Shared enter/exit for overlay panels: a bouncy pop. */
-val popIn = scaleIn(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), initialScale = 0.85f) + fadeIn(tween(150))
-val popOut = scaleOut(tween(120), targetScale = 0.92f) + fadeOut(tween(120))
+val popIn get() = scaleIn(spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), initialScale = 0.85f) + fadeIn(Motion.timed(150))
+val popOut get() = scaleOut(Motion.timed(120), targetScale = 0.92f) + fadeOut(Motion.timed(120))
 /** A side panel (SidePanel) gliding in from the end edge (the right; the left in right to left) and back out. */
-fun sideIn(rtl: Boolean) = androidx.compose.animation.slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 520f)) { if (rtl) -it else it } + fadeIn(tween(120))
-fun sideOut(rtl: Boolean) = androidx.compose.animation.slideOutHorizontally(tween(180)) { if (rtl) -it else it } + fadeOut(tween(160))
+fun sideIn(rtl: Boolean) = androidx.compose.animation.slideInHorizontally(spring(dampingRatio = 0.9f, stiffness = 520f)) { if (rtl) -it else it } + fadeIn(Motion.timed(120))
+fun sideOut(rtl: Boolean) = androidx.compose.animation.slideOutHorizontally(Motion.timed(180)) { if (rtl) -it else it } + fadeOut(Motion.timed(160))
 
 /** The MainActivity behind a context (Compose may wrap it). */
 fun activityOf(ctx: android.content.Context): MainActivity? {

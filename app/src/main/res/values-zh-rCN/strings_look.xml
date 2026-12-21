@@ -207,6 +207,9 @@
 
     <string name="look_controls_prompts">按键图标</string>
     <string name="look_controls_prompts_help">提示里的按键怎么画：Tandem 的粉彩风格，或 Xbox、PlayStation、任天堂风格。</string>
+    <string name="look_controls_hints">按键提示</string>
+    <string name="look_controls_hints_icons">图标</string>
+    <string name="look_controls_hints_words">文字</string>
     <string name="look_controls_swap_ab">交换 A 和 B</string>
     <string name="look_controls_swap_ab_help">用 B 确认、用 A 返回，和任天堂主机一样。提示也会跟着变。</string>
     <string name="look_controls_swap_xy">交换 X 和 Y</string>
@@ -521,6 +524,10 @@
     </plurals>
     <string name="look_system_bar">系统栏</string>
     <string name="look_system_bar_help">把广场、统计、奖杯等做成顶栏里的小图标，而不是主屏上的图块</string>
+    <string name="look_bar_buttons">栏上的按钮</string>
+    <string name="look_bar_buttons_help">系统栏的圆形按钮各用各的颜色，或者全部用一种柔和的颜色。</string>
+    <string name="look_bar_buttons_colourful">彩色</string>
+    <string name="look_bar_buttons_muted">柔和</string>
     <string name="look_group_app_icons">应用图标</string>
     <string name="look_app_icon_pack">图标包</string>
     <string name="look_app_icon_pack_help">用你装好的 Android 图标包（给 Nova、Lawnchair 等桌面做的那种）给应用换装：程序坞、所有应用、图标网格、Android 游戏和游戏助手里的图标都会跟着变。选“无”则保留每个应用原本的图标。你为某个应用亲自挑的图片（选择图标）依然优先。</string>
@@ -531,4 +538,9 @@
     <string name="look_wall_own_title">选一张壁纸图片</string>
     <string name="look_wall_own_failed">无法复制这张图片</string>
     <string name="look_wall_own_done">%1$s 已设为壁纸</string>
+    <string name="look_world_start">平台打开时显示</string>
+    <string name="look_world_start_help">主机风以“主机世界”打开文件夹时，平台先显示哪个标签：最近玩过（玩过的话）、全部游戏（按 A 到 Z），或者上次停留的标签。</string>
+    <string name="look_world_start_recent">最近玩过</string>
+    <string name="look_world_start_all">全部游戏</string>
+    <string name="look_world_start_last">上次停下的地方</string>
 </resources>

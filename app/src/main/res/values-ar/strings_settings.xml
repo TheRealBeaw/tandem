@@ -297,7 +297,7 @@
     <string name="settings_search_where_layouts">الرئيسية والتخطيط › التخطيطات</string>
     <string name="settings_search_where_scrape">المكتبة والصور › جلب صور المكتبة</string>
     <string name="settings_search_where_sources">المكتبة والصور › إعداد المصادر</string>
-    <string name="settings_search_where_stats">Start › الإحصاءات والجوائز</string>
+    <string name="settings_search_where_stats">Start › الأدوات › الإحصاءات</string>
     <string name="settings_search_theme">سمة</string>
     <string name="settings_search_layout">تخطيط</string>
     <string name="settings_search_kinds">الصور المراد تنزيلها</string>

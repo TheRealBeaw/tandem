@@ -10,7 +10,7 @@ ningún permiso.
 
 ## Primeros pasos
 
-1. Abre la **Plaza**: su ícono en la cuadrícula de íconos (un par de amigos), <kbd>Start</kbd> › **Plaza**, o **Ajustes ›
+1. Abre la **Plaza**: su ícono en la cuadrícula de íconos (un par de amigos), <kbd>Start</kbd> › **Herramientas** › **Plaza**, o **Ajustes ›
    Juego y sistema › Bump › Abrir la Plaza**. La primera vez abre **Yo**, donde creas tu Duo.
 2. Crea tu Duo (más abajo). Pip te guía en tres pasos cortitos.
 3. Activa **Ajustes › Juego y sistema › Bump › Bump**. Primero Tandem te cuenta para qué usa el Bluetooth,
@@ -121,7 +121,7 @@ tarjeta completa: su saludo, su nombre, su juego favorito y el reciente (con su 
   averigua quién está del otro lado antes de decir nada. Cambiarse el nombre no sirve para esquivarlo: el bloqueo va
   por su clave, no por su nombre. **Personas bloqueadas**, en Ajustes, desbloquea a todos.
 
-El ícono de la Plaza muestra una insignia con cuántas personas nuevas hay, y lo mismo <kbd>Start</kbd> › **Plaza**.
+El ícono de la Plaza muestra una insignia con cuántas personas nuevas hay, y lo mismo <kbd>Start</kbd> › **Herramientas** › **Plaza**.
 Abrir la Plaza con alguien nuevo hace sonar el jingle Passby. Cruzarte otra vez con la misma persona cuenta una vez
 cada seis horas (una familia en el mismo sillón no suma todo el día).
 
@@ -138,8 +138,10 @@ Dos Tandem se encuentran por Bluetooth LE e intercambian tarjetas en más o meno
   segundos por si no lo oyeron) e intercambian tarjetas: cada lado envía un número al azar nuevo, y cada tarjeta se
   firma sobre el número del otro lado con la clave propia de esa persona. Una tarjeta que alguien grabó no se le
   puede volver a reproducir a nadie, y una tarjeta no se puede falsificar ni modificar. Luego se sueltan.
-- **Límites.** Como máximo doce intercambios por hora, por llena que esté la cosa, y a un código que ya conociste no se
-  vuelve a conectar.
+- **Límites.** Como máximo doce intercambios por hora en cada sentido (los que empiezas tú y los que empiezan otros),
+  por llena que esté la cosa. Los intentos que nunca traen una tarjeta válida tienen su propio cupo pequeño, así que no
+  pueden gastar esos. A un código que ya conociste no se vuelve a conectar, ni a alguien con quien intercambiaste hace
+  unos minutos.
 
 **Bump al jugar** (Ajustes › Juego y sistema › Bump) sigue cruzándose con gente mientras un juego está al frente, con
 una notificación (“Bump está activado”), y escucha menos seguido: 6 segundos cada minuto y medio. Si está desactivado (lo
@@ -164,9 +166,9 @@ Bump al jugar desactivado, o Bump desactivado, cuando la batería importe.
   tiempo de juego, tus archivos, tus juegos ocultos. Nada en absoluto se conecta a internet.
 - **El modo privado** pausa Bump y cierra la Plaza.
 - **Niños**: Bump está desactivado hasta que alguien lo active, los saludos son predefinidos, los nombres se limpian
-  de caracteres de control, y Bloquear está a una pulsación mantenida.
+  de caracteres de control, invisibles y apilados, y Bloquear está a una pulsación mantenida.
 - **Tu clave** se crea en la consola la primera vez que corre Bump, y se guarda sellada por el almacén de claves de
-  Android en el almacenamiento sin respaldo de Tandem: nunca en un respaldo ni en ningún otro lugar. Quien intercambia contigo se queda con tu tarjeta, y su clave es siempre la misma, así que la próxima vez que estés a su alcance sabrá que eres tú.
+  Android en el almacenamiento sin respaldo de Tandem: nunca en un respaldo ni en ningún otro lugar. Quien intercambia contigo se queda con tu tarjeta, y su clave es siempre la misma, así que la próxima vez que estés a su alcance sabrá que eres tú. Cualquier aparato hecho para hablar Bump puede conseguir tu tarjeta igual, incluso alguien a quien bloqueaste (con una clave nueva propia), y alguien con dos radios podría retransmitir un intercambio entre dos Tandem que están lejos: la Plaza muestra con quién intercambiaste, no que estuviera cerca. Si algún día el almacén de claves ya no puede abrir tu clave, **ID de Bump** en Ajustes te lo dice y te ofrece **Empezar de cero** (mantén <kbd>A</kbd>): una clave nueva, y la gente que conociste te verá como alguien nuevo.
 - **Vaciar la Plaza** olvida a todas las personas que conociste (tu tarjeta, los bloqueos y tu cuenta de cruces se
   quedan).
 
@@ -175,7 +177,8 @@ Más en [Privacidad y escrapeo](privacy.md#bump).
 <details>
 <summary>Para curiosos: la identidad</summary>
 
-Tu identidad de Bump es un par de claves Ed25519 hecho a partir de 32 bytes al azar, y nunca sale de tu consola. El
+Tu identidad de Bump es un par de claves Ed25519 hecho a partir de 32 bytes al azar, y nunca sale de tu consola. Las
+tarjetas se firman con el Ed25519 de Google Tink, que trabaja con la clave secreta en tiempo constante. El
 número de seguridad bajo **ID de Bump** es el base32 de los primeros 20 bytes del SHA-256 de la clave, en grupos de
 cuatro, y el PeerID de libp2p de la clave empieza por `12D3KooW`. Las tarjetas traen espacio de sobra (extensiones con
 tipo, firmadas con todo lo demás), para que lleguen cosas nuevas sin cambiar nada de lo que tienes.

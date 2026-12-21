@@ -58,9 +58,13 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.withStyle
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import androidx.activity.setViewTreeOnBackPressedDispatcherOwner
@@ -401,6 +405,7 @@ fun BottomContent() {
             TryOnHints(Modifier.align(Alignment.BottomEnd).padding(14.dp))
         }
     }
+
     // What's new on the other screen: the deck's slides, the one on show lit, so both screens say the same.
     androidx.compose.animation.AnimatedVisibility(
         io.github.zahakj.tandem.ui.whatsnew.WhatsNew.open, Modifier.fillMaxSize(),
@@ -505,9 +510,10 @@ private fun GameDetails(game: Game, mode: String, logoDelayMs: Long) {
     when (mode) {
         "art" -> ArtOnly(game, resumable)
         "both" -> BoxWithConstraints(Modifier.fillMaxSize()) {
-            // The same room for the logo as in the details' usual look (detailsLogoBox).
+            // The same room for the logo as in the details' usual look (detailsLogoBox), never more than leaves the
+            // story its few lines (ArtWithInfo's paddings: 32 dp each way).
             val lines = detailsStoryLines(maxHeight)
-            val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight, story = storyLine(game.meta.description) != null)
+            val logo = detailsLogoBox(maxWidth - 68.dp, maxHeight, story = storyLine(game.meta.description) != null, cap = detailsLogoCap(maxHeight, 64.dp))
             ArtWithInfo(game, resumable) {
                 AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
                     modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 4.dp), textAlign = TextAlign.Center)
@@ -531,7 +537,8 @@ private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
     var artTop by remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val lines = detailsStoryLines(maxHeight)
-        val logo = detailsLogoBox(maxWidth - 52.dp, maxHeight, story = storyLine(game.meta.description) != null)
+        // Never more room for the logo than leaves the story its few lines (the column's paddings: 20 dp each way).
+        val logo = detailsLogoBox(maxWidth - 52.dp, maxHeight, story = storyLine(game.meta.description) != null, cap = detailsLogoCap(maxHeight, 40.dp))
         Box(Modifier.fillMaxSize().onPlaced { artTop = it.positionInRoot().y }.spotlightDetailsFade { infoTop - artTop }) {
             // A picture too small to cover the screen sits at the top, above the logo and the words (ContainedArt).
             SpotlightArt(game, if (look.spotlightBackdrop == "art") "art" else "blur", look.spotlightMotion, place = Alignment.TopCenter)
@@ -555,21 +562,41 @@ private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
  * The room a game's logo gets in its details on a screen [width] by [height] (the room beside the edges): most of the
  * width up to 420 dp, and about a third of the height (120 to 170 dp), a little less when the game has a [story] to
  * make room for it (96 to 150 dp). [AnimatedLogo] sizes it by area within that box, so a wide logo and a nearly
- * square one weigh about the same; the story under it gives up lines first, so the logo never pushes the facts or the
- * buttons off. The setting's logo size (Hero.logoScale) scales it as before.
+ * square one weigh about the same. The setting's logo size (Hero.logoScale) scales it as before, never past [cap]
+ * (detailsLogoCap), so on a short screen the logo gives way before the story's few lines.
  */
-internal fun detailsLogoBox(width: Dp, height: Dp, story: Boolean = false): DpSize {
+internal fun detailsLogoBox(width: Dp, height: Dp, story: Boolean = false, cap: Dp = Dp.Infinity): DpSize {
     val s = (Hero.logoScale / 0.7f).coerceIn(0.6f, 1.4f)
     val h = if (story) (height * 0.24f).coerceIn(96.dp, 150.dp) else (height * 0.3f).coerceIn(120.dp, 170.dp)
-    return DpSize(minOf(width * 0.86f, 420.dp), h * s)
+    return DpSize(minOf(width * 0.86f, 420.dp), minOf(h * s, cap))
+}
+
+/** The story's guaranteed whole lines in a game's details, however much else the screen shows. */
+internal const val StoryMinLines = 4
+
+/**
+ * The most height a game's logo may take in its details on a screen [height] tall with [chrome] of paddings, so that
+ * under it the facts, the played line, the trophies-and-status line, the hints and [StoryMinLines] whole lines of
+ * story always fit: measured from the text sizes in use (font scale included), worked out once per screen size,
+ * nothing per frame.
+ */
+@Composable
+internal fun detailsLogoCap(height: Dp, chrome: Dp): Dp {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val story = with(d) { StoryLineHeight.toDp() }
+    val words = with(d) { 20.sp.toDp() }
+    // The logo's own gap under it, the gaps between the rows, the facts, played and trophies lines, the hint pill (36
+    // dp, a little more with a large font) and the story.
+    val rest = 6.dp + 7.dp * 6 + 2.dp + words * 3 + maxOf(36.dp, words + 16.dp) + story * StoryMinLines
+    return (height - chrome - rest).coerceAtLeast(40.dp)
 }
 
 /**
- * How many lines of story a game's details show on a screen [height] tall: about a third of it (a paragraph, 3 to 10
- * lines of about 21 dp), never the one or two of a ticker. Fewer when the facts and buttons need the room
- * ([GameInfo] gives the story what is left, in whole lines).
+ * How many lines of story a game's details show on a screen [height] tall: about a third of it (a paragraph, 4 to 10
+ * lines of about 21 dp), never the one or two of a ticker. Fewer only on a screen too short for even the smallest
+ * logo ([GameInfo] gives the story what is left, in whole lines; detailsLogoCap keeps [StoryMinLines] of them).
  */
-internal fun detailsStoryLines(height: Dp): Int = (height * 0.34f / 21.dp).toInt().coerceIn(3, 10)
+internal fun detailsStoryLines(height: Dp): Int = (height * 0.34f / 21.dp).toInt().coerceIn(StoryMinLines, 10)
 
 /**
  * The art above the info: whole down to a little over the logo, then fading so that from where the info begins
@@ -589,78 +616,119 @@ private fun Modifier.spotlightDetailsFade(infoTop: () -> Float): Modifier =
         }
     }
 
-/** Pills, play time, description (or, without one, the box and a few facts) and button hints for a game. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * A game's details under its logo, calm: one line of facts (with the studio and players when they fit), the green
+ * played line, one compact line of trophies and status when there are any, then the story on the art itself as whole
+ * lines, and the button hints. Without a story, the box and a few facts.
+ */
 @Composable
 private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLines: Int, pinHints: Boolean = true, onArt: Boolean = false) {
-    val meta = game.meta
-    val color = Palette.forName(game.platform.id)
-    // Over art (Spotlight), the chips get a dark ground and the words a shadow, as on the top screen.
-    @Composable
-    fun chip(text: String, c: Color) = if (onArt) Pill(text, Palette.readable(c), Modifier.darkChip()) else Pill(text, c)
+    // Over art (Spotlight), the words get a shadow, as on the top screen.
     @Composable
     fun androidx.compose.ui.text.TextStyle.art() = if (onArt) overArt() else this
-    // Wraps onto a second line instead of running off the edge.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        meta.playStatus?.let { chip(it.chip, it.color) }
-        chip(game.platform.shortName, color)
-        // A multi-disc game shown as one tile (Discs.kt).
-        if (game.discs.size > 1) chip(Tx.p(R.plurals.screens_discs, game.discs.size), Palette.Sky)
-        meta.year?.let { chip("$it", Palette.Butter) }
-        meta.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.take(3).forEach { chip(it, Palette.Lavender) }
-        meta.rating?.let { chip("★ ${"%.1f".format(io.github.zahakj.tandem.Lang.locale, it * 5)}", Palette.Peach) }
-        // HowLongToBeat: the main story and 100%, when known.
-        meta.timeToBeat?.takeIf { it.any }?.let { t ->
-            val h = io.github.zahakj.tandem.data.TimeToBeat
-            val main = listOf(t.main, t.extra).firstOrNull { it > 0 }
-            chip(
-                Tx.s(R.string.screens_ttb_chip, listOfNotNull(main?.let { h.hours(it) }, t.complete.takeIf { it > 0 }?.let { Tx.s(R.string.screens_ttb_complete, h.hours(it)) }).joinParts()),
-                Palette.Sky,
-            )
-        }
-        if (meta.favorite) chip(Tx.s(R.string.screens_favorite), Palette.Peach)
-        GameExtrasBadges(game)
-    }
+    // One quiet line of facts (system · year · genre · ★ and the rest), the studio and players joining it while the
+    // line has room; a fact that comes in late (Native) joins the line, so nothing under it moves.
+    FactsLine(game, MaterialTheme.typography.labelLarge.art(), if (onArt) Palette.Text.copy(alpha = 0.88f) else Palette.Muted)
     // On this week's board: why, with the facts behind it (larger while the board itself is on show).
     val onBoard = WeekBoardOn.pickOf(game) != null
     WeekReason(game, onArt, large = onBoard)
-    creditsLine(meta)?.let {
-        Text(it, style = MaterialTheme.typography.labelLarge.art(), color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
-    Text(playLine(meta), style = MaterialTheme.typography.titleSmall.art(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    val description = remember(meta.description) { storyLine(meta.description) }
-    // The details on the other screen (pinHints off): the story is the page's reading, in its own card under the
-    // facts, as many whole lines as are left; the achievements follow it.
-    if (!pinHints && description != null) {
-        StoryCard(description, game, Modifier.fillMaxWidth().weight(1f, fill = false), lines = descriptionLines)
-        AchievementsStrip(game)
-    } else {
-        AchievementsStrip(game)
-        if (description != null) {
-            // Whole lines; the rest scrolls by itself once the highlight rests, and R3 or a tap reads it all.
-            ClippedStory(
-                description, MaterialTheme.typography.bodyMedium.art().copy(textDirection = androidx.compose.ui.text.style.TextDirection.Content),
-                if (onArt) Palette.Text else Palette.Muted, Modifier.weight(1f, fill = false), game = game, lines = descriptionLines,
-            )
-        } else if (pinHints) {
-            // No description: the space below shows the game's box and a few facts instead of a big empty gap.
-            GameFacts(game, Modifier.weight(1f))
-        }
+    Text(playLine(game.meta), style = MaterialTheme.typography.titleSmall.art(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // Trophies and the game's status share one short line, so they never take the story's room.
+    TrophyStatusLine(game, MaterialTheme.typography.labelLarge.art(), onArt)
+    val description = remember(game.meta.description) { storyLine(game.meta.description) }
+    if (description != null) {
+        // The page's reading, plain on the art: as many whole lines as are left (detailsLogoCap keeps a few).
+        PlainStory(description, game, Modifier.fillMaxWidth().weight(1f, fill = false), lines = descriptionLines)
+    } else if (pinHints) {
+        // No description: the space below shows the game's box and a few facts instead of a big empty gap.
+        GameFacts(game, Modifier.weight(1f))
     }
     if (pinHints && description != null) Spacer(Modifier.weight(1f)) else Spacer(Modifier.height(2.dp))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    // In the same place and look as every other item's hints (HintBar): the end corner, on a soft pill.
+    HintBar(Modifier.align(Alignment.End).awayUnderMenus()) {
         ButtonHint("A", Tx.s(if (resumable) R.string.screens_hint_resume else R.string.screens_hint_play), Palette.Mint)
         // A game still open: Y closes it (twice), as on the icon grid's Resume card.
         val running = if (resumable) runningOf(game) else null
-        if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
+        if (running != null) CloseHint(running, Tx.s(R.string.common_close)) else ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
         // On This week's board X re-rolls the row; on Spotlight X opens the whole story, unless the X button setting
         // gave it away.
         if (onBoard) ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
         else if (SpotlightMode.enabled && SpotlightMode.ownsX) ButtonHint("X", Tx.s(R.string.screens_hint_more), Palette.Sky)
-        else ButtonHint("X", Tx.s(homeX() ?: R.string.screens_hint_search), Palette.Sky)
+        else homeX().let { x -> ButtonHint("X", Tx.s(x ?: R.string.screens_hint_search), Palette.Sky, glyph = if (x == null) Glyph.Search else null) }
         // The board as a popup: L1 / R1 do nothing there.
         if (!onBoard || !WeekBoardOn.popup) ListSwitchHint()
     }
+}
+
+/** The line height of a story in a game's details. */
+internal val StoryLineHeight = 21.sp
+
+/**
+ * The facts line ([gameFactsLine]) with as much of the credits as fits on the one line: studio, publisher and
+ * players; then without the players; then with one studio; then the facts alone (on two lines only when even they
+ * are too long for one). Measured once per game, width and text size, never per frame.
+ */
+@Composable
+internal fun FactsLine(game: Game, style: androidx.compose.ui.text.TextStyle, color: Color, modifier: Modifier = Modifier, extra: String? = null) {
+    val facts = listOfNotNull(gameFactsLine(game), extra).joinParts()
+    val meta = game.meta
+    val credits = remember(meta.developer, meta.publisher, meta.players, io.github.zahakj.tandem.Lang.revision.intValue) { creditsParts(meta) }
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val width = constraints.maxWidth
+        // The shadow never changes a line's width: measured without it, so the art's glow growing doesn't measure again.
+        val plain = style.copy(shadow = null)
+        val line = remember(facts, credits, width, plain) {
+            val (studios, players) = credits
+            listOf(
+                listOf(facts) + studios + listOfNotNull(players),
+                listOf(facts) + studios,
+                listOf(facts) + studios.take(1),
+            ).distinct().map { it.joinParts() }.firstOrNull { text ->
+                !measurer.measure(text, plain, maxLines = 1, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width)).hasVisualOverflow
+            }
+        }
+        Text(line ?: facts, style = style, color = color, maxLines = if (line == null) 2 else 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * "🏆 12/40 · ▶ Playing": the game's achievements and its status on one short line under the facts, each in its own
+ * colour; nothing (no room kept) when it has neither. Trophies looked up late slide the line in.
+ */
+@Composable
+internal fun TrophyStatusLine(game: Game, style: androidx.compose.ui.text.TextStyle, onArt: Boolean, modifier: Modifier = Modifier, fetch: Boolean = true) {
+    val t = if (fetch) trophies(game) else cachedTrophies(game)
+    val status = game.meta.playStatus
+    val sep = if (onArt) Palette.Text.copy(alpha = 0.6f) else Palette.Muted
+    val parts = listOfNotNull(
+        t?.let { it.text to (if (onArt) Palette.readable(it.color) else it.color) },
+        status?.let { it.chip to (if (onArt) Palette.readable(it.color) else it.color) },
+    )
+    androidx.compose.animation.AnimatedVisibility(
+        parts.isNotEmpty(), modifier,
+        enter = fadeIn() + androidx.compose.animation.expandVertically(), exit = fadeOut() + androidx.compose.animation.shrinkVertically(),
+    ) {
+        val rtl = rtlNow
+        val text = androidx.compose.ui.text.buildAnnotatedString {
+            parts.forEachIndexed { i, (words, c) ->
+                if (i > 0) withStyle(androidx.compose.ui.text.SpanStyle(color = sep)) { append(" · ") }
+                withStyle(androidx.compose.ui.text.SpanStyle(color = c)) { append(if (rtl) Tx.isolate(words) else words) }
+            }
+        }
+        Text(text, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/**
+ * Button hints for what is under a popup (the Start panel, a Y menu, any overlay) fade while it is open, keeping their
+ * room so nothing moves, as the icon grid's zoom hint does: they would say what the buttons did before it opened.
+ */
+@Composable
+fun Modifier.awayUnderMenus(): Modifier {
+    val covered = StartMenu.open || Nav.overlayOpen || IconGrid.menu != null
+    val a by androidx.compose.animation.core.animateFloatAsState(if (covered) 0f else 1f, Motion.fade(if (covered) 90 else 220), label = "away-menus")
+    return graphicsLayer { alpha = a }
 }
 
 /**
@@ -686,8 +754,26 @@ internal fun ListSwitchHint() {
         else -> null
     }?.let { Tx.s(it) } ?: return
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-        ButtonHint("L1", "", Palette.Lavender)
-        ButtonHint("R1", label, Palette.Lavender)
+        // Zoom as a magnifier between the two (Button hints: icons), as in the icon grid's caption.
+        if (label == Tx.s(R.string.screens_switch_zoom) && Store.settings.look.hintStyle != "words") {
+            ZoomGlyphHint()
+        } else {
+            ButtonHint("L1", "", Palette.Lavender)
+            ButtonHint("R1", label, Palette.Lavender)
+        }
+    }
+}
+
+/** L1, a magnifier with a plus, R1: zoom, said in a picture; a screen reader hears "L1 R1: Zoom". */
+@Composable
+internal fun ZoomGlyphHint(tappable: Boolean = true, color: Color = Palette.Text) {
+    Row(
+        Modifier.semantics(mergeDescendants = true) { contentDescription = listOf("L1", "R1", Tx.s(R.string.screens_switch_zoom)).joinToString(" ") },
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        ButtonHint("L1", "", Palette.Lavender, tappable = tappable)
+        GlyphIcon(Glyph.Zoom, color, Modifier.size(18.dp))
+        ButtonHint("R1", "", Palette.Lavender, tappable = tappable)
     }
 }
 
@@ -738,17 +824,43 @@ private fun GameFacts(game: Game, modifier: Modifier) {
     }
 }
 
-/** "Game Freak · Nintendo · 1–4 players" from whatever is known, on one quiet line. */
-internal fun creditsLine(m: io.github.zahakj.tandem.data.GameMeta): String? {
-    val players = m.players?.trim()?.replace('-', '–')?.let { p ->
+/**
+ * "Switch · 2026 · Adventure · ★ 4.7 · ⚡ Native" from whatever is known, on one quiet line in place of a row of pills:
+ * the system, its discs, year, genres, rating, extras, favourite and time to beat.
+ */
+@Composable
+internal fun gameFactsLine(game: Game, genres: Boolean = true): String {
+    val meta = game.meta
+    return buildList {
+        add(game.platform.shortName)
+        // A multi-disc game shown as one tile (Discs.kt).
+        if (game.discs.size > 1) add(Tx.p(R.plurals.screens_discs, game.discs.size))
+        meta.year?.let { add("$it") }
+        // Left out where a layout lists them in its own details (Spotlight's Genres).
+        if (genres) addAll(meta.genres.map(Collections::tidyGenre).distinctBy { it.lowercase() }.take(3))
+        meta.rating?.let { add("★ ${"%.1f".format(io.github.zahakj.tandem.Lang.locale, it * 5)}") }
+        addAll(gameExtrasWords(game))
+        if (meta.favorite) add(Tx.s(R.string.screens_favorite))
+        // HowLongToBeat: the main story and 100%, when known.
+        meta.timeToBeat?.takeIf { it.any }?.let { t ->
+            val h = io.github.zahakj.tandem.data.TimeToBeat
+            val main = listOf(t.main, t.extra).firstOrNull { it > 0 }
+            add(Tx.s(R.string.screens_ttb_chip, listOfNotNull(main?.let { h.hours(it) }, t.complete.takeIf { it > 0 }?.let { Tx.s(R.string.screens_ttb_complete, h.hours(it)) }).joinParts()))
+        }
+    }.joinParts()
+}
+
+/** A game's studios (developer, then a different publisher) and its players ("1–4 players"), from whatever is known. */
+internal fun creditsParts(m: io.github.zahakj.tandem.data.GameMeta): Pair<List<String>, String?> {
+    val players = m.players?.trim()?.replace('-', '–')?.takeIf { it.isNotEmpty() }?.let { p ->
         when {
             p == "1" -> Tx.s(R.string.screens_players_one)
             p.firstOrNull()?.isDigit() == true -> Tx.s(R.string.screens_players, p)
             else -> p
         }
     }
-    val parts = listOfNotNull(m.developer, m.publisher?.takeIf { !it.equals(m.developer, ignoreCase = true) }, players)
-    return parts.joinParts().ifEmpty { null }
+    val studios = listOfNotNull(m.developer?.takeIf { it.isNotBlank() }, m.publisher?.takeIf { it.isNotBlank() && !it.equals(m.developer, ignoreCase = true) })
+    return studios to players
 }
 
 /** "3 minutes ago", "Yesterday", or "just now". */
@@ -778,7 +890,7 @@ private fun GroupDetails(title: String, subtitle: String, games: List<Game>, col
         if (icon != null) icon() else if (covers.isEmpty()) Pip(130.dp, mood = 1) else CoverFan(covers, spread = 1.4f, modifier = Modifier.fillMaxWidth().heightIn(max = 190.dp).fillMaxHeight().weight(1f, fill = false).riseIn(title).floating(title.hashCode(), bob = 5.dp))
         Spacer(Modifier.height(22.dp))
         // The words and hints on a card that reads on any wallpaper (Legible.kt).
-        LegibleSurface(Modifier.fillMaxWidth(), RoundedCornerShape(22.dp), padding = 14.dp) { l ->
+        LegibleSurface(Modifier.fillMaxWidth(), RoundedCornerShape(Radius.XL), padding = 14.dp) { l ->
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(title, Modifier.riseIn(title, 1, 16.dp), style = MaterialTheme.typography.displaySmall, color = l.text, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, style = MaterialTheme.typography.titleMedium, color = l.accent(color), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -804,7 +916,7 @@ private fun SystemDetails(platform: io.github.zahakj.tandem.Platform, games: Lis
     val color = Palette.forName(platform.id)
     val shown = SystemHeroDetails(platform, games, games.sumOf { it.meta.playSeconds }) {
         ButtonHint("A", Tx.s(R.string.screens_hint_open), color)
-        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
+        ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter, glyph = Glyph.Menu)
         ListSwitchHint()
     }
     if (!shown) {
@@ -832,8 +944,12 @@ private fun SettingDetails(s: Selected.Setting) {
         }
         Spacer(Modifier.height(18.dp))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            ButtonHint("A", s.action, s.color)
-            ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+            // The settings screen hands its own hints here (HintsBelow); others say A and B.
+            val below = HintsBelow.content
+            if (below != null) below() else {
+                ButtonHint("A", s.action, s.color)
+                ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
+            }
             ButtonHint("Start", Tx.s(R.string.common_close), Palette.Sky)
         }
     }
@@ -862,7 +978,7 @@ private fun Greeting() {
             Pip(pip, mood = if (hour in 0..5) 2 else 1)
             Spacer(Modifier.height(16.dp))
             // On a card that reads on any wallpaper (Legible.kt).
-            LegibleSurface(Modifier.widthIn(max = 360.dp), RoundedCornerShape(20.dp), padding = 12.dp) { l ->
+            LegibleSurface(Modifier.widthIn(max = 360.dp), RoundedCornerShape(Radius.L), padding = 12.dp) { l ->
                 Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(Clock.always(now), style = MaterialTheme.typography.displaySmall, color = l.text, maxLines = 1)
                     Text(hello, style = MaterialTheme.typography.titleLarge, color = l.accent(Palette.Peach, Contrast.LARGE), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -894,5 +1010,43 @@ private fun homeX(): Int? {
         "carousel" -> R.string.home_carousel_back
         "stage", "list" -> R.string.home_stage_hint_find
         else -> null
+    }
+}
+
+/**
+ * Button hints a screen on the top display hands to the details screen: the hints are only ever on the bottom (the
+ * details) screen, whichever display that is. A screen calls [Show] with its row; the details screen draws it in its
+ * corner, in place of its own.
+ */
+object HintsBelow {
+    private class Entry(val layer: KeptLayer?, val ownsA: Boolean, val hints: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit)
+    // The newest screen's row wins; one going away leaves the others' (a settings page over its category).
+    private val shown = androidx.compose.runtime.mutableStateListOf<Pair<Any, Entry>>()
+
+    /**
+     * The newest of [entries] whose screen is in front. A kept screen stays composed while hidden (Settings, warmed
+     * ahead or left for Home): its row must not speak for the screen in front.
+     */
+    internal fun <T> newestAwake(entries: List<T>, dormant: (T) -> Boolean): T? = entries.lastOrNull { !dormant(it) }
+
+    private val current: Entry? get() = newestAwake(shown.map { it.second }) { it.layer?.dormant == true }
+
+    /** The row to draw: Spotlight's details (after A) and a setting's details (SettingDetails) draw it. */
+    val content: (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? get() = current?.hints
+
+    /** The row says what A does itself, so whoever draws it adds no A of its own. */
+    val ownsA: Boolean get() = current?.ownsA == true
+
+    /** [ownsA]: [hints] has its own A hint. */
+    @Composable
+    fun Show(ownsA: Boolean = false, hints: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
+        val token = androidx.compose.runtime.remember { Any() }
+        val layer = LocalLayer.current as? KeptLayer
+        androidx.compose.runtime.SideEffect {
+            val e = Entry(layer, ownsA, hints)
+            val i = shown.indexOfFirst { it.first === token }
+            if (i >= 0) shown[i] = token to e else shown.add(token to e)
+        }
+        androidx.compose.runtime.DisposableEffect(token) { onDispose { shown.removeAll { it.first === token } } }
     }
 }

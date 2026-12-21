@@ -9,7 +9,6 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
@@ -132,8 +131,8 @@ private fun Scrim(
     val rtl = isRtl
     AnimatedVisibility(
         visible,
-        enter = when { moving -> EnterTransition.None; side -> sideIn(rtl); morph != null -> fadeIn(tween(140)); else -> popIn },
-        exit = when { moving -> ExitTransition.None; side -> sideOut(rtl); morph != null -> fadeOut(tween(120)); else -> popOut },
+        enter = when { moving -> EnterTransition.None; side -> sideIn(rtl); morph != null -> fadeIn(Motion.timed(140)); else -> popIn },
+        exit = when { moving -> ExitTransition.None; side -> sideOut(rtl); morph != null -> fadeOut(Motion.timed(120)); else -> popOut },
     ) {
         val progress = if (moving) {
             val p = transition.animateFloat({ spring(dampingRatio = 0.86f, stiffness = 420f, visibilityThreshold = 0.002f) }, label = "panel-morph") {
@@ -236,8 +235,9 @@ internal fun ValueChip(value: String, color: Color, cycles: Boolean = false, mod
         // The arrows point outwards on both sides; the row puts its start on the right in right to left.
         val rtl = isRtl
         if (cycles) Text(if (rtl) "▸" else "◂", Modifier.padding(end = 4.dp), style = MaterialTheme.typography.labelMedium, color = arrow)
-        // "▸" (opens a page) points towards the end, the left in right to left.
-        FitText(if (rtl && value == "▸") "◂" else value, MaterialTheme.typography.labelMedium, Modifier.weight(1f, fill = false), color = color)
+        // "▸" and "›" (open a page) point towards the end, the left in right to left.
+        val shown = if (!rtl) value else when (value) { "▸" -> "◂"; "›" -> "‹"; else -> value }
+        FitText(shown, MaterialTheme.typography.labelMedium, Modifier.weight(1f, fill = false), color = color)
         if (cycles) Text(if (rtl) "◂" else "▸", Modifier.padding(start = 4.dp), style = MaterialTheme.typography.labelMedium, color = arrow)
     }
 }

@@ -454,6 +454,17 @@ object Motion {
     fun <T> fade(ms: Int): FiniteAnimationSpec<T> = if (style == AnimationStyle.Off) snap() else tween(ms)
 
     /**
+     * A plain timed change of [ms] (with a delay and a curve if wanted) that follows the style like the rest: none
+     * under Off, short under Minimal (160 ms at most, a 60 ms delay at most). For the fades, slides and resets that
+     * used to name their own tween and so ignored the setting.
+     */
+    fun <T> timed(ms: Int, delayMillis: Int = 0, easing: androidx.compose.animation.core.Easing = androidx.compose.animation.core.FastOutSlowInEasing): FiniteAnimationSpec<T> = when (style) {
+        AnimationStyle.Off -> snap()
+        AnimationStyle.Minimal -> tween(minOf(ms, 160), minOf(delayMillis, 60), easing)
+        else -> tween(ms, delayMillis, easing)
+    }
+
+    /**
      * Screen changes (Home ↔ Settings, Settings pages, folders as pages): one length and one curve everywhere, so
      * every transition feels the same. Material's emphasized curves: arrivals decelerate, departures accelerate and
      * finish a little sooner, so the two never fight. Tweens, not springs: a screen change never overshoots or

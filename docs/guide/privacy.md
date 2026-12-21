@@ -84,6 +84,10 @@ it is off until you switch it on in **Settings › Play & system › Bump**.
   to the next by listening. The swap itself is a short Bluetooth connection; each card is signed over a fresh random
   number from the other side, so it can't be forged or recorded and replayed. It isn't encrypted: someone listening
   nearby could read the card as it passes, which is no more than anyone you bump into sees on their Plaza.
+  Whoever connects learns your Bump key and anyone who swaps gets your card, so a device built to speak Bump can tell
+  it's your handheld again after the code changes (a person you blocked too, with a new key of their own): the
+  changing code only stops tracking by listening. Someone with two radios could also relay a swap between two Tandems
+  that aren't near each other.
 - **When it runs**: only while Tandem is in front, unless you switch on **Bump while playing**, which keeps it going
   in games with a notification. Private mode pauses it and closes the Plaza.
 - **People you met** stay on your handheld (`plaza.json`). **Hide**, **Block** (by key: their cards are refused and

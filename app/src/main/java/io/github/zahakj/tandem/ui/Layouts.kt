@@ -666,17 +666,14 @@ private fun HomeConsole(entries: List<HomeEntry>) {
             if (Store.settings.look.dockTop) DockBar()
             ConsoleTabs(
                 sections, sections.firstOrNull { GroupPaging.section(it.key) == section }?.key, Modifier.padding(start = 26.dp, end = 26.dp, top = 6.dp),
-                // The highlighted game's line (Continue · Nintendo 3DS) rides on the tabs' line, leaving its room to the logo.
-                // A game running now: its system alone, since the hero says Playing now.
-                shown?.takeIf { it.game != null }?.let { e -> (if (runningOf(e.game) != null) e.game!!.platform.name else e.subtitle) to e.color },
+                // The highlighted game's system rides on the tabs' line, leaving its room to the logo: its system alone,
+                // since the tab beside it already says Continue (and the hero says Playing now for a running game).
+                shown?.let { e -> e.game?.let { g -> g.platform.name to e.color } },
                 live = liveTab(sections, entries),
                 kickerLive = runningOf(shown?.game) != null,
             )
             // The focal words take the room between the tabs and the row, sized to it: the row and the dock always fit.
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp, end = 30.dp), contentAlignment = Alignment.BottomStart) {
-                val room = maxHeight
-                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) }
-            }
+            ConsoleWordsRoom(Modifier.weight(1f)) { room -> shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) } }
             val sign = startSign.toInt()
             AnimatedContent(
                 section, label = "console-row",
@@ -707,7 +704,10 @@ private fun HomeConsole(entries: List<HomeEntry>) {
 @Composable
 internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier: Modifier, kicker: Pair<String, Color>? = null, live: String? = null, kickerLive: Boolean = false) {
     if (sections.size < 2 && kicker == null) { Spacer(modifier.height(30.dp)); return }
-    Row(modifier.height(34.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    // Over bright art a band from the top edge deepens behind the tabs and the kicker (ArtSpot), and their shadows grow.
+    val spot = rememberArtSpot()
+    Row(modifier.height(34.dp).artScrim(spot, ArtScrim.Top), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+      ProvideArtNeed(spot) {
         Box(Modifier.awayWhileTrying()) { ButtonHint("L1", "", Palette.Lavender) }
         for (s in sections) {
             val on = s.key == current
@@ -734,10 +734,11 @@ internal fun ConsoleTabs(sections: List<StripGroup>, current: String?, modifier:
         if (kicker != null) {
             if (kickerLive) LiveDot(Modifier.padding(start = 10.dp), size = 8.dp) else Box(Modifier.padding(start = 10.dp).size(8.dp).clip(CircleShape).background(kicker.second))
             Text(
-                kicker.first.uppercase(), Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.overArt(),
+                kicker.first, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.labelLarge.overArt(),
                 color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
+      }
     }
 }
 
@@ -763,6 +764,22 @@ internal fun ConsoleBackdrop(e: HomeEntry) {
         }
     }
 }
+
+/**
+ * The room for [ConsoleWords] between the tabs and the row: over bright art a soft scrim of the art's own dark colour
+ * gathers behind the logo and facts (the start side, low), as deep as the art there needs (ArtSpot).
+ */
+@Composable
+internal fun ConsoleWordsRoom(modifier: Modifier, content: @Composable (Dp) -> Unit) {
+    val spot = rememberArtSpot(ConsoleWordsRegion)
+    BoxWithConstraints(modifier.fillMaxWidth().padding(start = 30.dp, end = 30.dp).artScrim(spot, ArtScrim.Soft), contentAlignment = Alignment.BottomStart) {
+        val room = maxHeight
+        ProvideArtNeed(spot) { content(room) }
+    }
+}
+
+/** Where the logo and facts sit in [ConsoleWordsRoom]: the start 62 %, the lower part. */
+private val ConsoleWordsRegion = androidx.compose.ui.geometry.Rect(0f, 0.3f, 0.62f, 1f)
 
 /**
  * The focal words: the logo or the name and a line of facts (the game's own line rides on the tabs). No story: Console

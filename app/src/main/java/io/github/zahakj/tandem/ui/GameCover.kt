@@ -190,6 +190,12 @@ object CoverArts {
 
     // Touched on the main thread only.
     private val known = HashMap<String, MutableState<List<Art>?>>()
+    /**
+     * Each game's list as last read, by game key: shown while it is read again. A fresh scan replacing the libraries
+     * (a moment after a cold start, over the scan cache) changes every [id]; with nothing to show meanwhile, a card fell
+     * back to its plain box picture for a frame or two and then back to its chosen cover, a flash.
+     */
+    private val last = HashMap<String, List<Art>>()
     private val sizes = ConcurrentHashMap<String, Size>()
     private val main = android.os.Handler(android.os.Looper.getMainLooper())
     private var warmedFor: Any? = null
@@ -197,7 +203,7 @@ object CoverArts {
         inBackground({
             for ((g, state) in batch) {
                 val list = runCatching { look(g) }.getOrDefault(emptyList())
-                main.post { state.value = list }
+                main.post { last[g.key] = list; state.value = list }
             }
         }, done)
     }
@@ -214,13 +220,13 @@ object CoverArts {
      */
     fun shapeOf(arts: List<Art>): Art? = CoverRule.shapeIndex(arts.map { CoverCandidate(it.source, it.width, it.height) })?.let { arts[it] }
 
-    /** [g]'s pictures, or null while they are being read. */
+    /** [g]'s pictures; while they are read again, the ones read last time ([last]); null only before the first read. */
     fun of(ctx: Context, g: Game): List<Art>? {
-        known[id(g)]?.let { return it.value }
+        known[id(g)]?.let { return it.value ?: last[g.key] }
         val libs = Libraries.all
         val todo = if (warmedFor !== libs) { warmedFor = libs; listOf(g) + Libraries.games } else listOf(g)
         read(todo)
-        return known[id(g)]?.value
+        return known[id(g)]?.value ?: last[g.key]
     }
 
     /**

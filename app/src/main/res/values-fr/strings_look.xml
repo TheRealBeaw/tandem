@@ -235,6 +235,9 @@
 
     <string name="look_controls_prompts">Icônes des boutons</string>
     <string name="look_controls_prompts_help">Comment les boutons sont dessinés dans l’aide : les pastels de Tandem, ou le style Xbox, PlayStation ou Nintendo.</string>
+    <string name="look_controls_hints">Aide des boutons</string>
+    <string name="look_controls_hints_icons">Icônes</string>
+    <string name="look_controls_hints_words">Mots</string>
     <string name="look_controls_swap_ab">Inverser A et B</string>
     <string name="look_controls_swap_ab_help">Valide avec B et reviens en arrière avec A, comme sur une console Nintendo. L’aide suit le mouvement.</string>
     <string name="look_controls_swap_xy">Inverser X et Y</string>
@@ -620,6 +623,10 @@
     </plurals>
     <string name="look_system_bar">Barre système</string>
     <string name="look_system_bar_help">La Place, les Stats, les Trophées et compagnie en petits pictos dans la barre du haut, au lieu de tuiles sur l’accueil</string>
+    <string name="look_bar_buttons">Boutons de la barre</string>
+    <string name="look_bar_buttons_help">Les boutons ronds de la barre système, chacun de sa couleur, ou tous dans un même ton discret.</string>
+    <string name="look_bar_buttons_colourful">Colorés</string>
+    <string name="look_bar_buttons_muted">Discrets</string>
     <string name="look_group_app_icons">Icônes des applis</string>
     <string name="look_app_icon_pack">Pack d’icônes</string>
     <string name="look_app_icon_pack_help">Un pack d’icônes Android que tu as installé (ceux faits pour Nova, Lawnchair et les autres lanceurs) redessine les icônes de tes applis dans le dock, Toutes les applis, la grille d’icônes, les Jeux Android et l’Acolyte. Aucun garde l’icône d’origine de chaque appli. Une image que tu as choisie pour une appli (Choisir l’icône) reste prioritaire.</string>
@@ -630,4 +637,9 @@
     <string name="look_wall_own_title">Une image pour le fond d’écran</string>
     <string name="look_wall_own_failed">Impossible de copier cette image</string>
     <string name="look_wall_own_done">%1$s est ton fond d’écran</string>
+    <string name="look_world_start">Les systèmes s’ouvrent sur</string>
+    <string name="look_world_start_help">L’onglet sur lequel un système s’ouvre quand Console ouvre les dossiers en Monde du système : Récents (si tu y as déjà joué), Tous les jeux de A à Z, ou l’onglet où tu étais la dernière fois.</string>
+    <string name="look_world_start_recent">Récents</string>
+    <string name="look_world_start_all">Tous les jeux</string>
+    <string name="look_world_start_last">Là où je m’étais arrêté</string>
 </resources>

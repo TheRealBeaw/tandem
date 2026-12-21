@@ -17,13 +17,14 @@
     <string name="panels_start_sort">Sort</string>
     <string name="panels_start_edit_grid">Edit grid</string>
     <string name="panels_start_undo">Undo</string>
-    <string name="panels_start_edit_widgets">Edit widgets</string>
     <string name="panels_start_hidden">Hidden</string>
     <string name="panels_start_settings">Settings</string>
     <!-- Start: the row that puts the home in try-on mode, where L1 / R1 put on each home layout live (LayoutSwitch.kt); the one in use is named beside it. -->
     <string name="panels_start_layout">Layout</string>
     <!-- Trying layouts (Start › Layout): the hints in the pill along the top. Keep them short. A keeps the layout on screen, B puts back the one before; "Size: %1$s" follows L2 / R2, which change the layout's size (%1$s is "Large", "Systems only", "Left"...). -->
     <string name="panels_layout_hint_size">Size: %1$s</string>
+    <string name="panels_layout_hint_shows">Shows: %1$s</string>
+    <string name="panels_layout_hint_side">Side: %1$s</string>
     <string name="panels_layout_hint_keep">Keep</string>
     <string name="panels_layout_hint_cancel">Cancel</string>
     <!-- Trying layouts, on the other screen's button pill: beside L1 R1, which put on the layout before or after. -->

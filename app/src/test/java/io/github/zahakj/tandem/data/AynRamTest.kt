@@ -13,6 +13,18 @@ class AynRamTest {
         for (name in listOf("body", "ctl", "tuning")) File(dir, "dropcache_$name.sh").createNewFile()
     }
 
+    @Test fun locatePrefersTheChosenFolderThenTheStockOneElseNothing() {
+        val chosen = install()
+        val stock = install()
+        val empty = temp.newFolder()
+        assertEquals(chosen, AynRam.locate(chosen, stock))
+        assertEquals(stock, AynRam.locate(empty, stock))
+        assertEquals(stock, AynRam.locate(null, stock))
+        assertEquals(chosen, AynRam.locate(chosen, File(empty, "AYNRAMSCRIPT")))
+        assertNull(AynRam.locate(null, File(empty, "AYNRAMSCRIPT")))
+        assertNull(AynRam.locate(File(empty, "gone"), empty))
+    }
+
     @Test fun savePreservesCommentsOtherSettingsAndLineEndings() {
         val dir = install()
         val conf = File(dir, "dropcache.conf")

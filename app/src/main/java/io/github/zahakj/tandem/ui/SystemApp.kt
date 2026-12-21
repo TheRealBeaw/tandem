@@ -1,6 +1,5 @@
 package io.github.zahakj.tandem.ui
 
-import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -107,7 +106,7 @@ object SystemBottom {
     var active by mutableStateOf(false)
 }
 
-internal fun size(bytes: Long): String = Formatter.formatShortFileSize(Tx.context, bytes.coerceAtLeast(0))
+internal fun size(bytes: Long): String = Tx.size(bytes.coerceAtLeast(0))
 
 /** The colour of a fullness: calm, then butter past three quarters, peach past nine tenths. */
 internal fun fullness(f: Float, base: Color): Color = when {

@@ -16,7 +16,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -234,11 +233,15 @@ fun SpotlightView(selected: Selected, showNameWithIcon: Boolean = false, onStatu
         val slot = LocalScreenSlot.current
         val density = LocalDensity.current
         val px = density.density
-        StatusPill(
+        // The battery and the clock only while the top bar (which has them) is away: the icon grid, a fullscreen
+        // folder, Prism's bare bar. Otherwise the now-playing banner takes the corner.
+        if (topBarShowsStatus()) {
+            androidx.compose.runtime.SideEffect { onStatusPill(0.dp) }
+        } else StatusPill(
             Modifier.align(Alignment.TopEnd).padding(14.dp).onSizeChanged { with(density) { onStatusPill(14.dp + it.height.toDp()) } }
                 .swapArrive(slot, 250f, 0f, -SwapFx.flow(slot) * 14f * px),
         )
-        SpotHints(spot, Modifier.align(Alignment.BottomEnd).padding(14.dp).swapArrive(slot, 280f, 0f, 14f * px))
+        SpotHints(spot, Modifier.align(Alignment.BottomEnd).padding(14.dp).swapArrive(slot, 280f, 0f, 14f * px).awayUnderMenus())
     }
 }
 
@@ -452,7 +455,7 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
         WallpaperCover.Cover(slot, opaque)
         HeroArt(
             game, Modifier.fillMaxSize().swapSweep(slot).parallaxFill(shift, 0.1f).introFade(wide),
-            onShown = { scope.launch { under.animateTo(1f, tween(160)) } },
+            onShown = { scope.launch { under.animateTo(1f, Motion.timed(160)) } },
         )
         // Below the status pill (and the now-playing banner under it), above the button hints.
         val top = 14.dp + 34.dp + 6.dp + bannerClear()
@@ -470,34 +473,25 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
                 maxHeight = logoBox.coerceIn(70.dp, if (wide) 150.dp else 130.dp), entranceDelayMs = 120,
             )
             Spacer(Modifier.height(14.dp))
-            FlowRow(
+            // The facts as one quiet line on the art (as on the details screen), not a row of coloured pills, with
+            // the studio and players while they fit, and Running (or what you have played of it); its trophies and play
+            // status share one short line under it.
+            FactsLine(
+                game, MaterialTheme.typography.labelLarge.onArt(), Color.White.copy(alpha = 0.9f),
                 Modifier.widthIn(max = textW).riseIn(game.key, delayMs = 300, distance = 14.dp, fromScale = 0.96f),
-                horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                Pill(game.platform.shortName, lerp(s.color, Color.White, 0.35f), Modifier.darkChip())
-                meta.year?.let { Pill("$it", Palette.Butter, Modifier.darkChip()) }
-                meta.genres.firstOrNull()?.let { Pill(Collections.tidyGenre(it), Palette.Lavender, Modifier.darkChip()) }
-                meta.playStatus?.let { Pill(it.chip, it.color, Modifier.darkChip()) }
-                if (resumable) Pill(Tx.s(R.string.home_spot_running), Palette.Mint, Modifier.darkChip())
-                else playProgress(meta)?.let { Pill(it, Palette.Mint, Modifier.darkChip()) }
-                trophyChip(game)?.let { Pill(it, Palette.Butter, Modifier.darkChip()) }
-                if (meta.favorite) Pill("♥", Palette.Peach, Modifier.darkChip())
-                GameExtrasBadges(game, Modifier.darkChip())
-            }
-            // On This week's board: why it is there, large, with the facts behind it, in place of the credits and story.
+                extra = if (resumable) Tx.s(R.string.home_spot_running) else playProgress(meta),
+            )
+            TrophyStatusLine(
+                game, MaterialTheme.typography.labelLarge.onArt(), onArt = true,
+                modifier = Modifier.widthIn(max = textW).padding(top = 4.dp).riseIn(game.key, delayMs = 330, distance = 14.dp, fromScale = 0.96f), fetch = false,
+            )
+            // On this week's board: why it is there, large, with the facts behind it, in place of the story.
             if (WeekBoardOn.pickOf(game) != null) {
                 Column(
                     Modifier.widthIn(max = textW).padding(top = 10.dp).riseIn(game.key, delayMs = 360, distance = 12.dp, fromScale = 0.97f),
                     verticalArrangement = Arrangement.spacedBy(7.dp),
                 ) { WeekReason(game, onArt = true, large = true) }
                 return@Column
-            }
-            val credits = remember(meta, Lang.revision.intValue) { creditsLine(meta) }
-            if (credits != null) {
-                Text(
-                    credits, Modifier.widthIn(max = textW).padding(top = 8.dp).riseIn(game.key, delayMs = 360, distance = 12.dp, fromScale = 0.97f),
-                    style = MaterialTheme.typography.labelLarge.onArt(), color = Color.White.copy(alpha = 0.78f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
             }
             val intro = remember(meta.description) { storyLine(meta.description) }
             if (intro != null) {
@@ -616,7 +610,7 @@ private fun CoverCard(s: Spot, size: Dp) {
 private fun NameCard(title: String, detail: String, modifier: Modifier, blurb: String = "", glow: Color = Color.Black) {
     Column(
         // A soft glow in the item's own colour round the card, under its shadow.
-        modifier.graphicsLayer { shape = RoundedCornerShape(22.dp); clip = true; shadowElevation = 16f * density; ambientShadowColor = glow; spotShadowColor = glow }
+        modifier.graphicsLayer { shape = RoundedCornerShape(Radius.XL); clip = true; shadowElevation = 16f * density; ambientShadowColor = glow; spotShadowColor = glow }
             .background(Palette.Card.copy(alpha = 0.94f)).padding(horizontal = 22.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -672,32 +666,46 @@ private fun Modifier.parallaxFill(shift: () -> Float, share: Float): Modifier = 
     scaleX = s; scaleY = s
 }
 
+/**
+ * The other screen's button hints, in one place and one look whatever is highlighted (a game, a system, an app): a
+ * soft pill in the bottom end corner.
+ */
+@Composable
+fun HintBar(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) = HintPill(modifier, content)
+
 /** What the buttons do for this item. */
 @Composable
 private fun SpotHints(s: Spot, modifier: Modifier) {
-    Row(
-        modifier.heightIn(min = SpotHintsHeight).background(Palette.Card.copy(alpha = 0.9f), RoundedCornerShape(50)).padding(horizontal = 12.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // The top screen has handed its own hints down (a folder open on the icon grid): what A does here, then those.
+    val below = HintsBelow.content
+    if (below != null) return HintBar(modifier) {
+        // A row with its own A (a setting's) gets no second one.
+        if (!HintsBelow.ownsA && (s.game != null || s.app != null || !s.empty)) {
+            val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
+            ButtonHint("A", Tx.s(if (s.app != null || s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
+        }
+        below()
+    }
+    HintBar(modifier) {
         if (s.app != null) {
             AppHints(s.app)
         } else if (s.empty) {
             ButtonHint("A", Tx.s(if (IconGrid.moving?.carried == true) R.string.home_spot_hint_paste else R.string.home_spot_hint_add), Palette.Mint)
-            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter)
-            if (ScreenRoles.xSwaps()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky)
+            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
+            if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
         } else if (s.game != null && WeekBoardOn.pickOf(s.game) != null) {
             // On This week's board: its own buttons (X re-rolls the row there, never swaps the screens).
             val resumable = RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", Tx.s(if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
             ButtonHint("X", Tx.s(R.string.week_hint_reroll), Palette.Sky)
-            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter)
+            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
             // As a page L1 / R1 still flip to the lists either side; in a popup they do nothing.
             if (!WeekBoardOn.popup) ListSwitchHint()
         } else {
             val resumable = s.game != null && RunningGames.list.any { it.game?.key == s.game.key }
             ButtonHint("A", Tx.s(if (s.game == null) R.string.home_spot_hint_open else if (resumable) R.string.home_spot_hint_resume else R.string.home_spot_hint_play), Palette.Mint)
-            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter)
-            if (ScreenRoles.xSwaps()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky)
+            ButtonHint("Y", Tx.s(R.string.home_spot_hint_options), Palette.Butter, glyph = Glyph.Menu)
+            if (xSwapHint()) ButtonHint("X", Tx.s(R.string.home_spot_hint_swap), Palette.Sky, glyph = Glyph.SwapScreens)
             // What L1 / R1 do here (the groups, the shelves, the zoom, the systems either side), in the same pill.
             ListSwitchHint()
         }

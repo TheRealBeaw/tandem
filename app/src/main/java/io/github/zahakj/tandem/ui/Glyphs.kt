@@ -47,6 +47,14 @@ enum class Glyph {
     Theme, Sparkle, Grid, Image, Music, Volume, Gamepad, Screens, Clock, Battery, Eye, Folder, Sort, Refresh,
     Download, Save, Restore, Info, Heart, Motion, Corners, Layers, Text, Home, Swap, Highlight, Bell,
     Play, Trash, Pencil, Star, Close, Move, More, Back, Search, Plus, Forward,
+
+    // Button hints: the two screens trading places (one arrow up, one down, as they are stacked), and a menu (three
+    // equal lines; Sort's narrow down).
+    SwapScreens, Menu,
+    // L1 / R1 zooming the icon grid: a magnifier with a plus (Search's has none).
+    Zoom,
+    // "Opens a page" and "more this way": a chevron, no shaft (Forward's arrow has one), like the Start panel's "›".
+    Chevron,
     Chart, Trophy, Key, Shield, Cartridge,
 
     // Who chose: Pip (Tandem chose it for you) and a pin (you chose it). One convention wherever Tandem picks
@@ -117,7 +125,7 @@ fun DrawScope.drawGlyph(glyph: Glyph, color: Color) {
 
 /** Glyphs that point or read from the start side, drawn mirrored in right to left. */
 private val Pointing = setOf(
-    Glyph.Back, Glyph.Forward, Glyph.Sort, Glyph.Motion, Glyph.Undo, Glyph.SignOut, Glyph.HighlightMove, Glyph.History, Glyph.UpNext,
+    Glyph.Back, Glyph.Forward, Glyph.Chevron, Glyph.Sort, Glyph.Motion, Glyph.Undo, Glyph.SignOut, Glyph.HighlightMove, Glyph.History, Glyph.UpNext,
 )
 
 
@@ -292,7 +300,14 @@ private fun GlyphPen.draw(g: Glyph) {
         Glyph.Back -> { line(5f, 12f, 19f, 12f); pl(11f, 6f, 5f, 12f, 11f, 18f) }
         Glyph.Forward -> { line(5f, 12f, 19f, 12f); pl(13f, 6f, 19f, 12f, 13f, 18f) }
         Glyph.Search -> { c(10.5f, 10.5f, 6f); line(15f, 15f, 20f, 20f) }
+        Glyph.SwapScreens -> {
+            line(8f, 19f, 8f, 5f); pl(4.5f, 8.5f, 8f, 5f, 11.5f, 8.5f)
+            line(16f, 5f, 16f, 19f); pl(12.5f, 15.5f, 16f, 19f, 19.5f, 15.5f)
+        }
+        Glyph.Menu -> { line(5f, 7f, 19f, 7f); line(5f, 12f, 19f, 12f); line(5f, 17f, 19f, 17f) }
+        Glyph.Zoom -> { c(10.5f, 10.5f, 6f); line(15f, 15f, 20f, 20f); line(8f, 10.5f, 13f, 10.5f); line(10.5f, 8f, 10.5f, 13f) }
         Glyph.Plus -> { line(12f, 5f, 12f, 19f); line(5f, 12f, 19f, 12f) }
+        Glyph.Chevron -> pl(9f, 5.5f, 15.5f, 12f, 9f, 18.5f)
         else -> drawSettings(g)
     }
 }

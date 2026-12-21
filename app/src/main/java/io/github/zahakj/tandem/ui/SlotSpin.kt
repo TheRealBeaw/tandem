@@ -103,7 +103,7 @@ fun SlotSpinOverlay() {
         Feel.thump()
         SlotSpin.landed(spin.reel.last())
         delay(380)
-        fade.animateTo(0f, tween(220))
+        fade.animateTo(0f, Motion.timed(220))
         SlotSpin.stop()
     }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl

@@ -11,7 +11,7 @@ import java.security.spec.EdECPrivateKeySpec
 import java.security.spec.NamedParameterSpec
 import kotlin.random.Random
 
-/** Tandem's own Ed25519 (Ed25519.kt) against RFC 8032's test vectors and the JDK's implementation. */
+/** Tandem's Ed25519 (Ed25519.kt, Tink's) against RFC 8032's test vectors and the JDK's implementation. */
 class Ed25519Test {
     private fun hex(s: String) = ByteArray(s.length / 2) { s.substring(it * 2, it * 2 + 2).toInt(16).toByte() }
 
@@ -75,5 +75,75 @@ class Ed25519Test {
         val high = sig.copyOf().also { it[63] = 0xff.toByte() }
         assertFalse(Ed25519.verify(pub, msg, high))
         assertEquals(64, sig.size)
+    }
+
+    private val L = java.math.BigInteger.ONE.shiftLeft(252) + java.math.BigInteger("27742317777372353535851937790883648493")
+    private val P = java.math.BigInteger.ONE.shiftLeft(255) - java.math.BigInteger.valueOf(19)
+    private fun le(v: java.math.BigInteger): ByteArray { val be = v.toByteArray(); return ByteArray(32) { if (it < be.size) be[be.size - 1 - it] else 0 } }
+    private fun leInt(b: ByteArray) = java.math.BigInteger(1, b.reversedArray())
+
+    @Test fun sPlusLIsRefused() {
+        val seed = Random(5).nextBytes(32)
+        val pub = Ed25519.publicKey(seed)
+        val msg = "malleable".toByteArray()
+        val sig = Ed25519.sign(seed, msg)
+        val s = leInt(sig.copyOfRange(32, 64))
+        val bent = sig.copyOfRange(0, 32) + le(s + L)
+        assertTrue(Ed25519.verify(pub, msg, sig))
+        assertFalse(Ed25519.verify(pub, msg, bent))
+    }
+
+    @Test fun nonCanonicalROrKeyIsRefused() {
+        val seed = Random(6).nextBytes(32)
+        val pub = Ed25519.publicKey(seed)
+        val msg = "canonical".toByteArray()
+        val sig = Ed25519.sign(seed, msg)
+        // R with y + p (only encodable when y < 19): the identity's y = 1 as p + 1, s = 0.
+        val badR = le(P + java.math.BigInteger.ONE) + ByteArray(32)
+        assertFalse(Ed25519.verify(pub, msg, badR))
+        // R of the real signature with its y pushed past p is never the same signature.
+        val r = leInt(sig.copyOfRange(0, 32).also { it[31] = (it[31].toInt() and 0x7f).toByte() })
+        if (r + P < java.math.BigInteger.ONE.shiftLeft(255)) assertFalse(Ed25519.verify(pub, msg, le(r + P) + sig.copyOfRange(32, 64)))
+        // The key y = p + 1 (the identity, non-canonically) with R = identity and s = 0: Tink alone would take it.
+        val identityR = le(java.math.BigInteger.ONE) + ByteArray(32)
+        assertFalse(Ed25519.verify(le(P + java.math.BigInteger.ONE), msg, identityR))
+        assertFalse(Ed25519.acceptableKey(le(P + java.math.BigInteger.ONE)))
+        assertFalse(Ed25519.acceptableKey(le(P)))
+        assertTrue(Ed25519.acceptableKey(pub))
+    }
+
+    @Test fun smallOrderKeysVerifyNothing() {
+        val msg = "anything at all".toByteArray()
+        val identity = le(java.math.BigInteger.ONE)
+        val anything = le(java.math.BigInteger.ONE) + ByteArray(32)
+        // Tink by itself accepts this forgery for every message: Tandem must not.
+        val tinkTakesIt = runCatching { com.google.crypto.tink.subtle.Ed25519Verify(identity).verify(anything, msg) }.isSuccess
+        assertTrue("the forgery this guards against", tinkTakesIt)
+        assertFalse(Ed25519.verify(identity, msg, anything))
+        val small = listOf(
+            "0100000000000000000000000000000000000000000000000000000000000000",
+            "ecffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f",
+            "0000000000000000000000000000000000000000000000000000000000000000",
+            "0000000000000000000000000000000000000000000000000000000000000080",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a",
+            "c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac03fa",
+            "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc05",
+            "26e8958fc2b227b045c3f489f2ef98f0d5dfac05d3c63339b13802886d53fc85",
+        )
+        for (k in small) assertFalse(k, Ed25519.acceptableKey(hex(k)))
+        // The list is right: each of these keys, with R = identity and s = 0, fools Tink for about one message in eight
+        // (h·A is the identity whenever h is a multiple of its order), and never Tandem.
+        for (k in small) {
+            var fooled = 0
+            for (i in 0 until 200) {
+                val m = "m$i".toByteArray()
+                if (runCatching { com.google.crypto.tink.subtle.Ed25519Verify(hex(k)).verify(anything, m) }.isSuccess) fooled++
+                assertFalse(Ed25519.verify(hex(k), m, anything))
+            }
+            assertTrue("$k fooled Tink $fooled times", fooled > 0)
+        }
+        // Real keys pass.
+        val rnd = Random(8)
+        repeat(500) { assertTrue(Ed25519.acceptableKey(Ed25519.publicKey(rnd.nextBytes(32)))) }
     }
 }

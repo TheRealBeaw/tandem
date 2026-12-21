@@ -107,8 +107,6 @@
     <string name="plaza_status_no_bt">No Bluetooth on this handheld</string>
     <string name="plaza_empty_off">Turn on Bump and meet other Tandems as you go about your day.</string>
     <string name="plaza_empty_off_action">Set up Bump</string>
-    <string name="plaza_empty_none">No one yet. Take your handheld out and about!</string>
-    <string name="plaza_empty_none_action">Edit Me</string>
     <string name="plaza_empty_new">No one new since you last looked.</string>
     <string name="plaza_empty_new_action">Show everyone</string>
     <string name="plaza_private_title">The Plaza is resting</string>
@@ -208,6 +206,11 @@
     <string name="plaza_settings_id_action">Show</string>
     <!-- %1$s is the safety number. -->
     <string name="plaza_settings_id_toast">Safety number: %1$s</string>
+    <string name="plaza_settings_id_lost">Can\'t be read</string>
+    <string name="plaza_settings_id_lost_help">This handheld\'s keystore can\'t open your Bump key any more. Start fresh makes a new key: people you\'ve met will see you as someone new.</string>
+    <string name="plaza_settings_id_reset">Start fresh</string>
+    <string name="plaza_id_reset_title">Start fresh with a new key?</string>
+    <string name="plaza_settings_id_reset_done">New Bump key made.</string>
 
     <!-- Toasts when turning it on. -->
     <string name="plaza_on_toast">Bump is on. Happy bumping!</string>

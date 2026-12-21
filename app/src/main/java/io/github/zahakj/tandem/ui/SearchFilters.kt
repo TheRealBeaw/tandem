@@ -115,8 +115,10 @@ internal fun SearchFilterRow(games: List<Game>, active: Boolean) {
     val names = remember(games) { games.associate { it.platform.id to it.platform.name } }
     val keys = SearchFilters.keys(f)
     val target = rememberFocusTarget(SearchFilters.ROUTE, keys)
+    // A chip that runs off the end fades out there (more to scroll to) instead of being cut off square.
+    val scroll = rememberScrollState()
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = FocusRoomSide, vertical = 6.dp)
+        Modifier.fillMaxWidth().fadingEdges(scroll, horizontal = true, dpad = false).horizontalScroll(scroll).padding(horizontal = FocusRoomSide, vertical = 6.dp)
             .onFocusChanged { if (it.hasFocus) { SearchState.inFilters = true; SearchState.inResults = true } },
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

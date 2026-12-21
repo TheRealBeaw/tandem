@@ -34,11 +34,27 @@ On the bottom screen (two columns) Wide is a big card two rows high. On the icon
 
 With the icon grid as home, widgets can also sit on the grid itself, among the icons.
 
-1. <kbd>Start</kbd> › **New ›** › **Widget…** lists every widget with the sizes it comes in; <kbd>A</kbd> on a size adds it where it fits. <kbd>X</kbd> on **Add to home**, <kbd>Y</kbd> on a tile › **Add a widget here**, and **New ›** › **Widget…** on an empty spot open the same list.
+1. <kbd>Start</kbd> › **New ›** › **Widget…** opens the [widget gallery](#the-widget-gallery). <kbd>X</kbd> on **Add to home**, <kbd>Y</kbd> on a tile › **Add a widget here**, and **New ›** › **Widget…** on an empty spot open it too.
 2. A widget on the grid covers 1×1, 2×1, 1×2 or 2×2 cells; Small, Medium, Tall and Wide draw as those.
 3. <kbd>Y</kbd> on it gives **Widget options…** (the same settings as above) and **Edit**, which keeps everything on its **Options** page (a widget has too little for **Look** and **Organize** pages of their own): **Resize** (<kbd>A</kbd> lists its sizes, with the one it has ticked), its own actions, and **Remove widget**. Hold <kbd>Y</kbd> to move it; while moving it, <kbd>Y</kbd> changes its size to the next one that fits.
 
 **Settings › Home & layout › Dock & widgets › Widgets on the grid** chooses where **New › Widget…** on an empty spot puts a new widget: **In cells** (the default) or **As a row**, in the widget row at the end of an up-and-down grid. Widgets already placed stay where they are.
+
+### The widget gallery
+
+The gallery shows every widget Tandem has as a live card, drawn as it really looks: your battery, your clock, your games. The highlighted one stands large on the left, on a sketch of the grid's cells, in the size it will take. Its sizes sit under it as little shapes of cells, the one picked filled in.
+
+![Add a widget: Storage highlighted and drawn large on a sketch of the grid's cells, its sizes under it between L1 and R1, and the other widgets as live cards: Battery, Clock, Now playing, Continue playing and Favorites.](../../site/assets/screenshots/guide/widget-gallery.webp "The widget gallery")
+
+| Button | In the widget gallery |
+| --- | --- |
+| D-pad | Pick a widget |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Smaller or bigger (or tap a size) |
+| <kbd>A</kbd> | Put it on the grid, where it fits |
+| <kbd>X</kbd> | The tiles to add instead (systems, folders, apps) |
+| <kbd>B</kbd> | Close |
+
+**Android widget** is in the gallery too: <kbd>A</kbd> on it opens the list of your apps' widgets (see [Android widgets](#android-widgets)).
 
 ## Consoles and widgets together
 

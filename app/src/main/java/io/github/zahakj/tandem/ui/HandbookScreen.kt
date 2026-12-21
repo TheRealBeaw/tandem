@@ -422,7 +422,7 @@ private fun ContinueCard(e: HandbookMd.Entry, sectionEn: String?, modifier: Modi
                 Text(Tx.s(R.string.handbook_continue), style = MaterialTheme.typography.labelLarge, color = Palette.readable(tint), maxLines = 1)
                 Text(e.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text("›", style = MaterialTheme.typography.headlineSmall, color = Palette.Muted) // tx-ok: an arrow
+            Text(endChevron, style = MaterialTheme.typography.headlineSmall, color = Palette.Muted)
         }
     }
 }

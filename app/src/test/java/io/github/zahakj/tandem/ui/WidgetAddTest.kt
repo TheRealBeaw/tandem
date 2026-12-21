@@ -29,4 +29,15 @@ class WidgetAddTest {
         val gappy = listOf("s:a", "", "s:c", "s:d")
         assertEquals(1, WidgetAdd.slotFor(gappy, 2, emptyMap(), setOf("s:a", "s:c", "s:d"), 0, GridSpan.ONE, vertical = false, spot = null, from = 0))
     }
+
+    @Test fun l1AndR1StepThroughTheSizesAndStopAtTheEnds() {
+        val all = GridSpan.ALL
+        assertEquals(GridSpan(1, 2), WidgetAdd.step(all, GridSpan(2, 1), 1))
+        assertEquals(GridSpan(1, 1), WidgetAdd.step(all, GridSpan(2, 1), -1))
+        assertEquals(GridSpan(2, 2), WidgetAdd.step(all, GridSpan(2, 2), 1))
+        assertEquals(GridSpan(1, 1), WidgetAdd.step(all, GridSpan(1, 1), -1))
+        // A size the widget does not come in starts from the first.
+        assertEquals(GridSpan(1, 2), WidgetAdd.step(listOf(GridSpan(1, 1), GridSpan(1, 2)), GridSpan(2, 2), 1))
+        assertEquals(GridSpan.ONE, WidgetAdd.step(emptyList(), GridSpan.ONE, 1))
+    }
 }

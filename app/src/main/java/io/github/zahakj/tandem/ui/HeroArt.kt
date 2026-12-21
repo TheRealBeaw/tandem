@@ -11,7 +11,6 @@ import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -145,7 +144,7 @@ fun HeroArt(game: Game, modifier: Modifier = Modifier, onShown: (() -> Unit)? = 
 @Composable
 private fun WaitingBackdrop(game: Game, onShown: (() -> Unit)?) {
     val shown = remember(game.key) { Animatable(0f) }
-    LaunchedEffect(game.key) { delay(260); onShown?.invoke(); shown.animateTo(1f, tween(320)) }
+    LaunchedEffect(game.key) { delay(260); onShown?.invoke(); shown.animateTo(1f, Motion.timed(320)) }
     val c = Palette.forName(game.platform.id)
     Box(
         Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }
@@ -272,9 +271,11 @@ fun KenBurns(
     val dirX = if (seed % 2 == 0) 1f else -1f
     val dirY = if ((seed / 2) % 3 == 0) 0f else if ((seed / 2) % 3 == 1) 1f else -1f
     val amount = Flair.amount.coerceIn(0.6f, 1.5f)
+    // Measured once (ArtLights), so the words over it get a scrim and shadow as deep as its brightness needs.
+    val report = rememberArtReport(shown, alignment)
     AsyncImage(
         shown, null,
-        modifier.graphicsLayer {
+        modifier.then(report).graphicsLayer {
             // Paused (not resumed yet, covered) the clock stands still and the picture holds where its drift is, so it
             // carries on from there when the clock starts again instead of jumping from a resting frame to the clock's
             // (the art slid inside its card as Tandem opened or came back). With motion off it isn't framed at all.
@@ -337,7 +338,7 @@ fun HeroLogo(
     } else if (textFallback) {
         Text(
             // It sits on the art: a soft text shadow keeps it readable without a band behind it.
-            game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = MaterialTheme.typography.displaySmall.onArt(),
+            game.title, placed.fillMaxWidth(scale.coerceAtLeast(0.8f)), style = MaterialTheme.typography.displaySmall.artText(),
             textAlign = if (start) TextAlign.Start else TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, color = textColor,
         )
     }

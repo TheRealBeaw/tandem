@@ -223,7 +223,7 @@ private fun VersionJump(r: Release, modifier: Modifier) {
         }
         Spacer(Modifier.width(12.dp))
         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (r.apkSize > 0) Fact(Glyph.Download, Tx.s(R.string.whatsnew_preview_size, android.text.format.Formatter.formatShortFileSize(Tx.context, r.apkSize)))
+            if (r.apkSize > 0) Fact(Glyph.Download, Tx.s(R.string.whatsnew_preview_size, Tx.size(r.apkSize)))
             val day = remember(r.published, Lang.revision.intValue) {
                 runCatching { java.time.Instant.parse(r.published).toEpochMilli() }.getOrNull()?.let { Dates.text(it, DateKind.Added) }
             }

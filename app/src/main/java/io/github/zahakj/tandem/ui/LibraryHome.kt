@@ -206,7 +206,8 @@ private fun LibraryRow(g: Game, sort: SortOrder, modifier: Modifier, onFocus: ()
                 SortOrder.System -> g.platform.shortName
                 else -> m.playSeconds.takeIf { it >= 60 }?.let { formatPlayTime(it) }
             }
-            if (value != null) Pill(value, color)
+            // The value the order is by, as quiet words at the row's end (not a pill).
+            if (value != null) Text(value, Modifier.padding(start = 8.dp, end = 6.dp), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
         }
     }
 }
@@ -219,12 +220,13 @@ private fun LibraryPane(g: Game) {
     AnimatedContent(g, transitionSpec = { fadeIn(Motion.fade(220)) togetherWith fadeOut(Motion.fade(120)) }, label = "library-pane") { game ->
         val m = game.meta
         CompositionLocalProvider(LocalLegible provides l) {
-            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(l.surface)) {
-                Box(Modifier.fillMaxWidth().weight(0.46f)) {
+            Column(Modifier.fillMaxSize().clip(RoundedCornerShape(Radius.XL)).background(l.surface)) {
+                // The art takes a little more of the card and the words the rest, so a short story leaves no gap.
+                Box(Modifier.fillMaxWidth().weight(0.55f)) {
                     HeroArt(game, Modifier.fillMaxSize().heroFade())
                     HeroLogo(game, Modifier.align(Alignment.BottomStart).padding(12.dp).fillMaxWidth(0.75f), maxHeight = 56, start = true, textFallback = false)
                 }
-                Column(Modifier.fillMaxWidth().weight(0.54f).padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Column(Modifier.fillMaxWidth().weight(0.45f).padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Text(game.title, style = MaterialTheme.typography.titleMedium.forNames().copy(fontWeight = FontWeight.Bold), color = l.text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     val facts = listOfNotNull(
                         game.platform.shortName, m.year?.toString(), m.developer?.trim()?.ifEmpty { null },

@@ -4,7 +4,7 @@ Chaque ligne des Paramètres de Tandem, page par page : ce qu’elle fait, en c
 
 ![Les Paramètres ouverts sur leurs huit vignettes : Apparence, Accueil et disposition, Deux écrans, Son et musique, Commandes, Bibliothèque et visuels, Jeu et système, et Rechercher un paramètre.](../../site/assets/screenshots/guide/settings-home.webp "Paramètres : une vignette par page, et la recherche")
 
-**Trouver un paramètre.** Les Paramètres s’ouvrent sur huit grosses vignettes, trois par rangée : les sept pages, puis **Rechercher un paramètre**, sur deux colonnes. Chacune porte son pictogramme et son nom en haut. Toutes prennent la couleur d’accent de ton thème, et chacune montre un petit croquis vivant de ce qu’elle contient, pour voir d’un coup d’œil où tu en es : les couleurs de ton thème sur **Apparence**, ta disposition sur **Accueil et disposition**, l’écran qui affiche les jeux sur **Deux écrans** (l’autre juste en contour avec un seul écran), un égaliseur qui danse au rythme des sons et de la musique sur **Son et musique**, les boutons qui valident et reviennent sur **Commandes**, ton nombre de jeux sur **Bibliothèque et visuels**, et la batterie (avec un point quand une mise à jour attend) sur **Jeu et système**. Le panneau à côté liste les principaux paramètres de la page sélectionnée, avec leur valeur. Une page, c’est quelques petits groupes, les réglages qu’on change le plus en premier, et rien de caché dans un repli.
+**Trouver un paramètre.** Les Paramètres s’ouvrent sur huit grosses vignettes, trois par rangée : les sept pages, puis **Rechercher un paramètre**, sur deux colonnes. Chacune porte son pictogramme et son nom en haut. Toutes prennent la couleur d’accent de ton thème, et chacune montre un petit croquis de ce qu’elle contient, pour voir d’un coup d’œil où tu en es (seul le croquis de la vignette sélectionnée bouge, les autres restent immobiles) : les couleurs de ton thème sur **Apparence**, ta disposition sur **Accueil et disposition**, l’écran qui affiche les jeux sur **Deux écrans** (l’autre juste en contour avec un seul écran), un égaliseur qui danse au rythme des sons et de la musique sur **Son et musique**, les boutons qui valident et reviennent sur **Commandes**, ton nombre de jeux sur **Bibliothèque et visuels**, et la batterie (avec un point quand une mise à jour attend) sur **Jeu et système**. Le panneau à côté liste les principaux paramètres de la page sélectionnée, avec leur valeur. Une page, c’est quelques petits groupes, les réglages qu’on change le plus en premier, et rien de caché dans un repli.
 
 - <kbd>X</kbd> (ou la vignette **Rechercher un paramètre**) cherche dans toutes les lignes de toutes les pages, par leur nom ou par ce qu’elles font (« nintendo », « bigger », « quiet ») ; <kbd>A</kbd> sur un résultat t’y emmène.
 - Une ligne avec **›** qui nomme un groupe de réglages (**Fond d’écran ›**, **Dock et widgets ›**, **Comptes ›**) ouvre sa propre petite page ; <kbd>B</kbd> te ramène à la page d’où tu viens.
@@ -17,7 +17,7 @@ Chaque ligne a son petit pictogramme, pour retrouver un réglage rien qu’à so
 
 **Tu vois ce que change un réglage d’apparence.** Pour tout réglage qui change l’allure de quelque chose, le panneau à côté des lignes en fait la démo : un interrupteur montre tour à tour Désactivé et Activé, un choix chacune de ses options, avec une pastille qui nomme ce qui est à l’écran et **Actuel** sur le tien. Avec Réduire les animations, tout s’affiche côte à côte, immobile.
 
-![Accueil et disposition : Vignettes des systèmes et Ouvrir les dossiers montrent leurs options sur la ligne (Pastel, Couleur unie, Verre, Sobre ; Page, Plein écran, Pop-up), En jeu est un interrupteur, et le panneau de droite joue l’allure Page d’Ouvrir les dossiers, avec Actuel dessous.](../../site/assets/screenshots/guide/settings-showcase.webp "Des choix sur la ligne, et une démo")
+![Accueil et disposition : Défilement, Noms des icônes et Ouverture des dossiers montrent leurs options sur la ligne (De côté, Pages, De haut en bas ; Toujours, Sélectionnée, Non ; Sur la grille, Page entière), et le panneau de droite joue l’allure Sur la grille avec Actif dessous.](../../site/assets/screenshots/guide/settings-showcase.webp "Des choix sur la ligne, et une démo")
 
 ![Les cartes de Couleur d’accent : Thème (coché, actif), Menthe, Pêche, Lavande, Ciel, Beurre, Sakura, Corail, Rose bonbon, Raisin, Océan et Sarcelle, chacune avec un petit interrupteur et une barre de sa couleur.](../../site/assets/screenshots/guide/settings-picker.webp "Un choix à options nombreuses s’ouvre en cartes")
 
@@ -45,7 +45,7 @@ Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allu
 
 ![Les Paramètres en arabe : les vignettes des pages se lisent de droite à gauche, Apparence sélectionnée tout à droite, et le panneau latéral à gauche liste sa couleur d’accent, son style du curseur, sa matière et son fond d’écran.](../../site/assets/screenshots/guide/settings-arabic.webp "العربية : tous les écrans en miroir")
 
-![Les cartes du Calendrier : Grégorien (actif), Hégirien, Chinois, Grégorien + hégirien (sélectionné, avec 11 joumada ath-thania 1448 de l’hégire sous 21 nov. 2026) et Grégorien + chinois.](../../site/assets/screenshots/guide/settings-calendar.webp "Paramètres › Apparence › Calendrier")
+![Les cartes du Calendrier : Grégorien (actif), Hégirien, Chinois, Grégorien + hégirien (sélectionné, avec 11 rajab 1448 de l’hégire sous 20 déc. 2026) et Grégorien + chinois.](../../site/assets/screenshots/guide/settings-calendar.webp "Paramètres › Apparence › Calendrier")
 
 **Apparence › Fond d’écran**
 
@@ -129,6 +129,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | Les dossiers s’ouvrent en <!-- row: Games view --> | Celui de la disposition | Comment un système ou une collection s’ouvre avec la disposition en cours : Grille, Liste, Carrousel, Étagère (des tranches sur une bibliothèque) ou Boîtier (des cartouches dans un boîtier), et sur Console, **Monde du système**. Chaque disposition garde le sien : Rayons ouvre les dossiers sur une étagère, Carrousel en carrousel, Bibliothèque en liste, Console dans le monde du système, les autres en grille, jusqu’à ce que tu en choisisses un autre. La pastille de vue dans la barre du haut les fait défiler aussi. |
+| Les systèmes s’ouvrent sur | Récents | L’onglet sur lequel un système s’ouvre quand Console ouvre les dossiers en **Monde du système** : **Récents** (si tu y as déjà joué), **Tous les jeux** de A à Z, ou **Là où je m’étais arrêté** (l’onglet où tu étais la dernière fois). |
 | Taille de la grille | Moyenne | Petite, Moyenne, Grande, Énorme, ou fixée de 4 à 8 colonnes. |
 | Forme des cartes | Arrondie | Arrondie, Carrée, Ronde, Jaquette (haute) ou Large. |
 | Style de l’étagère | Bois | Le meuble derrière la vue Étagère : Bois, Mate (les couleurs du thème) ou Ouverte (juste un fin trait d’étagère). |
@@ -145,7 +146,8 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | Dock | Choisir les applis du dock | | Les applis du dock, et leur ordre (ouvre le tiroir d’applis). |
 | Dock | Style du dock | Barre flottante | Barre flottante, Tablette (toute la largeur) ou Icônes seules. Toutes les dispositions sauf Rayons. |
 | Dock | Dock en haut, Dock rétractable | Désactivé, Désactivé | Le dock au-dessus des vignettes ; le dock petit et estompé tant que tu n’y vas pas. |
-| Dock | Barre système | Activé | La Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux (et les Paramètres, s’ils ne sont pas dans le dock) en boutons ronds colorés au milieu de la barre du haut, dans toutes les dispositions (dans le bandeau de titre sur la grille d’icônes). Haut les atteint ; celui en surbrillance affiche son nom et ses nouveautés, et l’autre écran en montre l’aperçu. Leurs tuiles quittent la grille ; Start › Outils réunit Fichiers, Notes, Test manette, Thèmes et le Guide. Désactivée, les tuiles reviennent. |
+| Dock | Barre système | Activé | La Place, les Stats, les Trophées, le Journal, la Galerie et les Prochains jeux (et les Paramètres, s’ils ne sont pas dans le dock) en boutons ronds colorés au milieu de la barre du haut, dans toutes les dispositions (dans le bandeau de titre sur la grille d’icônes). Haut les atteint ; celui en surbrillance affiche son nom et ses nouveautés, et l’autre écran en montre l’aperçu. Leurs tuiles quittent la grille ; Start › Outils les réunit toutes, plus Fichiers, Notes, Test manette, Thèmes et le Guide. Désactivée, les tuiles reviennent. |
+| Dock | Boutons de la barre | Colorés | Les boutons ronds de la barre système : **Colorés** donne à chacun sa couleur, **Discrets** les met tous dans un même gris discret, aux dessins clairs. |
 | Barre du haut | Boutons Stats et Rapide | Désactivé | Les pastilles **★ Stats** et **◐ Réglages** dans la barre du haut. <kbd>Start</kbd> et un appui long sur <kbd>Start</kbd> les ouvrent de toute façon. |
 | Widgets | Personnaliser les widgets | | L’éditeur de widgets : ajouter, déplacer, redimensionner et retirer des widgets. Voir [Widgets](widgets.md). |
 | Widgets | Widgets sur l’accueil | Activé | La rangée de widgets sur l’accueil. |
@@ -231,6 +233,7 @@ Comment les boutons sont dessinés et attribués, et quelle manette joue dans te
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
 | Boutons | Icônes des boutons | Tandem | Comment les boutons sont dessinés dans l’aide : Tandem, Xbox, PlayStation ou Nintendo (+ et − pour Start et Select). |
+| Boutons | Aide des boutons | Icônes | Comment se lit l’aide de l’écran du bas : **Icônes** met un petit dessin à côté du bouton (une loupe pour la recherche, deux flèches pour échanger les écrans, trois traits pour un menu, une loupe avec un + pour le zoom, une croix pour fermer), **Mots** écrit tout en toutes lettres. Un lecteur d’écran dit les mots dans les deux cas. Voir [Aide des boutons](controls.md#button-hints). |
 | Boutons | Inverser A et B | Désactivé | Valide avec <kbd>B</kbd> et reviens avec <kbd>A</kbd>, comme sur une console Nintendo. |
 | Boutons | Inverser X et Y | Désactivé | Recherche avec <kbd>Y</kbd>, options avec <kbd>X</kbd>. |
 | Boutons | Bouton X | Inverser sur grille et Orbite | Ce que fait <kbd>X</kbd> : inverser les écrans sur les accueils Grille d’icônes et Orbite (rechercher partout ailleurs), Inverser partout, ou Rechercher. Carrousel, Scène et Bibliothèque gardent <kbd>X</kbd> pour leur propre usage (retourner la boîte, Trouver) sauf avec Inverser partout ; l’histoire de Vedette aussi, sauf avec Inverser partout ou Rechercher. |
@@ -262,7 +265,7 @@ Comment les boutons sont dessinés et attribués, et quelle manette joue dans te
 
 Où sont tes jeux, comment ils sont triés, et d’où viennent leurs visuels et leurs succès.
 
-![La page Bibliothèque et visuels : Dossiers de jeux (sélectionné, son aide à droite), Réanalyser les jeux, Surveiller les dossiers de jeux, Trier les jeux par, Systèmes et émulateurs et Applis Android.](../../site/assets/screenshots/guide/settings-library-art.webp "Paramètres › Bibliothèque et visuels")
+![La page Bibliothèque et visuels : Dossiers de jeux (sélectionné, son aide à droite), Réanalyser les jeux, Surveiller les dossiers de jeux, Tri et disques, Systèmes et émulateurs et Applis Android.](../../site/assets/screenshots/guide/settings-library-art.webp "Paramètres › Bibliothèque et visuels")
 
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
@@ -330,7 +333,7 @@ Ce qui se passe quand tu lances un jeu, plus la confidentialité, tes données e
 | --- | --- | --- |
 | Mode performance, Mode du ventilateur, Fréquence d’actualisation <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Inchangé | Consoles AYN : les modes pendant n’importe quel jeu ; Inchangé n’y touche pas. Il faut Shizuku. Ailleurs, une seule ligne **Profils de performance** explique pourquoi ils manquent. Voir [Profils de performance](ayn-thor.md#performance-profiles). |
 | Pause des jeux en veille | Activé | Une minute après l’extinction de l’écran, les jeux restés ouverts sont mis en pause pour que la console dorme vraiment. Il faut Shizuku lancé en root. |
-| AynRamScript | — | Consulte le dernier rapport et choisis les applications à surveiller. Enregistre la liste et démarre ou redémarre le script séparément. Le rapport peut être périmé. Tandem modifie uniquement la liste APPS de dropcache.conf. |
+| AynRamScript | — | Consulte le dernier rapport et choisis les applis à surveiller. Choisis Enregistrer la liste, puis lance ou relance le script toi-même. Le rapport peut dater un peu. Tandem ne modifie que la liste APPS de dropcache.conf. N’apparaît que si le dossier AYNRAMSCRIPT est dans Download, ou là où tu l’as choisi avant. |
 
 **Jeu et système › Bump**
 
@@ -343,7 +346,7 @@ Ce qui se passe quand tu lances un jeu, plus la confidentialité, tes données e
 | Ouvrir la Place | | Tous ceux que tu as croisés. |
 | Personnes bloquées | Aucune | Combien de personnes sont bloquées ; maintiens <kbd>A</kbd> pour toutes les débloquer. |
 | Vider la Place | | Oublie tous ceux que tu as rencontrés (maintiens <kbd>A</kbd>). Ta carte, tes blocages et ton compteur de rencontres restent. |
-| ID Bump | | Le numéro de sécurité de ta clé ; <kbd>A</kbd> le montre en entier. |
+| ID Bump | | Le numéro de sécurité de ta clé ; <kbd>A</kbd> le montre en entier. Si le keystore ne peut plus ouvrir ta clé, il affiche **Illisible** et propose **Repartir de zéro** (maintiens <kbd>A</kbd>) : une nouvelle clé, et les gens que tu as croisés te verront comme quelqu’un de nouveau. |
 
 **Jeu et système › Confidentialité et masqués**
 
@@ -362,7 +365,7 @@ Ce qui se passe quand tu lances un jeu, plus la confidentialité, tes données e
 | Importer ma config Cocoon | | Reprend ta grille d’accueil Cocoon, tes dossiers, ton pack de thème et ton look depuis ta sauvegarde Cocoon la plus récente. Voir [Importer](importing.md). |
 | Annuler l’import Cocoon | | Remet la grille, le look et le dock d’avant l’import. Visible après un import. |
 | Importer les infos | | Remplit les noms, descriptions et liens vers les visuels à partir des fichiers `gamelist.xml` (ES-DE, sauvegardes Cocoon). Seuls les champs vides sont remplis. |
-| Exporter les stats de jeu | | Écrit `ROMs/tandem/play-stats.csv`. Tes stats elles-mêmes sont dans <kbd>Start</kbd> › **Stats et trophées**. |
+| Exporter les stats de jeu | | Écrit `ROMs/tandem/play-stats.csv`. Tes stats elles-mêmes sont dans <kbd>Start</kbd> › **Outils** › **Stats**. |
 
 **Jeu et système › Mises à jour**
 
@@ -388,7 +391,7 @@ Quelques réglages vivent sur l’écran qui les concerne, et la recherche des P
 - Ce que récupère un scraping (quelles images, quelles infos), Région et Langue : **Paramètres › Bibliothèque et visuels › Scraper la bibliothèque**.
 - Chaque source de visuels et l’ordre dans lequel elles sont interrogées : **Paramètres › Bibliothèque et visuels › Configurer les sources**.
 - Tes dossiers et jeux masqués, chacun avec Réafficher : <kbd>Start</kbd> › **Masqués**.
-- Les stats de jeu : <kbd>Start</kbd> › **Stats et trophées** (ou la pastille **★ Stats** dans la barre du haut, avec **Boutons Stats et Rapide** activé).
+- Les stats de jeu : <kbd>Start</kbd> › **Outils** › **Stats** (ou la pastille **★ Stats** dans la barre du haut, avec **Boutons Stats et Rapide** activé).
 
 ## Réglages rapides
 

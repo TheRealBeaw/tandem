@@ -229,14 +229,12 @@ fun PlazaScreen() {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(min = 80.dp)) {
                 when {
                     shown.isNotEmpty() -> RollCall(shown, target) { wave(it) }
-                    data.visitors.none { !it.hidden } -> {
-                        val off = TandemPass.status == TandemPass.Status.Off
-                        PlazaNote(
-                            Tx.s(if (off) R.string.plaza_empty_off else R.string.plaza_empty_none),
-                            Tx.s(if (off) R.string.plaza_empty_off_action else R.string.plaza_empty_none_action),
-                            Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = if (off) 2 else 0,
-                        ) { if (off) PassSwitch.turnOn(ctx) else MeEditor.open() }
-                    }
+                    // No one met yet: just the empty square (X Edit Me is in the corner). With Tandem Pass off, the note
+                    // that turns it on stays, as nothing can be met until it is.
+                    data.visitors.none { !it.hidden } -> if (TandemPass.status == TandemPass.Status.Off) PlazaNote(
+                        Tx.s(R.string.plaza_empty_off), Tx.s(R.string.plaza_empty_off_action),
+                        Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 2,
+                    ) { PassSwitch.turnOn(ctx) }
                     else -> PlazaNote(
                         Tx.s(R.string.plaza_empty_new), Tx.s(R.string.plaza_empty_new_action),
                         Modifier.takesFocus(ROUTE, "empty", true), Modifier.align(Alignment.Center), mood = 0,
@@ -837,7 +835,7 @@ private fun VisitorCard(v: Visitor, modifier: Modifier) {
 /** "last at 18:40" today, "last 21 Nov" before. */
 private fun lastLine(ms: Long): String {
     val day = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
-    return if (day == java.time.LocalDate.now()) Tx.s(R.string.plaza_last_at, android.text.format.DateFormat.getTimeFormat(Tx.context).format(java.util.Date(ms)))
+    return if (day == java.time.LocalDate.now()) Tx.s(R.string.plaza_last_at, Tx.time(java.util.Date(ms)))
     else Tx.s(R.string.plaza_last_on, Dates.text(ms, DateKind.DayMonth))
 }
 

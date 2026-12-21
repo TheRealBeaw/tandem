@@ -194,6 +194,9 @@
     <string name="look_top_clock_hidden">Oculto</string>
     <string name="look_controls_prompts">Indicações de botões</string>
     <string name="look_controls_prompts_help">Como os botões são desenhados nas dicas: os pastéis do Tandem, ou o estilo Xbox, PlayStation ou Nintendo.</string>
+    <string name="look_controls_hints">Dicas de botões</string>
+    <string name="look_controls_hints_icons">Ícones</string>
+    <string name="look_controls_hints_words">Palavras</string>
     <string name="look_controls_swap_ab">Trocar A e B</string>
     <string name="look_controls_swap_ab_help">Confirme com o B e volte com o A, como em um console Nintendo. As dicas acompanham.</string>
     <string name="look_controls_swap_xy">Trocar X e Y</string>
@@ -503,6 +506,10 @@
     </plurals>
     <string name="look_system_bar">Barra do sistema</string>
     <string name="look_system_bar_help">Plaza, Estatísticas, Troféus e companhia como pequenos ícones na barra superior, em vez de blocos na tela inicial</string>
+    <string name="look_bar_buttons">Botões da barra</string>
+    <string name="look_bar_buttons_help">Os botões redondos da barra do sistema, cada um com sua cor, ou todos num tom discreto só.</string>
+    <string name="look_bar_buttons_colourful">Coloridos</string>
+    <string name="look_bar_buttons_muted">Discretos</string>
     <string name="look_group_app_icons">Ícones de apps</string>
     <string name="look_app_icon_pack">Pacote de ícones</string>
     <string name="look_app_icon_pack_help">Um pacote de ícones do Android que você instalou (daqueles feitos para Nova, Lawnchair e outros launchers) redesenha os ícones dos seus apps no dock, Todos os apps, na grade de ícones, em Jogos Android e no Companheiro. Nenhum deixa cada app com o ícone de sempre. Uma imagem que você escolheu para um app (Escolher ícone) continua valendo.</string>
@@ -513,4 +520,9 @@
     <string name="look_wall_own_title">Uma imagem para o papel de parede</string>
     <string name="look_wall_own_failed">Não deu para copiar essa imagem</string>
     <string name="look_wall_own_done">%1$s agora é seu papel de parede</string>
+    <string name="look_world_start">Sistemas abrem em</string>
+    <string name="look_world_start_help">Em qual aba um sistema abre quando o Console abre pastas como Mundo do sistema: Recentes (se você já jogou algo ali), Todos os jogos de A a Z, ou a aba onde você parou da última vez.</string>
+    <string name="look_world_start_recent">Recentes</string>
+    <string name="look_world_start_all">Todos os jogos</string>
+    <string name="look_world_start_last">Onde parei</string>
 </resources>

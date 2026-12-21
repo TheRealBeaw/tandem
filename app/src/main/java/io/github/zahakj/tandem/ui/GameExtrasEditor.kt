@@ -79,6 +79,12 @@ fun GameExtrasBadges(game: Game, chip: Modifier = Modifier) {
     if (io.github.zahakj.tandem.PeanutsNative.ready(game)) Pill(Tx.s(R.string.library_extras_native_badge), Palette.Mint, chip)
 }
 
+/** The same extras as words, for a line of facts ([gameFactsLine]). */
+fun gameExtrasWords(game: Game): List<String> = listOfNotNull(
+    game.meta.companionApp?.let { Tx.s(R.string.library_extras_companion_badge) },
+    Tx.s(R.string.library_extras_native_badge).takeIf { io.github.zahakj.tandem.PeanutsNative.ready(game) },
+)
+
 // --- Companion app -------------------------------------------------------------------------------------------------
 
 /** Installed apps to start with the game on the other screen. */

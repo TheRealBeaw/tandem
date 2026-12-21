@@ -4,7 +4,7 @@ Cada fila de los Ajustes de Tandem, página por página: qué hace, en palabras 
 
 ![Los Ajustes abiertos en sus ocho íconos: Aspecto, Inicio y diseño, Dos pantallas, Sonido y música, Controles, Biblioteca y arte, Juego y sistema y Buscar.](../../site/assets/screenshots/guide/settings-home.webp "Ajustes: un ícono por página, y Buscar")
 
-**Encontrar un ajuste.** Los Ajustes abren en ocho íconos cuadraditos, tres por fila: las siete páginas y luego **Buscar**, que ocupa dos columnas. Cada uno lleva arriba su símbolo y su nombre. Todos visten el color de acento de tu tema, y cada uno muestra un pequeño boceto en vivo de lo que tiene adentro, así que de un vistazo sabes cómo está todo: los colores de tu tema en **Aspecto**, tu diseño del inicio en **Inicio y diseño**, qué pantalla tiene los juegos en **Dos pantallas** (la otra, solo un contorno si usas una pantalla), un ecualizador en **Sonido y música** que baila mientras suenan sonidos o música, qué botones confirman y vuelven en **Controles**, cuántos juegos tienes en **Biblioteca y arte**, y la batería (con un punto cuando hay una actualización esperando) en **Juego y sistema**. El panel de al lado enumera los ajustes principales de la página resaltada con sus valores. Cada página son unos pocos grupos cortos, con lo que más se cambia primero, y nada queda escondido.
+**Encontrar un ajuste.** Los Ajustes abren en ocho íconos cuadraditos, tres por fila: las siete páginas y luego **Buscar**, que ocupa dos columnas. Cada uno lleva arriba su símbolo y su nombre. Todos visten el color de acento de tu tema, y cada uno muestra un pequeño boceto de lo que tiene adentro, así que de un vistazo sabes cómo está todo (solo se mueve el boceto del ícono resaltado; los demás se quedan quietos): los colores de tu tema en **Aspecto**, tu diseño del inicio en **Inicio y diseño**, qué pantalla tiene los juegos en **Dos pantallas** (la otra, solo un contorno si usas una pantalla), un ecualizador en **Sonido y música** que baila mientras los sonidos o la música están activados, qué botones confirman y vuelven en **Controles**, cuántos juegos tienes en **Biblioteca y arte**, y la batería (con un punto cuando hay una actualización esperando) en **Juego y sistema**. El panel de al lado enumera los ajustes principales de la página resaltada con sus valores. Cada página son unos pocos grupos cortos, con lo que más se cambia primero, y nada queda escondido.
 
 - <kbd>X</kbd> (o el ícono **Buscar**) busca en todas las filas de todas las páginas, por nombre o por lo que hacen (“nintendo”, “bigger”, “quiet”); <kbd>A</kbd> sobre un resultado te lleva hasta él.
 - Una fila con **›** que nombra un grupo de ajustes (**Fondo ›**, **Dock y widgets ›**, **Cuentas ›**) abre una pequeña página propia; <kbd>B</kbd> te devuelve a la página de donde vino.
@@ -17,7 +17,7 @@ Cada fila tiene su propio símbolo, así puedes volver a encontrar un ajuste por
 
 **Ves lo que hace un ajuste de aspecto.** Si un ajuste cambia cómo se ve algo, el panel junto a las filas lo muestra en acción: un interruptor alterna su versión desactivada y activada, una opción pasa por cada alternativa, con una etiqueta que nombra lo que está en pantalla y **En uso** sobre la tuya. Con Reducir movimiento aparecen lado a lado, quietas.
 
-![Inicio y diseño: Íconos de sistemas y Abrir carpetas muestran sus opciones en la fila (Pastel, Color sólido, Vidrio, Mínimo; Página, Pantalla completa, Ventana emergente), Jugando ahora es un interruptor, y el panel de la derecha muestra el aspecto Página de Abrir carpetas con En uso debajo.](../../site/assets/screenshots/guide/settings-showcase.webp "Opciones en la fila, y una muestra")
+![Inicio y diseño: Desplazamiento, Nombres de íconos y Las carpetas abren muestran sus opciones en la fila (Lateral, Páginas, Arriba y abajo; Siempre, Resaltado, Apagado; Sobre la cuadrícula, Página completa), y el panel de la derecha muestra el aspecto Sobre la cuadrícula con En uso debajo.](../../site/assets/screenshots/guide/settings-showcase.webp "Opciones en la fila, y una muestra")
 
 ![Las tarjetas de Color de acento: Tema (marcada, en uso), Menta, Durazno, Lavanda, Cielo, Mantequilla, Sakura, Coral, Rosa intenso, Uva, Océano y Verde azulado, cada una con un interruptor y una barra de ese color.](../../site/assets/screenshots/guide/settings-picker.webp "Una opción con muchas alternativas se abre como tarjetas")
 
@@ -45,7 +45,7 @@ Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y c�
 
 ![Los Ajustes en árabe: los íconos de las páginas se leen desde la derecha, Aspecto resaltado en el extremo derecho, y el panel lateral a la izquierda enumera su color de acento, estilo de resaltado, superficie y fondo.](../../site/assets/screenshots/guide/settings-arabic.webp "العربية: todas las pantallas se reflejan")
 
-![Las tarjetas de Calendario: Gregoriano (en uso), Hégira, Chino, Gregoriano + hégira (resaltada, con 11 de yumada al-ajira de 1448 H bajo el 21 nov 2026) y Gregoriano + chino.](../../site/assets/screenshots/guide/settings-calendar.webp "Ajustes › Aspecto › Calendario")
+![Las tarjetas de Calendario: Gregoriano (en uso), Hégira, Chino, Gregoriano + hégira (resaltada, con 11 de rayab de 1448 H bajo el 20 dic 2026) y Gregoriano + chino.](../../site/assets/screenshots/guide/settings-calendar.webp "Ajustes › Aspecto › Calendario")
 
 **Aspecto › Fondo**
 
@@ -129,6 +129,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | Las carpetas abren como <!-- row: Games view --> | La del diseño | Cómo se abre un sistema o una colección en el diseño del inicio que usas: Cuadrícula, Lista, Carrusel, Estante (lomos en un librero) o Estuche (cartuchos en un estuche), y en Consola, **Mundo del sistema**. Cada diseño tiene la suya: Estantes abre las carpetas en un estante, Carrusel en un carrusel, Biblioteca en una lista, Consola como el mundo del sistema y los demás como cuadrícula, hasta que elijas otra. La etiqueta de vista en la barra superior también las recorre. |
+| Los sistemas abren en | Recientes | En qué pestaña abre un sistema cuando Consola abre las carpetas como **Mundo del sistema**: **Recientes** (si ya jugaste algo ahí), **Todos los juegos** de la A a la Z, o **Donde lo dejé** (la pestaña donde estabas la última vez). |
 | Tamaño de cuadrícula | Mediano | Pequeño, Mediano, Grande, Enorme, o fijo de 4 a 8 columnas. |
 | Forma de tarjeta | Redondeada | Redondeada, Cuadrada, Círculo, Portada (alta) o Ancha. |
 | Aspecto del estante | Madera | El librero detrás de la vista Estante: Madera, Mate (los colores del tema) o Abierto (solo una línea fina de estante). |
@@ -145,7 +146,8 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | Dock | Elegir apps del dock | | Qué apps van en el dock, y en qué orden (abre el cajón de apps). |
 | Dock | Estilo del dock | Barra flotante | Barra flotante, Estante (todo el ancho) o Solo íconos. En todos los diseños salvo Estantes. |
 | Dock | Dock arriba, Ocultar el dock automáticamente | Desactivado, Desactivado | El dock sobre los íconos; el dock pequeño y desvanecido hasta que entras en él. |
-| Dock | Barra del sistema | Activado | Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación (y Ajustes, si no está en el dock) como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Sus íconos salen de la cuadrícula; Start › Herramientas tiene Archivos, Notas, Prueba del mando, Temas y la Guía. Apagada, los íconos vuelven. |
+| Dock | Barra del sistema | Activado | Plaza, Estadísticas, Trofeos, Diario, Galería y A continuación (y Ajustes, si no está en el dock) como botones redondos de colores en el centro de la barra superior, en todos los diseños (en la franja de títulos en la cuadrícula de íconos). Arriba los alcanza; el resaltado muestra su nombre y lo nuevo, y la otra pantalla lo previsualiza. Sus íconos salen de la cuadrícula; Start › Herramientas los tiene todos, y además Archivos, Notas, Prueba del mando, Temas y la Guía. Apagada, los íconos vuelven. |
+| Dock | Botones de la barra | De colores | Los botones redondos de la barra del sistema: **De colores** da a cada uno su color, **Discretos** los pone todos en un gris tranquilo con dibujos claros. |
 | Barra superior | Botones Estadísticas y Rápido | Desactivado | Las etiquetas **★ Estadísticas** y **◐ Rápido** en la barra superior. <kbd>Start</kbd> y mantener <kbd>Start</kbd> los abren de todos modos. |
 | Widgets | Personalizar widgets | | El editor de widgets: agrega, mueve, cambia de tamaño y quita widgets. Mira [Widgets](widgets.md). |
 | Widgets | Widgets en el inicio | Activado | La fila de widgets en el inicio. |
@@ -231,6 +233,7 @@ Cómo se dibujan y asignan los botones, y qué mando juega en tus juegos.
 | Grupo | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- | --- |
 | Botones | Indicaciones de botones | Tandem | Cómo se dibujan los botones en las indicaciones: Tandem, Xbox, PlayStation o Nintendo (+ y − para Start y Select). |
+| Botones | Ayudas de botones | Iconos | Cómo se leen las ayudas de la pantalla de abajo: **Iconos** pone un dibujito junto al botón (una lupa para buscar, dos flechas para cambiar las pantallas, tres rayas para un menú, una lupa con un + para el zoom, una cruz para cerrar), **Palabras** lo escribe todo. Un lector de pantalla dice las palabras en ambos casos. Mira [Ayudas de botones](controls.md#button-hints). |
 | Botones | Intercambiar A y B | Desactivado | Confirma con <kbd>B</kbd> y vuelve con <kbd>A</kbd>, como en una consola de Nintendo. |
 | Botones | Intercambiar X e Y | Desactivado | Busca con <kbd>Y</kbd>, opciones con <kbd>X</kbd>. |
 | Botones | Botón X | Intercambiar en cuadrícula y Órbita | Lo que hace <kbd>X</kbd>: intercambia las pantallas en los inicios Cuadrícula de íconos y Órbita (y busca en todo lo demás), Intercambiar en todos lados o Buscar. Carrusel, Escenario y Biblioteca reservan <kbd>X</kbd> para lo suyo (girar la caja, Buscar), salvo con Intercambiar en todos lados; la historia de Spotlight también, salvo con Intercambiar en todos lados o Buscar. |
@@ -262,7 +265,7 @@ Cómo se dibujan y asignan los botones, y qué mando juega en tus juegos.
 
 Dónde están tus juegos, cómo se ordenan y de dónde salen su arte y sus logros.
 
-![La página Biblioteca y arte: Carpetas de juegos (resaltada, con su ayuda a la derecha), Volver a buscar juegos, Vigilar carpetas de juegos, Ordenar juegos por, Sistemas y emuladores y Apps de Android.](../../site/assets/screenshots/guide/settings-library-art.webp "Ajustes › Biblioteca y arte")
+![La página Biblioteca y arte: Carpetas de juegos (resaltada, con su ayuda a la derecha), Volver a buscar juegos, Vigilar carpetas de juegos, Orden y discos, Sistemas y emuladores y Apps de Android.](../../site/assets/screenshots/guide/settings-library-art.webp "Ajustes › Biblioteca y arte")
 
 | Grupo | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- | --- |
@@ -330,7 +333,7 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 | --- | --- | --- |
 | Modo de rendimiento, Modo del ventilador, Frecuencia de refresco <!-- row: Performance mode, Fan mode, Refresh rate, Performance profiles --> | Conservar | Consolas AYN: los modos mientras corre cualquier juego; Conservar no los toca. Requiere Shizuku. En otras consolas, una sola fila **Perfiles de rendimiento** explica por qué no están. Mira [Perfiles de rendimiento](ayn-thor.md#performance-profiles). |
 | Pausar juegos en suspensión | Activado | Un minuto después de que se apaga la pantalla, los juegos abiertos se pausan para que la consola duerma de verdad. Requiere Shizuku con root. |
-| AynRamScript | — | Consulta el último informe y elige las aplicaciones que quieras vigilar. Guarda la lista e inicia o reinicia el script por separado. El informe puede estar desactualizado. Tandem solo modifica la lista APPS de dropcache.conf. |
+| AynRamScript | — | Consulta el último informe y elige qué apps vigilar. Selecciona Guardar lista de vigilancia y luego inicia o reinicia el script por tu cuenta. El informe puede estar desactualizado. Tandem solo modifica la lista APPS de dropcache.conf. Solo aparece si la carpeta AYNRAMSCRIPT está en Download, o donde la elegiste antes. |
 
 **Juego y sistema › Bump**
 
@@ -343,7 +346,7 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 | Abrir la Plaza | | Todas las personas con las que te cruzaste. |
 | Personas bloqueadas | Ninguna | Cuántas hay bloqueadas; mantén <kbd>A</kbd> para desbloquear a todas. |
 | Vaciar la Plaza | | Olvida a todas las personas que conociste (mantén <kbd>A</kbd>). Tu tarjeta, los bloqueos y el contador de cruces se quedan. |
-| ID de Bump | | El número de seguridad de tu clave; <kbd>A</kbd> lo muestra completo. |
+| ID de Bump | | El número de seguridad de tu clave; <kbd>A</kbd> lo muestra completo. Si el almacén de claves ya no puede abrir tu clave, dice **No se puede leer** y te ofrece **Empezar de cero** (mantén <kbd>A</kbd>): una clave nueva, así que la gente que conociste te verá como alguien nuevo. |
 
 **Juego y sistema › Privacidad y ocultos**
 
@@ -362,7 +365,7 @@ Lo que pasa al iniciar un juego, más la privacidad, tus datos y las actualizaci
 | Importar mi configuración de Cocoon | | Trae tu cuadrícula de inicio, carpetas, paquete de tema y aspecto de Cocoon desde tu respaldo de Cocoon más reciente. Mira [Importar](importing.md). |
 | Deshacer importación de Cocoon | | Devuelve la cuadrícula, el aspecto y el dock que tenías antes de importar. Aparece después de una importación. |
 | Importar detalles | | Completa nombres, descripciones y enlaces de arte desde archivos `gamelist.xml` (ES-DE, respaldos de Cocoon). Solo rellena lo que está vacío. |
-| Exportar estadísticas de juego | | Escribe `ROMs/tandem/play-stats.csv`. Tus estadísticas en sí están en <kbd>Start</kbd> › **Estadísticas y trofeos**. |
+| Exportar estadísticas de juego | | Escribe `ROMs/tandem/play-stats.csv`. Tus estadísticas en sí están en <kbd>Start</kbd> › **Herramientas** › **Estadísticas**. |
 
 **Juego y sistema › Actualizaciones**
 
@@ -388,7 +391,7 @@ Algunos ajustes viven en la pantalla a la que pertenecen, y la búsqueda de los 
 - Qué descarga un escrapeo (qué imágenes y detalles), Región e Idioma: **Ajustes › Biblioteca y arte › Escrapear biblioteca**.
 - Cada fuente de arte y el orden en que se consultan: **Ajustes › Biblioteca y arte › Configurar fuentes**.
 - Tus carpetas y juegos ocultos, cada uno con Mostrar: <kbd>Start</kbd> › **Ocultos**.
-- Estadísticas de juego: <kbd>Start</kbd> › **Estadísticas y trofeos** (o la etiqueta **★ Estadísticas** en la barra superior, con **Botones Estadísticas y Rápido** activado).
+- Estadísticas de juego: <kbd>Start</kbd> › **Herramientas** › **Estadísticas** (o la etiqueta **★ Estadísticas** en la barra superior, con **Botones Estadísticas y Rápido** activado).
 
 ## Ajustes rápidos
 

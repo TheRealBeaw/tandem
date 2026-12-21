@@ -100,7 +100,7 @@ The icon grid is the home most like a console menu: big tiles you arrange yourse
 <details>
 <summary>What's on a game's title card</summary>
 
-The game's art covers the whole screen: key art if it has some, else a title screen or gameplay shot, else the box, cropped on the busy part of the picture. Its logo pops in and sways with a shine now and then, and a few chips and lines from its description introduce it in the lower left.
+The game's art covers the whole screen: key art if it has some, else a title screen or gameplay shot, else the box, cropped on the busy part of the picture. Its logo pops in and sways with a shine now and then, and one quiet line of facts (system, year, genre, rating) and a few lines from its description introduce it in the lower left. Only its play status keeps a pill.
 
 </details>
 
@@ -143,10 +143,10 @@ Spotlight is the quiet, game-first home: the highlighted game's art fills the sc
 
 - **The art** is the game's key art, else a screenshot, else its cover blurred. It shows whole above the words and fades softly into the theme's background under the rail.
 - **The rail** of covers runs down one side, with the highlighted game a little above the middle, half as big again as the rest and ringed, its whole name under it (on two lines when it is long), the next ones under it, and the name of its group over it (a system, a collection, or Apps). Every cover in a group has the same shape, so the rail is one even column.
-- **The game's side** fills the rest of the screen. Its logo (or name) stands on the art with up to three of its screenshots beside it. Under them the words sit right on the art, which darkens and falls softly into the theme's background from a little above where they begin (on a light theme it pales), so they stay easy to read over any picture: chips (system, year, rating, the first genres), its story with its **details** beside it (every genre, developer, publisher, players, each in full), and what you've played of it: time, last played, sessions, status and achievements, whichever there are. The buttons and the play time always fit; a long story gives up lines to them. A game with no story says how to get one.
-- **The bottom screen** belongs to the game too: its art fills the screen, with its logo, chips, play time and description.
+- **The game's side** fills the rest of the screen. Its logo (or name) stands on the art with up to three of its screenshots beside it. Under them the words sit right on the art, which darkens and falls softly into the theme's background from a little above where they begin (on a light theme it pales), so they stay easy to read over any picture: one quiet line of facts (system, year, rating), its story with its **details** beside it (its genres, developer, publisher, players, each in full), and what you've played of it: time, last played, sessions, status and achievements, whichever there are. The buttons and the play time always fit; a long story gives up lines to them. A game with no story says how to get one.
+- **The bottom screen** belongs to the game too: its art fills the screen, with its logo, a line of facts, play time and description.
 
-![Spotlight on Donkey Kong Bananza: the rail of covers on the left with the highlighted one big and named, the art above, and on the art itself its logo, a screenshot, chips, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
+![Spotlight on Blue Prince, in the PC group: the rail of covers on the left with the highlighted one big and named, the art behind, and on the art itself its logo, two screenshots, a line of facts, story, details and play time.](../../site/assets/screenshots/guide/spotlight-layout.webp "Spotlight")
 
 <kbd>L1</kbd> / <kbd>R1</kbd> go through the groups: each system with games, then the collections (Recently played, with the last game you played at the top, Favourites, Most played and your own), then Apps, Tandem's and your dock's. A game that is still open has a mint dot on its cover and says Resume.
 
@@ -226,11 +226,11 @@ Library is the power view, for big collections: every game in one list, cut down
 - <kbd>L2</kbd> / <kbd>R2</kbd> jump to the letter before or after (by name; by ten games in the other orders). <kbd>X</kbd> types to find a game among those shown, and <kbd>A</kbd> on a result lands on it in the list.
 - **The pane** beside the list shows the highlighted game: its art and logo, its system, year, maker, genres and players, its story (scrolling by itself when it is long; <kbd>R3</kbd> or a tap reads it all) and what you've played of it.
 
-![Library in Recently played order: 171 games, the filter chips, a list of games each ending with when it was last played, and Mario Kart 8's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
+![Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it.](../../site/assets/screenshots/guide/library.webp "Library")
 
 ### Console
 
-Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, its logo or name stands large with a line in its colour above (Continue · Super Nintendo, or Systems), then one line of facts. No story: <kbd>R3</kbd> reads it, and on two screens the details on the other screen tell it.
+Console is a dashboard. Tabs along the top name the home's sections: **Continue**, **Systems** and **Collections**. The highlighted game or system speaks for itself: its key art fills the screen behind, a game's system sits beside the tabs with a dot in its colour (Super Nintendo), and its logo or name stands large over one line of facts. No story: <kbd>R3</kbd> reads it, and on two screens the details on the other screen tell it.
 
 - **One row per tab** runs along the bottom. On Continue the last games you played, newest first, every cover the same size (only the highlighted one grows); on Systems and Collections each one is a tile in its colour with a fan of its covers.
 - <kbd>L1</kbd> / <kbd>R1</kbd> go to the tab before or after, from anywhere on the home. <kbd>◀</kbd> / <kbd>▶</kbd> move along the row and carry on into the next tab past its end, so the D-pad alone reaches everything.
@@ -238,13 +238,13 @@ Console is a dashboard. Tabs along the top name the home's sections: **Continue*
 
 **A game still running** greets you. Coming back to Tandem lands on its card, the first on Continue (or the first on Recent in its system's world, when that world is open), and it shows it is live: a pulsing mint dot on the card and beside the Continue tab, and in place of the facts, **Playing now** with the time it has been open, counting, and the emulator it runs in. Under that sit its two buttons: <kbd>A</kbd> **Resume** brings it straight back, <kbd>Y</kbd> **Close game** closes it. Closing asks once, in the button itself: the first <kbd>Y</kbd> turns it into **Again to close** with a line that runs out in four seconds, and the card says **Close it?**; a second <kbd>Y</kbd> in that time closes the game, anything else leaves it be. Both buttons can be tapped. A long press on the card opens the game's options (with **Close game** under Resume), never Close. The bottom screen shows the same: the game's picture with **Playing** and the time, and <kbd>Y</kbd> Close that asks the same way.
 
-![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, ▶ 1 open in the top bar and a Playing badge on the first card.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
+![Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, A Resume and Y Close game in the hero, a dot beside Continue, and ▶ 1 open in the top bar.](../../site/assets/screenshots/guide/console-running.webp "A game still running")
 
-**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
+**System worlds.** <kbd>A</kbd> on a system turns the whole Console into that system's world: the ground takes the system's colour, its art fills the back, its logo (or name) heads the screen, and the tabs become its own: **Recent**, **Most played**, **All games** and **More** (its folders, **System options** with the emulator, and **Every game, as a page**). <kbd>L1</kbd> / <kbd>R1</kbd> step through them, <kbd>B</kbd> goes back to Systems on the same system. A world opens on **Recent** once you've played something there; **Settings › Home & layout › How games show › Systems open on** makes it **All games**, or **Where I left off** (the tab you were on last time). Continue stays on the Console itself, across every system. To open systems as a page instead, set **Folders open as** to another view while Console is your layout.
 
-![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Kirby: Planet Robobot's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
+![The Nintendo 3DS's world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker's logo and facts over its art, a row of 3DS covers, and B Systems.](../../site/assets/screenshots/guide/console-world.webp "A system's world")
 
-![Console on Continue: the tabs along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of recent games from the 3DS, Wii U and Switch, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
+![Console on Continue: the tabs along the top, Captain Toad: Treasure Tracker's logo and facts over its art, a row of recent games from the 3DS, Wii U, PC and DS, every cover the same size, and the dock.](../../site/assets/screenshots/guide/console.webp "Console")
 
 ### Folder design
 

@@ -166,7 +166,7 @@ internal fun pct(v: Float) = Tx.s(R.string.common_percent, Math.round(v * 100))
 
 /** [Look]'s defaults for everything about how Tandem looks, keeping [old]'s buttons, screens, sounds and music. */
 internal fun resetLook(old: Look): Look = Look().copy(
-    prompts = old.prompts, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
+    prompts = old.prompts, hintStyle = old.hintStyle, swapAB = old.swapAB, swapXY = old.swapXY, xButton = old.xButton,
     singleScreen = old.singleScreen, swapScreens = old.swapScreens,
     sounds = old.sounds, soundVolume = old.soundVolume, soundPack = old.soundPack, soundFiles = old.soundFiles,
     music = old.music, musicVolume = old.musicVolume, myMusic = old.myMusic, soundtrack = old.soundtrack, soundtrackPicked = old.soundtrackPicked, musicShuffle = old.musicShuffle,
@@ -501,6 +501,16 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Games view",
             ) { v -> updateLook { it.withView(v) } },
             choice(
+                Tx.s(R.string.look_world_start), Glyph.Home, Palette.Butter, Tx.s(R.string.look_world_start_help),
+                listOf(
+                    WorldStart.RECENT to Tx.s(R.string.look_world_start_recent),
+                    WorldStart.ALL to Tx.s(R.string.look_world_start_all),
+                    WorldStart.LAST to Tx.s(R.string.look_world_start_last),
+                ),
+                look.worldStart,
+                en = "Systems open on",
+            ) { v -> updateLook { it.copy(worldStart = v) } },
+            choice(
                 Tx.s(R.string.look_games_grid_size), Glyph.Grid, Palette.Butter, Tx.s(R.string.look_games_grid_size_help),
                 Grid.sizes, look.gridSize,
                 look = { v -> GridPreview(size = v) },
@@ -591,6 +601,12 @@ fun appearanceSections(): List<SettingSection> {
                 Tx.s(R.string.look_system_bar), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_system_bar_help), look.systemBar,
                 en = "System bar",
             ) { on -> updateLook { it.copy(systemBar = on) } },
+            // Its buttons each in their own colour (as they were), or all in one quiet tone with light glyphs.
+            choice(
+                Tx.s(R.string.look_bar_buttons), Glyph.Sparkle, Palette.Lavender, Tx.s(R.string.look_bar_buttons_help),
+                listOf("colourful" to Tx.s(R.string.look_bar_buttons_colourful), "muted" to Tx.s(R.string.look_bar_buttons_muted)), look.barButtons,
+                en = "Bar buttons",
+            ) { v -> updateLook { it.copy(barButtons = v) } },
         )),
         SettingSection(Tx.s(R.string.look_group_bottom), en = "Bottom screen", rows = listOf(
             choice(
@@ -661,6 +677,12 @@ fun appearanceSections(): List<SettingSection> {
                 look = { v -> PromptsScene(v) },
                 en = "Button prompts",
             ) { v -> updateLook { it.copy(prompts = v) } },
+            // A small picture for the everyday hints (search, swap, menu, zoom), or words for all of them.
+            choice(
+                Tx.s(R.string.look_controls_hints), Glyph.Menu, Palette.Lavender, "",
+                listOf("icons" to Tx.s(R.string.look_controls_hints_icons), "words" to Tx.s(R.string.look_controls_hints_words)), look.hintStyle,
+                en = "Button hints",
+            ) { v -> updateLook { it.copy(hintStyle = v) } },
             // The swaps are bindings (Bindings.swap): Open on B and Back on A, Options on X and Action on Y.
             toggle(
                 Tx.s(R.string.look_controls_swap_ab), Glyph.Swap, Palette.Lavender, Tx.s(R.string.look_controls_swap_ab_help),
@@ -1496,13 +1518,10 @@ fun CornerHints() {
     if (alpha == 0f) return
     val game = Selection.current is Selected.GameItem
     Box(Modifier.fillMaxSize().padding(14.dp).graphicsLayer { this.alpha = alpha }, contentAlignment = Alignment.BottomEnd) {
-        Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.82f)).padding(horizontal = 12.dp, vertical = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
-        ) {
+        HintPill {
             ButtonHint("A", Tx.s(if (game) R.string.look_hints_play else R.string.look_hints_open), Palette.Mint)
-            if (game) ButtonHint("Y", Tx.s(R.string.look_hints_options), Palette.Butter)
-            ButtonHint("X", Tx.s(R.string.look_hints_search), Palette.Sky)
+            if (game) ButtonHint("Y", Tx.s(R.string.look_hints_options), Palette.Butter, glyph = Glyph.Menu)
+            ButtonHint("X", Tx.s(R.string.look_hints_search), Palette.Sky, glyph = Glyph.Search)
             ButtonHint("Start", Tx.s(R.string.look_hints_menu), Palette.Lavender)
         }
     }

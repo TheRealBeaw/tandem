@@ -209,11 +209,17 @@ private fun CarouselBackdrop(game: Game) {
     }
 }
 
+/** The logo and facts in the caption: its middle, above the buttons. */
+private val CaptionRegion = androidx.compose.ui.geometry.Rect(0.2f, 0f, 0.8f, 0.72f)
+
 /** Under the reel: the game's logo (or name), its facts, and the buttons. */
 @Composable
 private fun CarouselCaption(game: Game, turned: Boolean) {
     val running = RunningGames.list.any { it.game?.key == game.key }
-    Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    // Over bright art a soft scrim of the art's own dark colour gathers behind the logo and facts (ArtSpot).
+    val spot = rememberArtSpot(CaptionRegion)
+    Column(Modifier.fillMaxWidth().padding(horizontal = 30.dp).artScrim(spot, ArtScrim.Soft), horizontalAlignment = Alignment.CenterHorizontally) {
+      ProvideArtNeed(spot) {
         // Each caption draws its own game, so the one fading out keeps showing the game it was for.
         AnimatedContent(
             game, transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }, label = "carousel-caption", contentKey = { it.key },
@@ -237,6 +243,7 @@ private fun CarouselCaption(game: Game, turned: Boolean) {
             if (Store.settings.look.xButton != "swap") ButtonHint("X", Tx.s(if (turned) R.string.home_carousel_front else R.string.home_carousel_back), Palette.Sky)
             ButtonHint("Y", Tx.s(R.string.screens_hint_options), Palette.Butter)
         }
+      }
     }
 }
 

@@ -195,6 +195,16 @@ object ActionMenu {
     /** The Start panel's share of the blur, kept apart so one closing popup can never leave the other's blur behind. */
     val panelDepth = mutableFloatStateOf(0f)
 
+    /** What [menuBackdrop] recorded of the app's screens (Android 12 and up), drawn again over the Start panel drawn ahead. */
+    var screens: androidx.compose.ui.graphics.layer.GraphicsLayer? = null
+
+    /**
+     * Each screen's wallpaper as last drawn ([recordWallpaper]), drawn under [screens] over the Start panel drawn ahead:
+     * the screens alone are see-through wherever a layout draws straight on the wallpaper (the icon grid between its
+     * tiles), and the panel showed there.
+     */
+    val wallpapers = mutableMapOf<ScreenSlot, androidx.compose.ui.graphics.layer.GraphicsLayer>()
+
     /** The choice whose options the open Y menu shows ([MenuAction.choices]), by action id; null on its lists. */
     var choosing by mutableStateOf<String?>(null)
 
@@ -230,9 +240,14 @@ val LocalBehindMenus = androidx.compose.runtime.staticCompositionLocalOf { false
  * radius blurred the whole screen again on every frame of the slide (about 20 ms of GPU a frame on the Thor).
  */
 @Composable
-fun Modifier.menuBackdrop(enabled: Boolean = true): Modifier {
+fun Modifier.menuBackdrop(enabled: Boolean = true, root: Boolean = false): Modifier {
     if (!enabled || Build.VERSION.SDK_INT < 31) return this
     val content = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    // The app's screens (App.kt), for the Start panel drawn ahead (StartMenu.prime), which covers itself with them.
+    if (root) androidx.compose.runtime.DisposableEffect(content) {
+        ActionMenu.screens = content
+        onDispose { if (ActionMenu.screens === content) ActionMenu.screens = null }
+    }
     val small = androidx.compose.ui.graphics.rememberGraphicsLayer()
     return drawWithCache {
         val w = (size.width / BlurScale).toInt().coerceAtLeast(1)
@@ -257,6 +272,21 @@ fun Modifier.menuBackdrop(enabled: Boolean = true): Modifier {
     }.drawWithContent {
         content.record { this@drawWithContent.drawContent() }
         drawLayer(content)
+    }
+}
+
+/** Keeps what the wallpaper draws as a layer (Android 12 and up), for [ActionMenu.wallpapers]. */
+@Composable
+fun Modifier.recordWallpaper(slot: ScreenSlot): Modifier {
+    if (Build.VERSION.SDK_INT < 31) return this
+    val layer = androidx.compose.ui.graphics.rememberGraphicsLayer()
+    androidx.compose.runtime.DisposableEffect(slot, layer) {
+        ActionMenu.wallpapers[slot] = layer
+        onDispose { if (ActionMenu.wallpapers[slot] === layer) ActionMenu.wallpapers.remove(slot) }
+    }
+    return drawWithContent {
+        layer.record { this@drawWithContent.drawContent() }
+        drawLayer(layer)
     }
 }
 
@@ -308,10 +338,10 @@ fun ActionMenuHost(visible: Boolean, onClose: () -> Unit, spec: @Composable () -
             else -> onClose()
         }
     }
-    AnimatedVisibility(visible, enter = fadeIn(tween(160)), exit = fadeOut(tween(200))) {
+    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(160)), exit = fadeOut(Motion.timed(200))) {
         Box(Modifier.fillMaxSize().background(Palette.NightDeep.copy(alpha = if (Build.VERSION.SDK_INT >= 31) 0.42f else 0.66f)).clickable(onClick = onClose))
     }
-    AnimatedVisibility(visible, enter = fadeIn(tween(1)), exit = fadeOut(tween(260))) {
+    AnimatedVisibility(visible, enter = fadeIn(Motion.timed(1)), exit = fadeOut(Motion.timed(260))) {
         // Reduce motion (or animations off): the item and its card are simply there, nothing springs up.
         val still = Motion.style == AnimationStyle.Off || io.github.zahakj.tandem.data.Store.settings.reduceMotion
         val lift = transition.animateFloat(
@@ -474,8 +504,8 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
                 fun depth(k: String) = when { k == "main" -> 0; k.startsWith("choose:") -> 2; else -> 1 }
                 val forward = depth(targetState) > depth(initialState)
                 if (Motion.style == AnimationStyle.Off) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
-                else (slideInHorizontally(tween(220)) { (if (forward) it / 3 else -it / 3) * toEnd } + fadeIn(tween(180)))
-                    .togetherWith(slideOutHorizontally(tween(160)) { (if (forward) -it / 4 else it / 4) * toEnd } + fadeOut(tween(120)))
+                else (slideInHorizontally(Motion.timed(220)) { (if (forward) it / 3 else -it / 3) * toEnd } + fadeIn(Motion.timed(180)))
+                    .togetherWith(slideOutHorizontally(Motion.timed(160)) { (if (forward) -it / 4 else it / 4) * toEnd } + fadeOut(Motion.timed(120)))
             },
             label = "menu-page",
         ) { key ->
@@ -498,8 +528,12 @@ private fun ActionList(s: MenuSpec, more: Boolean, setMore: (Boolean) -> Unit) {
             val target = rememberFocusTarget(routeKey, rows.map { it.id })
             // Room inside the page (AnimatedContent clips) for the focused row's halo and growth, first and last rows too.
             // Scrolls when the page is taller than the screen allows; the focused row is brought into view.
-            Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                rows.forEachIndexed { i, a -> ActionRow(a, routeKey, a.id == target, i) }
+            // The padding is the room scrolling keeps around the highlighted row (PaddedScrolling), so the last row's
+            // halo is never cut off at the bottom.
+            PaddedScrolling(8.dp) {
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 9.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    rows.forEachIndexed { i, a -> ActionRow(a, routeKey, a.id == target, i) }
+                }
             }
         }
     }

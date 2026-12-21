@@ -81,6 +81,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val gridLabels: Boolean by field { look().gridLabels }
     val gridDetails: String by field { look().gridDetails }
     val gridFolders: String by field { look().gridFolders }
+    val worldStart: String by field { look().worldStart }
     val xButton: String by field { look().xButton }
     val swapStyle: String by field { look().swapStyle }
     val iconPack: String by field { look().iconPack }
@@ -89,6 +90,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val nowPlaying: Boolean by field { look().nowPlaying }
     val videoDelayMs: Int by field { look().videoDelayMs }
     val systemBar: Boolean by field { look().systemBar }
+    val barButtons: String by field { look().barButtons }
     val dockStyle: String by field { look().dockStyle }
     val dockTop: Boolean by field { look().dockTop }
     val dockAutoHide: Boolean by field { look().dockAutoHide }
@@ -111,6 +113,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val topShortcuts: Boolean by field { look().topShortcuts }
     val clock: String by field { look().clock }
     val prompts: String by field { look().prompts }
+    val hintStyle: String by field { look().hintStyle }
     val swapAB: Boolean by field { look().swapAB }
     val swapXY: Boolean by field { look().swapXY }
     val singleScreen: Boolean by field { look().singleScreen }

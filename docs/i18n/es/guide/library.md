@@ -75,7 +75,7 @@ Tandem revisa cada carpeta de juegos y `ROMs` una vez, al arrancar y cada vez qu
 
 ### Juegos de varios discos
 
-Un juego de varios discos es **un solo ícono**, con una etiqueta **3 discos** en la pantalla de abajo.
+Un juego de varios discos es **un solo ícono**, y la pantalla de abajo dice **3 discos** en su línea de datos.
 
 - **Con una lista `.m3u`** en la carpeta, la lista es el juego, y los discos que nombra (al lado o en una subcarpeta) no son juegos aparte.
 - **Sin ella**, los archivos de la misma carpeta cuyos nombres solo cambian en la marca de disco son un solo juego: `Final Fantasy VII (USA) (Disc 1).chd`, `(Disc 2)`, `(Disc 3)`. `[CD 2]`, `(Disk 2 of 3)` y un ` CD2` al final también cuentan, en archivos del mismo tipo. El juego es el disco 1.
@@ -248,7 +248,7 @@ Si usas tu propia copia de `platforms.json` (`ROMs/tandem/platforms.json`), vuel
 
 </details>
 
-![Los detalles de un juego resaltado en la pantalla de abajo: su arte llenando la pantalla y fundiéndose con el logo, etiquetas, tiempo de juego y descripción.](../../site/assets/screenshots/guide/game-details-bottom.webp "Los detalles de un juego en la pantalla de abajo")
+![Los detalles de un juego resaltado en la pantalla de abajo: su arte llenando la pantalla y fundiéndose con el logo, una línea de datos, tiempo de juego y su historia, directamente sobre el arte.](../../site/assets/screenshots/guide/game-details-bottom.webp "Los detalles de un juego en la pantalla de abajo")
 
 ## Colecciones
 
@@ -550,7 +550,7 @@ Para cada juego tienes el tiempo total jugado, cuántas veces lo iniciaste y cu�
 
 ### Estadísticas
 
-La pantalla **Estadísticas** se abre desde <kbd>Start</kbd> › **Estadísticas y trofeos**, la app **Estadísticas** o **Trofeos** de la cuadrícula de íconos, o la etiqueta **★ Estadísticas** de la barra superior cuando está activada. <kbd>L1</kbd> / <kbd>R1</kbd> cambian de pestaña:
+La pantalla **Estadísticas** se abre desde <kbd>Start</kbd> › **Herramientas** › **Estadísticas**, la app **Estadísticas** o **Trofeos** de la cuadrícula de íconos, o la etiqueta **★ Estadísticas** de la barra superior cuando está activada. <kbd>L1</kbd> / <kbd>R1</kbd> cambian de pestaña:
 
 | Pestaña | Qué muestra |
 | --- | --- |

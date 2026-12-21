@@ -90,8 +90,8 @@ android {
         applicationId = "io.github.zahakj.tandem"
         minSdk = 30
         targetSdk = 34
-        versionCode = 35
-        versionName = "0.14.12"
+        versionCode = 37
+        versionName = "0.14.13"
         buildConfigField("long", "DISCORD_APP_ID", "${if (withDiscord) discordAppId else "0"}L")
         buildConfigField("boolean", "SELF_UPDATE", selfUpdate.toString())
         buildConfigField("String", "UPDATE_FROM", "\"$updateFrom\"")
@@ -217,6 +217,9 @@ dependencies {
     implementation("androidx.metrics:metrics-performance:1.0.0-beta01")
     // QR codes for Share my look's Show QR (LookScreens.kt): ZXing's encoder only, Apache-2.0 (GPL-3.0 compatible).
     implementation("com.google.zxing:core:3.5.3")
+    // Tandem Pass's Ed25519 signatures (pass/Ed25519.kt): Tink's constant-time implementation, Apache-2.0. Only its
+    // subtle Ed25519Sign/Ed25519Verify are used, so R8 keeps a few classes of it (no keysets, no protobuf).
+    implementation("com.google.crypto.tink:tink-android:1.24.0")
 
     if (withDiscord) {
         implementation(files(discordAar!!))

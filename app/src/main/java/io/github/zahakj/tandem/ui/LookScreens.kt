@@ -527,7 +527,7 @@ private fun GalleryDetails(e: GalleryEntry) {
             if (e.description.isNotBlank()) Text(e.description, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
             if (e.tags.isNotEmpty()) Text(e.tags.joinToString(" · "), style = MaterialTheme.typography.labelLarge, color = Palette.Lavender)
             Text(
-                android.text.format.Formatter.formatShortFileSize(Tx.context, e.size),
+                Tx.size(e.size),
                 style = MaterialTheme.typography.labelMedium, color = Palette.Muted,
             )
         }

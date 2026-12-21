@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -21,7 +20,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -583,16 +581,19 @@ private fun SettingsSide(focusedKey: androidx.compose.runtime.State<String?>, li
     SidePanel(key?.let(headerRow) ?: lines.firstOrNull { it.key == key }?.row, fallback)
 }
 
-/** A section heading in a settings list: small, spaced capitals with a hairline, and an optional aside. */
+/** A section heading in a settings list: small and muted with a hairline, and an optional aside. */
 @Composable
 fun SettingsHeader(title: String, note: String? = null) {
-    Row(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp, start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title.uppercase(io.github.zahakj.tandem.Lang.locale), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, letterSpacing = androidx.compose.ui.unit.TextUnit(1.4f, androidx.compose.ui.unit.TextUnitType.Sp), maxLines = 1)
-        Spacer(Modifier.width(10.dp))
-        Box(Modifier.weight(1f).height(1.dp).background(Palette.Muted.copy(alpha = 0.22f)))
-        if (note != null) {
+    Column(Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 2.dp, start = 4.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Sentence case, muted: a heading, not shouted capitals.
+            Text(title, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
             Spacer(Modifier.width(10.dp))
-            Text(note, style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
+            Box(Modifier.weight(1f).height(1.dp).background(Palette.Muted.copy(alpha = 0.22f)))
+        }
+        // The aside on its own line under the heading, whole (two lines at most), not cut off beside it.
+        if (note != null) {
+            Text(note, Modifier.padding(top = 3.dp, end = 4.dp), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -610,7 +611,7 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
     val serial = SettingsUi.flashSerial
     LaunchedEffect(serial) {
         if (SettingsUi.shouldFlash(flashKey)) {
-            repeat(2) { flash.animateTo(1f, tween(260)); flash.animateTo(0f, tween(420)) }
+            repeat(2) { flash.animateTo(1f, Motion.timed(260)); flash.animateTo(0f, Motion.timed(420)) }
         }
     }
     FocusCard(
@@ -654,14 +655,14 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                     row.picker -> PickValue(row.value, row.color, Modifier.widthIn(max = 240.dp))
                     // A row that steps without saying its options (built outside Settings, like the smart folder form).
                     else -> Row(Modifier.widthIn(max = 220.dp), verticalAlignment = Alignment.CenterVertically) {
-                        if (stepper) Text("‹", style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
+                        if (stepper) Text(Sides.chevron(isRtl, back = true), style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
                         if (stepper) Spacer(Modifier.width(6.dp))
                         if (row.value.isNotEmpty()) ValuePill(row.value, row.color, Modifier.weight(1f, fill = false))
                         if (stepper) Spacer(Modifier.width(6.dp))
-                        if (stepper) Text("›", style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
+                        if (stepper) Text(endChevron, style = MaterialTheme.typography.titleLarge, color = if (focused) row.color else Palette.Muted.copy(alpha = 0.35f))
                         if (row.kind == RowKind.Link) {
                             Spacer(Modifier.width(8.dp))
-                            Text("›", style = MaterialTheme.typography.titleLarge, color = Palette.Muted)
+                            Text(endChevron, style = MaterialTheme.typography.titleLarge, color = Palette.Muted)
                         }
                     }
                 }
@@ -698,8 +699,9 @@ private fun LabelAndEnd(modifier: Modifier, content: @Composable () -> Unit) {
 /** A value tag that ellipsizes instead of pushing the label away. */
 @Composable
 fun ValuePill(text: String, color: Color, modifier: Modifier = Modifier) {
-    Box(modifier.clip(RoundedCornerShape(50)).background(color.copy(alpha = 0.18f)).padding(horizontal = 10.dp, vertical = 3.dp)) {
-        FitText(text, MaterialTheme.typography.labelLarge, color = color)
+    // Plain words now, quiet beside the label (the row's colour is on its icon).
+    Box(modifier.padding(horizontal = 4.dp, vertical = 3.dp)) {
+        Text(text, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -725,7 +727,7 @@ private fun SidePanel(row: SettingRow?, fallback: @Composable () -> Unit) {
     ) {
         AnimatedContent(
             row,
-            transitionSpec = { fadeIn(tween(160, delayMillis = 70)) togetherWith fadeOut(tween(70)) },
+            transitionSpec = { fadeIn(Motion.timed(160, delayMillis = 70)) togetherWith fadeOut(Motion.timed(70)) },
             contentKey = { it?.label }, label = "side",
         ) { r ->
             if (r == null) {
@@ -764,8 +766,8 @@ private fun SidePanelContent(r: SettingRow) {
                 }
             }
         }
-        Spacer(Modifier.height(10.dp))
-        SettingsHints(r)
+        // The hints go to the details screen (HintsBelow), the only screen with button hints.
+        HintsBelow.Show(ownsA = r != null) { SettingsHintItems(r) }
     }
 }
 
@@ -773,18 +775,15 @@ private fun SidePanelContent(r: SettingRow) {
  * The button hints under the side panel: what A does for this kind of row (Next on a segmented choice, Choose where
  * it opens the picker), ◀▶ to move along the choices or slide a number, search and back.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun SettingsHints(r: SettingRow?) {
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (r != null) ButtonHint("A", r.aLabel, r.color)
-        if (r != null && (r.onLeft != null || r.onRight != null)) {
-            ButtonHint("◀▶", Tx.s(if (r.kind == RowKind.Slider) R.string.settings_hint_adjust else R.string.settings_hint_change), r.color)
-        }
-        if (r != null) ButtonHint("Y", Tx.s(R.string.handbook_learn_more), Palette.Butter)
-        ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky)
-        ButtonHint("B", Tx.s(R.string.common_back), Palette.Muted)
+fun SettingsHintItems(r: SettingRow?) {
+    if (r != null) ButtonHint("A", r.aLabel, r.color)
+    if (r != null && (r.onLeft != null || r.onRight != null)) {
+        ButtonHint("◀▶", Tx.s(if (r.kind == RowKind.Slider) R.string.settings_hint_adjust else R.string.settings_hint_change), r.color)
     }
+    if (r != null) ButtonHint("Y", Tx.s(R.string.handbook_learn_more), Palette.Butter)
+    ButtonHint("X", Tx.s(R.string.settings_hint_search), Palette.Sky, glyph = Glyph.Search)
+    ButtonHint("B", Tx.s(R.string.common_back), Palette.Lavender)
 }
 
 /**

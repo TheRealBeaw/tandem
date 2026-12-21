@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,7 +63,7 @@ fun SystemHeroDetails(platform: Platform, games: List<Game>, played: Long, hints
             Text(Tx.p(R.plurals.library_games, games.size), style = MaterialTheme.typography.titleMedium, color = color, textAlign = TextAlign.Center, maxLines = 1)
             if (played >= 60) Text(Tx.s(R.string.library_system_played_in, formatPlayLong(played)), style = MaterialTheme.typography.bodyMedium, color = Palette.Muted, maxLines = 1)
             Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) { hints() }
+            HintBar(Modifier.align(Alignment.End).awayUnderMenus()) { hints() }
         }
     }
     return true

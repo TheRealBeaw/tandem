@@ -93,8 +93,6 @@
     <string name="plaza_status_no_bt">Pas de Bluetooth sur cette console</string>
     <string name="plaza_empty_off">Active Bump et croise d’autres Tandem au fil de ta journée.</string>
     <string name="plaza_empty_off_action">Configurer Bump</string>
-    <string name="plaza_empty_none">Personne pour l’instant. Emmène ta console en balade !</string>
-    <string name="plaza_empty_none_action">Modifier mon Moi</string>
     <string name="plaza_empty_new">Personne de nouveau depuis ta dernière visite.</string>
     <string name="plaza_empty_new_action">Voir tout le monde</string>
     <string name="plaza_private_title">La Place se repose</string>
@@ -185,6 +183,11 @@
     <string name="plaza_settings_id_help_none">Ta clé Bump est créée sur cette console la première fois que tu actives Bump.</string>
     <string name="plaza_settings_id_action">Voir</string>
     <string name="plaza_settings_id_toast">Numéro de sécurité : %1$s</string>
+    <string name="plaza_settings_id_lost">Illisible</string>
+    <string name="plaza_settings_id_lost_help">Le keystore de cette console ne peut plus ouvrir ta clé Bump. Repartir de zéro crée une nouvelle clé : les gens que tu as croisés te verront comme quelqu’un de nouveau.</string>
+    <string name="plaza_settings_id_reset">Repartir de zéro</string>
+    <string name="plaza_id_reset_title">Repartir de zéro avec une nouvelle clé ?</string>
+    <string name="plaza_settings_id_reset_done">Nouvelle clé Bump créée.</string>
 
     <string name="plaza_on_toast">Bump est activé. Bonnes rencontres !</string>
     <string name="plaza_bt_off_toast">Bump est activé. Allume le Bluetooth pour commencer à croiser du monde.</string>

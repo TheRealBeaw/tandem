@@ -13,11 +13,12 @@
     <string name="panels_start_sort">ترتيب</string>
     <string name="panels_start_edit_grid">تعديل الشبكة</string>
     <string name="panels_start_undo">تراجع</string>
-    <string name="panels_start_edit_widgets">تعديل الأدوات</string>
     <string name="panels_start_hidden">المخفية</string>
     <string name="panels_start_settings">الإعدادات</string>
     <string name="panels_start_layout">التخطيط</string>
     <string name="panels_layout_hint_size">الحجم: %1$s</string>
+    <string name="panels_layout_hint_shows">يعرض: %1$s</string>
+    <string name="panels_layout_hint_side">الجهة: %1$s</string>
     <string name="panels_layout_hint_keep">احتفظ به</string>
     <string name="panels_layout_hint_cancel">إلغاء</string>
     <string name="panels_layout_hint_layout">التخطيط</string>

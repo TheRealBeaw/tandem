@@ -75,7 +75,7 @@ Tandem passe en revue chaque dossier de jeux et `ROMs` une fois chacun, au déma
 
 ### Jeux sur plusieurs disques
 
-Un jeu sur plusieurs disques ne fait **qu’une vignette**, avec une puce **3 disques** sur l’écran du bas.
+Un jeu sur plusieurs disques ne fait **qu’une vignette**, et l’écran du bas indique **3 disques** dans sa ligne d’infos.
 
 - **Avec une playlist `.m3u`** dans le dossier, la playlist est le jeu, et les disques qu’elle liste (à côté ou dans un sous-dossier) ne sont pas des jeux à part.
 - **Sans playlist**, les fichiers d’un même dossier dont les noms ne diffèrent que par une mention de disque forment un seul jeu : `Final Fantasy VII (USA) (Disc 1).chd`, `(Disc 2)`, `(Disc 3)`. `[CD 2]`, `(Disk 2 of 3)` et un ` CD2` final comptent aussi, pour des fichiers du même format. Le jeu, c’est le disque 1.
@@ -248,7 +248,7 @@ Si tu utilises ta propre copie de `platforms.json` (`ROMs/tandem/platforms.json`
 
 </details>
 
-![Les infos d’un jeu sélectionné sur l’écran du bas : son visuel remplit l’écran et se fond dans le logo, avec les puces, le temps de jeu et la description.](../../site/assets/screenshots/guide/game-details-bottom.webp "Les infos d’un jeu sur l’écran du bas")
+![Les infos d’un jeu sélectionné sur l’écran du bas : son visuel remplit l’écran et se fond dans le logo, avec une ligne d’infos, le temps de jeu et son histoire, posée à même le visuel.](../../site/assets/screenshots/guide/game-details-bottom.webp "Les infos d’un jeu sur l’écran du bas")
 
 ## Collections
 
@@ -550,7 +550,7 @@ Pour chaque jeu, tu as le temps de jeu total, le nombre de lancements et la date
 
 ### Stats
 
-L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Stats et trophées**, l’appli **Stats** ou **Trophées** sur la grille d’icônes, ou la pastille **★ Stats** de la barre du haut quand elle est activée. <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un onglet à l’autre :
+L’écran **Stats** s’ouvre depuis <kbd>Start</kbd> › **Outils** › **Stats**, l’appli **Stats** ou **Trophées** sur la grille d’icônes, ou la pastille **★ Stats** de la barre du haut quand elle est activée. <kbd>L1</kbd> / <kbd>R1</kbd> passent d’un onglet à l’autre :
 
 | Onglet | Ce qu’il montre |
 | --- | --- |

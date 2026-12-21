@@ -17,11 +17,12 @@
     <string name="panels_start_sort">Trier</string>
     <string name="panels_start_edit_grid">Modifier la grille</string>
     <string name="panels_start_undo">Annuler</string>
-    <string name="panels_start_edit_widgets">Modifier les widgets</string>
     <string name="panels_start_hidden">Masqués</string>
     <string name="panels_start_settings">Paramètres</string>
     <string name="panels_start_layout">Disposition</string>
     <string name="panels_layout_hint_size">Taille : %1$s</string>
+    <string name="panels_layout_hint_shows">Affiche : %1$s</string>
+    <string name="panels_layout_hint_side">Côté : %1$s</string>
     <string name="panels_layout_hint_keep">Garder</string>
     <string name="panels_layout_hint_cancel">Annuler</string>
     <string name="panels_layout_hint_layout">Disposition</string>

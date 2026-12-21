@@ -702,6 +702,6 @@
     <string name="grid_menu_size_sub">كلّما كبُرت البلاطة ظهرت صورة الجهاز وشعاره</string>
     <string name="grid_add_widgets_tab">الودجات</string>
     <string name="grid_add_tiles_tab">المربعات</string>
-    <string name="grid_add_widget_sizes">كل ودجة بكل مقاس متاح لها. A تضيفها.</string>
+    <string name="grid_add_widget_sizes">كل ودجة كما ستبدو تمامًا. L1 / R1 لاختيار المقاس، وA لإضافتها.</string>
     <string name="grid_menu_add_widget">أضف ودجة هنا</string>
 </resources>

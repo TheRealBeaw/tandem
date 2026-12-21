@@ -723,6 +723,6 @@
     <!-- Add to home: X switches between the tiles to add and the widgets (issue #68). -->
     <string name="grid_add_widgets_tab">Widgets</string>
     <string name="grid_add_tiles_tab">Tiles</string>
-    <string name="grid_add_widget_sizes">Every widget, in each size it comes in. A adds it.</string>
+    <string name="grid_add_widget_sizes">Every widget, drawn live. L1 / R1 picks its size, A adds it.</string>
     <string name="grid_menu_add_widget">Add a widget here</string>
 </resources>

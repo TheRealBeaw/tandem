@@ -10,7 +10,7 @@ autorisation n’est demandée.
 
 ## Pour commencer
 
-1. Ouvre la **Place** : sa vignette sur la grille d’icônes (deux amis), <kbd>Start</kbd> › **La Place**, ou
+1. Ouvre la **Place** : sa vignette sur la grille d’icônes (deux amis), <kbd>Start</kbd> › **Outils** › **La Place**, ou
    **Paramètres › Jeu et système › Bump › Ouvrir la Place**. La première fois, elle ouvre **Moi**, où tu crées ton
    Duo.
 2. Crée ton Duo (voir plus bas). Pip te guide en trois petites étapes.
@@ -126,7 +126,7 @@ croisés et quand vous vous êtes rencontrés.
   de nom n’y change rien : un blocage se fait sur sa clé, pas sur son nom. **Personnes bloquées**, dans les Paramètres, débloque tout le monde.
 
 La vignette de la Place affiche une pastille avec le nombre de nouvelles personnes, tout comme <kbd>Start</kbd> ›
-**La Place**. Ouvrir la Place quand il y a quelqu’un de nouveau joue le jingle Passby. Recroiser la même personne ne compte qu’une fois toutes les six heures (une famille sur
+**Outils** › **La Place**. Ouvrir la Place quand il y a quelqu’un de nouveau joue le jingle Passby. Recroiser la même personne ne compte qu’une fois toutes les six heures (une famille sur
 le même canapé ne compte pas toute la journée).
 
 ## Comment marche Bump
@@ -142,7 +142,9 @@ Deux Tandem se trouvent en Bluetooth LE et échangent leurs cartes en une second
   cas où il n’aurait pas été entendu) et ils échangent leurs cartes : chaque côté envoie un nombre aléatoire tout neuf,
   et chaque carte est signée sur le nombre de l’autre avec la clé de son propriétaire. Une carte enregistrée par
   quelqu’un ne peut être rejouée à personne, et une carte ne peut être ni falsifiée ni modifiée. Puis ils se quittent.
-- **Limites.** Douze échanges par heure au maximum, même en pleine foule, et un code déjà rencontré n’est pas recontacté.
+- **Limites.** Douze échanges par heure au maximum dans chaque sens (ceux que tu lances, ceux que les autres lancent),
+  même en pleine foule. Les tentatives qui n’apportent jamais de carte valable ont leur propre petit quota, pour ne pas
+  épuiser ceux-là. Un code déjà rencontré n’est pas recontacté, ni quelqu’un avec qui tu as échangé il y a quelques minutes.
 
 **Bump pendant le jeu** (Paramètres › Jeu et système › Bump) continue de croiser du monde quand un jeu est au premier
 plan, avec une notification (« Bump est activé »), et écoute alors moins souvent : 6 secondes toutes les minutes et
@@ -166,9 +168,9 @@ compte.
   ton temps de jeu, tes fichiers, tes jeux masqués. Rien du tout ne passe par Internet.
 - **Le mode privé** met Bump en pause et ferme la Place.
 - **Les enfants** : Bump est désactivé tant que personne ne l’active, les salutations sont toutes faites, les noms sont
-  nettoyés des caractères de contrôle, et Bloquer ne demande qu’un appui long.
+  nettoyés des caractères de contrôle, invisibles et empilés, et Bloquer ne demande qu’un appui long.
 - **Ta clé** est créée sur la console la première fois que Bump tourne, et gardée scellée par le keystore d’Android dans
-  le stockage de Tandem exclu des sauvegardes : jamais dans une sauvegarde ni nulle part ailleurs. Celles et ceux qui échangent avec toi gardent ta carte, et sa clé est toujours la même : la prochaine fois que tu seras à portée, ils sauront que c’est toi.
+  le stockage de Tandem exclu des sauvegardes : jamais dans une sauvegarde ni nulle part ailleurs. Celles et ceux qui échangent avec toi gardent ta carte, et sa clé est toujours la même : la prochaine fois que tu seras à portée, ils sauront que c’est toi. Tout appareil fait pour parler Bump peut obtenir ta carte de la même façon, même quelqu’un que tu as bloqué (avec une nouvelle clé à lui), et quelqu’un muni de deux radios pourrait relayer un échange entre deux Tandem éloignés : la Place montre avec qui tu as échangé, pas que cette personne était près de toi. Si un jour le keystore ne peut plus ouvrir ta clé, **ID Bump** dans les Paramètres le dit et propose **Repartir de zéro** (maintiens <kbd>A</kbd>) : une nouvelle clé, et les gens que tu as croisés te verront comme quelqu’un de nouveau.
 - **Vider la Place** oublie toutes les personnes croisées (ta carte, les blocages et ton compteur restent).
 
 Plus de détails dans [Confidentialité et scraping](privacy.md#bump).
@@ -177,7 +179,7 @@ Plus de détails dans [Confidentialité et scraping](privacy.md#bump).
 <summary>Pour les curieux : l’identité</summary>
 
 Ton identité Bump est une paire de clés Ed25519 créée à partir de 32 octets aléatoires, et elle ne quitte jamais la
-console. Le numéro de sécurité sous **ID Bump** est le base32 des 20 premiers octets du SHA-256 de la clé, par groupes
+console. Les cartes sont signées avec l’Ed25519 de Google Tink, qui manie la clé secrète en temps constant. Le numéro de sécurité sous **ID Bump** est le base32 des 20 premiers octets du SHA-256 de la clé, par groupes
 de quatre, et le PeerID libp2p de la clé commence par `12D3KooW`. Les cartes ont de la place en réserve (des extensions
 typées, signées avec le reste), pour que de nouvelles choses puissent arriver sans rien changer à ce que tu as.
 

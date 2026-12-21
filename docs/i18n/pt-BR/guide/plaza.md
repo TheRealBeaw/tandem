@@ -10,7 +10,7 @@ pedida.
 
 ## Como começar
 
-1. Abra a **Plaza**: o bloco dela na grade de ícones (uma dupla de amigos), <kbd>Start</kbd> › **Plaza**, ou
+1. Abra a **Plaza**: o bloco dela na grade de ícones (uma dupla de amigos), <kbd>Start</kbd> › **Ferramentas** › **Plaza**, ou
    **Configurações › Jogo e sistema › Esbarrão › Abrir a Plaza**. Na primeira vez abre o **Eu**, onde você cria o seu
    Duo.
 2. Crie o seu Duo (abaixo). O Pip guia você em três passos curtos.
@@ -121,7 +121,7 @@ quantos Tandems a pessoa já encontrou e quando vocês se conheceram.
 - **Bloquear**: some de vez. Os cartões dela passam a ser recusados, e o seu Tandem nunca envia o seu: ele descobre quem está do outro lado antes de dizer qualquer coisa. Um nome novo não
   contorna: o bloqueio é pela chave, não pelo nome. A opção de pessoas bloqueadas nas Configurações desbloqueia todas.
 
-O bloco da Plaza mostra um selo com quantos são novos, assim como <kbd>Start</kbd> › **Plaza**. Abrir a Plaza com
+O bloco da Plaza mostra um selo com quantos são novos, assim como <kbd>Start</kbd> › **Ferramentas** › **Plaza**. Abrir a Plaza com
 alguém novo toca o Passby. Esbarrar de novo na mesma pessoa conta uma vez a cada seis horas (uma família no mesmo
 sofá não conta o dia todo).
 
@@ -138,8 +138,9 @@ Dois Tandems se acham por Bluetooth LE e trocam cartões em cerca de um segundo:
   sido ouvido) e eles trocam cartões: cada lado envia um número aleatório novo, e cada cartão é assinado sobre o
   número do outro com a chave daquela pessoa. Um cartão gravado por alguém não pode ser reapresentado, nem
   falsificado ou alterado. Depois se soltam.
-- **Limites.** No máximo doze trocas por hora, por mais cheio que esteja, e um código já encontrado não é conectado de
-  novo.
+- **Limites.** No máximo doze trocas por hora em cada sentido (as que você começa e as que os outros começam), por mais
+  cheio que esteja. Tentativas que nunca trazem um cartão válido têm uma cota pequena só delas, então não gastam essas.
+  Um código já encontrado não é conectado de novo, nem alguém com quem você trocou há poucos minutos.
 
 **Esbarrão ao jogar** (Configurações › Jogo e sistema › Esbarrão) continua esbarrando com um jogo na frente, com uma
 notificação ("Esbarrão ativado"), e escuta menos: 6 segundos a cada um minuto e meio. Desligado (o padrão), o Esbarrão pausa sempre que o
@@ -162,9 +163,9 @@ Esbarrão desligado, quando a bateria importar.
   de jogo, arquivos, jogos ocultos. Nada vai para a internet.
 - **O modo privado** pausa o Esbarrão e fecha a Plaza.
 - **Crianças**: o Esbarrão fica desligado até alguém ligar, as saudações são prontas, os nomes são limpos de
-  caracteres de controle, e bloquear está a um toque longo.
+  caracteres de controle, invisíveis e empilhados, e bloquear está a um toque longo.
 - **A sua chave** é criada no portátil na primeira vez que o Esbarrão roda e guardada selada pelo cofre de chaves do
-  Android, no armazenamento sem backup do Tandem: nunca em um backup nem em outro lugar. Quem troca com você fica com o seu cartão, e a chave dele é sempre a mesma, então da próxima vez que você estiver por perto essa pessoa vai saber que é você.
+  Android, no armazenamento sem backup do Tandem: nunca em um backup nem em outro lugar. Quem troca com você fica com o seu cartão, e a chave dele é sempre a mesma, então da próxima vez que você estiver por perto essa pessoa vai saber que é você. Qualquer aparelho feito para falar Esbarrão consegue o seu cartão do mesmo jeito, até alguém que você bloqueou (com uma chave nova dele), e alguém com dois rádios poderia retransmitir uma troca entre dois Tandem distantes: a Plaza mostra com quem você trocou, não que a pessoa estava perto. Se um dia o cofre de chaves não conseguir mais abrir a sua chave, **ID do Esbarrão** nas Configurações avisa e oferece **Começar do zero** (segure <kbd>A</kbd>): uma chave nova, e quem você já conheceu vai te ver como alguém novo.
 - **Limpar a Plaza** esquece todos que você encontrou (o seu cartão, os bloqueios e a contagem ficam).
 
 Mais em [Privacidade e busca de arte](privacy.md#bump).
@@ -172,7 +173,8 @@ Mais em [Privacidade e busca de arte](privacy.md#bump).
 <details>
 <summary>Para os curiosos: a identidade</summary>
 
-A sua identidade no Esbarrão é um par de chaves Ed25519 feito de 32 bytes aleatórios, e ela nunca sai do portátil. O
+A sua identidade no Esbarrão é um par de chaves Ed25519 feito de 32 bytes aleatórios, e ela nunca sai do portátil. Os
+cartões são assinados com o Ed25519 do Google Tink, que trabalha com a chave secreta em tempo constante. O
 número de segurança em **ID do Esbarrão** é o base32 dos primeiros 20 bytes do SHA-256 da chave, em grupos de quatro, e o
 PeerID libp2p da chave começa em `12D3KooW`. Os cartões já reservam espaço para mais (extensões tipadas, assinadas
 junto), para que coisas novas venham sem mudar nada do que você tem.

@@ -10,7 +10,7 @@ before then.
 
 ## Getting started
 
-1. Open the **Plaza**: its tile on the icon grid (a pair of friends), <kbd>Start</kbd> › **Plaza**, or **Settings ›
+1. Open the **Plaza**: its tile on the icon grid (a pair of friends), <kbd>Start</kbd> › **Tools** › **Plaza**, or **Settings ›
    Play & system › Bump › Open the Plaza**. The first time it opens **Me**, where you make your Duo.
 2. Make your Duo (below). Pip walks you through it in three short steps.
 3. Switch on **Settings › Play & system › Bump › Bump**. Tandem first says what Bluetooth is used for,
@@ -115,7 +115,7 @@ whole card: their greeting, name, favourite and recent game (with its art, if yo
 - **Block**: they are gone for good. Their cards are refused from then on, and your Tandem never sends them yours: it learns who is on the other side before saying anything. A new
   name doesn't get round it: a block is by their key, not their name. **Blocked people** in Settings unblocks everyone.
 
-The Plaza tile shows a badge with how many people are new, and so does <kbd>Start</kbd> › **Plaza**. Opening the
+The Plaza tile shows a badge with how many people are new, and so does <kbd>Start</kbd> › **Tools** › **Plaza**. Opening the
 Plaza with someone new plays the Passby jingle. Bumping into the same person again counts once every six hours (a family on
 one sofa doesn't count all day).
 
@@ -132,7 +132,9 @@ Two Tandems find each other over Bluetooth LE and swap cards in about a second:
   in case it wasn't heard) and they swap cards: each side sends a fresh random number, and each card is signed over the
   other side's number with that person's own key. A card someone recorded can't be played to anyone again, and a card
   can't be faked or changed. Then they let go.
-- **Limits.** At most twelve swaps an hour, however crowded it gets, and a code already met isn't connected to again.
+- **Limits.** At most twelve swaps an hour each way (ones you start, ones others start), however crowded it gets.
+  Attempts that never bring a good card have a small budget of their own, so they can't use those up. A code already
+  met isn't connected to again, and nor is someone you swapped with a few minutes ago.
 
 **Bump while playing** (Settings › Play & system › Bump) keeps bumping while a game is in front, with a
 notification ("Bump is on"), and listens less often then: 6 seconds every minute and a half. Off (the default),
@@ -154,10 +156,10 @@ off, when the battery matters.
 - **What never goes out**: your location (Tandem doesn't ask for it), accounts, anything you typed, your library, play
   time, files, hidden games. Nothing at all goes online.
 - **Private mode** pauses Bump and closes the Plaza.
-- **Children**: Bump is off until someone turns it on, greetings are presets, names are cleaned of control
-  characters, and Block is one hold away.
+- **Children**: Bump is off until someone turns it on, greetings are presets, names are cleaned of control,
+  invisible and stacked characters, and Block is one hold away.
 - **Your key** is made on the handheld the first time Bump runs, and kept sealed by the Android keystore in
-  Tandem's no-backup storage: never in a backup or anywhere else. Whoever swaps with you gets your card, and its key is the same every time, so they can tell it is you the next time you are in reach.
+  Tandem's no-backup storage: never in a backup or anywhere else. Whoever swaps with you gets your card, and its key is the same every time, so they can tell it is you the next time you are in reach. Anything built to speak Bump can get your card the same way, even someone you blocked (with a new key of their own), and someone with two radios could relay a swap between two Tandems that are far apart: the Plaza shows who you swapped with, not that they were near. If the keystore ever can't open your key again, **Bump ID** in Settings says so and offers **Start fresh** (hold <kbd>A</kbd>): a new key, and the people you've met will see you as someone new.
 - **Clear Plaza** forgets everyone you've met (your card, blocks and bump count stay).
 
 More in [Privacy and scraping](privacy.md#bump).
@@ -165,7 +167,8 @@ More in [Privacy and scraping](privacy.md#bump).
 <details>
 <summary>For the curious: the identity</summary>
 
-Your Bump identity is an Ed25519 keypair made from 32 random bytes, and it never leaves the handheld. The safety
+Your Bump identity is an Ed25519 keypair made from 32 random bytes, and it never leaves the handheld. Cards are
+signed with Google Tink's Ed25519, which works with the secret key in constant time. The safety
 number under **Bump ID** is the base32 of the first 20 bytes of the key's SHA-256, in groups of four, and the key's
 libp2p PeerID starts `12D3KooW`. Cards carry room for more (typed extensions, signed with the rest), so new things
 can come without changing anything you have.

@@ -38,8 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -327,48 +326,37 @@ fun AchievementsTab() {
     }
 }
 
-private val greyscale = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
+/** Achievements earned of [total] in a game, and the colour they are counted in (RetroAchievements' butter, Steam's sky). */
+data class TrophyCount(val earned: Int, val total: Int, val color: Color) {
+    /** "🏆 12/40". */
+    val text: String get() = "🏆 $earned/$total"
+}
 
 /**
- * Achievement progress for the highlighted game, on the bottom screen. Looked up after a short pause on the game,
- * so scrolling past games doesn't send a request for each one.
+ * Achievement progress for the highlighted game, for the details' one line of trophies (TrophyStatusLine); null until
+ * known, or when there is none. Looked up after a short pause on the game, so scrolling past games doesn't send a
+ * request for each one.
  */
 @Composable
-fun AchievementsStrip(game: Game) {
+fun trophies(game: Game): TrophyCount? {
+    if (Privacy.isHidden(game)) return null
     // A Steam game (a .steam shortcut) has Steam's achievements, never RetroAchievements'.
-    if (SteamUi.applies(game)) { SteamStrip(game); return }
-    if (!RetroAchievements.enabled || Privacy.isHidden(game) || RetroAchievements.consoleId(game.platform.id) == null) return
+    if (SteamUi.applies(game)) return steamTrophies(game)
+    if (!RetroAchievements.enabled || RetroAchievements.consoleId(game.platform.id) == null) return null
     val progress by produceState(RetroAchievements.cachedProgress(game), game.key) {
         // The value carries over from the game shown before: start from this one's.
         value = RetroAchievements.cachedProgress(game)
         if (value == null) delay(700)
         value = runCatching { RetroAchievements.progress(game) }.getOrNull()
     }
-    AnimatedVisibility(progress != null && progress!!.total > 0, enter = fadeIn() + expandVertically()) {
-        val p = progress ?: return@AnimatedVisibility
-        val fraction = if (p.total == 0) 0f else p.earned / p.total.toFloat()
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("🏆 ${p.earned} / ${p.total}", style = MaterialTheme.typography.titleSmall, color = Palette.Butter)
-                Spacer(Modifier.width(10.dp))
-                Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(50)).background(Palette.NightDeep)) {
-                    Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(RoundedCornerShape(50)).background(Palette.Butter))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(if (p.earned == p.total) Tx.s(R.string.accounts_achievements_mastered) else "${(fraction * 100).toInt()}%", style = MaterialTheme.typography.labelLarge, color = Palette.Butter)
-            }
-            Spacer(Modifier.height(6.dp))
-            // Earned badges first, then the next few still to get (greyed).
-            val shown = remember(p) { (p.achievements.filter { it.earned }.takeLast(6) + p.achievements.filter { !it.earned }).take(9) }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (a in shown) {
-                    AsyncImage(
-                        a.badgeUrl, a.title,
-                        Modifier.size(34.dp).clip(RoundedCornerShape(8.dp)).alpha(if (a.earned) 1f else 0.45f),
-                        colorFilter = if (a.earned) null else greyscale,
-                    )
-                }
-            }
-        }
-    }
+    return progress?.takeIf { it.total > 0 }?.let { TrophyCount(it.earned, it.total, Palette.Butter) }
+}
+
+/** Achievement progress for [g] already fetched (never fetches), as [trophies] gives it; null when there is none. */
+fun cachedTrophies(g: Game): TrophyCount? {
+    if (Privacy.isHidden(g)) return null
+    io.github.zahakj.tandem.SteamAchievements.cached(g)?.takeIf { it.total > 0 }?.let { return TrophyCount(it.unlocked, it.total, Palette.Sky) }
+    if (!RetroAchievements.enabled) return null
+    val p = RetroAchievements.cachedProgress(g)?.takeIf { it.total > 0 } ?: return null
+    return TrophyCount(p.earned, p.total, Palette.Butter)
 }

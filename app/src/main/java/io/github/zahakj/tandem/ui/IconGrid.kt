@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -109,6 +110,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.Buttons
 import io.github.zahakj.tandem.Command
@@ -1081,6 +1085,8 @@ private fun ZoomHint(modifier: Modifier) {
         IconGrid.adding || FolderPopup.route != null || StartMenu.open || IconGrid.moving != null || IconGrid.selecting != null ||
         LayoutSwitch.open
     val alpha by animateFloatAsState(if (covered) 0f else 0.85f, Motion.fade(if (covered) 90 else 220), label = "grid-zoom-hint")
+    // A magnifier between L1 and R1 (Button hints: icons), or the word.
+    if (Store.settings.look.hintStyle != "words") return Box(modifier.graphicsLayer { this.alpha = alpha }) { ZoomGlyphHint(tappable = !covered) }
     Row(modifier.graphicsLayer { this.alpha = alpha }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         ButtonHint("L1", "", Palette.Lavender, tappable = !covered)
         Text(Tx.s(R.string.screens_switch_zoom), style = MaterialTheme.typography.labelLarge.onArt(), color = Palette.Text, maxLines = 1)
@@ -1547,7 +1553,8 @@ private fun GridHeroBanner(items: List<GridItem>, modifier: Modifier) {
                 Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(it.color.copy(alpha = 0.5f), Color.Transparent))))
             }
             Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(if (subject != null) 0.55f else 1f).padding(start = 30.dp, bottom = 6.dp, end = 30.dp).riseIn(key, 0, 14.dp).floating(key.hashCode(), bob = 3.dp, tilt = 0f)) {
-                Text(it.type.uppercase(), style = MaterialTheme.typography.labelLarge, color = lerp(it.color, Color.White, 0.35f), maxLines = 1)
+                // A quiet kicker in sentence case, not shouted capitals.
+                Text(it.type, style = MaterialTheme.typography.labelLarge, color = Color.White.copy(alpha = 0.72f), maxLines = 1)
                 Text(it.title, style = MaterialTheme.typography.displaySmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -1602,7 +1609,7 @@ private fun RowDetails(items: List<GridItem>, pip: Boolean, modifier: Modifier) 
                     if (pip) { Pip(if (big) 40.dp else 30.dp); Spacer(Modifier.width(12.dp)) }
                     Column(Modifier.weight(1f)) {
                         if (tall) Text(
-                            it.type.uppercase(), style = MaterialTheme.typography.labelLarge.onArt(), color = lerp(it.color, Palette.Text, 0.35f),
+                            it.type, style = MaterialTheme.typography.labelLarge.onArt(), color = Palette.Text.copy(alpha = 0.72f),
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         Text(
@@ -2223,10 +2230,15 @@ private fun PillDock(dock: List<String>, target: String?, modifier: Modifier) {
     val shape = dockIconShape
     PrefetchAppLooks(dock)
     androidx.compose.runtime.SideEffect { IconGrid.dockKeys = listOf("app:*") + dock.map { "app:$it" } }
+    val scroll = androidx.compose.foundation.rememberScrollState()
     Row(
+        // Clear of the X and Y corner hints either side, whatever the screen's width and the dock's length: a dock too
+        // long for the room between them scrolls (the highlighted icon is brought into view), fading at its ends.
         // A background in the pill shape, not a clip: a highlighted icon grows and glows past the pill.
-        modifier.background(Palette.Card.copy(alpha = if (look.dockBackground) 0.86f else 0f), RoundedCornerShape(50))
-            .padding(horizontal = 10.dp, vertical = 6.dp)
+        modifier.padding(horizontal = DockCornerClear).background(Palette.Card.copy(alpha = if (look.dockBackground) 0.86f else 0f), RoundedCornerShape(50))
+            .padding(vertical = 6.dp)
+            // The side padding inside the scroll, so a highlighted end icon grown by Focus size isn't cut at the edge.
+            .fadingEdges(scroll, horizontal = true, dpad = false).horizontalScroll(scroll).padding(horizontal = 10.dp)
             // Up goes back to the tile Down left, not to whichever tile sits above this icon (the dock is centred,
             // so focus search slid the highlight over a column or two).
             .onPreviewKeyEvent { e ->
@@ -2272,6 +2284,9 @@ private fun DockIcon(
 private fun sidePanelOnR2(): Boolean =
     io.github.zahakj.tandem.data.ControllerStore.bindings[Command.SidePanel] == io.github.zahakj.tandem.Binding.of(io.github.zahakj.tandem.Pad.R2)
 
+/** Room the dock keeps from each side for a corner hint: its 18 dp inset, the pill (about 60 dp) and a gap. */
+private val DockCornerClear = 88.dp
+
 /** Bottom corners: X swaps the screens (or searches), Y opens the tile menu. Tappable on a touch screen too. */
 @Composable
 private fun GridCornerHints(modifier: Modifier) {
@@ -2279,19 +2294,23 @@ private fun GridCornerHints(modifier: Modifier) {
     val swaps = ScreenRoles.xSwaps()
     // Trying layouts X and Y do nothing (the try-on pill says what does).
     Box(modifier.awayWhileTrying().padding(horizontal = 18.dp)) {
-        CornerButton("X", if (swaps) Glyph.Swap else Glyph.Eye, Modifier.align(Alignment.CenterStart)) {
+        // The screens are stacked, so they trade places up and down; Y opens a menu (equal lines, not Sort's).
+        CornerButton("X", if (swaps) Glyph.SwapScreens else Glyph.Search, Modifier.align(Alignment.CenterStart),
+            Tx.s(if (swaps) R.string.home_spot_hint_swap else R.string.screens_hint_search)) {
             if (swaps) ScreenRoles.toggle(ctx) else Nav.search = true
         }
-        CornerButton("Y", Glyph.Sort, Modifier.align(Alignment.CenterEnd)) {
+        CornerButton("Y", Glyph.Menu, Modifier.align(Alignment.CenterEnd), Tx.s(R.string.home_spot_hint_options)) {
             FocusMemory.get(Route.Home.key)?.let { k -> if (!k.startsWith("app:")) IconGrid.openMenu(k, null) }
         }
     }
 }
 
 @Composable
-private fun CornerButton(button: String, glyph: Glyph, modifier: Modifier, onTap: () -> Unit) {
+private fun CornerButton(button: String, glyph: Glyph, modifier: Modifier, label: String, onTap: () -> Unit) {
     Row(
+        // A screen reader says what it does: the glyph alone says nothing to it.
         modifier.clip(RoundedCornerShape(50)).background(Palette.Card.copy(alpha = 0.7f)).swallowTaps(onTap)
+            .semantics(mergeDescendants = true) { contentDescription = "$button: $label"; role = androidx.compose.ui.semantics.Role.Button }
             .padding(horizontal = 7.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
     ) {
@@ -2788,26 +2807,35 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
         }
         val subtitle = if (sorted) Tx.p(R.plurals.grid_items_sorted, tiles, tiles, io.github.zahakj.tandem.data.FolderSort.label(folder.sort)) else Tx.p(R.plurals.grid_items, tiles)
         FolderSheet(folder.name, subtitle, folderColor(folder.color), onBack = close, art = catalog.item("folder:$fid")?.art, trail = trail, fullscreen = full, actions = {
-            when {
-                moving != null && !moving.carried -> {
-                    ButtonHint("A", Tx.s(R.string.grid_hint_drop), Palette.Mint); Spacer(Modifier.width(10.dp))
-                    ButtonHint("B", Tx.s(R.string.grid_hint_cancel), Palette.Lavender); Spacer(Modifier.width(10.dp))
-                    ButtonHint("Y", Tx.s(R.string.grid_hint_carry), Palette.Butter); Spacer(Modifier.width(10.dp))
-                    ButtonHint("X", Tx.s(R.string.grid_hint_mark), Palette.Lavender); Spacer(Modifier.width(10.dp))
-                    ButtonHint("L1", "", Palette.Sky); Spacer(Modifier.width(3.dp))
-                    ButtonHint("R1", Tx.s(R.string.grid_hint_page), Palette.Sky)
-                }
-                IconGrid.moving?.carried == true -> ButtonHint("A", Tx.s(R.string.grid_hint_paste), Palette.Mint)
-                selecting -> SelectPill(fid, compact = true)
-                else -> {
-                    ButtonHint("X", FolderViews.label(FolderViews.next(folder.view)), Palette.Sky); Spacer(Modifier.width(10.dp))
-                    ButtonHint("L1", "", Palette.Sky); Spacer(Modifier.width(3.dp))
-                    ButtonHint("R1", Tx.s(ShoulderJump.label(folder.view)), Palette.Sky); Spacer(Modifier.width(10.dp))
-                    ButtonHint("Y", Tx.s(R.string.grid_hint_options), Palette.Butter)
-                    if (!sorted && folder.view == FolderViews.GRID) { Spacer(Modifier.width(10.dp)); ButtonHint("Y", Tx.s(R.string.grid_hint_hold_move), Palette.Muted, tappable = false) }
+            // Marking tiles keeps its pill (it is a button) in the header.
+            if (selecting) SelectPill(fid, compact = true)
+        }) {
+            // The hints themselves go to the details screen, like every hint (HintsBelow).
+            if (!selecting) HintsBelow.Show {
+                when {
+                    moving != null && !moving.carried -> {
+                        ButtonHint("A", Tx.s(R.string.grid_hint_drop), Palette.Mint); Spacer(Modifier.width(10.dp))
+                        ButtonHint("B", Tx.s(R.string.grid_hint_cancel), Palette.Lavender); Spacer(Modifier.width(10.dp))
+                        ButtonHint("Y", Tx.s(R.string.grid_hint_carry), Palette.Butter); Spacer(Modifier.width(10.dp))
+                        ButtonHint("X", Tx.s(R.string.grid_hint_mark), Palette.Lavender); Spacer(Modifier.width(10.dp))
+                        ButtonHint("L1", "", Palette.Sky); Spacer(Modifier.width(3.dp))
+                        ButtonHint("R1", Tx.s(R.string.grid_hint_page), Palette.Sky)
+                    }
+                    IconGrid.moving?.carried == true -> ButtonHint("A", Tx.s(R.string.grid_hint_paste), Palette.Mint)
+                    else -> {
+                        // X names the view it goes to (its meaning changes), so it keeps its words; zoom and the menu are
+                        // pictures like everywhere else (Button hints: icons).
+                        ButtonHint("X", FolderViews.label(FolderViews.next(folder.view)), Palette.Sky); Spacer(Modifier.width(10.dp))
+                        if (folder.view == FolderViews.GRID && Store.settings.look.hintStyle != "words") ZoomGlyphHint() else {
+                            ButtonHint("L1", "", Palette.Sky); Spacer(Modifier.width(3.dp))
+                            ButtonHint("R1", Tx.s(ShoulderJump.label(folder.view)), Palette.Sky)
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        ButtonHint("Y", Tx.s(R.string.grid_hint_options), Palette.Butter, glyph = Glyph.Menu)
+                        if (!sorted && folder.view == FolderViews.GRID) { Spacer(Modifier.width(10.dp)); ButtonHint("Y", Tx.s(R.string.grid_hint_hold_move), Palette.Muted, tappable = false) }
+                    }
                 }
             }
-        }) {
             // The Shelf and Case views; a tile being moved or marked shows the grid, where that happens.
             if (folder.view != FolderViews.GRID && moving == null && !selecting && IconGrid.moving?.carried != true) {
                 val sections = remember(folder, catalog, config) { shelfSections(folder, catalog) }

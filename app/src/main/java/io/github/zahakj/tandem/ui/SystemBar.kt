@@ -377,7 +377,9 @@ private fun BarItem(
 /** The round button itself, at any size: the tool's colour, lit a touch from above, the glyph in a light tint. */
 @Composable
 internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
-    val tone = SystemBar.tone(id)
+    // Bar buttons: muted puts every button in one quiet tone with a light glyph; colourful (the default) gives each its own.
+    val muted = Store.settings.look.barButtons == "muted"
+    val tone = if (muted) androidx.compose.ui.graphics.lerp(Palette.Card, Palette.Text, 0.16f) else SystemBar.tone(id)
     Box(
         Modifier.size(size)
             .shadow(size * 0.12f, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
@@ -387,7 +389,7 @@ internal fun BarButton(id: String, size: androidx.compose.ui.unit.Dp) {
     ) {
         // The chart's bars stand on a baseline low in its square: lifted so its middle lines up with the others'.
         val nudge = if (id == "stats") -(size * 0.03f) else 0.dp
-        GlyphIcon(SystemBar.glyph(id), SystemBar.ink(id), Modifier.offset(y = nudge).size(size * 0.58f))
+        GlyphIcon(SystemBar.glyph(id), if (muted) Palette.Text.copy(alpha = 0.9f) else SystemBar.ink(id), Modifier.offset(y = nudge).size(size * 0.58f))
     }
 }
 

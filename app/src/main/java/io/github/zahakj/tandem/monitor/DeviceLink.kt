@@ -2,7 +2,6 @@ package io.github.zahakj.tandem.monitor
 
 import android.content.Context
 import android.provider.Settings
-import android.text.format.Formatter
 import android.util.Log
 import io.github.zahakj.tandem.AynDevice
 import io.github.zahakj.tandem.GameResume
@@ -175,7 +174,7 @@ object DeviceLink {
         val players = runCatching { ctx.assets.open("platforms.json").bufferedReader().use { it.readText() } }.getOrNull()?.let(KnownPlayers::packages).orEmpty()
         val close = MemoryMap.bulkClose(look.apps, players, ctx.packageName, MemoryProbe.inputs(ctx), MemoryProbe.home(ctx))
         val done = close.count { MemoryProbe.close(it.pkg) }
-        val free = MemoryProbe.meminfo()?.available?.let { io.github.zahakj.tandem.Tx.numbers(Formatter.formatShortFileSize(ctx, it)) }
+        val free = MemoryProbe.meminfo()?.available?.let { io.github.zahakj.tandem.Tx.size(it) }
         return Cleaned(done, free)
     }
 

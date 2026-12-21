@@ -147,6 +147,13 @@ object LayoutSwitch {
         return knob.options.firstOrNull { it.first == knob.get(look) }?.second ?: knob.options.first().second
     }
 
+    /** The knob as the pill says it, named for what it changes: "Size: Large", "Shows: Systems", "Side: Left". */
+    fun sizeHint(): String? {
+        val value = sizeLabel() ?: return null
+        val knob = knobFor(kind, options().getOrNull(index)?.first ?: return null) ?: return null
+        return Tx.s(knob.label, value)
+    }
+
     /** Puts the tried layout on (after it rested a moment: LayoutSwitchHost). */
     internal fun tryHighlighted() {
         val id = options().getOrNull(index)?.first ?: return
@@ -316,7 +323,7 @@ fun TryOnHints(modifier: Modifier = Modifier) {
 }
 
 /** A layout's own size (or the one setting most like it): L2 / R2 while trying it. */
-private class Knob(val options: List<Pair<String, String>>, val get: (Look) -> String, val set: (Look, String) -> Look)
+private class Knob(val options: List<Pair<String, String>>, val get: (Look) -> String, val label: Int = R.string.panels_layout_hint_size, val set: (Look, String) -> Look)
 
 private fun knobFor(kind: LayoutSwitch.Kind, id: String): Knob? {
     val cardSizes = { Grid.sizes.filter { !it.first.startsWith("cols:") } }
@@ -325,8 +332,9 @@ private fun knobFor(kind: LayoutSwitch.Kind, id: String): Knob? {
             // Icons across the screen, biggest first; fixed rows give way to the size picked.
             "grid" -> Knob((5..9).map { "$it" to IconGrid.sizeName(it) }, { it.gridAcross.toString() }) { l, v -> l.copy(gridAcross = v.toInt(), gridRows = 0) }
             "shelves" -> Knob(cardSizes().filter { it.first != "huge" }, { it.gridSize }) { l, v -> l.copy(gridSize = v) }
-            "orbit" -> Knob(Orbit.Groups, { it.orbitGroups }) { l, v -> l.copy(orbitGroups = v) }
-            "spotlight" -> Knob(SpotlightMode.Rails, { it.spotlightRail }) { l, v -> l.copy(spotlightRail = v) }
+            // Orbit's knob is which groups it shows, Spotlight's which side its rail is on: not sizes.
+            "orbit" -> Knob(Orbit.Groups, { it.orbitGroups }, R.string.panels_layout_hint_shows) { l, v -> l.copy(orbitGroups = v) }
+            "spotlight" -> Knob(SpotlightMode.Rails, { it.spotlightRail }, R.string.panels_layout_hint_side) { l, v -> l.copy(spotlightRail = v) }
             "stage" -> Knob(StageMode.Covers, { it.stageCovers }) { l, v -> l.copy(stageCovers = v) }
             else -> null
         }
@@ -417,23 +425,20 @@ private fun TryOnBrackets(modifier: Modifier) {
 @Composable
 private fun TryOnPill(modifier: Modifier) {
     val name = LayoutSwitch.options().getOrNull(LayoutSwitch.index)?.second?.substringBefore(" (").orEmpty()
-    val size = LayoutSwitch.sizeLabel()
+    val size = LayoutSwitch.sizeHint()
     Row(
         modifier.graphicsLayer { shape = RoundedCornerShape(50); clip = true; shadowElevation = 14f * density }
             .background(Palette.Card.copy(alpha = 0.94f)).padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        ButtonHint("L1", "", Palette.Lavender, onClick = { LayoutSwitch.step(-1) })
-        Text("◂ $name ▸", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = Palette.Butter, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        ButtonHint("R1", "", Palette.Lavender, onClick = { LayoutSwitch.step(1) })
+        // The name (tap either side to step) and the size; the buttons are on the details screen (TryOnHints).
+        Text("◂", Modifier.swallowTaps { LayoutSwitch.step(-1) }, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = Palette.Butter)
+        Text(name, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = Palette.Butter, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("▸", Modifier.swallowTaps { LayoutSwitch.step(1) }, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.ExtraBold), color = Palette.Butter)
         if (size != null) {
             Dot()
-            ButtonHint("L2", "", Palette.Sky, onClick = { LayoutSwitch.size(-1) })
-            ButtonHint("R2", Tx.s(R.string.panels_layout_hint_size, size), Palette.Sky, onClick = { LayoutSwitch.size(1) })
+            Text(size, style = MaterialTheme.typography.labelLarge, color = Palette.Text, maxLines = 1)
         }
-        Dot()
-        ButtonHint("A", Tx.s(R.string.panels_layout_hint_keep), Palette.Mint, onClick = { LayoutSwitch.keep() })
-        ButtonHint("B", Tx.s(R.string.panels_layout_hint_cancel), Palette.Peach, onClick = { LayoutSwitch.cancel() })
     }
 }
 

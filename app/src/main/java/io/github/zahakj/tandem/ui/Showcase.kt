@@ -107,7 +107,7 @@ fun Showcase(labels: List<String>, current: Int, modifier: Modifier = Modifier, 
     Column(modifier.fillMaxWidth()) {
         // The scene alone in its frame, nothing drawn over it: the caption is a line of its own under it.
         Box(Modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(16.dp)).background(Palette.NightDeep)) {
-            Crossfade(i, animationSpec = tween(450), label = "showcase") { k -> Box(Modifier.fillMaxSize()) { frame(k) } }
+            Crossfade(i, animationSpec = Motion.timed(450), label = "showcase") { k -> Box(Modifier.fillMaxSize()) { frame(k) } }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

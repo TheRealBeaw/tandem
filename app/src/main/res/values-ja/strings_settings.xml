@@ -241,7 +241,7 @@
     <string name="settings_search_where_layouts">ホームとレイアウト › レイアウト</string>
     <string name="settings_search_where_scrape">ライブラリとアート › ライブラリの情報を取得</string>
     <string name="settings_search_where_sources">ライブラリとアート › 取得元の設定</string>
-    <string name="settings_search_where_stats">Start › 記録とトロフィー</string>
+    <string name="settings_search_where_stats">Start › ツール › 記録</string>
     <string name="settings_search_theme">テーマ</string>
     <string name="settings_search_layout">レイアウト</string>
     <string name="settings_search_kinds">ダウンロードするアートワーク</string>

@@ -1,0 +1,9 @@
+Tandem 0.14.13
+- Choose the tab a Console system opens on: Recent, All games or where you left off.
+- Add widgets from a gallery of live previews.
+- Button hints on the bottom screen, as icons or words.
+- Leaner Start menu: Tools holds all of Tandem's apps.
+- Game facts as one clean line.
+- Bump: signed cards, tighter limits, Start fresh. Still off by default.
+- AynRamScript status and watchlist in Settings. Thanks TheRealBeaw!
+- Smoother Start menu; text reads on bright art.

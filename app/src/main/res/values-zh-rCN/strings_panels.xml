@@ -13,11 +13,12 @@
     <string name="panels_start_sort">排序</string>
     <string name="panels_start_edit_grid">编辑网格</string>
     <string name="panels_start_undo">撤销</string>
-    <string name="panels_start_edit_widgets">编辑小组件</string>
     <string name="panels_start_hidden">已隐藏</string>
     <string name="panels_start_settings">设置</string>
     <string name="panels_start_layout">布局</string>
     <string name="panels_layout_hint_size">大小：%1$s</string>
+    <string name="panels_layout_hint_shows">显示：%1$s</string>
+    <string name="panels_layout_hint_side">位置：%1$s</string>
     <string name="panels_layout_hint_keep">保留</string>
     <string name="panels_layout_hint_cancel">取消</string>
     <string name="panels_layout_hint_layout">布局</string>

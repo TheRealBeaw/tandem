@@ -34,11 +34,27 @@ Na tela inferior (duas colunas), o largo é um cartão grande de duas linhas. Na
 
 Com a grade de ícones como início, os widgets também podem ficar na própria grade, entre os ícones.
 
-1. <kbd>Start</kbd> › **Novo ›** › **Widget…** lista todos os widgets com os tamanhos que têm; <kbd>A</kbd> num tamanho adiciona onde couber. <kbd>X</kbd> em **Adicionar ao início**, <kbd>Y</kbd> num bloco › **Adicionar um widget aqui** e **Novo ›** › **Widget…** num espaço vazio abrem a mesma lista.
+1. <kbd>Start</kbd> › **Novo ›** › **Widget…** abre a [galeria de widgets](#the-widget-gallery). <kbd>X</kbd> em **Adicionar ao início**, <kbd>Y</kbd> num bloco › **Adicionar um widget aqui** e **Novo ›** › **Widget…** num espaço vazio também abrem.
 2. Um widget na grade cobre 1×1, 2×1, 1×2 ou 2×2 células; pequeno, médio, alto e largo são desenhados assim.
 3. <kbd>Y</kbd> nele dá **Opções do widget…** (as mesmas de cima) e **Editar**, que reúne tudo na página **Opções** (um widget tem pouco para páginas próprias de **Aparência** e **Organizar**): **Redimensionar** (<kbd>A</kbd> lista os tamanhos, com o atual marcado), as ações próprias e **Remover widget**. Segure <kbd>Y</kbd> para mover; enquanto move, <kbd>Y</kbd> muda para o próximo tamanho que couber.
 
 **Configurações › Início e layout › Dock e widgets › Widgets na grade** escolhe onde **Novo › Widget…** em um espaço vazio coloca um widget novo: **Em células** (o padrão) ou **Como linha**, na linha de widgets ao fim de uma grade vertical. Os já colocados ficam onde estão.
+
+### A galeria de widgets
+
+A galeria mostra cada widget do Tandem como um cartão ao vivo, desenhado do jeito que ele fica de verdade: sua bateria, seu relógio, seus jogos. O destacado aparece grande à esquerda, sobre um esboço das casas da grade, no tamanho que vai ocupar. Embaixo ficam os tamanhos dele em formatos de casas, com o escolhido preenchido.
+
+![Adicionar um widget: Armazenamento destacado e desenhado grande sobre um esboço das células da grade, os tamanhos embaixo entre L1 e R1, e os outros widgets como cartões ao vivo: Bateria, Relógio, Jogando agora, Continuar jogando e Favoritos.](../../site/assets/screenshots/guide/widget-gallery.webp "A galeria de widgets")
+
+| Botão | Na galeria de widgets |
+| --- | --- |
+| Direcional | Escolher um widget |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Menor ou maior (ou toque num tamanho) |
+| <kbd>A</kbd> | Colocar na grade, onde couber |
+| <kbd>X</kbd> | Os blocos para adicionar no lugar (sistemas, pastas, apps) |
+| <kbd>B</kbd> | Fechar |
+
+**Widget do Android** também está na galeria: <kbd>A</kbd> nele abre a lista de widgets dos seus apps (veja [Widgets do Android](#android-widgets)).
 
 ## Consoles e widgets juntos
 

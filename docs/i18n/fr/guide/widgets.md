@@ -34,11 +34,27 @@ Sur l’écran du bas (deux colonnes), Large devient une grande carte haute de d
 
 Quand l’accueil est la grille d’icônes, les widgets peuvent aussi se poser sur la grille elle-même, au milieu des icônes.
 
-1. <kbd>Start</kbd> › **Nouveau ›** › **Widget…** liste tous les widgets avec leurs tailles ; <kbd>A</kbd> sur une taille l’ajoute là où il tient. <kbd>X</kbd> dans **Ajouter à l’accueil**, <kbd>Y</kbd> sur une vignette › **Ajouter un widget ici** et **Nouveau ›** › **Widget…** sur une case vide ouvrent la même liste.
+1. <kbd>Start</kbd> › **Nouveau ›** › **Widget…** ouvre la [galerie de widgets](#the-widget-gallery). <kbd>X</kbd> dans **Ajouter à l’accueil**, <kbd>Y</kbd> sur une vignette › **Ajouter un widget ici** et **Nouveau ›** › **Widget…** sur une case vide l’ouvrent aussi.
 2. Un widget sur la grille couvre 1×1, 2×1, 1×2 ou 2×2 cases ; Petit, Moyen, Haut et Large s’affichent ainsi.
 3. <kbd>Y</kbd> dessus propose **Options du widget…** (les mêmes réglages que plus haut) et **Modifier**, qui réunit tout sur sa page **Options** (un widget a trop peu de choses pour avoir ses propres pages **Allure** et **Organiser**) : **Redimensionner** (<kbd>A</kbd> liste ses tailles, l’actuelle cochée), ses propres actions, et **Retirer le widget**. Maintiens <kbd>Y</kbd> pour le déplacer ; pendant le déplacement, <kbd>Y</kbd> le fait passer à la taille suivante qui tient.
 
 **Paramètres › Accueil et disposition › Dock et widgets › Widgets sur la grille** choisit où **Nouveau › Widget…** sur une case vide pose un nouveau widget : **En cases** (par défaut) ou **En rangée**, dans la rangée de widgets au bout d’une grille qui défile de haut en bas. Les widgets déjà placés restent où ils sont.
+
+### La galerie de widgets
+
+La galerie montre chaque widget de Tandem en carte vivante, dessiné tel qu’il est vraiment : ta batterie, ton horloge, tes jeux. Celui qui est sélectionné s’affiche en grand à gauche, sur un croquis des cases de la grille, à la taille qu’il prendra. Ses tailles sont dessous, en petites formes de cases, celle choisie remplie.
+
+![Ajouter un widget : Stockage sélectionné et dessiné en grand sur une esquisse des cases de la grille, ses tailles dessous entre L1 et R1, et les autres widgets en cartes vivantes : Batterie, Horloge, En cours, Reprendre et Favoris.](../../site/assets/screenshots/guide/widget-gallery.webp "La galerie de widgets")
+
+| Bouton | Dans la galerie de widgets |
+| --- | --- |
+| Croix | Choisir un widget |
+| <kbd>L1</kbd> / <kbd>R1</kbd> | Plus petit ou plus grand (ou touche une taille) |
+| <kbd>A</kbd> | Le poser sur la grille, là où il tient |
+| <kbd>X</kbd> | Les vignettes à ajouter à la place (systèmes, dossiers, applis) |
+| <kbd>B</kbd> | Fermer |
+
+**Widget Android** est aussi dans la galerie : <kbd>A</kbd> dessus ouvre la liste des widgets de tes applis (voir [Widgets Android](#android-widgets)).
 
 ## Consoles et widgets ensemble
 

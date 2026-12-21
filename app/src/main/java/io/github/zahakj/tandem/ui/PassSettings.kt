@@ -266,7 +266,16 @@ fun passSettings(): SettingSection {
                     Toasts.show(Tx.s(R.string.plaza_settings_cleared))
                 }
             },
-            SettingRow(
+            // A key the keystore can no longer open: the row says so and offers a fresh start, behind a hold.
+            if (id == null && TandemPass.unreadable) SettingRow(
+                Tx.s(R.string.plaza_settings_id), Tx.s(R.string.plaza_settings_id_lost), Palette.Peach, Glyph.Key,
+                Tx.s(R.string.plaza_settings_id_lost_help), action = Tx.s(R.string.plaza_settings_id_reset), en = "Bump ID",
+                keywords = "identity key fingerprint safety number concord id reset start fresh",
+            ) {
+                Confirm.hold(Tx.s(R.string.plaza_id_reset_title), Tx.s(R.string.plaza_settings_id_lost_help), Tx.s(R.string.plaza_settings_id_reset)) {
+                    TandemPass.resetIdentity(ctx) { Toasts.show(Tx.s(R.string.plaza_settings_id_reset_done)) }
+                }
+            } else SettingRow(
                 Tx.s(R.string.plaza_settings_id), id?.fingerprint?.substringBefore(' ')?.let { "$it …" } ?: if (hasId) "" else Tx.s(R.string.plaza_settings_id_none), // tx-ok: an ID and an ellipsis
                 Palette.Lavender, Glyph.Key,
                 id?.let { Tx.s(R.string.plaza_settings_id_help, it.fingerprint) } ?: Tx.s(R.string.plaza_settings_id_help_none),

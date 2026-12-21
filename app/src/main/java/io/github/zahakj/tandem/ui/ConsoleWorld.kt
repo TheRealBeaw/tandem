@@ -100,14 +100,34 @@ object ConsoleWorld {
         if (look.homeLayout == "console" && look.openView == "world") enter(platformId) else Nav.go(Route.System(platformId))
     }
 
+    /** The tab each system's world was last on, for "last" in [WorldStart] (this run only). */
+    internal val lastTab = mutableMapOf<String, String>()
+
     internal const val RECENT = "wr:"
     internal const val TOP = "wt:"
     internal const val ALL = "wa:"
     internal const val MORE = "wm:"
 }
 
+/** Which tab a world opens on ([io.github.zahakj.tandem.data.Look.worldStart]). */
+internal object WorldStart {
+    const val RECENT = "recent"
+    const val ALL = "all"
+    const val LAST = "last"
+
+    /** The index in [ids] (the world's tabs, empty ones left out) to open on for [start], [last] being the tab it was left on. */
+    fun tab(ids: List<String>, start: String, last: String?): Int {
+        val want = when (start) {
+            ALL -> ALL
+            LAST -> last
+            else -> null
+        }
+        return want?.let { ids.indexOf(it) }?.takeIf { it >= 0 } ?: 0
+    }
+}
+
 /** One of a world's tabs: its strip entry and its row. */
-private class WorldTab(val strip: StripGroup, val entries: List<HomeEntry>)
+private class WorldTab(val id: String, val strip: StripGroup, val entries: List<HomeEntry>)
 
 /** The world's tabs for [lib]: only those with something in them, so a system never played opens on All games. */
 private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color: Color): List<WorldTab> {
@@ -147,10 +167,10 @@ private fun worldTabs(ctx: android.content.Context, lib: PlatformLibrary, color:
         )
     }
     return listOf(
-        WorldTab(StripGroup(recent.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_recent), Palette.Mint), recent),
-        WorldTab(StripGroup(top.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_top), Palette.Butter), top),
-        WorldTab(StripGroup(all.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_all), color), all),
-        WorldTab(StripGroup(more.first().key, Tx.s(R.string.home_world_more), Palette.Lavender), more),
+        WorldTab(WorldStart.RECENT, StripGroup(recent.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_recent), Palette.Mint), recent),
+        WorldTab("top", StripGroup(top.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_top), Palette.Butter), top),
+        WorldTab(WorldStart.ALL, StripGroup(all.firstOrNull()?.key ?: "", Tx.s(R.string.home_world_all), color), all),
+        WorldTab("more", StripGroup(more.first().key, Tx.s(R.string.home_world_more), Palette.Lavender), more),
     ).filter { it.entries.isNotEmpty() }
 }
 
@@ -165,12 +185,17 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
     val keys = remember(tabs) { tabs.flatMap { t -> t.entries.map { it.key } } }
     // The remembered entry (L1 / R1 and a tab tap move it, then tick) says which tab is open.
     val remembered = Nav.focusTick.let { FocusMemory.get(route) }?.takeIf { it in keys }
-    var focusedKey by remember(id) { mutableStateOf(remembered ?: tabs.firstOrNull()?.entries?.firstOrNull()?.key) }
+    // Where the world opens: Settings › Home & layout › Systems open on (Recent, All games or the tab it was left on).
+    var focusedKey by remember(id) {
+        val start = WorldStart.tab(tabs.map { it.id }, Store.settings.look.worldStart, ConsoleWorld.lastTab[id])
+        mutableStateOf(remembered ?: tabs.getOrNull(start)?.entries?.firstOrNull()?.key)
+    }
     // Moving along a row stays in its tab: derived, so the world recomposes when the tab changes, not on every step.
     val tab by remember(tabs, remembered) {
         androidx.compose.runtime.derivedStateOf { val anchor = remembered ?: focusedKey; tabs.indexOfFirst { t -> t.entries.any { it.key == anchor } }.coerceAtLeast(0) }
     }
     val row = tabs.getOrNull(tab)?.entries.orEmpty()
+    LaunchedEffect(id, tab) { tabs.getOrNull(tab)?.let { ConsoleWorld.lastTab[id] = it.id } }
     val systemHero = remember(id, Store.meta) { ThemePacks.systemHero(id) ?: heroOf(Collections.visible(lib.games)) }
     val systemLogo = remember(id) { ThemePacks.systemLogo(id) }
     // The highlight's art once it rests; the system's own while nothing with art is highlighted. Watched in an effect, so
@@ -209,10 +234,7 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
                 Tx.p(R.plurals.home_games_count, Collections.visible(lib.games).size) to color,
                 live = liveTab(tabs.map { it.strip }, tabs.flatMap { it.entries }),
             )
-            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().padding(start = 30.dp, end = 30.dp), contentAlignment = Alignment.BottomStart) {
-                val room = maxHeight
-                shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) }
-            }
+            ConsoleWordsRoom(Modifier.weight(1f)) { room -> shown?.let { ConsoleWords(it, Modifier.fillMaxWidth(), room) } }
             AnimatedContent(tab, label = "world-row", transitionSpec = { fadeIn(Motion.fade(200)) togetherWith fadeOut(Motion.fade(120)) }) { t ->
                 val items = tabs.getOrNull(t)?.entries.orEmpty()
                 ConsoleRow(items, items, route) { e ->
@@ -231,7 +253,9 @@ internal fun ConsoleWorldHome(lib: PlatformLibrary) {
 /** The world's name: the system's logo when its art has one, else its name in big type, on a dot of its colour. */
 @Composable
 private fun WorldHeader(name: String, logo: java.io.File?, color: Color, modifier: Modifier) {
-    Row(modifier.heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
+    val spot = rememberArtSpot()
+    Row(modifier.heightIn(min = 44.dp).artScrim(spot, ArtScrim.None), verticalAlignment = Alignment.CenterVertically) {
+      ProvideArtNeed(spot) {
         Box(Modifier.size(12.dp).clip(CircleShape).background(color))
         Spacer(Modifier.width(12.dp))
         if (logo != null) {
@@ -242,6 +266,7 @@ private fun WorldHeader(name: String, logo: java.io.File?, color: Color, modifie
                 color = Palette.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
+      }
     }
 }
 

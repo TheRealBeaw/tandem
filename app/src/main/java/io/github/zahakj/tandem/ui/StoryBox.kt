@@ -1,9 +1,6 @@
 package io.github.zahakj.tandem.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -33,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
@@ -222,6 +218,9 @@ private val HintInset = 3.dp
  * With a [game] there is a way to the rest: the Read hint in the box's end corner (the Read button, R3 unless
  * rebound), shown only when something is hidden, and a tap anywhere on the story; both open [StoryReader].
  *
+ * [quiet] (the details screen's story, plain on the art): the Read hint sits inline at the last line's end as a plain
+ * button hint, like the hints in the corner, with no pill of its own, and only the last line fades; with [white] its words are white, as on a hero's art.
+ *
  * Cheap on purpose: the text is laid out once, whole, and moved in its own graphics layer; a frame of the scroll
  * changes one float, read only in that layer and in the fade's draw, so nothing is composed or measured again.
  */
@@ -229,6 +228,7 @@ private val HintInset = 3.dp
 fun ClippedStory(
     story: String, style: TextStyle, color: Color, modifier: Modifier = Modifier,
     game: Game? = null, lines: Int = Int.MAX_VALUE, rest: Any? = null, paused: Boolean = false, hint: Boolean = game != null,
+    quiet: Boolean = false, white: Boolean = false,
 ) {
     val clip = remember(story, lines) { StoryClip() }
     val density = LocalDensity.current
@@ -257,7 +257,7 @@ fun ClippedStory(
     Box(modifier.then(tap)) {
         Box(Modifier.fillMaxWidth()) {
             Box(
-                Modifier.fillMaxWidth().storyFade(clip).clipToBounds().layout { m, c ->
+                Modifier.fillMaxWidth().storyFade(clip, lastLine = quiet).clipToBounds().layout { m, c ->
                     val p = m.measure(c.copy(minHeight = 0, maxHeight = Constraints.Infinity))
                     val h = clipHeight(p.height, clip.text, lines, if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)
                     val hidden = if (p.height > h) p.height - h + room else 0f
@@ -279,10 +279,15 @@ fun ClippedStory(
                             .offset { IntOffset(0, clip.hintDrop().roundToInt()) }
                             .onSizeChanged { clip.hintW = it.width.toFloat(); clip.hintH = it.height.toFloat() }
                             // The glyph with the same room all round, so it sits concentric in the pill's rounded end and
-                            // its press glow stays inside; the label gets a little more at the far end.
-                            .darkChip().padding(start = HintInset, top = HintInset, bottom = HintInset, end = 10.dp),
+                            // its press glow stays inside; the label gets a little more at the far end. Quiet: no pill,
+                            // only a little room before it, where the line fades out.
+                            .then(if (quiet) Modifier.padding(start = 8.dp) else Modifier.darkChip().padding(start = HintInset, top = HintInset, bottom = HintInset, end = 10.dp)),
                     ) {
-                        ButtonHint("Story", Tx.s(R.string.home_story_read), Palette.Sky, onClick = { StoryReader.open(game) })
+                        ButtonHint(
+                            "Story", Tx.s(R.string.home_story_read), Palette.Sky, onClick = { StoryReader.open(game) },
+                            labelStyle = if (!quiet) null else if (white) MaterialTheme.typography.labelLarge.artText() else MaterialTheme.typography.labelLarge.overArt(),
+                            textColor = if (quiet && white) Color.White else Color.Unspecified,
+                        )
                     }
                 }
             }
@@ -300,23 +305,23 @@ val storyBelow: Boolean
         Store.settings.bottomMode.let { it == "details" || it == "both" }
 
 /**
- * A game's story in a card of its own (beside a hero's words on Console, a system's world and Stage, under the facts in
- * the details on the other screen): a quiet pane of the theme's night over the art, as many whole lines as the room
- * gives it rather than a ticker of one or two (at most [lines]), the rest drifting through slowly once the highlight
- * rests, with the Read hint and a tap for all of it. A short story makes a short card.
+ * A game's story plain on the art, never in a pane of its own (beside Stage's words; under the facts in the details on
+ * the other screen): behind it only a soft shade of the art's own dark colour, as deep as the art there needs (none on
+ * dark art), and the words' glow (Legible.kt). As many whole lines as the room gives it (at most [lines]), the last
+ * one fading, the rest drifting through slowly once the highlight rests, and the Read hint inline at its end. [white]:
+ * white words whatever the theme (on a hero's art), else the theme's text colour.
  */
 @Composable
-fun StoryCard(story: String, game: Game, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE) {
-    val shape = RoundedCornerShape(Themes.live.corner.coerceIn(10f, 22f).dp)
-    Box(
-        modifier.clip(shape).background(Palette.NightDeep.copy(alpha = 0.62f), shape)
-            .border(1.dp, Palette.Text.copy(alpha = 0.08f), shape)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-    ) {
-        ClippedStory(
-            story, MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp, textDirection = TextDirection.Content),
-            Palette.Text.copy(alpha = 0.9f), Modifier.fillMaxWidth(), game = game, lines = lines,
-        )
+fun PlainStory(story: String, game: Game, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE, white: Boolean = false) {
+    val spot = rememberArtSpot()
+    Box(modifier.artScrim(spot, ArtScrim.Soft)) {
+        ProvideArtNeed(spot) {
+            val base = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp, textDirection = TextDirection.Content)
+            ClippedStory(
+                story, if (white) base.artText() else base.overArt(), if (white) Color.White.copy(alpha = 0.9f) else Palette.Text.copy(alpha = 0.9f),
+                Modifier.fillMaxWidth(), game = game, lines = lines, quiet = true, white = white,
+            )
+        }
     }
 }
 
@@ -326,12 +331,18 @@ private fun clipHeight(full: Int, t: TextLayoutResult?, lines: Int, max: Int): I
     return StoryDrift.wholeLines(t.lineCount, { t.getLineBottom(it) }, lines, max) ?: full.coerceAtMost(max)
 }
 
-/** The story box's edges fade where there is more of it above or below: the top once it has scrolled, the bottom until its end. */
-private fun Modifier.storyFade(clip: StoryClip): Modifier =
+/**
+ * The story box's edges fade where there is more of it above or below: the top once it has scrolled, the bottom until
+ * its end (the last three tenths of the box, or with [lastLine] only its last line).
+ */
+private fun Modifier.storyFade(clip: StoryClip, lastLine: Boolean = false): Modifier =
     // Offscreen (for the fade's cut-out) only while something is hidden: a story that fits draws as plain text.
     graphicsLayer { compositingStrategy = if (clip.overflow >= 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithCache {
         val top = Brush.verticalGradient(0f to Color.Black, 0.18f to Color.Transparent)
-        val bottom = Brush.verticalGradient(0.7f to Color.Transparent, 1f to Color.Black)
+        // The last line's share of the box: the text is laid out before the box is drawn, so it is known here.
+        val line = clip.text?.takeIf { lastLine && it.lineCount > 0 }?.let { it.getLineBottom(0) - it.getLineTop(0) }
+        val from = if (line != null && size.height > 0f) (1f - line / size.height).coerceIn(0.5f, 0.92f) else 0.7f
+        val bottom = Brush.verticalGradient(from to Color.Transparent, 1f to Color.Black.copy(alpha = if (line != null) 0.8f else 1f))
         val reach = size.height * 0.18f
         val soft = 32.dp.toPx()
         val rtl = layoutDirection == LayoutDirection.Rtl
