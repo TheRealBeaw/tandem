@@ -121,7 +121,7 @@ class MonitorService : Service(), HubHost {
         settings = MonitorPrefs.load(this)
         // AYN's framework sends the press from the system (uid 1000), so it must stay exported; the signature permission
         // keeps every other app from sending one (AndroidManifest.xml).
-        ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION) }, MIDDLE_PERMISSION, null, ContextCompat.RECEIVER_EXPORTED)
+        ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION) }, middlePermission(this), null, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
         runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.SCREENS), false, screensChanged) }
         // The volume keys move both volumes (audio/VolumeKeys.kt): the panel's sliders follow while it's up.
@@ -606,8 +606,11 @@ class MonitorService : Service(), HubHost {
     companion object {
         /** AYN's middle-button broadcast (its framework sends it on the press and on the release). */
         const val MIDDLE_ACTION = "action.tcc.button.key.event"
-        /** What a sender of [MIDDLE_ACTION] must hold: signature-level, so only the system and Tandem's signer have it. */
-        const val MIDDLE_PERMISSION = "io.github.zahakj.tandem.permission.MIDDLE_BUTTON"
+        /**
+         * What a sender of [MIDDLE_ACTION] must hold: signature-level, so only the system and Tandem's signer have it. It is
+         * named after the app's id (the manifest declares it), so a Dev build installs beside the release.
+         */
+        fun middlePermission(ctx: android.content.Context): String = "${ctx.packageName}.permission.MIDDLE_BUTTON"
         /** Android's volume-changed broadcast (AudioManager.VOLUME_CHANGED_ACTION, hidden from the SDK). */
         const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
 

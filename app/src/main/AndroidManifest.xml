@@ -5,7 +5,7 @@
          system (AYN's framework and its dual-screen assistant send that broadcast as uid 1000, which holds every
          permission) and apps signed with Tandem's key. No other app can fake a press. -->
     <permission
-        android:name="io.github.zahakj.tandem.permission.MIDDLE_BUTTON"
+        android:name="${applicationId}.permission.MIDDLE_BUTTON"
         android:protectionLevel="signature" />
 
     <!-- Read the ROMs folder and its artwork directly; much faster than going through the document picker. -->
