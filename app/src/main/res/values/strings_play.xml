@@ -71,6 +71,9 @@
     <!-- Titles and explanations. %1$s an emulator, %2$s a system like "Game Boy Advance", %3$s a game. -->
     <string name="play_problem_not_installed">%1$s isn\'t installed</string>
     <string name="play_problem_not_installed_text">I play %2$s games with %1$s. Get it, open it once to set it up, then press A on %3$s again.</string>
+    <string name="play_problem_core_missing">%1$s core of RetroArch isn\'t installed</string>
+    <string name="play_problem_core_missing_text">I play %2$s games with RetroArch, on the %1$s core. RetroArch is installed, but that core hasn\'t been downloaded yet. Download it there, then press A on %3$s again.</string>
+    <string name="play_problem_open_retroarch">Open RetroArch</string>
     <!-- %1$s a system. -->
     <string name="play_problem_no_emulator">No emulator for %1$s yet</string>
     <string name="play_problem_no_emulator_text">Add one in ROMs/tandem/platforms.json, or drop a Cocoon platform file into ROMs/platforms.</string>

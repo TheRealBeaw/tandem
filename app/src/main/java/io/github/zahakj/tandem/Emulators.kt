@@ -71,6 +71,18 @@ object Emulators {
         else ctx.registerReceiver(receiver, filter)
     }
 
+    /** Opens [pkg] as its launcher icon does; false when it has no launcher entry. */
+    fun openApp(ctx: Context, pkg: String): Boolean {
+        val intent = ctx.packageManager.getLaunchIntentForPackage(pkg) ?: return false
+        return try {
+            ctx.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            true
+        } catch (e: ActivityNotFoundException) {
+            Log.i("Tandem", "Nothing opens $pkg")
+            false
+        }
+    }
+
     private val OBTAINIUM = listOf("dev.imranr.obtainium", "dev.imranr.obtainium.fdroid")
 
     /**

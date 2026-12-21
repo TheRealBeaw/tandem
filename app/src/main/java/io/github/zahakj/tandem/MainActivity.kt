@@ -369,6 +369,8 @@ class MainActivity : ComponentActivity() {
             val app = applicationContext
             Thread({ runCatching { io.github.zahakj.tandem.ui.SystemControls.rotationOff(app) } }, "tandem-rotation").start()
         }
+        // A core may have been downloaded in RetroArch while Tandem was in the background.
+        Thread({ runCatching { RetroArchCores.refresh(Libraries.all.orEmpty().flatMap { it.platform.allPlayers }) } }, "tandem-cores").start()
         if (!homeBack) resumedNow()
     }
 

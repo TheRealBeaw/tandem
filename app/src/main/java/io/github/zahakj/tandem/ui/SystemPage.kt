@@ -57,6 +57,7 @@ import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.GameCompanion
 import io.github.zahakj.tandem.LaunchSpec
 import io.github.zahakj.tandem.Library
+import io.github.zahakj.tandem.RetroArchCores
 import io.github.zahakj.tandem.PlayerChoices
 import io.github.zahakj.tandem.data.SystemPrefs
 import io.github.zahakj.tandem.R
@@ -146,7 +147,7 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                     CardGrid(columns) { cell ->
                         emus.forEach { (i, spec) ->
                             key(i) {
-                                EmulatorCard(spec, installed = spec in players, isDefault = spec == default, Modifier.width(cell).focusAs("emu:$i")) {
+                                EmulatorCard(spec, installed = spec in players, coreMissing = RetroArchCores.needsDownload(spec), isDefault = spec == default, Modifier.width(cell).focusAs("emu:$i")) {
                                     when {
                                         spec == default -> Toasts.show(Tx.s(R.string.library_system_already_plays, PlayerChoices.label(spec), p.shortName))
                                         spec in players -> {
@@ -154,6 +155,8 @@ internal fun SystemPage(e: SystemEntry, maxWidth: Dp, maxHeight: Dp, onChanged: 
                                             Sounds.confirm()
                                             Toasts.show(Tx.s(R.string.library_system_now_plays, PlayerChoices.label(spec), p.shortName))
                                         }
+                                        RetroArchCores.needsDownload(spec) ->
+                                            if (!Emulators.openApp(ctx, spec.packageName)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
                                         else -> if (!Emulators.openStore(ctx, spec)) Toasts.show(Tx.s(R.string.library_system_no_store, PlayerChoices.label(spec)))
                                     }
                                 }
@@ -385,7 +388,7 @@ private fun ModeCard(mode: String, label: String, chosen: Boolean, modifier: Mod
 
 /** An emulator: its app icon when installed, its name, and what A does (Default, Make default, Get it). */
 @Composable
-private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, coreMissing: Boolean, isDefault: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val color = when {
         isDefault -> Palette.Mint
         installed -> Palette.Butter
@@ -406,6 +409,7 @@ private fun EmulatorCard(spec: LaunchSpec, installed: Boolean, isDefault: Boolea
                         isDefault -> Tx.s(R.string.library_system_emu_default)
                         // Quiet until highlighted: a loud "Make default" on every card drowned out the one in use.
                         installed -> Tx.s(if (focused) R.string.library_system_emu_make_default else R.string.library_system_emu_installed)
+                        coreMissing -> Tx.s(R.string.library_system_emu_get_core)
                         else -> spec.origin?.takeIf { it == io.github.zahakj.tandem.CocoonPlatforms.ORIGIN }?.let { Tx.s(R.string.library_system_emu_get_from, it) } ?: Tx.s(R.string.library_system_emu_get)
                     },
                     style = MaterialTheme.typography.labelMedium, color = if (installed && !isDefault && !focused) Palette.Muted else color,

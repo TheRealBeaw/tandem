@@ -22,6 +22,7 @@
     <string name="library_systems_none">Nenhum jogo ainda. Abra um sistema em Mais sistemas e adicione a pasta dele</string>
     <string name="library_systems_badge_off">Off</string>
     <string name="library_systems_badge_no_emulator">Sem emulador</string>
+    <string name="library_systems_badge_no_core">Sem núcleo</string>
     <string name="library_systems_badge_bottom">Inferior</string>
     <string name="library_systems_no_games">Nenhum jogo ainda</string>
     <string name="library_settings_systems_title">Sistemas e inicialização</string>
@@ -99,6 +100,7 @@
     <string name="library_system_emu_make_default">A: tornar padrão</string>
     <string name="library_system_emu_installed">Instalado</string>
     <string name="library_system_emu_get">Obter</string>
+    <string name="library_system_emu_get_core">Baixar núcleo</string>
     <string name="library_system_emu_get_from">Obter · %1$s</string>
     <string name="library_system_played_in">%1$s jogados aqui</string>
     <string name="library_roots_sd_card">Cartão SD %1$s</string>

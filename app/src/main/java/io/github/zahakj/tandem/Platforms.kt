@@ -61,7 +61,7 @@ data class Platform(
     val players: List<LaunchSpec>
         get() {
             if (isApps) return allPlayers
-            val installed = listed.filter { it.component == LaunchSpec.ANY_APP || Emulators.isInstalled(it.packageName) }
+            val installed = listed.filter { it.component == LaunchSpec.ANY_APP || (Emulators.isInstalled(it.packageName) && !RetroArchCores.missing(it)) }
             val preferred = SystemPrefs.config(id).player
             return PlayerChoices.oneEdenDuo(installed).sortedBy { if (it.name == preferred) 0 else 1 }
         }
@@ -220,6 +220,7 @@ object Platforms {
             shims.getOrPut(pkg) { Emulators.isInstalled(pkg) && !AndroidApps.isLaunchable(ctx, pkg) }
         }
         val merged = CocoonPlatforms.merge(builtIn(ctx), CocoonPlatforms.read(), isShim)
+        RetroArchCores.refresh(merged.flatMap { it.allPlayers })
         val emulators = merged.flatMap { p -> p.allPlayers.map { it.packageName } }.toSet()
         return (merged + AndroidApps.platform(ctx, emulators)).distinctBy { it.id }.map { p ->
             val extra = SystemPrefs.config(p.id).folders

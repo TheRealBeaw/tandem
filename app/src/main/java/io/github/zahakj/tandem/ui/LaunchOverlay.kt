@@ -48,6 +48,7 @@ import io.github.zahakj.tandem.Emulators
 import io.github.zahakj.tandem.LaunchProblem
 import io.github.zahakj.tandem.Launcher
 import io.github.zahakj.tandem.PlayerChoices
+import io.github.zahakj.tandem.RetroArchCores
 import io.github.zahakj.tandem.Processes
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
@@ -260,8 +261,14 @@ private fun ProblemPanel() {
                     when (p) {
                         is LaunchProblem.NoEmulator -> {
                             p.suggested?.let { s ->
-                                add("get", Tx.s(R.string.play_problem_get, s.name)) {
-                                    close(); if (!Emulators.openStore(ctx, s)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
+                                if (RetroArchCores.needsDownload(s)) {
+                                    add("open", Tx.s(R.string.play_problem_open_retroarch)) {
+                                        close(); if (!Emulators.openApp(ctx, s.packageName)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
+                                    }
+                                } else {
+                                    add("get", Tx.s(R.string.play_problem_get, s.name)) {
+                                        close(); if (!Emulators.openStore(ctx, s)) Toasts.show(Tx.s(R.string.play_problem_no_store, s.name))
+                                    }
                                 }
                             }
                             add("systems", Tx.s(R.string.play_problem_systems)) { close(); Nav.go(Route.Systems) }
@@ -304,7 +311,12 @@ private fun describe(p: LaunchProblem): Pair<String, String> {
     val system = game.platform.name
     return when (p) {
         is LaunchProblem.NoEmulator -> if (p.suggested != null) {
-            Tx.s(R.string.play_problem_not_installed, p.suggested.name) to Tx.s(R.string.play_problem_not_installed_text, p.suggested.name, system, game.title)
+            if (RetroArchCores.needsDownload(p.suggested)) {
+                val core = RetroArchCores.coreName(p.suggested)
+                Tx.s(R.string.play_problem_core_missing, core) to Tx.s(R.string.play_problem_core_missing_text, core, system, game.title)
+            } else {
+                Tx.s(R.string.play_problem_not_installed, p.suggested.name) to Tx.s(R.string.play_problem_not_installed_text, p.suggested.name, system, game.title)
+            }
         } else {
             Tx.s(R.string.play_problem_no_emulator, system) to Tx.s(R.string.play_problem_no_emulator_text)
         }

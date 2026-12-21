@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.R
+import io.github.zahakj.tandem.RetroArchCores
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.CocoonPlatforms
 import io.github.zahakj.tandem.Emulators
@@ -331,6 +332,9 @@ private fun SystemTile(e: SystemEntry, art: Dp, modifier: Modifier, onFocus: () 
                 Column(Modifier.align(Alignment.TopStart).padding(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when {
                         off -> ArtBadge(Tx.s(R.string.library_systems_badge_off), Palette.Muted)
+                        // RetroArch is there and only its cores are missing: the app is not what is left to get.
+                        !p.isApps && default == null && p.allPlayers.any { RetroArchCores.needsDownload(it) } ->
+                            ArtBadge(Tx.s(R.string.library_systems_badge_no_core), Palette.Peach)
                         !p.isApps && default == null -> ArtBadge(Tx.s(R.string.library_systems_badge_no_emulator), Palette.Peach)
                     }
                     if (config.bottomScreen) ArtBadge(Tx.s(R.string.library_systems_badge_bottom), Palette.Sky, Glyph.Screens)
