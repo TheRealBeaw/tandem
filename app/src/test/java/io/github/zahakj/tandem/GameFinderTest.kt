@@ -429,6 +429,28 @@ class GameFinderTest {
         for (e in listOf("nsp", "xci")) assertEquals(e, "switch", SystemNames.looseExtensions(platforms.filter { it.source == null })[e]?.id)
     }
 
+    @Test fun loosePackagesSurviveUnrelatedDumpsInTheSameFolder() {
+        file("ROMs/switch/Moss Valley.nup")
+        file("ROMs/switch/0100AAAA00000000-work/ondevice/job.json")
+        file("ROMs/switch/Fern [0100BBBB00000000][v0].nsp")
+        file("ROMs/switch/Sky Relay.xci")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(3, games.size)
+        assertEquals("0100AAAA00000000", games.single { it.nup }.titleId)
+    }
+
+    @Test fun loosePackagesStillMatchDumpsByNameOrTitleId() {
+        file("ROMs/switch/Fern [0100BBBB00000000][v0].nsp")
+        file("ROMs/switch/FERN.nup")
+        file("ROMs/switch/Other Name.nup")
+        file("ROMs/switch/Switch.xci")
+        file("ROMs/switch/Moss Valley.nup")
+        val games = finder.find(File(tmp.root, "ROMs"), null, main = true).games.getValue("switch")
+        assertEquals(setOf("Other Name", "Moss Valley"), games.filter { it.nup }.map { it.stem }.toSet())
+        val tagged = games.map { if (it.stem == "Other Name") it.copy(titleId = "0100BBBB00000000") else it }
+        assertEquals("Moss Valley", GameFinder.withoutPackedTwins(tagged).single { it.nup }.stem)
+    }
+
     @Test fun aPackageIsTheTwinOfADumpInAnotherRoot() {
         val sw = platforms.single { it.id == "switch" }
         val dump = Game(sw, File("/a/switch/Moss Valley.nsp"), "Moss Valley", null)

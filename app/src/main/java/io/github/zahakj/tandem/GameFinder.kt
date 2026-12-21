@@ -301,26 +301,24 @@ class GameFinder(
         /**
          * [games] without the Peanuts Native packages (.nup) of games that are listed as a dump too: Peanuts imports
          * `switch/Some Game.nsp` into `switch/Some Game/Some Game.nup`, and the dump is the one listed. A package is a
-         * twin when a dump (or unpacked folder) sits in its folder, is named like it or its folder (in any root), or
-         * carries the same title ID in its name.
+         * twin when it sits inside an unpacked game, matches a dump by name (in any root) or shares its title ID.
+         * Loose packages can share a folder with unrelated dumps.
          */
         fun withoutPackedTwins(games: List<Game>): List<Game> {
             if (games.none { it.nup }) return games
             val dumps = games.filter { !it.nup }
-            val dirs = HashSet<String>()
+            val unpacked = HashSet<String>()
             val named = HashSet<String>()
             val ids = HashSet<String>()
             for (d in dumps) {
-                dirs += d.file.parent.orEmpty()
-                if (d.unpacked) dirs += d.file.path
+                if (d.unpacked) unpacked += d.file.path
                 named += twinKey(d.stem)
                 TAGGED_ID.findAll(d.file.name).forEach { ids += it.groupValues[1].uppercase() }
                 d.titleId?.let { ids += it.uppercase() }
             }
             return games.filter { g ->
                 if (!g.nup) return@filter true
-                val dir = g.file.parent.orEmpty()
-                dir !in dirs && twinKey(g.file.parentFile?.name.orEmpty()) !in named && twinKey(g.stem) !in named && (g.titleId?.uppercase() ?: "") !in ids
+                g.file.parent.orEmpty() !in unpacked && twinKey(g.stem) !in named && (g.titleId?.uppercase() ?: "") !in ids
             }
         }
 
