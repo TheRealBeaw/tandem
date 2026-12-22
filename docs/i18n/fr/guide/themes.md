@@ -314,6 +314,16 @@ Tandem enfile aussi les packs d’icônes Android : les gratuits et les payants 
 - **Aucun** rend à chaque appli son icône. Une nouvelle appli, ou une mise à jour du pack, apparaît toute seule.
 - Le pack est un réglage de cette console : il ne part jamais dans un look partagé.
 
+## Mes configs
+
+Une config, c’est ton accueil entier enregistré sous un nom, pour y revenir en une pression. La galerie **Mes configs** de **Paramètres › Apparence** (sous les packs de thèmes) a trois sortes de cartes, chacune une miniature vivante de l’accueil qu’elle apporte, dans son thème :
+
+- **Enregistrer cette config** garde l’accueil tel qu’il est : la disposition, le thème et tous les réglages d’apparence, les fonds d’écran, les icônes (visuels des systèmes et pack d’icônes d’applis), le style de l’autre écran, le dock (ses applis, et s’il s’affiche) et les widgets. Donne-lui un nom ou garde celui proposé.
+- **Tes configs.** <kbd>A</kbd> l’enfile ; <kbd>A</kbd> encore revient comme avant. Maintiens <kbd>A</kbd> pour enregistrer par-dessus ou la supprimer. Un point marque celle en cours.
+- **Points de départ** : les quatre accueils de l’écran de bienvenue, disponibles à tout moment. <kbd>A</kbd> en enfile un, <kbd>A</kbd> encore annule.
+
+Enfiler une config ne touche jamais à tes jeux, tes boutons, le rôle des écrans, les sons ni la musique. Tandem fait d’abord une sauvegarde automatique. Les configs restent sur la console (`setups.json`) et ne partent pas dans un look partagé. La recherche les trouve par leur nom.
+
 ## Partager des looks
 
 Ton look, c’est tout ce qui précède réuni : le thème et ses couleurs, ton accent et ton curseur, les images de fond d’écran, les icônes des systèmes et des collections, la disposition de l’accueil, les animations et le pack de sons. **Paramètres › Apparence › Partager** emballe tout ça dans un seul fichier `.tandem` que n’importe qui peut utiliser, et récupère ceux des autres.
@@ -333,6 +343,8 @@ Ce qui part, c’est uniquement l’allure de Tandem. **Jamais** tes jeux ni leu
 - Tandem fait d’abord une sauvegarde automatique : **Paramètres › Jeu et système › Tes données › Restaurer** peut donc aussi ramener le look d’avant.
 
 Ouvrir **Trouver un look** est le seul moment où Tandem lit la galerie, et le mode privé la garde hors ligne (un fichier que tu choisis marche quand même). Voir [Confidentialité](privacy.md).
+
+**Les looks de Tandem.** « Trouver un look » est maintenant la première carte de **Paramètres › Apparence**. Tant que la galerie de la communauté est vide (ou que Tandem est hors ligne), la page propose six looks signés Tandem : **Nuit bonbon**, **Arcade néon**, **Après-midi papier**, **Minuit mono**, **Pique-nique pixel** et **Verre étoilé**, chacun en miniature vivante dans ses couleurs. <kbd>A</kbd> l’enfile tout de suite sur les deux écrans (thème, accent, fonds d’écran, set de visuels, style d’icônes, curseur et matière) ; <kbd>A</kbd> encore l’enlève et remet ce que tu avais. Rien n’est téléchargé.
 
 <details>
 <summary>La galerie, et les vérifications que passe chaque look</summary>

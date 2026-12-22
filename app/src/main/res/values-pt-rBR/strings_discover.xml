@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="discover_banner_detail">Experimente visuais novos: da comunidade, de um amigo ou do próprio Tandem.</string>
+    <string name="discover_empty_title">Visuais do Tandem</string>
+    <string name="discover_empty_note">A galeria da comunidade ainda está enchendo. Enquanto isso, experimente um destes: o A veste, o A de novo tira.</string>
+    <string name="discover_starter_kind">Feito pelo Tandem · experimente</string>
+    <string name="discover_starter_worn">Vestindo agora · A de novo para tirar</string>
+    <string name="discover_starter_try">O A aplica na hora, nas duas telas. Aperte o A nele de novo para voltar a como era; escolha outra coisa e ele fica.</string>
+
+    <string name="discover_starter_candy">Noite de bala</string>
+    <string name="discover_starter_candy_blurb">Noite Pastel com suas bolhas suaves e a arte pastel do Tandem para cada sistema. Doce, calmo e muito Tandem.</string>
+    <string name="discover_starter_neon">Fliperama neon</string>
+    <string name="discover_starter_neon_blurb">Rosa-choque num pôr do sol synthwave, ícones e arte neon brilhando. Para jogatinas de madrugada.</string>
+    <string name="discover_starter_paper">Tarde de papel</string>
+    <string name="discover_starter_paper_blurb">Claro e com cara de papel, ícones chapados e arte de papel desenhada à mão. Descansa a vista de dia.</string>
+    <string name="discover_starter_mono">Meia-noite mono</string>
+    <string name="discover_starter_mono_blurb">Preto de verdade, contornos brancos, arte em um tom só. Calmo, nítido e camarada com a bateria do OLED.</string>
+    <string name="discover_starter_pixel">Piquenique de pixels</string>
+    <string name="discover_starter_pixel_blurb">Verde-limão sobre pixels flutuando, ícones pixelados gordinhos e um cursor que pulsa. Uma festinha retrô.</string>
+    <string name="discover_starter_stars">Vidro estrelado</string>
+    <string name="discover_starter_stars_blurb">Cards de vidro fosco sobre um céu estrelado, brilho azul-celeste e ícones cromados reluzentes.</string>
+</resources>

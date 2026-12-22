@@ -133,6 +133,12 @@ object Palette {
     /** [color] as it is, or shifted towards the text colour until it reads on the theme's background (light themes). */
     fun readable(color: Color): Color = Themes.readableOn(color, Themes.live)
 
+    /**
+     * [color] as body text (4.5:1) on [surface] of the live theme, over any wallpaper: for a colour from elsewhere,
+     * such as another theme's accent shown on a card of this one.
+     */
+    fun textOn(color: Color, surface: Color = Themes.live.card): Color = Contrast.readable(color, surface, Themes.live.text)
+
     fun highlightFor(own: Color): Color = if (Store.settings.look.highlightColor == "accent") Accent else own
 }
 
@@ -231,6 +237,14 @@ fun AnimatedBackdrop(tint: Color = Palette.Lavender, modifier: Modifier = Modifi
     Backdrop(BackdropStyle.Blobs, tint, modifier)
 
 /**
+ * The frames Pip's blinks and glances run on. On an open popup itself (beside the Start panel): the display's, as the
+ * ambient clock stands still while a popup covers the screens ([Ambient.covered]) and its blinks never got a frame.
+ * A blink is ten frames every few seconds.
+ */
+private fun pipFrames(onPopup: Boolean): kotlin.coroutines.CoroutineContext =
+    if (onPopup) kotlin.coroutines.EmptyCoroutineContext else AmbientFrames
+
+/**
  * Pip, Tandem's mascot: a tiny two-screen handheld with a face. It bobs gently and blinks now and then.
  * [mood] changes its expression: 0 = happy, 1 = excited (sparkly eyes), 2 = sleepy, 3 = worried (raised brows, a
  * small frown).
@@ -244,14 +258,15 @@ fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean 
     val layer = LocalLayer.current
     val behindPopup = !LocalInScreensaver.current && (layer == null || layer is KeptLayer) && (Layers.top != null || Nav.overlayOpen)
     val awake = rememberResumed() && !behindPopup
+    val onPopup = layer != null && layer !is KeptLayer && Layers.isOpen(layer)
     // Glances and blinks run on AmbientFrames: on every frame while Tandem is in use, on the ambient clock's ticks once
     // idle, so they never add frames of their own between the idle motion's.
     val lookX = remember { Animatable(0f) }
     val lookY = remember { Animatable(0f) }
     val toX = if (awake) PipMind.lookX else 0f
     val toY = if (awake) PipMind.lookY else 0f
-    LaunchedEffect(toX) { kotlinx.coroutines.withContext(AmbientFrames) { lookX.animateTo(toX, androidx.compose.animation.core.spring(0.6f, 400f)) } }
-    LaunchedEffect(toY) { kotlinx.coroutines.withContext(AmbientFrames) { lookY.animateTo(toY, androidx.compose.animation.core.spring(0.6f, 400f)) } }
+    LaunchedEffect(toX) { kotlinx.coroutines.withContext(pipFrames(onPopup)) { lookX.animateTo(toX, androidx.compose.animation.core.spring(0.6f, 400f)) } }
+    LaunchedEffect(toY) { kotlinx.coroutines.withContext(pipFrames(onPopup)) { lookY.animateTo(toY, androidx.compose.animation.core.spring(0.6f, 400f)) } }
     val hop = remember { Animatable(0f) }
     LaunchedEffect(PipMind.cheers) {
         if (PipMind.cheers == 0 || Themes.still) return@LaunchedEffect
@@ -266,7 +281,7 @@ fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean 
     // wherever Pip is drawn (top screen, bottom screen, panels, menus), only while that screen is showing.
     val blinkAnim = remember { Animatable(1f) }
     val still = Themes.still
-    LaunchedEffect(still, awake) {
+    LaunchedEffect(still, awake, onPopup) {
         if (still || !awake) { blinkAnim.snapTo(1f); return@LaunchedEffect }
         val rnd = java.util.Random()
         kotlinx.coroutines.delay(400L + rnd.nextInt(2200))
@@ -274,7 +289,7 @@ fun Pip(size: Dp, modifier: Modifier = Modifier, mood: Int = 0, bounce: Boolean 
             // Once Tandem has settled (half a minute idle) Pip rests with its eyes open, until the next input.
             if (Ambient.settled) androidx.compose.runtime.snapshotFlow { Ambient.settled }.first { !it }
             val times = if (rnd.nextInt(5) == 0) 2 else 1
-            kotlinx.coroutines.withContext(AmbientFrames) {
+            kotlinx.coroutines.withContext(pipFrames(onPopup)) {
                 repeat(times) { i ->
                     blinkAnim.animateTo(0.08f, tween(65))
                     blinkAnim.animateTo(1f, tween(95))

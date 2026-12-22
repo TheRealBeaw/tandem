@@ -314,11 +314,30 @@ Tandem wears Android icon packs too: the free and paid packs made for Nova, Lawn
 - **None** puts every app's own icon back. A new app, or an update to the pack, shows up by itself.
 - The pack is a setting of this handheld: it never goes in a shared look.
 
+## Setups
+
+A setup is your whole home saved under a name, to come back to with one press. The **Setups** gallery on
+**Settings › Look & feel** (under the theme packs) has three kinds of card, each a live miniature of the home it brings
+in its own theme:
+
+- **Save this setup** keeps the home as it is now: the layout, the theme and every look setting, the wallpapers, the
+  icons (system art and the app icon pack), the other screen's style, the dock (its apps, and whether it shows) and
+  the widgets. Give it a name, or keep the one offered.
+- **Your setups.** <kbd>A</kbd> puts one on; <kbd>A</kbd> on it again goes back to how things were. Hold <kbd>A</kbd> to
+  save the home as it is now over it, or to remove it. A dot marks the one in use.
+- **Starting points**: the four homes from the first-run welcome (Cozy shelves, Icon grid look, Orbit, Minimal), here any time.
+  <kbd>A</kbd> puts one on, <kbd>A</kbd> again undoes it.
+
+Putting a setup on never touches your games, buttons, the screens' roles, sounds or music. Tandem makes an automatic
+backup first. Setups are kept on the handheld (`setups.json`); they are not in a shared look. Search finds them by
+name.
+
 ## Sharing looks
 
 Your look is everything above together: the theme and its colours, your accent and highlight, the wallpaper pictures,
-the system and collection icons, the home layout, motion and the sound pack. **Settings › Look & feel › Share**
-packs it into one `.tandem` file anyone can use, and gets other people's.
+the system and collection icons, the home layout, motion and the sound pack. **Get a look**, the first card on
+**Settings › Look & feel**, gets other people's; **Settings › Look & feel › Share › Share my look** packs yours into one
+`.tandem` file anyone can use.
 
 **Share my look.** Give it a **Name** and, if you like, **Made by** and a **Description**. Then:
 
@@ -345,6 +364,12 @@ Nothing changes until **Use this look**. Then:
   look until Tandem restarts;
 - Tandem makes an automatic backup first, so **Settings › Play & system › Your data › Restore** can bring back the
   look from before, too.
+
+**Tandem's own looks.** While the community gallery is empty (or Tandem is offline), Get a look shows six looks put
+together from what ships with Tandem: **Candy Night**, **Neon Arcade**, **Paper Afternoon**, **Midnight Mono**,
+**Pixel Picnic** and **Starry Glass**, each a live miniature in its own colours. <kbd>A</kbd> wears one at once on both
+screens (theme, accent, wallpapers, art set, icon style, highlight and surface); <kbd>A</kbd> on it again takes it off and
+puts back what you had. Nothing is downloaded.
 
 Opening **Get a look** is the only time Tandem reads the gallery, and private mode keeps it offline (a file you pick
 still works). See [Privacy](privacy.md).

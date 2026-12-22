@@ -522,6 +522,9 @@
     <string name="look_wall_own_done">%1$s ya es tu fondo</string>
     <string name="look_world_start">Los sistemas abren en</string>
     <string name="look_world_start_help">En qué pestaña abre un sistema cuando Consola abre las carpetas como Mundo del sistema: Recientes (si ya jugaste algo ahí), Todos los juegos de la A a la Z, o la pestaña donde estabas la última vez.</string>
+    <string name="look_console_recent">Fila Continuar</string>
+    <string name="look_console_recent_help">La primera fila de Console: tus juegos según cuándo los jugaste por última vez, y después los que aún no empezaste. Todos los juegos, o solo los más recientes.</string>
+    <string name="look_console_recent_all">Todos los juegos</string>
     <string name="look_world_start_recent">Recientes</string>
     <string name="look_world_start_all">Todos los juegos</string>
     <string name="look_world_start_last">Donde lo dejé</string>

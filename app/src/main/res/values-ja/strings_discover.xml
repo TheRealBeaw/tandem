@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-ja.md. -->
+<resources>
+    <string name="discover_banner_detail">新しいスタイルを試着：コミュニティ、友だち、Tandemのおすすめから。</string>
+    <string name="discover_empty_title">Tandemのスタイル</string>
+    <string name="discover_empty_note">コミュニティギャラリーはまだ準備中。それまでこちらを試着してみて：Aで着せ替え、もう一度Aで元どおり。</string>
+    <string name="discover_starter_kind">Tandem製 · 試着できます</string>
+    <string name="discover_starter_worn">試着中 · もう一度Aで脱ぐ</string>
+    <string name="discover_starter_try">Aを押すと両方の画面がすぐに変わります。もう一度Aで元どおり。ほかのものを選べば、このまま使えます。</string>
+
+    <string name="discover_starter_candy">キャンディナイト</string>
+    <string name="discover_starter_candy_blurb">ふんわり泡のパステルナイトに、全機種そろったTandemのパステルアート。あまくて落ちつく、いちばんTandemらしいスタイル。</string>
+    <string name="discover_starter_neon">ネオンアーケード</string>
+    <string name="discover_starter_neon_blurb">シンセウェーブの夕焼けにホットピンク、光るネオンのアイコンとアート。夜ふかしゲームのおともに。</string>
+    <string name="discover_starter_paper">紙のひるさがり</string>
+    <string name="discover_starter_paper_blurb">明るい紙の質感に、フラットなアイコンと手描き風のペーパーアート。昼間の光でも目にやさしい。</string>
+    <string name="discover_starter_mono">真夜中モノクロ</string>
+    <string name="discover_starter_mono_blurb">まっ黒に白い線、モノトーンのアート。静かでシャープ、有機ELのバッテリーにもやさしい。</string>
+    <string name="discover_starter_pixel">ドットピクニック</string>
+    <string name="discover_starter_pixel_blurb">舞うドットにライムグリーン、ぽってりドットのアイコンと脈打つカーソル。ちいさなレトロパーティー。</string>
+    <string name="discover_starter_stars">星空ガラス</string>
+    <string name="discover_starter_stars_blurb">星空に浮かぶすりガラスのカード、空色の光、ぴかぴかクロームのアイコン。</string>
+</resources>

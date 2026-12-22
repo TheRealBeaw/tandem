@@ -80,6 +80,9 @@ object Presets {
         Toasts.show(Tx.s(R.string.look_preset_undone))
     }
 
+    /** Forgets the undo (a setup was put on since, Setups.kt): A on the preset then puts it on again. */
+    fun forgetUndo() { undoable = null; before = null }
+
     /** Applies [p] without the undo toast (the first-run welcome). */
     fun applyQuietly(ctx: Context, p: LookPreset) { p.apply(ctx); refresh(ctx) }
 

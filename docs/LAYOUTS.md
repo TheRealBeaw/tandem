@@ -183,7 +183,7 @@ by default only here), the icon grid is the arrangeable launcher, Orbit the toy 
 - The details on the other screen set the story plain on the art (`PlainStory`, ui/StoryBox.kt): only the soft
   art-tinted shade (`artScrim`) and the words' glow behind it, the last line fading, and the Read hint inline at its
   end with no pill. The logo gives way first (`detailsLogoCap`), so the story always keeps four whole lines; trophies
-  and the play status share one line under the facts and the green played line (`TrophyStatusLine`).
+  and the play status share one line under the facts (`TrophyStatusLine`); the facts end with the time played, once.
 
 ### Motion
 

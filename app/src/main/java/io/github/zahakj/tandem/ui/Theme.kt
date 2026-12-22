@@ -308,38 +308,74 @@ object Themes {
         return out
     }
 
-    fun resolve(look: Look): ThemeSpec {
-        val base = withParts(byId(look.theme) ?: BuiltInThemes.PastelNight, look)
+    fun resolve(look: Look, reduceMotion: Boolean = Store.settings.reduceMotion): ThemeSpec {
+        val base = guarded(withParts(byId(look.theme) ?: BuiltInThemes.PastelNight, look))
         val accent = look.accent?.let(::parseColor)?.let { readableOn(it, base) }
         return base.copy(
             iconStyle = IconStyle.of(look.iconStyle) ?: base.iconStyle,
             accent = accent ?: base.accent,
             glow = accent ?: base.glow,
+            onAccent = accent?.let { onAccentFor(it, base) } ?: base.onAccent,
             highlight = HighlightStyle.of(look.highlight) ?: base.highlight,
             highlightThickness = look.highlightThickness ?: base.highlightThickness,
             focusScale = look.focusScale ?: base.focusScale,
             corner = look.corner ?: base.corner,
             material = SurfaceMaterial.of(look.material) ?: base.material,
             animation = when {
-                Store.settings.reduceMotion -> AnimationStyle.Off
+                reduceMotion -> AnimationStyle.Off
                 else -> AnimationStyle.of(look.motion) ?: base.animation
             },
         )
     }
 
-    /**
-     * [accent], shifted towards the theme's text colour until it stands out from the background (a contrast of 3:1),
-     * so an accent picked on a dark theme (Snow, say) still shows on Paper, and a dark one on a black theme.
-     */
-    internal fun readableOn(accent: Color, theme: ThemeSpec): Color {
-        fun lum(c: Color) = 0.2126f * c.red + 0.7152f * c.green + 0.0722f * c.blue
-        fun contrast(a: Color, b: Color) = (maxOf(lum(a), lum(b)) + 0.05f) / (minOf(lum(a), lum(b)) + 0.05f)
-        val bg = theme.background
-        var out = accent
-        var t = 0f
-        while (contrast(out, bg) < 3f && t < 1f) { t += 0.1f; out = lerp(accent, theme.text, t) }
-        return out
+    /** The surfaces a theme draws text on, each as it shows over the theme's background (a pack's card may be see-through). */
+    internal fun surfaces(t: ThemeSpec): List<Color> {
+        val bg = t.background.copy(alpha = 1f)
+        return listOf(bg, Contrast.over(t.backgroundDeep, bg), Contrast.over(t.card, bg), Contrast.over(t.cardHigh, bg))
     }
+
+    /** [color] shifted towards the theme's text, then black or white, until it reaches [min] on every one of [surfaces]. */
+    private fun onAll(color: Color, toward: Color, surfaces: List<Color>, min: Float): Color {
+        fun ok(c: Color) = surfaces.all { Contrast.ratio(c, it) >= min }
+        val c = color.copy(alpha = 1f)
+        if (ok(c)) return c
+        for (i in 1..10) { val t = lerp(c, toward.copy(alpha = 1f), i / 10f); if (ok(t)) return t }
+        val ink = if (surfaces.minOf { Contrast.ratio(Color.White, it) } >= surfaces.minOf { Contrast.ratio(Color.Black, it) }) Color.White else Color.Black
+        for (i in 1..10) { val t = lerp(toward.copy(alpha = 1f), ink, i / 10f); if (ok(t)) return t }
+        return ink
+    }
+
+    /**
+     * The theme with its text colours nudged where a pair fails: body and secondary text to 4.5:1 on every surface, the
+     * accents (short, bold text: pills, values) to 3:1, and the text on the accent to 4.5:1. A theme that passes (every
+     * built-in one) comes back unchanged; a pack with pale grey text on a white card does not.
+     */
+    fun guarded(t: ThemeSpec): ThemeSpec {
+        val s = surfaces(t)
+        val text = onAll(t.text, if (Contrast.luminance(s[0]) > 0.4f) Color.Black else Color.White, s, Contrast.BODY)
+        val muted = onAll(t.muted, text, s, Contrast.BODY)
+        fun acc(c: Color) = onAll(c, text, s, Contrast.LARGE)
+        val accent = acc(t.accent)
+        val out = t.copy(
+            text = text, muted = muted, mint = acc(t.mint), peach = acc(t.peach), lavender = acc(t.lavender), sky = acc(t.sky),
+            butter = acc(t.butter), accent = accent, glow = if (t.glow == t.accent) accent else t.glow,
+        )
+        return out.copy(onAccent = onAccentFor(accent, out, t.onAccent))
+    }
+
+    /** Text on [accent]: the theme's own when it reads (4.5:1), else black or white. */
+    internal fun onAccentFor(accent: Color, theme: ThemeSpec, own: Color = theme.onAccent): Color = when {
+        Contrast.ratio(own.copy(alpha = 1f), accent) >= Contrast.BODY -> own
+        Contrast.ratio(Color.Black, accent) >= Contrast.ratio(Color.White, accent) -> Color.Black
+        else -> Color.White
+    }
+
+    /**
+     * [accent], shifted towards the theme's text colour until it stands out from every surface (a contrast of 3:1, for
+     * short bold text), so an accent picked on a dark theme (Snow, say) still shows on Paper, and a dark one on a black
+     * theme.
+     */
+    internal fun readableOn(accent: Color, theme: ThemeSpec): Color = onAll(accent, theme.text, surfaces(theme), Contrast.LARGE)
 
     /** Call once at start, after [Store.init], so the first frame is already in the right theme. */
     fun init(ctx: Context) {

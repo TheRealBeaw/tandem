@@ -57,6 +57,9 @@
     <string name="play_problem_ok">Aceptar</string>
     <string name="play_problem_not_installed">%1$s no está instalado</string>
     <string name="play_problem_not_installed_text">Juego %2$s con %1$s. Consíguelo, ábrelo una vez para configurarlo y luego presiona A otra vez sobre %3$s.</string>
+    <string name="play_problem_core_missing">Falta el núcleo %1$s de RetroArch</string>
+    <string name="play_problem_core_missing_text">Juego %2$s con RetroArch, en el núcleo %1$s. RetroArch está instalado, pero ese núcleo aún no se ha descargado. Descárgalo allí y luego presiona A otra vez sobre %3$s.</string>
+    <string name="play_problem_open_retroarch">Abrir RetroArch</string>
     <string name="play_problem_no_emulator">Todavía no hay emulador para %1$s</string>
     <string name="play_problem_no_emulator_text">Agrega uno en ROMs/tandem/platforms.json, o pon un archivo de plataforma de Cocoon en ROMs/platforms.</string>
     <string name="play_problem_wont_open">%1$s no abrió</string>

@@ -41,10 +41,10 @@
     <string name="week_why_waiting">%1$sから積みゲーのままです。今週こそ出番かも。</string>
     <string name="week_why_queued">「次に遊ぶ」に入れたゲームです。</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="other">最後に遊んだのは%1$d日前。ここまで%2$s遊んでいます。</item>
+        <item quantity="other">最後に遊んだのは%1$d日前。続きを遊びませんか？</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="other">最後に遊んだのは%1$d週間前。ここまで%2$s遊んでいます。</item>
+        <item quantity="other">最後に遊んだのは%1$d週間前。続きを遊びませんか？</item>
     </plurals>
     <string name="week_why_time_left">HowLongToBeatによると、残りはおよそ%1$sです。</string>
     <plurals name="week_why_ach_left">
@@ -65,9 +65,9 @@
     <plurals name="week_why_added">
         <item quantity="other">%1$d日前に追加されて、まだ遊んでいません。</item>
     </plurals>
-    <string name="week_why_your_genre">%2$sを%1$s遊んでいます。まだ手をつけていないものをどうぞ。</string>
+    <string name="week_why_barely_started">始めたものの、まだ序盤のまま。じっくり遊んでみませんか？</string>
+    <string name="week_why_rated_unstarted">評価は%1$s。まだ一度も遊んでいない一本です。</string>
     <string name="week_why_new_genre">気分転換にどうぞ。%1$sはあまり遊んでいないジャンルです。</string>
-    <string name="week_why_genre_of_week">今週のジャンルは%1$sです。</string>
 
     <plurals name="week_chip_days_ago">
         <item quantity="other">%1$d日前</item>
@@ -92,8 +92,6 @@
     <plurals name="week_fact_achievements">
         <item quantity="other">実績 %1$d / %2$d</item>
     </plurals>
-    <string name="week_fact_genre_time">%1$sのプレイ時間：%2$s</string>
-    <string name="week_fact_played">%1$sプレイ</string>
 
     <string name="week_menu_reroll">引き直す</string>
     <string name="week_menu_reroll_help">「今週のおすすめ」のこの列を、少し下の候補から選び直します。Xボタンでもできます。</string>

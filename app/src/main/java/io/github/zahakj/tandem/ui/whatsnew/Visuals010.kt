@@ -124,7 +124,7 @@ internal fun WeekVisual() {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Pill(WeekText.tag(WeekSlot.Pick), Palette.Butter)
                 Text(
-                    WeekText.why(hero), style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text,
+                    WeekText.why(hero).orEmpty(), style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text,
                     maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
             }

@@ -267,17 +267,22 @@ Todo lo que tiene el panel de AYN y dónde está en el de Tandem: en la página 
 
 ### El panel de AYN
 
-El sistema de AYN le avisa a su asistente de cada pulsación, haga lo que haga Tandem con la tecla. En una Thor con root
-(root mediante Shizuku o `su`), Tandem apaga solo el servicio del panel del asistente mientras su propio panel tiene el
-botón, así que el panel de AYN nunca aparece. Vuelve solo cuando eliges el panel de AYN arriba, mientras una pantalla
-está apagada (esa cubierta la dibuja AYN) y siempre que el panel de Tandem no responda, así que el botón nunca queda
-muerto. Mientras está apagado, el escalón extra de volumen de AYN más allá del máximo y el mínimo (el segundo nivel de
-su altavoz) también descansa.
+El sistema de AYN avisa a su asistente de cada pulsación, haga lo que haga Tandem con el botón. Así que, de entrada, el
+panel de AYN se abre con el de Tandem y Tandem lo cierra al instante: aparece de golpe y nada de AYN se toca.
 
-Sin root, el panel de AYN se abre junto con el de Tandem y Tandem lo vuelve a cerrar, así que solo se asoma un instante.
+Para quitar ese destello, activa **Desactivar el panel de AYN** (en Ajustes, junto a **También si Tandem no es la
+pantalla de inicio**; necesita Shizuku). Tandem desactiva entonces solo el servicio del panel del asistente, y solo
+mientras se cumplan las tres cosas: Tandem es tu pantalla de inicio, su panel tiene el botón central y esa opción está
+activada. En cuanto falla una (eliges otra pantalla de inicio, devuelves el botón o apagas la opción), el panel de AYN
+vuelve; también vuelve si el panel de Tandem deja de responder, así el botón nunca queda muerto. Mientras está
+desactivado, el paso extra de volumen de AYN más allá del máximo y el mínimo (el nivel de su segundo altavoz) también
+descansa.
 
-Antes de desinstalar Tandem, devuélvele el botón a AYN en Ajustes. Si ya quitaste Tandem, esto trae de vuelta el panel
-de AYN (con adb): `adb shell su -c "pm default-state com.odin.dualscreen.assistant/.services.TccServices; kill \$(pidof com.odin.dualscreen.assistant)"`.
+Android guarda ese cambio aunque Tandem ya no esté, así que apaga **Desactivar el panel de AYN** antes de desinstalar
+Tandem o borrar sus datos. Si el panel de AYN aparece desactivado cuando no debería (las versiones anteriores de Tandem lo
+desactivaban a todo el mundo, issue #73), Tandem lo reactiva solo: en el siguiente arranque, tras una actualización,
+cuando arranca Shizuku, o al momento con **Recuperar el panel de AYN**. Si quitaste Tandem primero, esto devuelve el
+panel de AYN (con adb); luego reinicia el Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
 ## Abrirlo con cualquier botón
 

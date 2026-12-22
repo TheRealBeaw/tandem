@@ -26,19 +26,19 @@ Every row has a small glyph of its own, so you can find a setting again by its p
 
 ## Look & feel
 
-Colours, wallpaper, icons, motion, the language and the calendar: how Tandem looks and reads, whatever layout you use. The page opens with the gallery of themes and the gallery of theme packs; see [Themes](themes.md).
+Colours, wallpaper, icons, motion, the language and the calendar: how Tandem looks and reads, whatever layout you use. The page opens with the gallery of themes and the gallery of theme packs; see [Themes](themes.md). Above them is **Get a look**, new looks to try on, and below them **Setups**, whole homes saved under a name; see [Setups](themes.md#setups).
 
 | Group | Setting | Default | What it does |
 | --- | --- | --- | --- |
 | Colour | Accent colour | the theme's | Your own colour for toggles and the highlight. <kbd>◀</kbd> / <kbd>▶</kbd> tries the swatches; <kbd>A</kbd> shows them all as cards, and **Type a colour…** takes any, like `#FF7AB6`. |
 | Colour | Highlight style | the theme's | How the highlighted item is marked: Glow, Outline, Lift or Pulse. |
 | Colour | Surface | the theme's | What cards are made of: Solid, Frosted glass or Outlined. |
+| Colour | Fine-tune › | | Opens **Fine-tune** (below): the highlight's thickness and zoom, card corners, the dock's icons and folder logos. |
 | Wallpaper, icons & motion | Wallpaper › | | Opens **Wallpaper** (below). |
 | Wallpaper, icons & motion | System icons › | | Opens **System icons** (below). |
 | Wallpaper, icons & motion | App icons › | | Opens **App icons** (below). |
 | Wallpaper, icons & motion | Motion › | | Opens **Motion** (below). |
 | Share | Share my look | | Packs your whole look into one `.tandem` file: theme, colours, wallpaper, icons, layout and sounds, never your games or accounts. See [Sharing looks](themes.md#sharing-looks). |
-| Share | Get a look | | Someone else's look, from a file, a link or the community gallery. See [Sharing looks](themes.md#sharing-looks). |
 | Language | Language | System default | The language Tandem speaks: System default (Android's), English, العربية, 日本語, 简体中文, Français, Español or Português (Brasil), each named in itself. Both screens switch at once. In العربية every screen mirrors and reads from the right: Start slides in from the right, the side panel (R2) from the left, and Left on the D-pad moves towards the next option, cover or page (the way the arrow points on screen). Text not translated yet shows in English. On Android 13 and later it is the same setting as Android's own Settings › Apps › Tandem › Language. |
 | Language | Calendar | Gregorian | The calendar dates are shown in: Gregorian, Hijri (Umm al-Qura), Chinese (the lunar calendar), Gregorian + Hijri or Gregorian + Chinese. Each card shows today in it. Every date follows, on both screens at once: the clocks and the clock widget, the side panel (R2), the bottom screen, the screensaver, Stats, trophies, play sessions, the journal, backups, Steam's unlock dates. With two calendars the second date sits beside the Gregorian one, or on a smaller line under it where room is short (the clock widget, the side panel, the bottom screen); a trophy card and the cabinet's plaques have room for the main calendar only. "5 minutes ago" stays as it is. Dates are only shown this way: what Tandem saves, file names and exported play stats stay Gregorian. Search finds it as calendar, hijri, islamic, lunar or chinese. |
 | Start over | Reset look | | Back to Tandem's original look (Pastel Night): theme, layout, wallpapers, icons and motion. Your buttons, screens, sounds, music and library stay. Hold <kbd>A</kbd> to confirm; an automatic backup is made first. |
@@ -81,6 +81,20 @@ Colours, wallpaper, icons, motion, the language and the calendar: how Tandem loo
 | Floating titles | On | Logos, icons and titles float gently and rise in when they change. |
 | Motion intensity | Normal | How far things float and bounce: Subtle, Normal or Lively. |
 | Swap animation | Scatter | How the screens trade places: Scatter, Push, Flip, Depth, Fade or Instant. |
+
+**Look & feel › Fine-tune**
+
+The small touches a theme otherwise picks. Each row shows its choices as little pictures of themselves (a ring of each thickness, a corner of each roundness, each shape): <kbd>◀</kbd> / <kbd>▶</kbd> step through them, and the side panel plays each one on a sketch of the home. The highlight changes everywhere at once, the ring round the row you are on included. Pip's mark leaves a dial to the theme (or to Tandem).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Highlight thickness | the theme's | How bold the ring round the highlighted thing is: Hairline, Thin, Regular, Bold or Chunky. Every ring in Tandem follows it (the Lift highlight has no ring). |
+| Focus zoom | the theme's | How much a highlighted card grows: Stay put, Nudge, Lift, Pop or Big pop. |
+| Card corners | the theme's | How round cards, tiles and panels are: Sharp, Crisp, Soft, Rounded, Round or Pebble. The icon grid has its own **Icon roundness**. |
+| Dock icon shape | Rounded | The shape the dock cuts its app icons to: Rounded, Circle or Square. The side panel shows your own dock apps in each. |
+| Dock icons | 8 apps | How many apps sit in the dock, 3 to 8; All apps always comes after them. |
+| Dock background | Bar | A soft bar behind the dock's icons, or the icons floating on their own (the **Icons only** dock style never has one). |
+| Folder logo size | Tandem's | How wide a system's or folder's logo is over its art on the other screen: Tandem's own, Small, Medium, Large or Huge. |
 
 ## Home & layout
 
@@ -130,6 +144,7 @@ What the home screen is made of, and how games show inside a system. The page op
 | --- | --- | --- |
 | Folders open as <!-- row: Games view --> | The layout's own | How a system or collection opens on the home layout in use: Grid, List, Carousel, Shelf (spines on a bookcase) or Case (cartridges in a case), and on Console, **System world**. Each layout keeps its own: Shelves opens folders on a shelf, Carousel in a carousel, Library in a list, Console as the system's world, the others as a grid, until you pick another. The view chip in the top bar steps through them too. |
 | Systems open on | Recent | Which tab a system opens on when Console opens folders as **System world**: **Recent** (when you have played something there), **All games** A to Z, or **Where I left off** (the tab you were on last time). |
+| Continue row | Every game | On Console, the Continue row: your games by when you last played them, the ones you haven't started after. **Every game**, or only the latest 8, 20 or 50. |
 | Grid size | Medium | Small, Medium, Large, Huge, or a fixed 4 to 8 columns. |
 | Card shape | Rounded | Rounded, Square, Circle, Box art (tall) or Wide. |
 | Shelf look | Wood | The bookcase behind the Shelf view: Wood, Matte (the theme's colours) or Open (only a thin shelf line). |
@@ -167,7 +182,7 @@ Which screen shows what, while you browse and while you play.
 | Screens | Keep auto-rotate off | On | The Thor turns auto-rotate on by itself now and then; Tandem turns it off again whenever you come back. |
 | Other screen (icon grid) | Other screen | Spotlight | What the other screen shows for the highlighted tile: Spotlight (the icon big, a game's art full screen) or Classic (Tandem's details). |
 | Other screen (every layout but the icon grid and Spotlight) | Style | Details | Details (the art fading into the game's info), Art + info, Animated art, or Clock. |
-| Other screen | Bottom screen when idle | Greeting | What the bottom screen shows when nothing is highlighted: Pip's greeting, or widgets you pick. |
+| Other screen | Bottom screen when idle | Greeting | What the bottom screen shows when nothing is highlighted: a big clock and the date on the wallpaper, or widgets you pick. |
 | Other screen | Art & video › | | Opens **Art & video** (below). |
 | While playing | Bottom screen while playing | Game art | What the bottom screen shows while a game plays: Game art, Tandem companion, Screen off or Leave to emulator. 3DS and DS emulators keep their screen. A system or a game can choose its own. See [While you play](ayn-thor.md#while-you-play). |
 | While playing | Off after | Never | Minutes (1, 2, 5, 10) without a touch before the bottom screen goes dark while a game plays. |
@@ -179,6 +194,9 @@ Which screen shows what, while you browse and while you play.
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Middle button opens | Companion | In a game, what the middle button (or your Monitor button) holds up on the bottom screen: the **Companion**, with the Monitor one step inside, or the **Monitor** itself. Out of a game it is always the Monitor. See [The middle button](monitor.md#the-middle-button). |
+| Also when Tandem isn't Home | Off | On an AYN Thor: whether the middle button stays Tandem's while another app is your Home screen. Off, AYN's own panel answers it then, as if Tandem weren't installed; it becomes Tandem's again once Tandem is Home. |
+| Switch off AYN's panel | Off | On an AYN Thor, with Shizuku: while Tandem is Home and its panel has the middle button, AYN's own panel is switched off so it never flashes up with Tandem's. It comes back as soon as you turn this off, give the button back or pick another Home screen. Android keeps the change after Tandem is gone: turn this off before you uninstall Tandem or clear its data. See [AYN's panel](monitor.md#ayns-panel). |
+| Restore AYN's panel | (shown only when needed) | Shown when AYN's panel is found switched off while it shouldn't be (older Tandem releases did that for everyone): switches it back on now. |
 | Companion apps | Your browser and Discord | The few apps (up to three) on the companion's row, opening on the bottom screen beside the game; A on an app adds it or takes it off. The companion's **Choose apps** (Y on its row) is the same. |
 | Voice in clips | On | The companion's 15-second clips record your microphone as well as the game's sound. |
 | Capture notice | On | A small card with a thumbnail at the top of the bottom screen when a screenshot or clip is saved, never over the game. Off, captures save quietly; one that fails still says why. |

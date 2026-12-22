@@ -42,6 +42,8 @@ object Collections {
     private class Memo(val libs: Any?, val meta: Any?, val hidden: Any) {
         val all: List<Game> by lazy { visible(Libraries.games) }
         val continuePlaying by lazy { all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed }.take(15) }
+        // A console home's row: every game, the latest played first, then the ones never played by title.
+        val byLastPlayed by lazy { all.filter { it.meta.lastPlayed > 0 }.sortedByDescending { it.meta.lastPlayed } + byTitle(all.filter { it.meta.lastPlayed <= 0 }) }
         val favorites by lazy { byTitle(all.filter { it.meta.favorite }) }
         val mostPlayed by lazy { all.filter { it.meta.playSeconds > 0 }.sortedByDescending { it.meta.playSeconds } }
         val neverPlayed by lazy { byTitle(all.filter { !it.meta.everPlayed }) }
@@ -115,6 +117,7 @@ object Collections {
     fun visibleGames(): List<Game> = memo().all
 
     fun continuePlaying() = memo().continuePlaying
+    fun byLastPlayed() = memo().byLastPlayed
     fun favorites() = memo().favorites
     fun mostPlayed() = memo().mostPlayed
     fun neverPlayed() = memo().neverPlayed

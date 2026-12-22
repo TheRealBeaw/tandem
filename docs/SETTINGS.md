@@ -58,7 +58,7 @@ screen of its own already holds (the scrape options, the source order, the hidde
 
 | Tile | Summary shows | Groups (› opens a subpage) |
 |---|---|---|
-| Look & feel | own accent, still (nothing otherwise: the theme's name is on the side panel) | Theme gallery, Theme packs gallery; Colour; Wallpaper, icons & motion (Wallpaper ›, System icons ›, App icons ›, Motion ›); Share; Language; Start over |
+| Look & feel | own accent, still (nothing otherwise: the theme's name is on the side panel) | Get a look banner, Theme gallery, Theme packs gallery, Setups gallery; Colour (Fine-tune ›); Wallpaper, icons & motion (Wallpaper ›, System icons ›, App icons ›, Motion ›); Share; Language; Start over |
 | Home & layout | layout, icons across or games view | Layout gallery (seven layouts, Orbit and Spotlight included); Home screen (the rows for the layout in use, Grid shape › on the icon grid); Around the home (How games show ›, Dock & widgets ›, top bar, screensaver) |
 | Two screens | single, swapped or the bottom style | Screens; Other screen (Art & video ›); While playing |
 | Sound & music | sound pack and music (nothing while the theme pack brings its own audio) | Theme pack (only when the theme pack has music or sounds); Sounds; Music |
@@ -89,10 +89,18 @@ A "›" step after a page is its subpage.
 | `Settings.reduceMotion` | Look & feel › Motion › Reduce motion | toggle |
 | `ExtrasSettings.floating`, `intensity` | Look & feel › Motion › Floating titles / Motion intensity | toggle / choice |
 | `Look.swapStyle` | Look & feel › Motion › Swap animation | choice |
+| `Look.highlightThickness` | Look & feel › Fine-tune › Highlight thickness (Theme, or 2, 3, 4, 6, 8 dp; pictures on the row) | choice |
+| `Look.focusScale` | Look & feel › Fine-tune › Focus zoom (Theme, or 1.0 to 1.18) | choice |
+| `Look.corner` | Look & feel › Fine-tune › Card corners (Theme, or 2 to 34 dp) | choice |
+| `Look.dockIconShape` | Look & feel › Fine-tune › Dock icon shape (rounded, circle, square) | choice |
+| `Look.dockCount` | Look & feel › Fine-tune › Dock icons (3 to 8) | choice |
+| `Look.dockBackground` | Look & feel › Fine-tune › Dock background (bar or floating) | choice |
+| `Look.heroFolderLogoScale` | Look & feel › Fine-tune › Folder logo size (Tandem's, or 0.45 to 0.9) | choice |
 | (language, own preferences + LocaleManager on Android 13+) | Look & feel › Language › Language (System default or English, العربية, 日本語, 简体中文, Français, Español, Português (Brasil); see TRANSLATING.md) | choice |
 | (calendar, own preferences; `Dates.choice`) | Look & feel › Language › Calendar (Gregorian, Hijri, Chinese, Gregorian + Hijri, Gregorian + Chinese; every date shown goes through `Dates`, see TRANSLATING.md) | choice |
 | (share, `look_share` app preferences for the name, author and description) | Look & feel › Share › Share my look (its own page: save, Show QR, share to the gallery; ShareLookScreen) | link |
-| (get) | Look & feel › Share › Get a look (its own page: a file, a link, the community gallery; GetLookScreen) | link |
+| (get) | Look & feel › Get a look banner, first on the page (its own page: a file, a link, the community gallery, and Tandem's own looks to try on while the gallery is empty; GetLookScreen, StarterLooks.kt) | banner |
+| `setups.json` (SetupStore, SetupRules) | Look & feel › Setups gallery (Save this setup; your setups, hold A to save over or remove; the four welcome presets) | gallery |
 | (reset) | Look & feel › Start over › Reset look (keeps buttons, screens, sounds and music) | action |
 | `Look.homeLayout` | Home & layout › Layout gallery (also Start › Layout, which can change `gridAcross`, `gridSize`, `orbitGroups` or `spotlightRail` on the card tried) | gallery |
 | `Look.gridAcross` | Home & layout › Home screen › Icon size (icon grid; also L1/R1 on the grid) | choice |
@@ -112,6 +120,7 @@ A "›" step after a page is its subpage.
 | `Look.spotlightRail`, `spotlightBackdrop`, `spotlightMotion` | Home & layout › Home screen › Spotlight rail (left, right) / Spotlight backdrop (art, blurred cover, dim) / Spotlight motion (Spotlight) | choice / choice / toggle |
 | `Look.gameView`, `gridSize`, `cardShape`, `shelfLook`, `Settings.showTitles` | Home & layout › How games show (also Start › Games view in a system or collection; Shelf look: Wood, Matte or Open bookcase for the Shelf view) | choice / toggle |
 | `Look.worldStart` | Home & layout › How games show › Systems open on (Console's System world: recent, all, last) | choice |
+| `Look.consoleRecent` | Home & layout › How games show › Continue row (Console's Continue row: 0 for every game, else how many) | choice |
 | `WeekState.on` (`week.json`) | Home & layout › How games show › Weekly picks; Reset suggestions beside it clears `notForMe`, `shown`, `rerolls` and `skipped` | toggle / action |
 | `HomeSettings.showDock`, `dock`, `Look.dockStyle`, `dockTop`, `dockAutoHide` | Home & layout › Dock & widgets › Dock › Apps dock / Choose dock apps / Dock style / Dock on top / Auto-hide dock | toggle / link / choice |
 | `Look.systemBar`, `barButtons` | Home & layout › Dock & widgets › Dock › System bar / Bar buttons (colourful, muted) | toggle / choice |
@@ -181,6 +190,8 @@ A "›" step after a page is its subpage.
 | External `dropcache.conf` | Play & system › Performance & sleep › AynRamScript (last saved report, script folder and watchlist; only once the AYNRAMSCRIPT folder is found in Download or a folder chosen before) | action |
 | `MonitorSettings.shortcut`, `shortcutKey`, `shortcutGesture` | Two screens › Tandem Monitor › Open the Monitor with (the device's button, a picked key with Press / Double press / Hold, or off; null follows the device: the middle button on the Thor, off elsewhere), Button, Gesture, Retroid's monitor button | choice, action |
 | `MonitorSettings.middle` (`files/monitor/prefs.json`, read by the `:monitor` process too) | Two screens › Tandem Monitor › Middle button (AYN's panel, Tandem Monitor, or press for one and hold for the other) | choice |
+| `MonitorSettings.middleAway` | Two screens › Companion & captures › Also when Tandem isn't Home (the middle button stays Tandem's while another app is Home; off: AYN's panel then) | toggle |
+| `MonitorSettings.aynOff` | Two screens › Companion & captures › Switch off AYN's panel (the player's agreement to disable AYN's `TccServices` while Tandem is Home and answers the middle button; `AynPanel.decide`) | toggle |
 | `MonitorSettings.mini` | Two screens › Tandem Monitor › Monitor size; also System › Monitor and the monitor's own Mini button | choice |
 | `MonitorSettings.graph`, `gpu`, `cpu`, `temps`, `power`, `memory` | Two screens › Tandem Monitor › Frame-time graph / GPU card / CPU card / Heat card / Power card / Memory card | toggle |
 | `MonitorSettings.debug` | Two screens › Tandem Monitor › Monitor's own cost | toggle |
@@ -218,9 +229,8 @@ library screen), each art source (its card under Set up sources), and Play stats
 
 ### Fields with no row
 
-The theme decides highlight colour (`Look.highlightColor`, set with the accent), ring thickness (`highlightThickness`),
-focus zoom (`focusScale`) and card corners (`corner`); theme packs can still set them. `Look.dockBackground`,
-`dockCount` and `dockIconShape` keep their defaults unless an older setup changed them. `Look.splash` (the startup
+The theme decides highlight colour (`Look.highlightColor`, set with the accent). Ring thickness, focus zoom, card corners
+and the dock's shape, count and background have rows in Look & feel › Fine-tune now. `Look.splash` (the startup
 splash) stays on. `Look.singleScreen` is migrated into `SystemPrefs.singleScreen` on start. `Look.swapAB` and `swapXY` are migrated into `ControllerSettings.bindings` on start (Open and Back, Game options and
 Swap screens / Search swapped) and then cleared; the Swap rows read and write the bindings. `SystemPrefs.gameApps`
 and `notGameApps` are migrated into `AppPref.game` the first time `app-prefs.json` is written. `AppPref.platform` is
@@ -230,7 +240,7 @@ stored but not used yet. A saved theme that is no longer built in, and the old "
 ## Quick switches
 
 **Start** (the panel that folds open from the left) holds no settings: it goes places and arranges the home screen,
-and its **Settings** row opens Settings' home. Its **Sort ▸** page sets `Settings.sort` (how games are sorted) beside
+and its **Settings** row (right under All apps) opens Settings' home. Its **Sort ▸** page sets `Settings.sort` (how games are sorted) beside
 the home grid's sorts. Code: `startRows` in `ui/StartPanel.kt`.
 
 **Quick settings** (hold Start, the ◐ Quick chip, the Battery widget, and at the top of the R2 side panel: one set of

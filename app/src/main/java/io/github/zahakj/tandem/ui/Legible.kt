@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -254,13 +255,32 @@ class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepe
         for (y in r0..r1) for (x in c0..c1) { val l2 = luma[y * COLS + x]; v[i++] = l2; sum += l2 }
         v.sort()
         val avg = sum / n
-        return if (lightText) ramp(0.4f * avg + 0.6f * v[((n - 1) * 0.9f).toInt()], 0.42f, 0.78f)
+        return if (lightText) cover(0.4f * avg + 0.6f * v[((n - 1) * 0.9f).toInt()], shadeLuma)
         else 1f - ramp(0.4f * avg + 0.6f * v[((n - 1) * 0.1f).toInt()], 0.22f, 0.58f)
     }
+
+    private val shadeLuma = 0.2126f * shade.red + 0.7152f * shade.green + 0.0722f * shade.blue
 
     companion object {
         const val COLS = 32
         const val ROWS = 18
+
+        /**
+         * The deepest a scrim gets ([need] 1): enough for white words to reach about 5:1 on pure white, with the
+         * shade's own colour (sRGB blends: about 0.43 encoded is the brightest ground white words keep 5:1 on).
+         */
+        const val COVER_MAX = 0.62f
+        private const val WHITE_OK = 0.43f
+
+        /**
+         * The scrim [ground] (encoded luma) needs under white words for WCAG's 4.5:1 with a little to spare, as a share
+         * of [COVER_MAX]: the alpha a with (1 - a) * ground + a * shade = [WHITE_OK].
+         */
+        internal fun cover(ground: Float, shade: Float): Float {
+            if (ground <= WHITE_OK) return 0f
+            val a = (ground - WHITE_OK) / (ground - shade).coerceAtLeast(0.05f)
+            return (a / COVER_MAX).coerceIn(0f, 1f)
+        }
 
         private fun ramp(v: Float, a: Float, b: Float): Float { val t = ((v - a) / (b - a)).coerceIn(0f, 1f); return t * t * (3f - 2f * t) }
 
@@ -299,6 +319,8 @@ class ArtLight(private val luma: FloatArray, /** Its darker parts' colour, deepe
  */
 object ArtLights {
     private val cache = android.util.LruCache<String, ArtLight>(96)
+
+    fun clear() = cache.evictAll()
     private val thread = java.util.concurrent.Executors.newSingleThreadExecutor { r ->
         Thread({ android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run() }, "ArtLight").apply { isDaemon = true }
     }.asCoroutineDispatcher()
@@ -360,7 +382,7 @@ object ArtLights {
 
 /** One backdrop on screen: where it lies (root px, uncropped) and, once measured, its [ArtLight]. */
 @androidx.compose.runtime.Stable
-class ArtReport internal constructor(val slot: ScreenSlot) {
+class ArtReport internal constructor(val slot: ScreenSlot, /** A wallpaper: under any art, whichever came last. */ val floor: Boolean = false) {
     var bounds by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
     var light by androidx.compose.runtime.mutableStateOf<ArtLight?>(null)
 }
@@ -375,9 +397,9 @@ object ArtUnder {
     /** The newest measured backdrop on [slot] covering at least half of [rect] (root px). */
     fun under(slot: ScreenSlot, rect: androidx.compose.ui.geometry.Rect): ArtReport? {
         if (rect.width <= 0f || rect.height <= 0f) return null
-        for (i in reports.indices.reversed()) {
+        for (pass in 0..1) for (i in reports.indices.reversed()) {
             val r = reports[i]
-            if (r.slot != slot || r.light == null) continue
+            if (r.slot != slot || r.light == null || r.floor != (pass == 1)) continue
             val o = r.bounds.intersect(rect)
             if (o.width > 0f && o.height > 0f && o.width * o.height >= 0.5f * rect.width * rect.height) return r
         }
@@ -398,7 +420,7 @@ object ArtUnder {
     fun wholeNeed(slot: ScreenSlot): androidx.compose.runtime.State<Float> = whole.getOrPut(slot) {
         androidx.compose.runtime.derivedStateOf {
             val dark = Themes.live.dark
-            val r = reports.lastOrNull { it.slot == slot && it.light != null }
+            val r = reports.lastOrNull { it.slot == slot && it.light != null && !it.floor } ?: reports.lastOrNull { it.slot == slot && it.light != null }
             step(r?.light?.need(0f, 0f, 1f, 1f, dark) ?: 0f)
         }
     }
@@ -412,12 +434,12 @@ object ArtUnder {
  * Put it on a backdrop's image before any graphicsLayer that moves it.
  */
 @Composable
-fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center): Modifier {
+fun rememberArtReport(model: Any?, alignment: Alignment = Alignment.Center, floor: Boolean = false): Modifier {
     if (model == null) return Modifier
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val slot = LocalScreenSlot.current
     val rtl = isRtl
-    val report = remember(slot) { ArtReport(slot) }
+    val report = remember(slot) { ArtReport(slot, floor) }
     androidx.compose.runtime.DisposableEffect(report) { ArtUnder.add(report); onDispose { ArtUnder.remove(report) } }
     val aspect = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val a = aspect.floatValue
@@ -451,7 +473,7 @@ enum class ArtScrim {
  * words take (mirrored in right to left).
  */
 @androidx.compose.runtime.Stable
-class ArtSpot internal constructor(val region: androidx.compose.ui.geometry.Rect) {
+class ArtSpot internal constructor(val region: androidx.compose.ui.geometry.Rect, /** Light words on it (a dark theme's, or [rememberArtSpot]'s white). */ val lightText: Boolean = true) {
     internal val rect = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
     internal val box = androidx.compose.runtime.mutableStateOf(androidx.compose.ui.geometry.Rect.Zero)
     internal var rootWidth = 0f
@@ -467,10 +489,10 @@ class ArtSpot internal constructor(val region: androidx.compose.ui.geometry.Rect
 
 /** An [ArtSpot] for text placed by [artScrim] (or [ArtSpot.place]). */
 @Composable
-fun rememberArtSpot(region: androidx.compose.ui.geometry.Rect = WholeRegion): ArtSpot {
+fun rememberArtSpot(region: androidx.compose.ui.geometry.Rect = WholeRegion, white: Boolean = false): ArtSpot {
     val slot = LocalScreenSlot.current
-    val lightText = Themes.live.dark
-    val spot = remember(region) { ArtSpot(region) }
+    val lightText = white || Themes.live.dark
+    val spot = remember(region, lightText) { ArtSpot(region, lightText) }
     remember(spot, slot, lightText) {
         spot.target = androidx.compose.runtime.derivedStateOf { ArtUnder.need(slot, spot.rect.value, lightText) }
         spot.shadeState = androidx.compose.runtime.derivedStateOf { ArtUnder.under(slot, spot.rect.value)?.light?.shade }
@@ -516,8 +538,9 @@ fun Modifier.placeArtSpot(spot: ArtSpot): Modifier {
 @Composable
 fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
     val placed = placeArtSpot(spot)
-    if (shape == ArtScrim.None) return placed
-    val dark = Themes.live.dark
+    // Already over a scrim of its own (the details' words around a story): no second one under part of it.
+    if (shape == ArtScrim.None || LocalArtScrimmed.current) return placed
+    val dark = spot.lightText
     val ground = Palette.Night
     // Remembered: a recomposition around it (the Start panel opening) neither rebuilds the brush nor redraws.
     return placed.then(remember(spot, shape, dark, ground) { Modifier.drawWithCache {
@@ -530,14 +553,22 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
         val rw = rect.width; val rh = rect.height
         when (shape) {
             ArtScrim.Soft -> {
-                val rx = rw * 0.5f + 56.dp.toPx(); val ry = rh * 0.5f + 44.dp.toPx()
-                val c = androidx.compose.ui.geometry.Offset(l + rw / 2f, t + rh / 2f)
-                val brush = Brush.radialGradient(0f to ink.copy(alpha = 0.6f), 0.5f to ink.copy(alpha = 0.38f), 1f to clear, center = c, radius = rx)
-                val sy = ry / rx
+                // A rounded pane of the art's shade just past the words, its edge blurred away (an analytic round-rect
+                // blur on the GPU, recorded once; no layer, no RenderEffect): flat and as deep as the words need right
+                // under them, nothing a little way off. The old ellipse thinned out under a wide block's ends.
+                val feather = 26.dp.toPx()
+                val padX = 14.dp.toPx(); val padY = 8.dp.toPx()
+                val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.argb(255, (ink.red * 255).toInt(), (ink.green * 255).toInt(), (ink.blue * 255).toInt())
+                    maskFilter = android.graphics.BlurMaskFilter(feather, android.graphics.BlurMaskFilter.Blur.NORMAL)
+                }
+                val r = android.graphics.RectF(l - padX, t - padY, l + rw + padX, t + rh + padY)
+                val corner = minOf(28.dp.toPx(), r.height() / 2f)
                 onDrawWithContent {
-                    val a = spot.need
-                    if (a > 0.004f) scale(1f, sy, c) {
-                        drawRect(brush, androidx.compose.ui.geometry.Offset(c.x - rx, c.y - rx), androidx.compose.ui.geometry.Size(rx * 2f, rx * 2f), alpha = a)
+                    val a = spot.need * ArtLight.COVER_MAX
+                    if (a > 0.004f && rw > 0f) {
+                        paint.alpha = (a * 255f).toInt().coerceIn(0, 255)
+                        drawContext.canvas.nativeCanvas.drawRoundRect(r, corner, corner, paint)
                     }
                     drawContent()
                 }
@@ -546,7 +577,7 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
                 // From the screen's top edge (above this node) to a word-height past the words.
                 val top = -box.top
                 val end = t + rh + rh * 1.4f
-                val brush = Brush.verticalGradient(0f to ink.copy(alpha = 0.5f), ((t + rh - top) / (end - top)).coerceIn(0.05f, 0.95f) to ink.copy(alpha = 0.36f), 1f to clear, startY = top, endY = end)
+                val brush = Brush.verticalGradient(0f to ink.copy(alpha = ArtLight.COVER_MAX), ((t + rh - top) / (end - top)).coerceIn(0.05f, 0.95f) to ink.copy(alpha = 0.46f), 1f to clear, startY = top, endY = end)
                 val x0 = -box.left
                 val wide = maxOf(spot.rootWidth, size.width + box.left)
                 onDrawWithContent {
@@ -562,7 +593,10 @@ fun Modifier.artScrim(spot: ArtSpot, shape: ArtScrim): Modifier {
 /** Hands [spot]'s stepped need to the [overArt] and [artText] words inside. */
 @Composable
 fun ProvideArtNeed(spot: ArtSpot, content: @Composable () -> Unit) =
-    CompositionLocalProvider(LocalArtNeed provides spot.textNeed, content = content)
+    CompositionLocalProvider(LocalArtNeed provides spot.textNeed, LocalArtScrimmed provides true, content = content)
+
+/** Inside a [ProvideArtNeed]: the words here are over that spot's scrim already. */
+val LocalArtScrimmed = staticCompositionLocalOf { false }
 
 /** How much the words here need help from their shadow (0 to 1, stepped); null: ask the whole backdrop. */
 val LocalArtNeed = androidx.compose.runtime.compositionLocalOf<Float?> { null }
@@ -572,7 +606,7 @@ val LocalArtNeed = androidx.compose.runtime.compositionLocalOf<Float?> { null }
 fun artNeed(): Float = LocalArtNeed.current ?: ArtUnder.wholeNeed(LocalScreenSlot.current).value
 
 /** The widest blur an art shadow grows to on bright art. */
-private val GlowMax = 11.dp
+private val GlowMax = 8.dp
 
 /**
  * Text over the art: a soft dark shadow under light words on dark themes, a soft halo of the background around dark
@@ -605,7 +639,7 @@ fun artShadow(need: Float, base: Shadow?, maxBlurPx: Float, ink: Color = Color.B
     if (need <= 0f) return base
     val b = base ?: Shadow(ink.copy(alpha = 0f), Offset.Zero, 0f)
     return Shadow(
-        ink.copy(alpha = b.color.alpha + (0.9f - b.color.alpha).coerceAtLeast(0f) * need),
+        ink.copy(alpha = b.color.alpha + (0.96f - b.color.alpha).coerceAtLeast(0f) * need),
         Offset(b.offset.x, b.offset.y + (1f - b.offset.y) * need),
         b.blurRadius + (maxBlurPx - b.blurRadius).coerceAtLeast(0f) * need,
     )

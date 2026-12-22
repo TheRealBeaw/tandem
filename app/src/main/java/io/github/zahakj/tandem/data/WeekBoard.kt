@@ -76,7 +76,7 @@ sealed interface WeekWhy {
     /** In the backlog since [since]. */
     data class Waiting(val since: Long) : WeekWhy
     data object Queued : WeekWhy
-    data class LeftOff(val days: Int, val seconds: Long) : WeekWhy
+    data class LeftOff(val days: Int) : WeekWhy
     /** About [seconds] of the main story left, by HowLongToBeat. */
     data class TimeLeft(val seconds: Int) : WeekWhy
     data class AchLeft(val earned: Int, val total: Int) : WeekWhy
@@ -91,9 +91,17 @@ sealed interface WeekWhy {
     data class Untouched(val since: Long) : WeekWhy
     data class Hunt(val earned: Int, val total: Int) : WeekWhy
     data class Added(val days: Int) : WeekWhy
-    data class YourGenre(val genre: String, val seconds: Long) : WeekWhy
-    /** A genre rarely or never played ([never]: nothing has been played at all yet). */
-    data class NewGenre(val genre: String, val never: Boolean) : WeekWhy
+    /**
+     * On the shelf of the genre played most, said about the game itself and never the genre again (the row's
+     * heading names it): [started] when it was played a little and left, else its [rating] (0 to 1) when known,
+     * else nothing at all.
+     */
+    data class YourGenre(val genre: String, val rating: Float?, val started: Boolean) : WeekWhy
+    /**
+     * A genre rarely or never played ([never]: nothing has been played at all yet, so "rarely" would be untrue and
+     * the game's own [rating] speaks instead, when known).
+     */
+    data class NewGenre(val genre: String, val never: Boolean, val rating: Float? = null) : WeekWhy
 }
 
 /** A supporting fact for the bottom screen, beside the reason. */
@@ -101,8 +109,6 @@ sealed interface WeekFact {
     data class TimeLeft(val seconds: Int) : WeekFact
     data class Hltb(val seconds: Int) : WeekFact
     data class Achievements(val earned: Int, val total: Int) : WeekFact
-    data class GenreTime(val genre: String, val seconds: Long) : WeekFact
-    data class Played(val seconds: Long) : WeekFact
 }
 
 data class WeekPick(val key: String, val slot: WeekSlot, val why: WeekWhy, val facts: List<WeekFact> = emptyList())
@@ -379,14 +385,14 @@ object WeekBoard {
             }
             if (chosen.isEmpty()) return
             for (c in chosen) { used += c.g.key; onBoard += c.g }
-            rows += WeekRow(slot, chosen.map { WeekPick(it.g.key, slot, it.why, facts(it.g, it.why, taste)) }, subject)
+            rows += WeekRow(slot, chosen.map { WeekPick(it.g.key, slot, it.why, facts(it.g, it.why)) }, subject)
         }
 
         // Up next: your own queue, first, in your order.
         val queued = upNext.distinct().mapNotNull { byKey[it] }.filter { !it.beaten }.take(WeekSlot.UpNext.size)
         if (queued.isNotEmpty()) {
             for (g in queued) { used += g.key; onBoard += g }
-            rows += WeekRow(WeekSlot.UpNext, queued.map { WeekPick(it.key, WeekSlot.UpNext, WeekWhy.Queued, facts(it, WeekWhy.Queued, taste)) })
+            rows += WeekRow(WeekSlot.UpNext, queued.map { WeekPick(it.key, WeekSlot.UpNext, WeekWhy.Queued, facts(it, WeekWhy.Queued)) })
         }
 
         // Pick of the week: not started, your kind of game, well rated.
@@ -457,7 +463,7 @@ object WeekBoard {
                 (g.gameStatus == GameStatus.Playing || g.playSeconds >= 30L * 60)
         }.map { g ->
             val d = days(now, g.lastPlayed)
-            Cand(g, 0.6 * (ln(1.0 + g.playSeconds / 3600.0) / ln(101.0)).coerceAtMost(1.0) + 0.4 * (1.0 - abs(d - 21) / 120.0), WeekWhy.LeftOff(d, g.playSeconds))
+            Cand(g, 0.6 * (ln(1.0 + g.playSeconds / 3600.0) / ln(101.0)).coerceAtMost(1.0) + 0.4 * (1.0 - abs(d - 21) / 120.0), WeekWhy.LeftOff(d))
         })
 
         // Achievement hunt: sets you've started and not got far in.
@@ -499,13 +505,13 @@ object WeekBoard {
         }
 
         // Genre shelves: your favourite genre, then one you rarely play.
-        fun genreCands(b: String, why: WeekWhy) = pool.filter { g -> !g.beaten && g.playSeconds < HOUR && b in bucketsOf(g) }.map { g ->
-            Cand(g, 0.6 * quality(g) + 0.25 * (g.studio?.let { taste.developer[it] } ?: 0.0) + 0.15 * (taste.platform[g.platform] ?: 0.0), why)
+        fun genreCands(b: String, why: (WeekGame) -> WeekWhy) = pool.filter { g -> !g.beaten && g.playSeconds < HOUR && b in bucketsOf(g) }.map { g ->
+            Cand(g, 0.6 * quality(g) + 0.25 * (g.studio?.let { taste.developer[it] } ?: 0.0) + 0.15 * (taste.platform[g.platform] ?: 0.0), why(g))
         }
         if (!taste.empty) {
-            val shelves = taste.topGenres.map { b -> b to genreCands(b, WeekWhy.TopRated) }.filter { (_, c) -> c.count { free(it.g.key, WeekSlot.Genre) } >= 3 }
+            val shelves = taste.topGenres.map { b -> b to genreCands(b) { WeekWhy.TopRated } }.filter { (_, c) -> c.count { free(it.g.key, WeekSlot.Genre) } >= 3 }
             subjectOf(WeekSlot.Genre, shelves)?.let { (b, _) ->
-                add(WeekSlot.Genre, genreCands(b, WeekWhy.YourGenre(taste.nameOf(b), taste.genreSeconds[b] ?: 0L)), subject = taste.nameOf(b), min = 3)
+                add(WeekSlot.Genre, genreCands(b) { g -> WeekWhy.YourGenre(taste.nameOf(b), g.rating?.takeIf { it > 0f }, g.playSeconds > 0 || g.lastPlayed > 0) }, subject = taste.nameOf(b), min = 3)
             }
         }
         val all = pool.flatMap { bucketsOf(it) }.groupingBy { it }.eachCount()
@@ -514,11 +520,11 @@ object WeekBoard {
         if (rare.isNotEmpty()) {
             // A genre of the week drawn at random (among those that fill the row, while any do), kept all week; a
             // re-roll moves on to the one with the most games not shown yet.
-            val options = rare.map { it to genreCands(it, WeekWhy.TopRated) }
+            val options = rare.map { it to genreCands(it) { WeekWhy.TopRated } }
             val full = options.filter { (_, c) -> c.count { free(it.g.key, WeekSlot.Explore) } >= WeekSlot.Explore.size }.ifEmpty { options }
             val b = (if (sticky[WeekSlot.Explore.id].isNullOrEmpty()) null else subjectOf(WeekSlot.Explore, options))?.first
                 ?: full[Random(fnv("$week|explore|${rerolls[WeekSlot.Explore.id] ?: 0}") xor state.salt).nextInt(full.size)].first
-            add(WeekSlot.Explore, genreCands(b, WeekWhy.NewGenre(taste.nameOf(b), taste.empty)), subject = taste.nameOf(b), min = 3)
+            add(WeekSlot.Explore, genreCands(b) { g -> WeekWhy.NewGenre(taste.nameOf(b), taste.empty, g.rating?.takeIf { it > 0f }) }, subject = taste.nameOf(b), min = 3)
         }
 
         // The rows in their own order (Up next and the hero first), whatever order they were filled in.
@@ -526,15 +532,11 @@ object WeekBoard {
     }
 
     /** Up to three facts that back a pick up, none repeating its reason. */
-    private fun facts(g: WeekGame, why: WeekWhy, taste: Taste): List<WeekFact> = buildList {
+    private fun facts(g: WeekGame, why: WeekWhy): List<WeekFact> = buildList {
         val left = if (g.ttbMain > 0 && g.playSeconds > 0) g.ttbMain - g.playSeconds else 0
         if (left > 0 && why !is WeekWhy.TimeLeft) add(WeekFact.TimeLeft(left.toInt()))
         if (g.ttbMain > 0 && g.playSeconds == 0L && why !is WeekWhy.Short) add(WeekFact.Hltb(g.ttbMain))
         if (g.achEarned >= 0 && g.achTotal > 0 && why !is WeekWhy.AchLeft && why !is WeekWhy.Hunt) add(WeekFact.Achievements(g.achEarned, g.achTotal))
-        if (g.playSeconds >= 60 && why !is WeekWhy.LeftOff) add(WeekFact.Played(g.playSeconds))
-        val top = bucketsOf(g).maxByOrNull { taste.genreSeconds[it] ?: 0L }
-        val secs = top?.let { taste.genreSeconds[it] } ?: 0L
-        if (top != null && secs >= HOUR && why !is WeekWhy.Taste && why !is WeekWhy.YourGenre) add(WeekFact.GenreTime(taste.nameOf(top), secs))
     }.take(3)
 
     // ------------------------------------------------------------------------------------------------ state changes

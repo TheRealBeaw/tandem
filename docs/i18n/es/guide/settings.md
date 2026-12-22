@@ -26,19 +26,19 @@ Cada fila tiene su propio símbolo, así puedes volver a encontrar un ajuste por
 
 ## Aspecto
 
-Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y cómo te habla Tandem, uses el diseño que uses. La página abre con la galería de temas y la galería de paquetes de tema; mira [Temas](themes.md).
+Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y cómo te habla Tandem, uses el diseño que uses. La página abre con la galería de temas y la galería de paquetes de tema; mira [Temas](themes.md). Arriba del todo está la tarjeta **Conseguir un look** (looks nuevos para probarte), y bajo los paquetes de tema, la galería **Mis configuraciones** (inicios completos guardados con nombre; mira [Mis configuraciones](themes.md#setups)).
 
 | Grupo | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- | --- |
 | Color | Color de acento | el del tema | Tu propio color para los interruptores y el resaltado. <kbd>◀</kbd> / <kbd>▶</kbd> prueba las muestras; <kbd>A</kbd> las muestra todas como tarjetas, y **Escribir un color…** acepta cualquiera, como `#FF7AB6`. |
 | Color | Estilo de resaltado | el del tema | Cómo se marca el elemento resaltado: Brillo, Contorno, Elevación o Pulso. |
 | Color | Superficie | la del tema | De qué están hechas las tarjetas: Sólido, Vidrio esmerilado o Contorneado. |
+| Color | Ajuste fino › | | Abre **Ajuste fino** (abajo): el grosor y el zoom del resaltado, las esquinas de las tarjetas, los íconos del dock y los logos de las carpetas. |
 | Fondo, íconos y movimiento | Fondo › | | Abre **Fondo** (abajo). |
 | Fondo, íconos y movimiento | Íconos de sistemas › | | Abre **Íconos de sistemas** (abajo). |
 | Fondo, íconos y movimiento | Íconos de apps › | | Abre **Íconos de apps** (abajo). |
 | Fondo, íconos y movimiento | Movimiento › | | Abre **Movimiento** (abajo). |
 | Compartir | Compartir mi look | | Empaca todo tu look en un solo archivo `.tandem`: tema, colores, fondo, íconos, diseño y sonidos, nunca tus juegos ni tus cuentas. Mira [Compartir looks](themes.md#sharing-looks). |
-| Compartir | Conseguir un look | | El look de otra persona, desde un archivo, un enlace o la galería de la comunidad. Mira [Compartir looks](themes.md#sharing-looks). |
 | Idioma | Idioma | Predeterminado del sistema | El idioma en que habla Tandem: Predeterminado del sistema (el de Android), English, العربية, 日本語, 简体中文, Français, Español o Português (Brasil), cada uno escrito en su propio idioma. Las dos pantallas cambian a la vez. En العربية todas las pantallas se reflejan y se leen desde la derecha: Start entra por la derecha, el panel lateral (R2) por la izquierda, e Izquierda en la cruceta avanza a la siguiente opción, portada o página (hacia donde apunta la flecha en pantalla). Lo que aún no está traducido aparece en inglés. En Android 13 y posteriores es el mismo ajuste que Ajustes › Apps › Tandem › Idioma de Android. |
 | Idioma | Calendario | Gregoriano | El calendario en que se muestran las fechas: Gregoriano, Hégira (Umm al-Qura), Chino (el calendario lunar), Gregoriano + hégira o Gregoriano + chino. Cada tarjeta muestra la fecha de hoy en ese calendario. Todas las fechas lo siguen, en las dos pantallas a la vez: los relojes y el widget de reloj, el panel lateral (R2), la pantalla de abajo, el salvapantallas, Estadísticas, trofeos, sesiones de juego, el diario, los respaldos y las fechas de desbloqueo de Steam. Con dos calendarios, la segunda fecha va junto a la gregoriana, o en una línea más pequeña debajo donde falta espacio (el widget de reloj, el panel lateral, la pantalla de abajo); la tarjeta de un trofeo y las placas de la vitrina solo tienen espacio para el calendario principal. “Hace 5 minutos” queda tal cual. Las fechas solo se muestran así: lo que Tandem guarda, los nombres de archivo y las estadísticas de juego exportadas siguen en gregoriano. La búsqueda lo encuentra como calendar, hijri, islamic, lunar o chinese. |
 | Empezar de nuevo | Restablecer aspecto | | Vuelve al aspecto original de Tandem (Noche Pastel): tema, diseño, fondos, íconos y movimiento. Tus botones, pantallas, sonidos, música y biblioteca se quedan. Mantén <kbd>A</kbd> para confirmar; antes se hace un respaldo automático. |
@@ -81,6 +81,20 @@ Colores, fondo, íconos, movimiento, el idioma y el calendario: cómo se ve y c�
 | Títulos flotantes | Activado | Logos, íconos y títulos flotan suavemente y suben al aparecer cuando cambian. |
 | Intensidad del movimiento | Normal | Cuánto flotan y rebotan las cosas: Sutil, Normal o Animado. |
 | Animación de intercambio | Dispersión | Cómo se intercambian las pantallas: Dispersión, Empuje, Giro, Profundidad, Fundido o Instantáneo. |
+
+**Aspecto › Ajuste fino**
+
+Los detallitos que el tema suele elegir. Cada fila muestra sus opciones como dibujitos de sí mismas (un marco de cada grosor, una esquina de cada curvatura, cada forma): <kbd>◀</kbd> / <kbd>▶</kbd> pasan de una a otra, y el panel lateral muestra cada una sobre un boceto del inicio. El resaltado cambia en todas partes a la vez, también el marco de la fila en la que estás. La marca de Pip deja la elección al tema (o a Tandem).
+
+| Ajuste | Predeterminado | Qué hace |
+| --- | --- | --- |
+| Grosor del resaltado | el del tema | Qué tan grueso es el marco alrededor de lo seleccionado: Finísimo, Fino, Normal, Grueso o Gordito. Todos los marcos de Tandem lo siguen (el resaltado «Elevar» no tiene marco). |
+| Zoom del resaltado | el del tema | Cuánto crece una tarjeta al llegar a ella: Quieta, Empujoncito, Se eleva, Salta o Saltote. |
+| Esquinas de las tarjetas | las del tema | Qué tan redondas son las tarjetas, mosaicos y paneles, de afiladas a canto rodado. La cuadrícula de íconos tiene su propia **Redondez de los íconos**. |
+| Forma de los íconos del dock | Redondeado | La forma de los íconos del dock: Redondeado, Círculo o Cuadrado. El panel lateral la muestra con las apps de tu propio dock. |
+| Íconos del dock | 8 apps | Cuántas apps van en el dock, de 3 a 8; «Todas las apps» siempre va después. |
+| Fondo del dock | Barra | Una barra suave detrás de los íconos, o los íconos flotando solos (el estilo «Solo íconos» nunca lleva fondo). |
+| Tamaño del logo de carpeta | El de Tandem | Qué tan ancho es el logo de un sistema o carpeta sobre su arte en la otra pantalla: el de Tandem, Pequeño, Mediano, Grande o Enorme. |
 
 ## Inicio y diseño
 
@@ -130,6 +144,7 @@ De qué está hecho el inicio y cómo se ven los juegos dentro de un sistema. La
 | --- | --- | --- |
 | Las carpetas abren como <!-- row: Games view --> | La del diseño | Cómo se abre un sistema o una colección en el diseño del inicio que usas: Cuadrícula, Lista, Carrusel, Estante (lomos en un librero) o Estuche (cartuchos en un estuche), y en Consola, **Mundo del sistema**. Cada diseño tiene la suya: Estantes abre las carpetas en un estante, Carrusel en un carrusel, Biblioteca en una lista, Consola como el mundo del sistema y los demás como cuadrícula, hasta que elijas otra. La etiqueta de vista en la barra superior también las recorre. |
 | Los sistemas abren en | Recientes | En qué pestaña abre un sistema cuando Consola abre las carpetas como **Mundo del sistema**: **Recientes** (si ya jugaste algo ahí), **Todos los juegos** de la A a la Z, o **Donde lo dejé** (la pestaña donde estabas la última vez). |
+| Fila Continuar | Todos los juegos | En Consola, la fila Continuar: tus juegos según cuándo los jugaste por última vez, y después los que aún no empezaste. **Todos los juegos**, o solo los 8, 20 o 50 más recientes. |
 | Tamaño de cuadrícula | Mediano | Pequeño, Mediano, Grande, Enorme, o fijo de 4 a 8 columnas. |
 | Forma de tarjeta | Redondeada | Redondeada, Cuadrada, Círculo, Portada (alta) o Ancha. |
 | Aspecto del estante | Madera | El librero detrás de la vista Estante: Madera, Mate (los colores del tema) o Abierto (solo una línea fina de estante). |
@@ -179,6 +194,9 @@ Qué pantalla muestra qué, mientras navegas y mientras juegas.
 | Ajuste | Predeterminado | Qué hace |
 | --- | --- | --- |
 | El botón central abre | Compañero | En un juego, lo que el botón central (o tu botón del Monitor) despliega en la pantalla de abajo: el **Compañero**, con el Monitor a un paso, o directamente el **Monitor**. Fuera de un juego siempre es el Monitor. Mira [El botón central](monitor.md#the-middle-button). |
+| También si Tandem no es la pantalla de inicio | Desactivado | En una AYN Thor: si el botón central sigue siendo de Tandem mientras otra app es tu pantalla de inicio. Desactivado, lo atiende el panel propio de AYN, como si Tandem no estuviera instalado; vuelve a Tandem en cuanto Tandem sea la pantalla de inicio. |
+| Desactivar el panel de AYN | Desactivado | En una AYN Thor, con Shizuku: mientras Tandem sea la pantalla de inicio y su panel tenga el botón central, el panel propio de AYN se desactiva y nunca aparece de golpe con el de Tandem. Vuelve en cuanto apagas esto, devuelves el botón o eliges otra pantalla de inicio. Android guarda el cambio aunque Tandem ya no esté: apágalo antes de desinstalar Tandem o borrar sus datos. Mira [El panel de AYN](monitor.md#ayns-panel). |
+| Recuperar el panel de AYN | (solo cuando hace falta) | Aparece si el panel de AYN está desactivado cuando no debería (las versiones anteriores de Tandem lo hacían a todo el mundo): lo vuelve a activar al momento. |
 | Apps del compañero | Tu navegador y Discord | Las pocas apps (hasta tres) de la fila del compañero, que se abren en la pantalla de abajo junto al juego; A sobre una app la agrega o la quita. **Elegir apps** en el compañero (Y en su fila) hace lo mismo. |
 | Voz en los clips | Activado | Los clips de 15 segundos del compañero graban tu micrófono además del sonido del juego. |
 | Aviso de captura | Activado | Una pequeña tarjeta con miniatura arriba en la pantalla de abajo cuando se guarda una captura o un clip, nunca encima del juego. Si lo desactivas, las capturas se guardan en silencio; si una falla, igual te dice por qué. |

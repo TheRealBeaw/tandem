@@ -43,14 +43,6 @@
     <string name="screens_players_one">1 jogador</string>
     <string name="screens_players">%1$s jogadores</string>
     <string name="screens_just_now">agora mesmo</string>
-    <string name="screens_not_played">Ainda não jogado: uma aventura nova!</string>
-    <string name="screens_played_time">Jogado por %1$s</string>
-    <plurals name="screens_played_times">
-        <item quantity="one">Jogado %1$d vez</item>
-        <item quantity="other">Jogado %1$d vezes</item>
-    </plurals>
-    <string name="screens_played">Jogado</string>
-    <string name="screens_played_when">%1$s · %2$s</string>
     <string name="screens_played_in_here">%1$s jogados aqui</string>
     <plurals name="screens_games">
         <item quantity="one">%1$d jogo</item>
@@ -113,6 +105,7 @@
     <string name="screens_status_help">Escolha Zerado para um jogo que você jogou em outro lugar. Um jogo na fila passa a Jogando sozinho depois que você joga por um tempo.</string>
     <string name="screens_status_no_status">Sem status</string>
     <string name="screens_status_progress">%1$s de ~%2$s</string>
+    <string name="screens_played_fact">%1$s de jogo</string>
     <string name="screens_switch_zoom">Zoom</string>
     <string name="screens_switch_page">Página</string>
     <string name="screens_switch_skip">Pular 5</string>

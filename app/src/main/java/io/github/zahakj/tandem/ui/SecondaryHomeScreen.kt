@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -63,7 +64,8 @@ import java.util.Date
  * Tandem's bottom-screen Home (SecondaryHome.kt): what the bottom screen shows when nothing else is there.
  *
  * Calm and cheap, like the game companion: a still picture (the bottom wallpaper, never a playing video or a moving
- * backdrop), a clock that changes once a minute, the battery once a minute, and Pip without its bob. After a minute
+ * backdrop), a clock that changes once a minute, the battery once a minute, and one line on what is going on, set straight on
+ * the picture with no card. After a minute
  * without a touch it dims and only the minute clock and a burn-in drift of a pixel or two every 40 seconds remain; while dimmed,
  * the first touch only wakes it. Underneath Tandem's own bottom screen (a presentation, which covers it) it draws
  * nothing but the background.
@@ -153,8 +155,14 @@ private fun StillWallpaper(dimmed: Boolean = true) {
             // Undimmed (startup), the tint the library's bottom screen opens with.
             else -> Backdrop(BackdropStyle.of(key) ?: theme.backdrop, if (dimmed) Palette.Accent else Palette.Lavender, moving = false)
         }
-        // Darkened so the clock and the panel stay readable on any picture.
-        if (dimmed) Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = (look.wallDim + 0.25f).coerceIn(0.3f, 0.85f))))
+        // Darkened so the clock and the buttons read on any picture: a still gradient, lightest behind the clock (the
+        // picture shows through) and deepest at the foot under the buttons. Drawn once, never per frame.
+        if (dimmed) {
+            val a = (look.wallDim + 0.2f).coerceIn(0.25f, 0.8f)
+            Box(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = a * 0.7f), 0.45f to Color.Black.copy(alpha = a * 0.55f), 1f to Color.Black.copy(alpha = (a + 0.25f).coerceAtMost(0.9f)),
+            )))
+        }
     }
 }
 
@@ -183,27 +191,47 @@ private fun Face(activity: SecondaryHomeActivity, dim: Boolean, resumed: Boolean
         }
     }
     val app = (SecondaryHome.front as? SecondaryHome.Front.App)?.pkg
-    Column(Modifier.fillMaxSize().padding(horizontal = 22.dp, vertical = 20.dp)) {
-        // Clock and battery, like the companion.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(Clock.always(Date(now)), style = MaterialTheme.typography.displaySmall.copy(fontSize = 40.sp, lineHeight = 44.sp), maxLines = 1)
-                // A second calendar on a smaller line of its own: there is little room beside the battery.
-                val (date, date2) = io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today)
-                Text(date, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (date2 != null) Text(date2, style = MaterialTheme.typography.labelSmall, color = Palette.Muted.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
+    val label = remember(app) { app?.let { RunningGames.appLabel(activity, it) } }
+    var moving by remember(app) { mutableStateOf(false) }
+    // Straight on the wallpaper, no card: the clock, the date and battery, and one line saying what is going on.
+    Column(Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 22.dp)) {
+        Spacer(Modifier.weight(1f))
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                Clock.always(Date(now)), color = Color.White,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = 72.sp, lineHeight = 76.sp, fontWeight = FontWeight.Light).overArt(),
+                maxLines = 1,
+            )
+            val (date, date2) = io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today)
             val (level, charging) = battery
-            if (level >= 0) Pill(Tx.s(if (charging) R.string.screens_comp_charging else R.string.common_percent, level), if (level <= 20 && !charging) Palette.Peach else Palette.Mint)
+            val power = if (level >= 0) Tx.s(if (charging) R.string.screens_comp_charging else R.string.common_percent, level) else null
+            Text(
+                listOfNotNull(date, power).joinParts(), style = MaterialTheme.typography.titleSmall.overArt(),
+                color = if (level in 0..20 && !charging) Palette.Peach else Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            if (date2 != null) Text(date2, style = MaterialTheme.typography.labelMedium.overArt(), color = Color.White.copy(alpha = 0.65f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.height(22.dp))
+            // The one useful line: the app on the top screen, else a hello for the time of day.
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (app != null) AppIcon(app, Modifier.size(28.dp).clip(RoundedCornerShape(8.dp)))
+                Text(
+                    if (app != null) listOfNotNull(label, Tx.s(R.string.screens_home_open_on_top)).joinParts() else hello(now),
+                    style = MaterialTheme.typography.titleMedium.overArt(), color = Color.White.copy(alpha = 0.9f),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
-        Spacer(Modifier.weight(1f))
-        if (app != null) AppPanel(activity, app, dim) else Hello(now, dim)
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.weight(1.3f))
         // Hidden while dimmed, so a touch to wake never lands on one.
         Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (dim) 0f else 1f }, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // Never closes the app on top: it moves down here (Shizuku) or stays open behind Tandem.
             Chip(Tx.s(R.string.screens_comp_back), Palette.Mint, enabled = !dim) {
                 Thread({ io.github.zahakj.tandem.AppMove.tandemOnTop(activity, app) }, "tandem-back").start()
+            }
+            // Moves the app down here (Shizuku), and it opens here from then on.
+            if (app != null) Chip(if (moving) Tx.s(R.string.screens_home_moving) else Tx.s(R.string.screens_home_move_here, label ?: ""), Palette.Butter, enabled = !dim && !moving) {
+                moving = true
+                Thread({ io.github.zahakj.tandem.AppMove.moveToBottom(activity, app); activity.runOnUiThread { moving = false } }, "tandem-move-app").start()
             }
             val stock = remember { SecondaryHome.stockBottom(activity) != null }
             if (stock) Chip(Tx.s(R.string.screens_home_android_apps), Palette.Sky, enabled = !dim) { SecondaryHome.openStockBottom(activity) }
@@ -211,56 +239,21 @@ private fun Face(activity: SecondaryHomeActivity, dim: Boolean, resumed: Boolean
     }
 }
 
-/** An app is in front on the top screen: its icon and name, and a big button that moves it down here. */
-@Composable
-private fun AppPanel(activity: SecondaryHomeActivity, pkg: String, dim: Boolean) {
-    val label = remember(pkg) { RunningGames.appLabel(activity, pkg) }
-    var moving by remember(pkg) { mutableStateOf(false) }
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Palette.Card.copy(alpha = 0.82f)).padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            AppIcon(pkg, Modifier.size(72.dp).clip(RoundedCornerShape(18.dp)))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(label, style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(Tx.s(R.string.screens_home_open_on_top), style = MaterialTheme.typography.titleSmall, color = Palette.Sky, maxLines = 1)
-                Text(Tx.s(R.string.screens_home_home_brings_back), style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
-            }
-        }
-        // Moves the app down here (Shizuku), and it opens here from then on.
-        Row(Modifier.fillMaxWidth().graphicsLayer { alpha = if (dim) 0f else 1f }) {
-            Chip(if (moving) Tx.s(R.string.screens_home_moving) else Tx.s(R.string.screens_home_move_here, label), Palette.Butter, enabled = !dim && !moving) {
-                moving = true
-                Thread({ io.github.zahakj.tandem.AppMove.moveToBottom(activity, pkg); activity.runOnUiThread { moving = false } }, "tandem-move-app").start()
-            }
-        }
-    }
-}
-
-/** Nothing (or a game) on top: Pip and a hello, the same as Tandem's details greeting. */
-@Composable
-private fun Hello(now: Long, dim: Boolean) {
-    val hour = remember(now) { Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY) }
-    val hello = Tx.s(
-        when (hour) { in 5..11 -> R.string.screens_good_morning; in 12..17 -> R.string.screens_good_afternoon; in 18..22 -> R.string.screens_good_evening; else -> R.string.screens_up_late },
-    )
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        // Pip rests while dimmed (no blinks either); a still box keeps the layout from jumping.
-        if (dim) Spacer(Modifier.size(120.dp)) else Pip(120.dp, mood = if (hour in 0..5) 2 else 1, bounce = false)
-        Spacer(Modifier.height(14.dp))
-        Text(hello, style = MaterialTheme.typography.titleLarge, color = Palette.Peach, maxLines = 1, overflow = TextOverflow.Ellipsis)
-    }
+/** A hello for the hour of [now]. */
+private fun hello(now: Long): String {
+    val hour = Calendar.getInstance().apply { timeInMillis = now }.get(Calendar.HOUR_OF_DAY)
+    return Tx.s(when (hour) { in 5..11 -> R.string.screens_good_morning; in 12..17 -> R.string.screens_good_afternoon; in 18..22 -> R.string.screens_good_evening; else -> R.string.screens_up_late })
 }
 
 @Composable
 private fun androidx.compose.foundation.layout.RowScope.Chip(text: String, color: Color, enabled: Boolean, onTap: () -> Unit) {
+    // A dark glass pill, so it reads on any wallpaper.
     Box(
         Modifier.weight(1f).widthIn(min = 120.dp).height(52.dp).clip(RoundedCornerShape(18.dp))
-            .background(color.copy(alpha = 0.2f)).clickable(enabled = enabled, onClick = onTap),
+            .background(Color.Black.copy(alpha = 0.38f)).background(color.copy(alpha = 0.16f)).clickable(enabled = enabled, onClick = onTap),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, style = MaterialTheme.typography.titleSmall, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
+        Text(text, style = MaterialTheme.typography.titleSmall, color = Contrast.readable(color, Color.Black, Color.White), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 8.dp))
     }
 }
 

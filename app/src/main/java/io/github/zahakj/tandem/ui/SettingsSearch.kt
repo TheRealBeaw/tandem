@@ -187,6 +187,30 @@ internal fun settingsHits(): List<Hit> {
             }
         }
         addAll(elsewhereHits())
+        // Get a look, first on Look & feel as a banner rather than a row.
+        discoverRow().let { r ->
+            add(
+                Hit(
+                    DISCOVER_KEY, r.label, SettingsCategories.title("look"), "", r.color, r.icon, r.help, r.label,
+                    "${r.keywords} ${englishWords(r.en, r.label)}", r.help.orEmpty(),
+                ) { jump(Route.Appearance, DISCOVER_KEY) },
+            )
+        }
+        // Setups, a gallery on Look & feel: saving one, and each saved one by its name.
+        setupGalleryRow(Setups.NEW_KEY)?.let { r ->
+            add(
+                Hit(
+                    Setups.NEW_KEY, r.label, Tx.s(R.string.setups_title), "", r.color, r.icon, r.help, r.label,
+                    "${r.keywords} ${Tx.s(R.string.setups_title)} ${englishWords("Setups", Tx.s(R.string.setups_title))} ${englishWords(r.en, r.label)}", r.help.orEmpty(),
+                ) { jump(Route.Appearance, Setups.NEW_KEY) },
+            )
+        }
+        for (s in io.github.zahakj.tandem.data.SetupStore.setups) {
+            val key = Setups.key(s)
+            add(Hit(key, s.name, Tx.s(R.string.setups_title), Setups.holds(s), Palette.Mint, Glyph.Home, null, s.name, "setup preset", "") {
+                jump(Route.Appearance, key)
+            })
+        }
         for (t in BuiltInThemes.list) {
             // A built-in theme's English name finds it too.
             val en = if (t.nameRes != 0) englishWords(Tx.en(t.nameRes), t.name) else ""

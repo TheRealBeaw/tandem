@@ -621,6 +621,9 @@
     <string name="look_wall_own_done">صارت %1$s خلفيتك الآن</string>
     <string name="look_world_start">تُفتح المنصّات على</string>
     <string name="look_world_start_help">أي تبويب تُفتح عليه المنصّة حين يفتح «الكونسول» المجلدات بطريقة «عالم المنصّة»: الأحدث (إن لعبت عليها شيئًا)، أو كل الألعاب من الألف إلى الياء، أو التبويب الذي كنت عليه آخر مرة.</string>
+    <string name="look_console_recent">صف «تابِع اللعب»</string>
+    <string name="look_console_recent_help">أول صف في Console: ألعابك بحسب آخر مرة لعبتها، وبعدها التي لم تبدأها بعد. كل الألعاب، أو أحدثها فقط.</string>
+    <string name="look_console_recent_all">كل الألعاب</string>
     <string name="look_world_start_recent">الأحدث</string>
     <string name="look_world_start_all">كل الألعاب</string>
     <string name="look_world_start_last">حيث توقفت</string>

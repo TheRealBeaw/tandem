@@ -124,3 +124,6 @@ fun trophyChip(g: Game): String? {
     val p = io.github.zahakj.tandem.RetroAchievements.cachedProgress(g)?.takeIf { it.total > 0 } ?: return null
     return "🏆 ${p.earned}/${p.total}"
 }
+
+/** "12 h of ~40 h played": [playProgress] as a plain fact for the end of a game's line of facts; null under a minute. */
+fun playedFact(m: io.github.zahakj.tandem.data.GameMeta): String? = playProgress(m)?.let { Tx.s(R.string.screens_played_fact, it) }

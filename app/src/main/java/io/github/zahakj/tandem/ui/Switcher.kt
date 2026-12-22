@@ -666,13 +666,13 @@ private fun TopChip(label: String, color: Color, live: Boolean = false, onClick:
     val chip = remember { androidx.compose.ui.focus.FocusRequester() }
     androidx.compose.runtime.DisposableEffect(Unit) {
         TopBarFocus.chip(chip, true)
-        onDispose { TopBarFocus.chip(chip, false); if (mine[0]) TopBarFocus.holders-- }
+        onDispose { TopBarFocus.chip(chip, false); mine[0] = false; TopBarFocus.hold(mine, false) }
     }
     FocusCard(
         // Down always goes back to the page below, whatever the layout (TopBarFocus).
         Modifier.height(30.dp)
             .focusRequester(chip)
-            .onFocusChanged { if (it.hasFocus != mine[0]) { mine[0] = it.hasFocus; TopBarFocus.holders += if (it.hasFocus) 1 else -1 } }
+            .onFocusChanged { if (it.hasFocus != mine[0]) { mine[0] = it.hasFocus; TopBarFocus.hold(mine, it.hasFocus) } }
             .onPreviewKeyEvent { e ->
                 if (e.key != Key.DirectionDown) return@onPreviewKeyEvent false
                 // On the release, so the page that takes the focus never gets half a key press (Spotlight's rail

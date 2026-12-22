@@ -79,9 +79,12 @@ object Shortcuts {
         return Shortcut(source, s.shortcutKey?.takeIf { it > 0 }, Gesture.of(s.shortcutGesture))
     }
 
-    /** What the middle button does: its own setting while it is the shortcut; AYN's panel otherwise (and off a Thor). */
+    /**
+     * What the middle button does: its own setting while it is the shortcut and Tandem is Home (or the player keeps the
+     * button for Tandem away from Home); AYN's panel otherwise (and off a Thor).
+     */
     fun middle(s: MonitorSettings, kind: DeviceKind): MiddleMode =
-        if (resolve(s, kind).source == ShortcutSource.Device) s.middleMode else MiddleMode.Ayn
+        if (resolve(s, kind).source == ShortcutSource.Device && (s.home || s.middleAway)) s.middleMode else MiddleMode.Ayn
 
     /** Whether the monitor's process must be up, waiting for a press. */
     fun needsService(s: MonitorSettings, kind: DeviceKind): Boolean =

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="discover_banner_detail">Pruébate looks nuevos: de la comunidad, de un amigo o del propio Tandem.</string>
+    <string name="discover_empty_title">Looks de Tandem</string>
+    <string name="discover_empty_note">La galería de la comunidad todavía se está llenando. Mientras tanto, pruébate uno de estos: A te lo pone, A otra vez te lo quita.</string>
+    <string name="discover_starter_kind">Hecho por Tandem · pruébalo</string>
+    <string name="discover_starter_worn">Lo llevas puesto · A otra vez para quitarlo</string>
+    <string name="discover_starter_try">A lo aplica al instante en las dos pantallas. Presiona A otra vez para volver a como estabas; si eliges otra cosa, se queda.</string>
+
+    <string name="discover_starter_candy">Noche de caramelo</string>
+    <string name="discover_starter_candy_blurb">Noche pastel con sus burbujas suaves y el arte pastel de Tandem para cada sistema. Dulce, tranquilo y muy Tandem.</string>
+    <string name="discover_starter_neon">Arcade neón</string>
+    <string name="discover_starter_neon_blurb">Rosa intenso sobre un atardecer synthwave, íconos y arte de neón brillante. Para las partidas de madrugada.</string>
+    <string name="discover_starter_paper">Tarde de papel</string>
+    <string name="discover_starter_paper_blurb">Claro y de papel, con íconos planos y arte de papel dibujado a mano. Descansa la vista con luz de día.</string>
+    <string name="discover_starter_mono">Medianoche mono</string>
+    <string name="discover_starter_mono_blurb">Negro puro, contornos blancos, arte en un solo tono. Tranquilo, nítido y amable con la batería OLED.</string>
+    <string name="discover_starter_pixel">Pícnic de píxeles</string>
+    <string name="discover_starter_pixel_blurb">Verde lima sobre píxeles que flotan, íconos pixelados bien gorditos y un resaltado que late. Una fiestita retro.</string>
+    <string name="discover_starter_stars">Cristal estrellado</string>
+    <string name="discover_starter_stars_blurb">Tarjetas de cristal esmerilado sobre un cielo de estrellas, brillo celeste e íconos cromados relucientes.</string>
+</resources>

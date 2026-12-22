@@ -351,12 +351,3 @@ fun trophies(game: Game): TrophyCount? {
     }
     return progress?.takeIf { it.total > 0 }?.let { TrophyCount(it.earned, it.total, Palette.Butter) }
 }
-
-/** Achievement progress for [g] already fetched (never fetches), as [trophies] gives it; null when there is none. */
-fun cachedTrophies(g: Game): TrophyCount? {
-    if (Privacy.isHidden(g)) return null
-    io.github.zahakj.tandem.SteamAchievements.cached(g)?.takeIf { it.total > 0 }?.let { return TrophyCount(it.unlocked, it.total, Palette.Sky) }
-    if (!RetroAchievements.enabled) return null
-    val p = RetroAchievements.cachedProgress(g)?.takeIf { it.total > 0 } ?: return null
-    return TrophyCount(p.earned, p.total, Palette.Butter)
-}

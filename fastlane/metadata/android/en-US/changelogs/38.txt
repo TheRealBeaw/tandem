@@ -1,0 +1,9 @@
+Tandem 0.14.14
+- Gallery reimagined: album shelf, a stage and a contact sheet.
+- Settings in Start; Get a look, Fine-tune and Setups.
+- Grid: hold A to move, drop to swap, rest to make a folder.
+- Console's Continue row holds every game.
+- AYN's button is left alone unless Tandem is Home.
+- Clean bottom-screen clock; text reads on any art.
+- RetroArch shows missing cores. Thanks btd1337!
+- Lighter on RAM; smoother lists and focus.

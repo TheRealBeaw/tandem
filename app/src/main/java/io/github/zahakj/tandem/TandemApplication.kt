@@ -19,6 +19,10 @@ class TandemApplication : Application() {
         // to `:monitor` as soon as it has it (ShizukuPeers covers the other way round).
         runCatching { rikka.shizuku.ShizukuProvider.enableMultiProcessSupport(main) }
         if (main) io.github.zahakj.tandem.monitor.MonitorLink.init(this)
+        // AYN's panel left switched off when Tandem may not keep it so (issue #73): back on as soon as Shizuku is up.
+        // Shizuku hands its binder to this process when it starts, even with Tandem closed, so a player who never opens
+        // Tandem gets AYN's panel back too.
+        if (main) io.github.zahakj.tandem.monitor.AynPanel.watchShizuku(this)
         if (main) SelfCompile.schedule(this)
     }
 }

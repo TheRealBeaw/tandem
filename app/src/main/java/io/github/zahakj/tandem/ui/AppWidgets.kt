@@ -233,6 +233,8 @@ object AppWidgetHosting {
 
     fun cachedPreview(provider: String): ImageBitmap? = previews.get(provider)
 
+    fun clearPreviews() = previews.evictAll()
+
     /** The provider's preview picture (its icon when it has none), small. Blocking: off the main thread. */
     fun preview(ctx: Context, provider: String, info: AppWidgetProviderInfo): ImageBitmap? {
         previews.get(provider)?.let { return it }

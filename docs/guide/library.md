@@ -269,7 +269,7 @@ Hidden games are left out of everything unless **Show hidden games** is on.
 ## This week
 
 ![The This week board as a page: the Pick of the week banner, then Pick up where you left off and Because you finished, The Legend of Zelda: Breath of the Wild highlighted in the first row.](../../site/assets/screenshots/guide/this-week.webp "This week")
-![The bottom screen for a pick: The Legend of Zelda: Breath of the Wild's art and logo, its chips, This week · Pick it back up, and the reason in large type: last played 2 weeks ago, with 47 min in it so far.](../../site/assets/screenshots/guide/this-week-bottom.webp "A pick on the bottom screen")
+![The bottom screen for a pick: Super Mario 3D Land's art and logo, its facts, This week · Pick it back up, and the reason in large type: last played 8 days ago, jump back in?](../../site/assets/screenshots/guide/this-week-bottom.webp "A pick on the bottom screen")
 
 **This week** is a collection Tandem picks for you every Monday, from how you play. It sits first among the collections, with its own calendar-and-star icon, so it shows wherever collections do: a tile on the icon grid, an orb on Orbit, a group on Spotlight, the page right after Continue on Stage, a reel on Carousel, and the collections row on Shelves and Console. Opened, it is a board: a **Pick of the week** banner with the game's art, then a row for each kind of pick. A row's games are cards across its whole width, up to four (a longer row shows three and part of the next, and scrolls), each with the box, the reason on a chip and the game's name; a row of one or two has room for the reason in full.
 

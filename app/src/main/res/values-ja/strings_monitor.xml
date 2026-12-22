@@ -92,7 +92,15 @@
 
     <string name="monitor_sub_help">開くボタン、大きさとカード</string>
     <string name="monitor_middle">中央ボタン</string>
-    <string name="monitor_middle_help">Thor の中央ボタンで開くもの。Tandem のパネルは下の画面で何よりも上に表示されます。フレームレート、パフォーマンス、ファン、明るさ、音量がすぐそこに、本体のほかの設定はひとつ先に。もう一度押すと閉じ、長押しで下の画面を消します。root 化した Thor では、Tandem がボタンを持っている間 AYN のパネルを止めるので、一度も表示されません。ここで選び直すか、Tandem のパネルが応答しなくなればすぐに戻ります。</string>
+    <string name="monitor_middle_help">Thor の中央ボタンで開くもの。Tandem のパネルは下の画面で何よりも上に表示されます。フレームレート、パフォーマンス、ファン、明るさ、音量がすぐそこに、本体のほかの設定はひとつ先に。もう一度押すと閉じ、長押しで下の画面を消します。AYN 本来のパネルも一緒に開きますが、すぐに閉じます（下の設定で止めない限り）。</string>
+    <string name="monitor_middle_away">Tandem がホームでなくても</string>
+    <string name="monitor_middle_away_help">オフ：ほかのアプリがホーム画面のあいだ、中央ボタンは AYN 本来のパネルを開きます。Tandem が入っていないときと同じです。オン：それでも Tandem がボタンを使います。</string>
+    <string name="monitor_ayn_off">AYN のパネルを止める</string>
+    <string name="monitor_ayn_off_help">Shizuku が必要です。Tandem がホーム画面で、中央ボタンを Tandem のパネルが使っている間、AYN 本来のパネルを止めます。Tandem のパネルと一緒にちらっと出ることもなくなります。これは AYN のアプリの設定を変えるもので、Tandem がなくなっても残ります。この設定をオフにする、ボタンを AYN に戻す、別のアプリをホーム画面にする、のどれかで Tandem が AYN のパネルを元に戻します。Tandem をアンインストールしたりデータを消したりする前に、オフにしてください。</string>
+    <string name="monitor_ayn_restore">AYN のパネルを戻す</string>
+    <string name="monitor_ayn_restore_help">この Thor では AYN 本来のパネルが止まっていて、中央ボタンで開けません。今すぐ元に戻します（Shizuku が必要です）。</string>
+    <string name="monitor_ayn_restore_value">停止中</string>
+    <string name="monitor_ayn_restore_action">戻す</string>
     <string name="monitor_middle_monitor">Tandem のパネル</string>
     <string name="monitor_middle_ayn">AYN のパネル</string>
     <string name="monitor_middle_split">押す：Tandem、長押し：AYN</string>

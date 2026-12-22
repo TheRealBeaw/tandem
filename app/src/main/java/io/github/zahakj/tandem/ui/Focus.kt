@@ -287,8 +287,20 @@ object TopBarGate {
  * ([Nav.focusTick]), whatever lies below, and at last the next thing in order. It can't stay in the bar.
  */
 object TopBarFocus {
-    /** How many top-bar buttons hold the focus (one at most; counted so a move between two never reads as none). */
-    var holders = 0
+    /**
+     * The top-bar buttons that hold the focus (one at most; kept so a move between two never reads as none). A set,
+     * not a count: a button leaving the screen while highlighted (A opening its app) was let go twice, by its
+     * disposal and its focus change, and the count fell below zero. Back on the home the button then took the focus
+     * while "not held", its gate (mayFocus) shut behind it, and the focus fell to nothing: no ring, Left and Right dead.
+     */
+    private val holding = java.util.Collections.newSetFromMap(java.util.IdentityHashMap<Any, Boolean>())
+    /** State, so the top bar's path (barCrumb) follows the highlight leaving the bar. */
+    var holders by androidx.compose.runtime.mutableIntStateOf(0)
+        private set
+    /** [who] (any object of the button's own) holds the focus ([has]) or let it go; repeats change nothing. */
+    fun hold(who: Any, has: Boolean) {
+        if (if (has) holding.add(who) else holding.remove(who)) holders = holding.size
+    }
     val held: Boolean get() = holders > 0
     /** The page items most recently highlighted, newest last: one may since have left the screen (a folder closed). */
     private val pages = ArrayDeque<java.lang.ref.WeakReference<FocusRequester>>()
@@ -457,8 +469,9 @@ private fun Modifier.takesFocusWhen(routeKey: String, itemKey: String, key: Any?
                 if (i == 0) androidx.compose.runtime.withFrameNanos { } else delay(70)
                 if (focused[0] || FocusMemory.movedOn(routeKey, itemKey)) return@collectLatest
                 // B back from an app opened from the system bar: its button takes the highlight back (SystemBar.kt),
-                // so the page waits a moment for it rather than flash its own first.
-                if (onPage && i < 5 && TopBarFocus.returnTo != null) return@repeat
+                // so the page waits for it rather than flash its own first: on the home for as long as the button
+                // tries (it hands the focus back here, Nav.focusTick, if it never gets it), elsewhere a moment.
+                if (onPage && TopBarFocus.returnTo != null && (i < 5 || Nav.route == Route.Home)) return@repeat
                 when (wanted()) {
                     Want.No -> return@collectLatest
                     Want.Yes -> runCatching { requester.requestFocus() }
@@ -591,7 +604,7 @@ val KeepRoom = 28.dp
  * glow) is never cut off at the edge of a list, and a row's heading stays in sight.
  */
 @OptIn(ExperimentalFoundationApi::class)
-private open class PaddedBringIntoView(private val pad: Float) : BringIntoViewSpec {
+internal open class PaddedBringIntoView(private val pad: Float) : BringIntoViewSpec {
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val room = minOf(pad, ((containerSize - size) / 2f).coerceAtLeast(0f))
         val lead = offset - room
@@ -610,7 +623,12 @@ private open class PaddedBringIntoView(private val pad: Float) : BringIntoViewSp
  * waiting on it: asking for room the list doesn't have (more than its end padding) would end each scroll near the
  * top or bottom with a jolt, and could leave the row it was for short of the edge.
  */
-private class ListBringIntoView(pad: Float, private val state: LazyListState) : PaddedBringIntoView(pad) {
+@OptIn(ExperimentalFoundationApi::class)
+internal class ListBringIntoView(pad: Float, val state: LazyListState) : PaddedBringIntoView(pad) {
+    // Stiffer than the default spring (1500), so a held D-pad's highlight, which this one scroll follows (see
+    // lazyDpad), stays in view at the held D-pad's full speed; a single step still glides, in about 0.1 s.
+    override val scrollAnimationSpec: androidx.compose.animation.core.AnimationSpec<Float> = androidx.compose.animation.core.spring(stiffness = 4000f)
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         val d = super.calculateScrollDistance(offset, size, containerSize)
         val info = state.layoutInfo

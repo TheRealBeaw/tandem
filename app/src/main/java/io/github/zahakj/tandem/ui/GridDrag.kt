@@ -30,6 +30,7 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -48,6 +49,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.zahakj.tandem.data.FolderSort
+import io.github.zahakj.tandem.data.GridDrop
 import io.github.zahakj.tandem.data.GridShown
 import io.github.zahakj.tandem.data.GridSlots
 import io.github.zahakj.tandem.data.GridSpan
@@ -59,9 +61,10 @@ import kotlin.math.roundToInt
 
 /*
  * Touch drag and drop on the icon grid and in folder popups, like the 3DS HOME menu. Hold a tile (or a widget) and
- * move: it lifts under the finger and follows it. Let go on an empty spot to put it there, on a tile to swap them,
- * on a folder (or hover over one until it opens, then keep going inside) to put it in. Holding over a tile offers a
- * new folder of both; dragging out of a folder popup brings it back to the grid around it. Every drop is undoable.
+ * move: it lifts under the finger and follows it. Let go on an empty spot to put it there, on another item to swap
+ * them. Rest on a tile or folder until its ring fills (GridDrop) and a drop makes a new folder of both, or puts it in
+ * that folder; a widget only ever swaps. Dragging out of a folder popup brings it back to the grid around it. Every
+ * drop is undoable.
  *
  * The finger is followed by the screen's drag host ([gridDragHost], an ancestor of the grid and the folder popup),
  * so the drag goes on when the tile it started from scrolls away or its folder closes. Each grid on screen is a
@@ -95,7 +98,10 @@ internal class GridDragging(
     var slot by mutableIntStateOf(-1)
     /** What is under the lifted copy: a tile's key, an empty spot's ("gap:3"), or null. */
     var target by mutableStateOf<String?>(null)
-    /** Held over a tile long enough: dropping makes a folder of both. */
+    /** What a rest on [target] arms (GridDrop.dwellAction), and how far its ring has filled. */
+    var dwellAct by mutableStateOf<GridDrop.Action?>(null)
+    var dwell by androidx.compose.runtime.mutableFloatStateOf(0f)
+    /** Rested on [target] long enough: dropping makes a folder of both, or puts it in the folder there. */
     var armed by mutableStateOf(false)
     /** It can go where it is now (a widget only where it fits, a folder only where it may nest). */
     var fits by mutableStateOf(true)
@@ -108,8 +114,6 @@ internal class GridDragging(
 }
 
 object GridDrag {
-    private const val OPEN_MS = 550L
-    private const val ARM_MS = 650L
     private const val LEAVE_MS = 450L
     private const val PAGE_MS = 650L
 
@@ -128,12 +132,63 @@ object GridDrag {
     fun canStart(): Boolean = drag == null && IconGrid.moving == null && IconGrid.selecting == null && IconGrid.menu == null &&
         !IconGrid.adding && IconGrid.pickingGames == null && FolderDesign.key == null && TextEntry.request == null
 
-    /** 0: not under the dragged copy; 1: under it (a drop goes here); 2: a folder about to open, or a new folder. */
+    /** 0: not under the dragged copy; 1: under it (a drop goes here); 2: a rest there has armed a folder. */
     fun hover(folder: String?, key: String): Int {
         val d = drag ?: return 0
         if (d.zone != folder || d.target != key || key == d.key) return 0
-        if (!d.fits) return 0
-        return if (d.armed || GridTree.folderId(key) != null && GridTree.canNest(IconGridStore.config, d.key, GridTree.folderId(key)!!)) 2 else 1
+        if (d.armed) return 2
+        return if (d.fits || d.dwellAct != null) 1 else 0
+    }
+
+    /** The held item, for [GridDrop]. */
+    private fun heldOf(d: GridDragging) = GridDrop.Held(d.key, d.widget, d.isFolder)
+
+    /** What [key] on grid [zone] is to [held] being let go over it ([GridDrop]). */
+    internal fun targetOf(held: String, key: String, zone: String?): GridDrop.Target {
+        val c = IconGridStore.config
+        // A system arranged as a folder is a folder here too: a rest on it puts the item inside.
+        val fid = GridTree.folderOfTile(c, key)
+        return GridDrop.Target(
+            key, empty = isGapKey(key), widget = GridWidgets.idOf(key) != null, folder = fid != null,
+            folderTakes = fid != null && GridTree.canNest(c, held, fid), gridHoldsFolders = GridTree.canHoldFolder(c, zone),
+        )
+    }
+
+    /**
+     * A new folder of [other] and [held] on grid [zone] (asked its name first), [held] coming from grid [from];
+     * [before] runs first in the same undo step (a tile brought over from another grid).
+     */
+    internal fun makeFolder(held: String, other: String, from: String?, zone: String?, item: GridItem?, before: () -> Unit = {}) {
+        TextEntry.ask(Tx.s(R.string.grid_folder_name_title), Tx.s(R.string.grid_folder_default)) { typed ->
+            val n = typed.trim().ifEmpty { Tx.s(R.string.grid_folder_unnamed) }
+            var made = ""
+            // Undo labels are saved with the grid, so they stay in the language they were made in.
+            GridUndoUi.run(Tx.s(R.string.grid_drag_made_folder, n)) {
+                before()
+                made = IconGridStore.createFolder(n, listOf(other, held), zone, homeShown(), IconGridStore.config.folders.size, move = true, fromShown = shownFor(zone))
+            }
+            item?.let { FolderDesign.suggest(Ctx.app ?: return@let, made, it) }
+            FocusMemory.remember(routeFor(IconGridStore.parentOf(made)?.id), GridTree.folderKey(made))
+            Nav.focusTick++
+            Sounds.confirm()
+        }
+    }
+
+    /**
+     * How far the rest on [key] (grid [folder]) has filled its ring, 0 to 1, by touch (the tile under the finger) or
+     * with the D-pad (the moving tile, which sits on the one it rests on); 0 when no folder is coming.
+     */
+    fun dwellOn(folder: String?, key: String): Float {
+        drag?.let { d -> return if (d.zone == folder && d.target == key && d.dwellAct != null) d.dwell else 0f }
+        val mv = IconGrid.moving ?: return 0f
+        return if (mv.folder == folder && mv.key == key && mv.dwellAct != null) mv.dwell else 0f
+    }
+
+    /** True when a rest on [key] can make or fill a folder (so it draws the ring). */
+    fun dwells(folder: String?, key: String): Boolean {
+        drag?.let { d -> return d.zone == folder && d.target == key && d.dwellAct != null }
+        val mv = IconGrid.moving ?: return false
+        return mv.folder == folder && mv.key == key && mv.dwellAct != null
     }
 
     /** True for the tile being dragged: its own cell shows only a faint ghost. */
@@ -220,27 +275,19 @@ object GridDrag {
             d.slot = slot
             d.target = key
             d.armed = false
+            d.dwell = 0f
             d.hoverSince = now
             d.fits = key != null && fits(d, z, slot, key)
+            d.dwellAct = if (key == null || key == d.key) null else GridDrop.dwellAction(heldOf(d), targetOf(d.key, key, z.folder))
             return
         }
-        if (key == null || key == d.key || !d.fits) return
-        val held = now - d.hoverSince
-        val fid = GridTree.folderId(key)
-        when {
-            fid != null && GridTree.canNest(IconGridStore.config, d.key, fid) -> if (held > OPEN_MS) {
-                // The folder opens; the drag goes on inside it.
-                IconGrid.openedFrom = null
-                FocusMemory.forget(IconGrid.folderRoute(fid))
-                IconGrid.openFolder = fid
-                d.hoverSince = now
-                Sounds.page()
-            }
-            !isGapKey(key) && !d.armed && held > ARM_MS && !d.widget && !d.isFolder && GridWidgets.idOf(key) == null &&
-                GridTree.canHoldFolder(IconGridStore.config, z.folder) -> {
-                d.armed = true
-                Sounds.toggle(true)
-            }
+        // Resting on a tile or a folder fills the ring; full, a drop makes a folder of both or goes into that one.
+        d.dwellAct ?: return
+        if (d.armed) return
+        d.dwell = ((now - d.hoverSince).toFloat() / GridDrop.DWELL_MS).coerceIn(0f, 1f)
+        if (d.dwell >= 1f) {
+            d.armed = true
+            Sounds.toggle(true)
         }
     }
 
@@ -251,11 +298,11 @@ object GridDrag {
             if (!GridTree.canNest(c, d.key, z.folder)) return false
             if (IconGridStore.folder(z.folder)?.sort != FolderSort.MANUAL && z.folder == d.from && !isGapKey(key)) return true
         }
-        if (d.widget) {
-            if (key != d.key && !isGapKey(key)) return false
+        if (z.folder == null && (d.widget || d.from == null)) {
+            // On its own grid it swaps with what is there; a widget only where that leaves no overlap.
             val shown = shownFor(null) ?: return false
-            val ext = shown.ext + (d.key to GridSlots.extent(d.span ?: GridSpan.ONE, z.vertical))
-            return GridSlots.fits(shown.slots, shown.lanes, ext, d.key, slot, shown.present, shown.page)
+            if (d.key !in shown.slots) return !d.widget
+            return GridSlots.swapInto(shown.slots, shown.lanes, extFor(d, shown), d.key, slot, shown.present, shown.page) != null
         }
         return true
     }
@@ -284,42 +331,47 @@ object GridDrag {
     private fun moved(name: String?) = if (name != null) Tx.s(R.string.grid_drag_moved, name) else Tx.s(R.string.grid_drag_moved_it)
 
     /** The undo label for moving [name] into the folder [folder] (null: "the folder"). */
-    private fun movedInto(name: String?, folder: String?) = when {
+    internal fun movedInto(name: String?, folder: String?) = when {
         name != null && folder != null -> Tx.s(R.string.grid_drag_moved_into, name, folder)
         name != null -> Tx.s(R.string.grid_drag_moved_into_folder, name)
         folder != null -> Tx.s(R.string.grid_drag_moved_it_into, folder)
         else -> Tx.s(R.string.grid_drag_moved_it_into_folder)
     }
 
+    /** [d]'s extents on the home grid, its own (a widget or a bigger console) as it is being dragged. */
+    private fun extFor(d: GridDragging, shown: GridShown): Map<String, GridSlots.Extent> =
+        d.span?.let { shown.ext + (d.key to GridSlots.extent(it, IconGrid.vertical)) } ?: shown.ext
+
+    /**
+     * The item just let go: it settles from where the lifted copy was ([at], drag host coordinates; null: it already
+     * sits there, as after a D-pad move) into its cell, instead of the grid replaying the move from its old cell.
+     */
+    internal class Landing(val key: String, val at: Offset?, val scale: Float)
+
+    internal var landing by mutableStateOf<Landing?>(null)
+
+    /** True while [key] is landing: its cell takes no placement animation of its own. */
+    fun landing(key: String): Boolean = landing?.key == key
+
     internal fun drop() {
         val d = drag ?: return
+        landing = Landing(d.key, d.at.value - d.grab, if (Store.settings.reduceMotion || Motion.style == AnimationStyle.Off) 1f else 1.1f)
         drag = null
         val key = d.target
         val zone = d.zone
         val shown = shownFor(zone)
         val name = d.item?.title
         val default = d.item?.default == true
-        if (key == null || shown == null || !d.fits || key == d.key && zone == d.from) { Sounds.back(); Nav.focusTick++; return }
+        val action = if (key == null || shown == null) GridDrop.Action.NOTHING
+        else GridDrop.decide(heldOf(d), targetOf(d.key, key, zone), d.armed, d.fits && !(key == d.key && zone == d.from))
+        if (action == GridDrop.Action.NOTHING || action == GridDrop.Action.REFUSED || key == null || shown == null) { Sounds.back(); Nav.focusTick++; return }
         val slot = d.slot
-        val fid = GridTree.folderId(key)
+        val fid = GridTree.folderOfTile(IconGridStore.config, key)
         val route = routeFor(zone)
-        val into = fid != null && GridTree.canNest(IconGridStore.config, d.key, fid)
+        val into = action == GridDrop.Action.INTO_FOLDER && fid != null
         when {
-            d.armed && !isGapKey(key) -> {
-                val other = key
-                TextEntry.ask(Tx.s(R.string.grid_folder_name_title), Tx.s(R.string.grid_folder_default)) { typed ->
-                    val n = typed.trim().ifEmpty { Tx.s(R.string.grid_folder_unnamed) }
-                    var made = ""
-                    // Undo labels are saved with the grid, so they stay in the language they were made in.
-                    GridUndoUi.run(Tx.s(R.string.grid_drag_made_folder, n)) {
-                        if (zone != d.from) shownFor(zone)?.let { s -> IconGridStore.place(d.key, d.from, zone, s, s.firstFree(slot), default) }
-                        made = IconGridStore.createFolder(n, listOf(other, d.key), zone, homeShown(), IconGridStore.config.folders.size, move = true, fromShown = shownFor(zone))
-                    }
-                    d.item?.let { FolderDesign.suggest(Ctx.app ?: return@let, made, it) }
-                    FocusMemory.remember(routeFor(IconGridStore.parentOf(made)?.id), GridTree.folderKey(made))
-                    Nav.focusTick++
-                    Sounds.confirm()
-                }
+            action == GridDrop.Action.NEW_FOLDER -> {
+                makeFolder(d.key, key, d.from, zone, d.item) { if (zone != d.from) shownFor(zone)?.let { s -> IconGridStore.place(d.key, d.from, zone, s, s.firstFree(slot), default) } }
                 return
             }
             into && fid != null ->
@@ -327,15 +379,14 @@ object GridDrag {
             zone == d.from -> {
                 if (zone != null && IconGridStore.folder(zone)?.sort != FolderSort.MANUAL) { Sounds.back(); return }
                 GridUndoUi.run(moved(name)) {
-                    val at = shown.slots.indexOf(d.key)
+                    // Onto another tile (or widget) the two swap; nothing is left overlapping (GridSlots.swapInto).
+                    val swapped = if (d.key !in shown.slots) null
+                    else GridSlots.swapInto(shown.slots, shown.lanes, extFor(d, shown), d.key, slot, shown.present, shown.page)
                     when {
-                        d.widget -> {
-                            val ext = shown.ext + (d.key to GridSlots.extent(d.span ?: GridSpan.ONE, IconGrid.vertical))
-                            IconGridStore.setSlots(GridSlots.settle(GridSlots.putAt(shown.slots, d.key, slot), shown.lanes, ext, shown.page), shown.lanes)
-                        }
-                        at < 0 -> IconGridStore.place(d.key, d.from, zone, shown, shown.firstFree(slot), default)
-                        zone == null -> IconGridStore.setSlots(GridSlots.move(shown.slots, at, slot), shown.lanes)
-                        else -> IconGridStore.setFolderItems(zone, GridSlots.move(shown.slots, at, slot), shown.lanes)
+                        d.key !in shown.slots -> IconGridStore.place(d.key, d.from, zone, shown, shown.firstFree(slot), default)
+                        swapped == null -> Unit
+                        zone == null -> IconGridStore.setSlots(swapped, shown.lanes)
+                        else -> IconGridStore.setFolderItems(zone, swapped, shown.lanes)
                     }
                 }
             }
@@ -374,7 +425,8 @@ object GridDrag {
     }
 
     internal fun cancel() {
-        if (drag == null) return
+        val d = drag ?: return
+        landing = Landing(d.key, d.at.value - d.grab, 1f)
         drag = null
         Sounds.back()
         Nav.focusTick++
@@ -407,6 +459,13 @@ internal fun Modifier.gridDragHost(): Modifier {
     LaunchedEffect(d) {
         if (d == null) return@LaunchedEffect
         while (GridDrag.drag === d) withFrameNanos { GridDrag.tick() }
+    }
+    // A landing whose cell never showed (put in a folder, scrolled away) is let go.
+    val landing = GridDrag.landing
+    LaunchedEffect(landing) {
+        if (landing == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(1500)
+        if (GridDrag.landing === landing) GridDrag.landing = null
     }
     return this.onGloballyPositioned { GridDrag.host = it }.pointerInput(Unit) {
         // A tap while a tile is being moved with the D-pad (see [GridDrag.tapWhileMoving]).
@@ -481,7 +540,7 @@ internal fun DragGhost() {
         if (armedGlow > 0.01f) Box(
             Modifier.align(Alignment.Center).graphicsLayer { alpha = armedGlow }.clip(RoundedCornerShape(50))
                 .background(Palette.NightDeep.copy(alpha = 0.8f)).padding(horizontal = 8.dp, vertical = 3.dp),
-        ) { Text(Tx.s(R.string.grid_drag_new_folder), style = MaterialTheme.typography.labelMedium, color = Palette.Text, maxLines = 1) }
+        ) { Text(Tx.s(if (d.dwellAct == GridDrop.Action.INTO_FOLDER) R.string.grid_drag_into_folder else R.string.grid_drag_new_folder), style = MaterialTheme.typography.labelMedium, color = Palette.Text, maxLines = 1) }
     } }
 }
 
@@ -537,5 +596,63 @@ internal fun Modifier.gridTouch(key: String, from: String?, item: GridItem?, spa
                 else -> Unit
             }
         }
+    }
+}
+
+/**
+ * On a grid cell while it is [GridDrag.landing] ([rememberLanding]) it glides from where the lifted copy was let go into the place
+ * it is laid out now (wherever that turns out to be: the grid may take a frame to show the new order), shrinking
+ * back from the lifted size. Its placement animation is off meanwhile, so the move is never played again.
+ */
+@Composable
+internal fun Modifier.landed(landing: GridDrag.Landing?): Modifier {
+    val l = landing ?: return this
+    val from = l.at ?: return this
+    val here = remember(l) { mutableStateOf<Offset?>(null) }
+    val t = remember(l) { androidx.compose.animation.core.Animatable(0f) }
+    val still = Store.settings.reduceMotion || Motion.style == AnimationStyle.Off
+    LaunchedEffect(l) {
+        if (!still) t.animateTo(1f, androidx.compose.animation.core.spring(0.82f, androidx.compose.animation.core.Spring.StiffnessMediumLow))
+        if (GridDrag.landing === l) GridDrag.landing = null
+    }
+    return this.onPlaced { c -> GridDrag.host?.takeIf { it.isAttached }?.let { h -> here.value = h.localPositionOf(c, Offset.Zero) } }
+        .graphicsLayer {
+            val p = here.value
+            val k = if (still) 1f else t.value
+            if (p != null) { translationX = (from.x - p.x) * (1f - k); translationY = (from.y - p.y) * (1f - k) }
+            else alpha = 0f
+            val s = l.scale + (1f - l.scale) * k
+            scaleX = s; scaleY = s
+        }
+}
+
+/** [key]'s landing while it has one (only the cell landing recomposes when it starts and ends). */
+@Composable
+internal fun rememberLanding(key: String): GridDrag.Landing? {
+    val l by remember(key) { androidx.compose.runtime.derivedStateOf { GridDrag.landing?.takeIf { it.key == key } } }
+    return l
+}
+
+/**
+ * The ring that fills while a held item rests on [key] (grid [folder]) and a folder is coming ([GridDrag.dwellOn]):
+ * full, a drop makes a folder of the two or puts it in the folder there. Move away before it fills: a plain swap.
+ * Only the tile resting there reads the clock, in its draw phase.
+ */
+@Composable
+internal fun Modifier.dwellRing(folder: String?, key: String): Modifier {
+    val on by remember(folder, key) { androidx.compose.runtime.derivedStateOf { GridDrag.dwells(folder, key) } }
+    if (!on) return this
+    val color = Themes.live.accent
+    return this.drawWithContent {
+        drawContent()
+        val p = GridDrag.dwellOn(folder, key)
+        if (p <= 0f) return@drawWithContent
+        val w = 4.dp.toPx()
+        val out = w * 2.2f
+        val box = androidx.compose.ui.geometry.Size(size.width + out * 2, size.height + out * 2)
+        val tl = Offset(-out, -out)
+        drawArc(color.copy(alpha = 0.25f), 0f, 360f, false, tl, box, style = androidx.compose.ui.graphics.drawscope.Stroke(w))
+        drawArc(color, -90f, 360f * p, false, tl, box, style = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round))
+        if (p >= 1f) drawCircle(color.copy(alpha = 0.18f), radius = box.width / 2f, center = center)
     }
 }

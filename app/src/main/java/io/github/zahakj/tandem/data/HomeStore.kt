@@ -105,10 +105,10 @@ object HomeStore {
     /** Reads home.json, sessions.json and achievements.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val h = runCatching { json.decodeFromString<HomeSettings>(File(d, "home.json").readText()) }.getOrDefault(HomeSettings())
-        val s = runCatching { json.decodeFromString<List<PlaySession>>(File(d, "sessions.json").readText()) }.getOrDefault(emptyList())
+        val h = SafeJson.read<HomeSettings>(File(d, "home.json"), json) { HomeSettings() }
+        val s = SafeJson.read<List<PlaySession>>(File(d, "sessions.json"), json) { emptyList() }
         val opened = runCatching { raSeal.open(File(d, "achievements.json").readText()) }.getOrNull()
-        val r = opened?.let { runCatching { json.decodeFromString<RaAccount>(it.text) }.getOrNull() } ?: RaAccount()
+        val r = opened?.let { SafeJson.decode<RaAccount>(it.text, json) } ?: RaAccount()
         synchronized(this) { settings = h; sessions = s; ra = r }
         // A key from before it was sealed is sealed now, from what was just read.
         if (opened?.migrate == true) write("achievements.json") { raSeal.seal(json.encodeToString(r)) }

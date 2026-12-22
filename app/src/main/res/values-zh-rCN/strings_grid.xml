@@ -449,6 +449,7 @@
     <string name="grid_drag_moved_it_into">已移进 %1$s</string>
     <string name="grid_drag_moved_it_into_folder">已移进文件夹</string>
     <string name="grid_drag_new_folder">+ 文件夹</string>
+    <string name="grid_drag_into_folder">→ 放入文件夹</string>
     <string name="grid_hint_mark">标记更多</string>
     <string name="grid_hint_hold_move">长按：移动</string>
     <string name="grid_lift_edit">编辑</string>

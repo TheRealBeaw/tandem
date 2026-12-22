@@ -538,7 +538,7 @@ private fun StageBackdrop(game: Game?, mode: String) {
 @Composable
 private fun StageWords(e: StageEntry?, page: StagePage, wide: Boolean) {
     // Over bright art a soft scrim of the art's own dark colour gathers behind the words (ArtSpot), their shadows grow.
-    val spot = rememberArtSpot(if (wide) StageWordsWide else StageWordsNarrow)
+    val spot = rememberArtSpot(if (wide) StageWordsWide else StageWordsNarrow, white = true)
     BoxWithConstraints(Modifier.fillMaxSize().artScrim(spot, ArtScrim.Soft), contentAlignment = Alignment.BottomStart) {
       ProvideArtNeed(spot) {
         val room = maxHeight

@@ -41,10 +41,10 @@
     <string name="week_why_waiting">从 %1$s 起就在待玩里了。也许这周该轮到它了。</string>
     <string name="week_why_queued">你把它加进了“接下来玩”。</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="other">上次玩是 %1$d 天前，已经玩了 %2$s。</item>
+        <item quantity="other">上次玩是 %1$d 天前，接着玩吧？</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="other">上次玩是 %1$d 周前，已经玩了 %2$s。</item>
+        <item quantity="other">上次玩是 %1$d 周前，接着玩吧？</item>
     </plurals>
     <string name="week_why_time_left">按 HowLongToBeat 的数据，大约还剩 %1$s。</string>
     <plurals name="week_why_ach_left">
@@ -65,9 +65,9 @@
     <plurals name="week_why_added">
         <item quantity="other">%1$d 天前加入，还没玩过。</item>
     </plurals>
-    <string name="week_why_your_genre">你在 %2$s 上花了 %1$s。这些是你还没碰过的。</string>
+    <string name="week_why_barely_started">开了个头就搁下了。这次好好玩一把？</string>
+    <string name="week_why_rated_unstarted">评分 %1$s，还在等你第一次开玩。</string>
     <string name="week_why_new_genre">换换口味：%1$s 你很少玩。</string>
-    <string name="week_why_genre_of_week">本周类型：%1$s。</string>
 
     <plurals name="week_chip_days_ago">
         <item quantity="other">%1$d 天前</item>
@@ -92,8 +92,6 @@
     <plurals name="week_fact_achievements">
         <item quantity="other">成就 %1$d / %2$d</item>
     </plurals>
-    <string name="week_fact_genre_time">你的 %1$s 时长：%2$s</string>
-    <string name="week_fact_played">已玩 %1$s</string>
 
     <string name="week_menu_reroll">换一批</string>
     <string name="week_menu_reroll_help">从稍靠后的候选里，重新抽取“本周推荐”的这一行。按 X 也可以。</string>

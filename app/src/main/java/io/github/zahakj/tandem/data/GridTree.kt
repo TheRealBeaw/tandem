@@ -26,6 +26,13 @@ object GridTree {
     fun folderId(key: String): String? = if (key.startsWith(FOLDER)) key.substring(FOLDER.length) else null
 
     /**
+     * The folder tile [key] opens: a folder's own, or the folder a system is arranged as ([HomeFolder.system], shown
+     * on the grid by its system tile "s:id"). Null for anything else.
+     */
+    fun folderOfTile(c: IconGridConfig, key: String): String? =
+        folderId(key) ?: key.takeIf { it.startsWith("s:") }?.let { systemFolder(c, it.substring(2))?.id }
+
+    /**
      * An arrangement from before shortcuts: what sat in a folder was off the home grid then, and it stays off. Things
      * shown by default are listed as hidden, added things are no longer added (they are still in their folder).
      */

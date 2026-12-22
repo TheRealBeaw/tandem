@@ -80,6 +80,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.isSpecified
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import io.github.zahakj.tandem.Button
 import io.github.zahakj.tandem.HiddenItem
@@ -99,8 +101,8 @@ import kotlinx.coroutines.launch
 import java.util.Date
 
 /*
- * Start: a panel that folds open from the left, instead of the whole of Settings. Pip sits big at
- * the top (blinking, glancing about); the rows unfold one after another like a folded strip of paper; New and Sort
+ * Start: a panel that folds open from the left, instead of the whole of Settings. Pip sits big on
+ * the blurred screen beside it (blinking, glancing about), so the menu keeps its whole height; the rows unfold one after another like a folded strip of paper; New and Sort
  * open their own page inside the panel. Start is for going places and acting on the home screen, short enough to
  * fit without scrolling; device switches (brightness, radios, Battery saver, the screensaver) are the quick
  * settings' (QuickPanel.kt), and Settings opens Settings. B goes back a page or folds it all away again (rows fold up
@@ -184,6 +186,7 @@ object StartMenu {
     fun show() {
         if (open) { close(); return }
         page = null
+        leftFor = false
         open = true
         Sounds.select()
     }
@@ -194,8 +197,32 @@ object StartMenu {
         Nav.focusTick++
     }
 
+    /**
+     * Closed by [go]: something opens in its place. Pip and the time beside the panel go at once then, not with the
+     * rows folding up, which drew them over the page just opened for a moment.
+     */
+    var leftFor by mutableStateOf(false)
+        private set
+
     /** Closes the panel and then does [then] (opening another popup or screen). */
-    fun go(then: () -> Unit) { open = false; then() }
+    fun go(then: () -> Unit) { leftFor = true; open = false; then() }
+
+    /**
+     * A tool opened from Start › Tools ([go]), with where it was opened from: B back from it opens Start there again,
+     * on that tool, so the next one is a move away (StartPanel watches for the way back).
+     */
+    var toolReturn by mutableStateOf<Pair<Route, String>?>(null)
+        internal set
+
+    fun goTool(id: String, then: () -> Unit) { toolReturn = Nav.route to id; go(then) }
+
+    /** Back from tool [id]: Start opens on its Tools page with [id] highlighted. */
+    internal fun backToTool(id: String) {
+        leftFor = false
+        FocusMemory.remember("$ROUTE:tools", id)
+        page = "tools"
+        open = true
+    }
 
     const val ROUTE = "start"
 }
@@ -216,14 +243,15 @@ internal enum class PrimeStage {
 
 private val primeStage: PrimeStage? get() = StartMenu.priming.takeIf { it > 0 }?.let { PrimeStage.entries[it - 1] }
 
-private val PanelWidth = 276.dp
+/** An eighth wider since Pip moved beside it; rows, icons and words scale to match ([RowScale]). */
+private val PanelWidth = 312.dp
 
 /** Room around the panel's rows for a focused row's halo (4 dp) and growth (2%). */
 private val RowRoom = 12.dp
 
 /** A row's height: roomy when there is space, never under the compact one (StartPage). */
-private val RowMax = 40.dp
-private val RowMin = 30.dp
+private val RowMax = 45.dp
+private val RowMin = 33.dp
 private val RowGap = 1.dp
 /** The hairline between groups, with its space above and below. */
 private val HairlineHeight = 7.dp
@@ -276,6 +304,19 @@ fun StartPanelHost() {
         if (!open || StartMenu.page != "hidden") StartMenu.leftHidden()
     }
     BackHandler(open) { if (StartMenu.page != null) StartMenu.page = null else StartMenu.close() }
+    // B back from a tool opened from Start › Tools: Start opens there again, on that tool. Only once the tool has
+    // really covered where it was opened from (a screen or a popup), and only when that place shows again with
+    // nothing over it; a tool that never showed lets the return go.
+    LaunchedEffect(StartMenu.toolReturn) {
+        val (from, id) = StartMenu.toolReturn ?: return@LaunchedEffect
+        // Start's own layer is let go a frame or two after it closes: not counted as the tool covering the screen.
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        val away = { Nav.route != from || Nav.overlayOpen || Layers.top != null }
+        val left = kotlinx.coroutines.withTimeoutOrNull(1500) { snapshotFlow { away() }.first { it } }
+        if (left != null) snapshotFlow { away() }.first { !it }
+        StartMenu.toolReturn = null
+        if (left != null && !StartMenu.open) StartMenu.backToTool(id)
+    }
     // Composed ahead once Tandem has been idle 4 s, kept hidden (measured, never placed, so it is neither drawn
     // nor reachable by focus): the press that opens it only slides it in. Composing the panel in that frame took 25 to
     // 30 ms, two frames dropped at the start of its slide. Let go while layouts are tried on (each one put on is a new
@@ -333,11 +374,8 @@ fun StartPanelHost() {
                     .padding(start = 4.dp, end = 4.dp, top = 14.dp, bottom = 10.dp),
             ) {
                 val progress = { primedUnfold(unfold.value) }
-                // Drawn ahead, Pip and the hints show whole, and halfway faded in while the rows turn (as they open).
-                val headerAhead = { when (primeStage) { null -> unfold.value; PrimeStage.Turning -> 0.2f; else -> 1f } }
+                // Drawn ahead, the hints show whole, and halfway faded in while the rows turn (as they open).
                 val hintsAhead = { when (primeStage) { null -> unfold.value; PrimeStage.Turning -> 0.8f; else -> 1f } }
-                StartHeader(headerAhead)
-                Spacer(Modifier.height(4.dp))
                 // Every page of the panel stays composed while it is open: the main page at once, the others (New,
                 // Sort, Hidden, Tools) a few frames later, so opening one is only a slide in their layers, never a page
                 // composed in the frame A is pressed. Hidden pages are measured but not placed (no focus, no drawing).
@@ -359,6 +397,12 @@ fun StartPanelHost() {
                     }
                 }
                 StartHints(hintsAhead)
+            }
+            // Pip and the time sit on the blurred screen beside the panel, not over its rows: the menu keeps its whole
+            // height. Mirrored in right to left (the start padding). Never while drawn ahead: only the panel's strip is
+            // covered then.
+            Box(Modifier.fillMaxSize().padding(start = PanelWidth + 24.dp, end = 24.dp), contentAlignment = Alignment.Center) {
+                StartHeader { if (StartMenu.priming != 0 || (StartMenu.leftFor && !StartMenu.open)) 0f else when (primeStage) { null -> unfold.value; else -> 1f } }
             }
             // Drawn ahead, the panel is covered with the screens behind it drawn again on top, so nothing shows. It
             // has to be drawn whole and straight onto the screen: faded, or through a layer of its own, the GPU
@@ -452,7 +496,7 @@ private fun StartPage(
             ) {
                 val progress = { if (page == null) unfold() else pageUnfold.value * unfold().coerceAtLeast(0f) }
                 rows.forEachIndexed { i, a ->
-                    // A hairline between the main page's groups (go places · the home screen · Settings).
+                    // A hairline between the main page's groups (go places · the home screen · an update).
                     if (i > 0 && a.id in StartGroupStarts) Box(
                         Modifier.fillMaxWidth().height(HairlineHeight).padding(horizontal = 16.dp, vertical = 3.dp)
                             .graphicsLayer { alpha = ((progress() - i * 0.055f) * 2f).coerceIn(0f, 1f) }
@@ -469,7 +513,7 @@ private fun StartPage(
     }
 }
 
-/** Big Pip and the time, popping in first. */
+/** Big Pip and the time, popping in first, on the blurred screen beside the panel. */
 @Composable
 private fun StartHeader(progress: () -> Float) {
     val ctx = LocalContext.current
@@ -477,24 +521,21 @@ private fun StartHeader(progress: () -> Float) {
     val battery by produceState(-1) {
         value = ctx.getSystemService(BatteryManager::class.java).getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
     }
-    Row(
-        Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp).graphicsLayer {
+    Column(
+        Modifier.graphicsLayer {
             val p = (progress() / 0.3f).coerceIn(0f, 1f)
             val s = 0.6f + 0.4f * backOut(p)
             scaleX = s; scaleY = s
             alpha = p
-            transformOrigin = TransformOrigin(0.15f, 0.5f)
         },
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Tandem's logo, big: Pip blinks and glances the way you move.
-        Pip(56.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val line = listOfNotNull(Clock.format(now), if (battery >= 0) Tx.s(R.string.common_percent, battery) else null).joinParts()
-            if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.labelLarge, color = Palette.Muted, maxLines = 1)
-        }
+        Pip(96.dp)
+        Spacer(Modifier.height(10.dp))
+        Text(Tx.s(R.string.app_name), style = MaterialTheme.typography.headlineSmall.overArt(), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        val line = listOfNotNull(Clock.format(now), if (battery >= 0) Tx.s(R.string.common_percent, battery) else null).joinParts()
+        if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.titleSmall.overArt(), color = Color.White.copy(alpha = 0.82f), maxLines = 1)
     }
 }
 
@@ -561,12 +602,12 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             when (id) {
                 PlazaUi.ID -> plazaStartRow()
                 "stats" -> MenuAction("stats", Tx.s(R.string.apps_stats_title), null, Palette.Mint, icon = TIcon.Stats) {
-                    StartMenu.go { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
+                    StartMenu.goTool("stats") { StatsTabs.tab = StatsTabs.OVERVIEW; if (Nav.route != Route.Stats) Nav.go(Route.Stats) }
                 }
-                else -> BuiltInApps.byId(id)?.let { app -> MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.go { app.open(ctx) } } }
+                else -> BuiltInApps.byId(id)?.let { app -> MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.goTool(app.id) { app.open(ctx) } } }
             }
         } + SystemBar.tools.mapNotNull { id -> BuiltInApps.byId(id) }.map { app ->
-            MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.go { app.open(ctx) } }
+            MenuAction(app.id, app.title, null, app.color, icon = app.icon) { StartMenu.goTool(app.id) { app.open(ctx) } }
         }
         "new" -> listOf(back) + if (grid) listOf(
             MenuAction("folder", Tx.s(R.string.panels_start_new_folder), Glyph.Folder, Palette.Butter) {
@@ -599,13 +640,16 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
         } + MenuAction(
             "games-favs", Tx.s(R.string.panels_start_sort_favs_first), Glyph.Heart, Palette.Peach, value = if (Store.settings.favoritesFirst) "✓" else null,
         ) { Store.updateSettings { it.copy(favoritesFirst = !it.favoritesFirst) } }
-        // Three groups, each thing in one place: going places, the home screen, then Settings. A row that only
+        // Groups, each thing in one place: going places (Settings among them, straight to its home: its tiles and search
+        // lead to every page), the home screen, then a new Tandem when there is one. A row that only
         // sometimes means something (Switch games, Undo, Hidden, an update) shows only then.
         else -> buildList {
             if (RunningGames.list.isNotEmpty()) add(
                 MenuAction("switch", Tx.s(R.string.panels_start_switch_games), Glyph.Swap, Palette.Mint, value = "${RunningGames.list.size}") { StartMenu.go { Panels.openSwitcher() } },
             )
             add(MenuAction("apps", Tx.s(R.string.panels_start_all_apps), null, Palette.Sky, icon = TIcon.AllApps) { StartMenu.go { Panels.openApps() } })
+            // Settings right under All apps: Start, Down, A from the home (it was the last row, eight presses away).
+            add(MenuAction("settings", Tx.s(R.string.panels_start_settings), null, Palette.Accent, icon = TIcon.Gear) { StartMenu.go { Nav.go(Route.Settings) } })
             add(MenuAction("search", Tx.s(R.string.panels_start_search), Glyph.Search, Palette.Sky) { StartMenu.go { Nav.search = true } })
 
             // Memory and storage: what runs, what fills the handheld (SystemApp.kt).
@@ -642,8 +686,6 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
             if (HiddenItems.offered()) add(
                 MenuAction("hidden", Tx.s(R.string.panels_start_hidden), Glyph.Eye, Palette.Lavender, value = "${HiddenItems.count()}") { StartMenu.openHidden() },
             )
-            // Straight to Settings' home: its tiles and search already lead to every page.
-            add(MenuAction("settings", Tx.s(R.string.panels_start_settings), null, Palette.Accent, icon = TIcon.Gear) { StartMenu.go { Nav.go(Route.Settings) } })
             // A new Tandem is out (Updates.kt): one quiet row, A shows its notes and Update.
             io.github.zahakj.tandem.Updates.found?.takeIf { io.github.zahakj.tandem.Updates.enabled }?.let { rel ->
                 add(MenuAction("update", Tx.s(R.string.panels_start_update, rel.version), Glyph.Download, Palette.Mint) { StartMenu.go { UpdatePopup.show() } })
@@ -656,7 +698,7 @@ private fun startRows(ctx: android.content.Context, page: String?): List<MenuAct
 private const val UNDO_FRESH_MS = 15 * 60_000L
 
 /** The rows that open a group on the main page, with a hairline above them. */
-private val StartGroupStarts = setOf("new", "settings")
+private val StartGroupStarts = setOf("new", "update")
 
 /** Sort › Home: puts the home grid in a new order (Y › Move still works after). */
 internal fun sortHome(by: String) {
@@ -837,7 +879,7 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
             .padding(start = 6.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val chip = (height - 8.dp).coerceIn(22.dp, 28.dp)
+        val chip = (height - 9.dp).coerceIn(24.dp, 32.dp)
         Box(
             Modifier.size(chip).graphicsLayer { shape = RoundedCornerShape(if (a.art != null) chip * 0.3f else chip / 2); clip = true }
                 .background(color.copy(alpha = 0.2f)),
@@ -849,17 +891,51 @@ private fun StartRow(a: MenuAction, routeKey: String, wanted: Boolean, height: D
                 a.glyph != null -> Box(Modifier.size(chip * 0.66f)) { GlyphIcon(a.glyph, color) }
             }
         }
-        Spacer(Modifier.width(10.dp))
-        ShrinkText(a.label, MaterialTheme.typography.titleSmall, Modifier.weight(1f), maxLines = 1)
-        val detail = a.value ?: a.sub
-        when (detail) {
-            null -> Unit
-            "▸" -> Text(endChevron, style = MaterialTheme.typography.titleLarge, color = if (focused) color else Palette.Muted)
-            "✓" -> Text("✓", style = MaterialTheme.typography.titleSmall, color = Palette.Mint)
-            else -> Text(
-                detail, Modifier.padding(start = 8.dp).widthIn(max = 130.dp), style = MaterialTheme.typography.labelLarge,
-                color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
+        Spacer(Modifier.width(11.dp))
+        when (val detail = a.value ?: a.sub) {
+            null, "▸", "✓" -> {
+                ShrinkText(a.label, rowStyle(MaterialTheme.typography.titleSmall), Modifier.weight(1f), maxLines = 1)
+                if (detail == "▸") Text(endChevron, style = rowStyle(MaterialTheme.typography.titleLarge), color = if (focused) color else Palette.Muted)
+                if (detail == "✓") Text("✓", style = rowStyle(MaterialTheme.typography.titleSmall), color = Palette.Mint)
+            }
+            else -> LabelAndDetail(a.label, detail, Modifier.weight(1f))
+        }
+    }
+}
+
+/** The widest a detail gets beside its label. */
+private val DetailMax = 146.dp
+
+/** A row's words, scaled with the panel ([PanelWidth]). */
+private const val RowScale = 1.12f
+private fun rowStyle(s: androidx.compose.ui.text.TextStyle) = s.copy(
+    fontSize = if (s.fontSize.isSpecified) s.fontSize * RowScale else s.fontSize,
+    lineHeight = if (s.lineHeight.isSpecified) s.lineHeight * RowScale else s.lineHeight,
+)
+
+/**
+ * A row's label with its detail ("12 GB · 106 GB") at the end when both fit whole; when they don't (longer words, as
+ * in Arabic, or a long value), the detail goes under the label as a quieter second line, so neither is cut short.
+ */
+@Composable
+private fun LabelAndDetail(label: String, detail: String, modifier: Modifier) {
+    val labelStyle = rowStyle(MaterialTheme.typography.titleSmall)
+    val detailStyle = rowStyle(MaterialTheme.typography.labelLarge)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+        val room = constraints.maxWidth
+        val inline = remember(label, detail, labelStyle, detailStyle, room) {
+            val lw = measurer.measure(label, labelStyle, maxLines = 1).size.width
+            val dw = measurer.measure(detail, detailStyle, maxLines = 1).size.width
+            with(density) { dw <= DetailMax.roundToPx() && lw + 8.dp.roundToPx() + dw <= room }
+        }
+        if (inline) Row(verticalAlignment = Alignment.CenterVertically) {
+            ShrinkText(label, labelStyle, Modifier.weight(1f), maxLines = 1)
+            Text(detail, Modifier.padding(start = 8.dp).widthIn(max = DetailMax), style = detailStyle, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.Center) {
+            ShrinkText(label, labelStyle.copy(lineHeight = 18.sp), Modifier.fillMaxWidth(), maxLines = 1)
+            ShrinkText(detail, rowStyle(MaterialTheme.typography.labelMedium).copy(lineHeight = 14.sp), Modifier.fillMaxWidth(), maxLines = 1, minScale = 0.8f, color = Palette.Muted)
         }
     }
 }

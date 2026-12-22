@@ -52,7 +52,7 @@ object SteamStore {
     fun reload() {
         val d = dir ?: return
         val opened = runCatching { seal.open(File(d, "steam.json").readText()) }.getOrNull()
-        val a = opened?.let { runCatching { json.decodeFromString<SteamAccount>(it.text) }.getOrNull() } ?: SteamAccount()
+        val a = opened?.let { SafeJson.decode<SteamAccount>(it.text, json) } ?: SteamAccount()
         synchronized(this) { account = a }
         if (opened?.migrate == true) save(d, a)
     }

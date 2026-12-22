@@ -135,7 +135,7 @@ object AppPrefs {
 
     /** The data in [text]; defaults (version 0) when there is none or it can't be read. */
     fun decode(text: String?): AppsData =
-        text?.let { runCatching { json.decodeFromString<AppsData>(it) }.getOrNull() } ?: AppsData()
+        text?.let { SafeJson.decode<AppsData>(it, json) } ?: AppsData()
 
     /**
      * Brings [d] up to [VERSION]. Version 0 (no file yet): Android Games additions and removals used to live in

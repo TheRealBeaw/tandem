@@ -89,6 +89,8 @@ data class Look(
     val gridFolders: String = "popup",
     /** Which tab a system's world on the Console opens on: "recent" (Recent, when anything was played), "all" (All games) or "last" (the tab it was left on). */
     val worldStart: String = "recent",
+    /** How many games the Console's Continue row holds, by last played then never played: 0 for every game. */
+    val consoleRecent: Int = 0,
     /** What X does: "swap-grid" (swaps screens on the icon grid, searches elsewhere), "swap" (always swaps) or "search". */
     val xButton: String = "swap-grid",
     /** How the screens trade places on X ([SwapFx]): "scatter", "push", "flip", "depth", "fade" or "instant". */

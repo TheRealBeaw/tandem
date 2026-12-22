@@ -4,7 +4,7 @@
      See docs/i18n/glossary-ar.md. -->
 <resources>
     <string name="apps_gallery_title">المعرض</string>
-    <string name="apps_gallery_blurb">لقطات شاشتك، مرتّبة حسب اللعبة</string>
+    <string name="apps_gallery_blurb">لقطاتك ومقاطعك، يومًا بيوم ولعبة بلعبة</string>
     <string name="apps_journal_title">اليوميات</string>
     <string name="apps_journal_blurb">كل جلسة لعب، مع ملاحظاتك</string>
     <string name="apps_notes_title">الملاحظات</string>
@@ -55,27 +55,13 @@
     <string name="apps_upnext_note">ملاحظة</string>
     <string name="apps_upnext_played">لُعبت ✓</string>
 
-    <string name="apps_gallery_all">الكل · %1$d</string>
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">أخرى</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="zero">لا لقطات</item>
-        <item quantity="one">لقطة واحدة</item>
-        <item quantity="two">لقطتان</item>
-        <item quantity="few">%1$d لقطات</item>
-        <item quantity="many">%1$d لقطة</item>
-        <item quantity="other">%1$d لقطة</item>
-    </plurals>
     <string name="apps_gallery_use">استخدم الصورة</string>
-    <string name="apps_gallery_view">عرض</string>
     <string name="apps_gallery_share">مشاركة</string>
     <string name="apps_gallery_delete">حذف</string>
     <string name="apps_gallery_looking">أبحث عن لقطات الشاشة…</string>
     <string name="apps_gallery_looking_where">أفحص ROMs/⁠screenshots وRetroArch وPictures وDCIM.</string>
     <string name="apps_gallery_empty">لا لقطات شاشة بعد: التقط واحدة في المحاكي، أو ضع صورًا في ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">ابحث مجددًا</string>
-    <string name="apps_gallery_screenshot">لقطة شاشة</string>
-    <string name="apps_gallery_clip">▶ مقطع</string>
     <string name="apps_gallery_share_failed">تعذّرت المشاركة</string>
     <string name="apps_gallery_share_game">شارك %1$s</string>
     <string name="apps_gallery_share_title">مشاركة</string>
@@ -89,7 +75,6 @@
     <string name="apps_gallery_select_several">تحديد عدة لقطات</string>
     <string name="apps_gallery_select">تحديد</string>
     <string name="apps_gallery_unselect">إلغاء التحديد</string>
-    <string name="apps_gallery_select_run">التحديد حتى هنا</string>
     <string name="apps_gallery_select_all">تحديد الكل</string>
     <string name="apps_gallery_select_none">إلغاء تحديد الكل</string>
     <string name="apps_gallery_select_done">تم</string>
@@ -135,6 +120,67 @@
         <item quantity="other">حُذف %1$d عنصر</item>
     </plurals>
     <string name="apps_gallery_delete_some_failed">حُذف %1$d من %2$d، وتعذّر حذف الباقي</string>
+
+    <string name="apps_gallery_albums">الألبومات</string>
+    <string name="apps_gallery_album_all">الكل</string>
+    <string name="apps_gallery_album_shots">لقطات الشاشة</string>
+    <string name="apps_gallery_album_clips">المقاطع</string>
+    <string name="apps_gallery_album_favs">المفضّلة</string>
+    <string name="apps_gallery_album_today">في مثل هذا اليوم</string>
+    <string name="apps_gallery_album_recent">هذا الأسبوع</string>
+    <string name="apps_gallery_blurb_all">كل ما اصطادته عدستك</string>
+    <string name="apps_gallery_blurb_recent">طازجة من آخر سبعة أيام</string>
+    <string name="apps_gallery_blurb_today">اليوم نفسه، قبل سنين</string>
+    <string name="apps_gallery_blurb_favs">التي ظفرت بنجمتك</string>
+    <string name="apps_gallery_blurb_shots">صور ثابتة لا غير</string>
+    <string name="apps_gallery_blurb_clips">التي تنبض بالحركة</string>
+    <string name="apps_gallery_albums_games">الألعاب</string>
+    <string name="apps_gallery_albums_systems">المنصّات</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="zero">لا صور</item>
+        <item quantity="one">صورة واحدة</item>
+        <item quantity="two">صورتان</item>
+        <item quantity="few">%1$d صور</item>
+        <item quantity="many">%1$d صورة</item>
+        <item quantity="other">%1$d صورة</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="zero">لا مقاطع</item>
+        <item quantity="one">مقطع واحد</item>
+        <item quantity="two">مقطعان</item>
+        <item quantity="few">%1$d مقاطع</item>
+        <item quantity="many">%1$d مقطعًا</item>
+        <item quantity="other">%1$d مقطع</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s، %2$s</string>
+    <string name="apps_gallery_empty_favs">لا مفضّلات بعد</string>
+    <string name="apps_gallery_empty_favs_how">اضغط Y على صورة تحبها واختر «أضف إلى المفضّلة».</string>
+    <string name="apps_gallery_empty_album">لا شيء هنا</string>
+    <string name="apps_gallery_empty_album_how">اضغط X لتتنقّل بين ألبوماتك الأخرى.</string>
+    <string name="apps_gallery_zoom">تكبير</string>
+    <string name="apps_gallery_play">شغّل بالصوت</string>
+    <string name="apps_gallery_open">افتح</string>
+    <string name="apps_gallery_pan">تجوّل في الصورة</string>
+    <string name="apps_gallery_groups">المجموعات</string>
+    <string name="apps_gallery_options">خيارات</string>
+    <string name="apps_gallery_select_group">المجموعة كلها</string>
+    <string name="apps_gallery_slideshow_stop">إيقاف</string>
+    <string name="apps_gallery_fav">أضف إلى المفضّلة</string>
+    <string name="apps_gallery_unfav">أزل من المفضّلة</string>
+    <string name="apps_gallery_faved">أُضيفت إلى المفضّلة</string>
+    <string name="apps_gallery_unfaved">أُزيلت من المفضّلة</string>
+    <string name="apps_gallery_slideshow">عرض الشرائح</string>
+    <string name="apps_gallery_wallpaper">اجعلها خلفية</string>
+    <string name="apps_gallery_wall_done">صارت خلفيتك الآن</string>
+    <string name="apps_gallery_game_art">اجعلها صورة للعبة</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="zero">مشاركة</item>
+        <item quantity="one">شارك واحدة</item>
+        <item quantity="two">شارك الاثنتين</item>
+        <item quantity="few">شارك %1$d</item>
+        <item quantity="many">شارك %1$d</item>
+        <item quantity="other">شارك %1$d</item>
+    </plurals>
 
     <string name="apps_journal_today">اليوم</string>
     <string name="apps_journal_yesterday">أمس</string>

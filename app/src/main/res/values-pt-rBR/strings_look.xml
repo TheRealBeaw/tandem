@@ -522,6 +522,9 @@
     <string name="look_wall_own_done">%1$s agora é seu papel de parede</string>
     <string name="look_world_start">Sistemas abrem em</string>
     <string name="look_world_start_help">Em qual aba um sistema abre quando o Console abre pastas como Mundo do sistema: Recentes (se você já jogou algo ali), Todos os jogos de A a Z, ou a aba onde você parou da última vez.</string>
+    <string name="look_console_recent">Fileira Continuar</string>
+    <string name="look_console_recent_help">A primeira fileira do Console: seus jogos pela última vez que você jogou, e depois os que você ainda não começou. Todos os jogos, ou só os mais recentes.</string>
+    <string name="look_console_recent_all">Todos os jogos</string>
     <string name="look_world_start_recent">Recentes</string>
     <string name="look_world_start_all">Todos os jogos</string>
     <string name="look_world_start_last">Onde parei</string>

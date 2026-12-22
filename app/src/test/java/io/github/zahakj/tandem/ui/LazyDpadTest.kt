@@ -42,4 +42,12 @@ class LazyDpadTest {
         val laid = listOf(header) + (0..2).map { c -> cell(0, c, top = 40f) }
         assertEquals(-20f, lazyScrollFor(down = false, from = laid[2], laid = laid, viewport = 400f, line = 110f, canScroll = true)!!, 0.01f)
     }
+
+    @Test fun aFollowingListStepsOntoAPeekingLineWithoutScrolling() {
+        val laid = (0..3).flatMap { l -> (0..2).map { c -> cell(l, c) } }
+        assertNull(lazyScrollFor(down = true, from = laid[6], laid = laid, viewport = 400f, line = 110f, canScroll = true, follows = true))
+        // A line not laid out at all is still scrolled to.
+        val one = (0..2).map { c -> cell(0, c) }
+        assertEquals(-110f, lazyScrollFor(down = false, from = one[1], laid = one, viewport = 400f, line = 110f, canScroll = true, follows = true)!!, 0.01f)
+    }
 }

@@ -72,9 +72,9 @@ object ExtrasStore {
     /** Reads extras.json, journal.json and trophies.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val s = runCatching { json.decodeFromString<ExtrasSettings>(File(d, "extras.json").readText()) }.getOrDefault(ExtrasSettings())
-        val n = runCatching { json.decodeFromString<JournalNotes>(File(d, "journal.json").readText()) }.getOrDefault(JournalNotes())
-        val t = runCatching { json.decodeFromString<TrophyRecord>(File(d, "trophies.json").readText()) }.getOrDefault(TrophyRecord())
+        val s = SafeJson.read<ExtrasSettings>(File(d, "extras.json"), json) { ExtrasSettings() }
+        val n = SafeJson.read<JournalNotes>(File(d, "journal.json"), json) { JournalNotes() }
+        val t = SafeJson.read<TrophyRecord>(File(d, "trophies.json"), json) { TrophyRecord() }
         synchronized(this) { settings = s; notes = n; trophies = t }
     }
 

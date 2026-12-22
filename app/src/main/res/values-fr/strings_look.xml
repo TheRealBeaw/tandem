@@ -639,6 +639,9 @@
     <string name="look_wall_own_done">%1$s est ton fond d’écran</string>
     <string name="look_world_start">Les systèmes s’ouvrent sur</string>
     <string name="look_world_start_help">L’onglet sur lequel un système s’ouvre quand Console ouvre les dossiers en Monde du système : Récents (si tu y as déjà joué), Tous les jeux de A à Z, ou l’onglet où tu étais la dernière fois.</string>
+    <string name="look_console_recent">Rangée Continuer</string>
+    <string name="look_console_recent_help">La première rangée de Console : tes jeux selon ta dernière partie, puis ceux que tu n’as pas encore commencés. Tous les jeux, ou seulement les plus récents.</string>
+    <string name="look_console_recent_all">Tous les jeux</string>
     <string name="look_world_start_recent">Récents</string>
     <string name="look_world_start_all">Tous les jeux</string>
     <string name="look_world_start_last">Là où je m’étais arrêté</string>

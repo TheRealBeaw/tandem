@@ -105,6 +105,11 @@ data class SettingRow(
     val pick: ((String) -> Unit)? = null,
     /** A miniature of one option, for the picker's cards. */
     val optionLook: (@Composable (String) -> Unit)? = null,
+    /**
+     * A small picture of each option (by id), drawn in the ink it is given, shown on the row in place of its name:
+     * the options are then always a track on the row, however many ([SegmentTrack]), never a picker.
+     */
+    val optionArt: (@Composable (id: String, ink: Color) -> Unit)? = null,
     /** A line on some options (by id), under their names on the picker's cards. */
     val optionDetails: Map<String, String>? = null,
     /** One more card at the end of the picker that does something else (Type a colour…), and what it does. */
@@ -128,7 +133,7 @@ data class SettingRow(
     }
 
     /** A choice whose options all fit on the row, as a segmented control. */
-    val segmented: Boolean get() = options != null && fitsOnRow(options)
+    val segmented: Boolean get() = options != null && (optionArt != null || fitsOnRow(options))
 
     /** A choice with too many options (or too long) for the row: A opens [ChoicePicker]. */
     val picker: Boolean get() = options != null && !segmented
@@ -530,9 +535,13 @@ fun SettingsLayout(
     }
     val onFocus: (String, SettingRow?) -> Unit = { key, row ->
         FocusMemory.remember(routeKey, key)
-        focusedKey.value = key
-        // The bottom screen explains the setting too.
-        Selection.current = row?.let { Selected.Setting(it.label, it.shownValue, it.help, it.color, it.aLabel) } ?: Selected.Home
+        // While the D-pad is held the side panel and the bottom screen wait for the highlight to rest (Selection.follow):
+        // a new panel (and its live preview) for every row passed made each frame of the glide down the list late.
+        Selection.follow {
+            focusedKey.value = key
+            // The bottom screen explains the setting too.
+            Selection.current = row?.let { Selected.Setting(it.label, it.shownValue, it.help, it.color, it.aLabel) } ?: Selected.Home
+        }
     }
     // Y: Learn more, the row in the Handbook (HandbookScreen.kt). A gallery above the rows keeps its own Y.
     InterceptButtons(Nav.route.key == routeKey && !Nav.overlayOpen && Layers.top == null) { b ->
@@ -647,7 +656,11 @@ fun SettingRowCard(row: SettingRow, modifier: Modifier = Modifier, flashKey: Str
                     row.slider != null -> ValueTrack(row.slider, row.color, value = row.value, themed = row.themed, focused = focused, trackWidth = 132.dp)
                     row.segmented -> {
                         val options = row.options.orEmpty()
-                        SegmentTrack(options.map { it.second }, options.indexOfFirst { it.first == row.selected }, row.color, Modifier.widthIn(max = 360.dp)) { i ->
+                        val art = row.optionArt
+                        SegmentTrack(
+                            options.map { it.second }, options.indexOfFirst { it.first == row.selected }, row.color, Modifier.widthIn(max = 360.dp),
+                            art = art?.let { a -> { i: Int, ink: Color -> a(options[i].first, ink) } },
+                        ) { i ->
                             val id = options[i].first
                             if (id != row.selected) { row.pick?.invoke(id); Sounds.toggle() }
                         }

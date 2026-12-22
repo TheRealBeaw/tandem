@@ -2,7 +2,7 @@
 <!-- 简体中文. See docs/i18n/glossary-zh-CN.md. -->
 <resources>
     <string name="apps_gallery_title">相册</string>
-    <string name="apps_gallery_blurb">你的截图，按游戏分好类</string>
+    <string name="apps_gallery_blurb">你的截图和片段，按日子和游戏排好</string>
     <string name="apps_journal_title">日记</string>
     <string name="apps_journal_blurb">每一次游玩，配上你自己的笔记</string>
     <string name="apps_notes_title">笔记</string>
@@ -43,22 +43,13 @@
     <string name="apps_upnext_note">笔记</string>
     <string name="apps_upnext_played">玩过 ✓</string>
 
-    <string name="apps_gallery_all">全部 · %1$d</string>
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">其他</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="other">%1$d 张截图</item>
-    </plurals>
     <string name="apps_gallery_use">使用图片</string>
-    <string name="apps_gallery_view">查看</string>
     <string name="apps_gallery_share">分享</string>
     <string name="apps_gallery_delete">删除</string>
     <string name="apps_gallery_looking">正在找截图…</string>
     <string name="apps_gallery_looking_where">正在查看 ROMs/⁠screenshots、RetroArch、Pictures 和 DCIM。</string>
     <string name="apps_gallery_empty">还没有截图：在模拟器里截一张，或者把图片放进 ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">再找找</string>
-    <string name="apps_gallery_screenshot">截图</string>
-    <string name="apps_gallery_clip">▶ 片段</string>
     <string name="apps_gallery_share_failed">分享失败</string>
     <string name="apps_gallery_share_game">分享 %1$s</string>
     <string name="apps_gallery_share_title">分享</string>
@@ -72,7 +63,6 @@
     <string name="apps_gallery_select_several">多选</string>
     <string name="apps_gallery_select">选择</string>
     <string name="apps_gallery_unselect">取消选择</string>
-    <string name="apps_gallery_select_run">选到这里</string>
     <string name="apps_gallery_select_all">全选</string>
     <string name="apps_gallery_select_none">全部取消</string>
     <string name="apps_gallery_select_done">完成</string>
@@ -93,6 +83,52 @@
         <item quantity="other">已删除 %1$d 项</item>
     </plurals>
     <string name="apps_gallery_delete_some_failed">已删除 %1$d 项（共 %2$d 项），其余的删除失败</string>
+
+    <string name="apps_gallery_albums">相簿</string>
+    <string name="apps_gallery_album_all">全部</string>
+    <string name="apps_gallery_album_shots">截图</string>
+    <string name="apps_gallery_album_clips">片段</string>
+    <string name="apps_gallery_album_favs">收藏</string>
+    <string name="apps_gallery_album_today">那年今日</string>
+    <string name="apps_gallery_album_recent">本周</string>
+    <string name="apps_gallery_blurb_all">你抓拍的每一刻</string>
+    <string name="apps_gallery_blurb_recent">最近七天的新鲜货</string>
+    <string name="apps_gallery_blurb_today">往年的今天</string>
+    <string name="apps_gallery_blurb_favs">你点过星的那些</string>
+    <string name="apps_gallery_blurb_shots">只看静图</string>
+    <string name="apps_gallery_blurb_clips">会动的那些</string>
+    <string name="apps_gallery_albums_games">游戏</string>
+    <string name="apps_gallery_albums_systems">平台</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="other">%1$d 张图</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="other">%1$d 段片段</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s %2$s</string>
+    <string name="apps_gallery_empty_favs">还没有收藏</string>
+    <string name="apps_gallery_empty_favs_how">在喜欢的图片上按 Y，选「收藏」就好。</string>
+    <string name="apps_gallery_empty_album">这里空空的</string>
+    <string name="apps_gallery_empty_album_how">按 X 去看看别的相簿。</string>
+    <string name="apps_gallery_zoom">放大</string>
+    <string name="apps_gallery_play">带声音播放</string>
+    <string name="apps_gallery_open">打开</string>
+    <string name="apps_gallery_pan">四处看看</string>
+    <string name="apps_gallery_groups">分组</string>
+    <string name="apps_gallery_options">选项</string>
+    <string name="apps_gallery_select_group">整组选</string>
+    <string name="apps_gallery_slideshow_stop">停止</string>
+    <string name="apps_gallery_fav">收藏</string>
+    <string name="apps_gallery_unfav">取消收藏</string>
+    <string name="apps_gallery_faved">已收藏</string>
+    <string name="apps_gallery_unfaved">已取消收藏</string>
+    <string name="apps_gallery_slideshow">幻灯片播放</string>
+    <string name="apps_gallery_wallpaper">设为壁纸</string>
+    <string name="apps_gallery_wall_done">已经设成你的壁纸啦</string>
+    <string name="apps_gallery_game_art">设为游戏图片</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="other">分享 %1$d 项</item>
+    </plurals>
 
     <string name="apps_journal_today">今天</string>
     <string name="apps_journal_yesterday">昨天</string>

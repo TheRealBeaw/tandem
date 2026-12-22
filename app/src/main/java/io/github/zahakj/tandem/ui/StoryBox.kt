@@ -192,6 +192,8 @@ private class StoryClip {
     /** The Read hint's size (px) while it shows over the last line's end; the text under it is faded away. */
     var hintW by mutableFloatStateOf(0f)
     var hintH by mutableFloatStateOf(0f)
+    /** How much the Read hint shows (0 to 1): it steps aside while the story moves, so it never sits over a passing line. */
+    var hintShown: androidx.compose.runtime.State<Float>? = null
 
     /** How far (px) the Read hint hangs below the box, so it is centred on the last line rather than sitting on its bottom. */
     fun hintDrop(): Float {
@@ -239,13 +241,17 @@ fun ClippedStory(
     LaunchedEffect(clip, overflow, rest, paused, still) {
         clip.drift = 0f
         if (overflow < 1f || paused || still) return@LaunchedEffect
+        // The rest is timed from the later of the story showing up and the last input, as it happened: a press is only
+        // noticed between waits, and counting from then would start the drift late, or at uneven times.
+        val shown = android.os.SystemClock.elapsedRealtime()
         var input = Idle.last
-        var start = withFrameMillis { it }
+        fun restedFor() = (android.os.SystemClock.elapsedRealtime() - maxOf(shown, input)).coerceAtLeast(0L)
+        var start = withFrameMillis { it } - restedFor()
         while (true) {
             // Holds while Tandem has settled (no input for a while); the input that wakes it starts it over anyway.
             Ambient.awaitAwake()
             val frame = withFrameMillis { it }
-            if (Idle.last != input) { input = Idle.last; start = frame }
+            if (Idle.last != input) { input = Idle.last; start = frame - restedFor() }
             val now = frame - start
             clip.drift = StoryDrift.position(now, overflow, speed)
             val wait = StoryDrift.stillFor(now, overflow, speed)
@@ -253,6 +259,10 @@ fun ClippedStory(
             if (wait > 0L) delay(wait.coerceAtMost(StoryDrift.INPUT_CHECK_MS))
         }
     }
+    // Flips twice a round (moving or not), never per frame of the scroll.
+    val moving by remember(clip) { androidx.compose.runtime.derivedStateOf { clip.drift > 0.5f && clip.drift < clip.overflow - 0.5f } }
+    val hintShown = androidx.compose.animation.core.animateFloatAsState(if (moving) 0f else 1f, Motion.fade(if (moving) 120 else 260), label = "story-hint")
+    clip.hintShown = hintShown
     val tap = if (game != null) Modifier.pointerInput(game.key) { detectTapGestures { StoryReader.open(game) } } else Modifier
     Box(modifier.then(tap)) {
         Box(Modifier.fillMaxWidth()) {
@@ -276,6 +286,7 @@ fun ClippedStory(
                 Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
                     Box(
                         Modifier.wrapContentHeight(Alignment.Bottom, unbounded = true)
+                            .graphicsLayer { alpha = hintShown.value }
                             .offset { IntOffset(0, clip.hintDrop().roundToInt()) }
                             .onSizeChanged { clip.hintW = it.width.toFloat(); clip.hintH = it.height.toFloat() }
                             // The glyph with the same room all round, so it sits concentric in the pill's rounded end and
@@ -313,7 +324,7 @@ val storyBelow: Boolean
  */
 @Composable
 fun PlainStory(story: String, game: Game, modifier: Modifier = Modifier, lines: Int = Int.MAX_VALUE, white: Boolean = false) {
-    val spot = rememberArtSpot()
+    val spot = rememberArtSpot(white = white)
     Box(modifier.artScrim(spot, ArtScrim.Soft)) {
         ProvideArtNeed(spot) {
             val base = MaterialTheme.typography.bodyMedium.copy(lineHeight = 21.sp, textDirection = TextDirection.Content)
@@ -338,9 +349,11 @@ private fun clipHeight(full: Int, t: TextLayoutResult?, lines: Int, max: Int): I
 private fun Modifier.storyFade(clip: StoryClip, lastLine: Boolean = false): Modifier =
     // Offscreen (for the fade's cut-out) only while something is hidden: a story that fits draws as plain text.
     graphicsLayer { compositingStrategy = if (clip.overflow >= 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto }.drawWithCache {
-        val top = Brush.verticalGradient(0f to Color.Black, 0.18f to Color.Transparent)
         // The last line's share of the box: the text is laid out before the box is drawn, so it is known here.
         val line = clip.text?.takeIf { lastLine && it.lineCount > 0 }?.let { it.getLineBottom(0) - it.getLineTop(0) }
+        // The top fades over a tenth and a half of the box; with [lastLine] over half a line only, so the line under it reads.
+        val topEnd = if (line != null && size.height > 0f) (line * 0.5f / size.height).coerceIn(0.04f, 0.18f) else 0.18f
+        val top = Brush.verticalGradient(0f to Color.Black, topEnd to Color.Transparent)
         val from = if (line != null && size.height > 0f) (1f - line / size.height).coerceIn(0.5f, 0.92f) else 0.7f
         val bottom = Brush.verticalGradient(from to Color.Transparent, 1f to Color.Black.copy(alpha = if (line != null) 0.8f else 1f))
         val reach = size.height * 0.18f
@@ -357,11 +370,12 @@ private fun Modifier.storyFade(clip: StoryClip, lastLine: Boolean = false): Modi
             if (b > 0.001f) drawRect(bottom, alpha = b, blendMode = BlendMode.DstOut)
             // Under the Read hint the last line fades out sideways, so the hint reads as where the text goes on.
             val w = clip.hintW
-            if (w > 0f) {
+            val shown = clip.hintShown?.value ?: 1f
+            if (w > 0f && shown > 0.001f) {
                 val y = (size.height - clip.hintH + clip.hintDrop()).coerceAtLeast(0f)
                 val h = size.height - y
-                if (rtl) drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = w, endX = w + soft), Offset(0f, y), Size(w + soft, h), blendMode = BlendMode.DstOut)
-                else drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = size.width - w - soft, endX = size.width - w), Offset(size.width - w - soft, y), Size(w + soft, h), blendMode = BlendMode.DstOut)
+                if (rtl) drawRect(Brush.horizontalGradient(0f to Color.Black, 1f to Color.Transparent, startX = w, endX = w + soft), Offset(0f, y), Size(w + soft, h), alpha = shown, blendMode = BlendMode.DstOut)
+                else drawRect(Brush.horizontalGradient(0f to Color.Transparent, 1f to Color.Black, startX = size.width - w - soft, endX = size.width - w), Offset(size.width - w - soft, y), Size(w + soft, h), alpha = shown, blendMode = BlendMode.DstOut)
             }
         }
     }

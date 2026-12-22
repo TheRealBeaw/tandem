@@ -82,6 +82,7 @@ class LiveLook internal constructor(private val look: () -> Look) {
     val gridDetails: String by field { look().gridDetails }
     val gridFolders: String by field { look().gridFolders }
     val worldStart: String by field { look().worldStart }
+    val consoleRecent: Int by field { look().consoleRecent }
     val xButton: String by field { look().xButton }
     val swapStyle: String by field { look().swapStyle }
     val iconPack: String by field { look().iconPack }

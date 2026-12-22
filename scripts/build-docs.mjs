@@ -4,7 +4,7 @@
 //
 // The sources are Markdown files a reader can already open on GitHub: the
 // user guide in docs/guide/*.md, plus a few documents that live elsewhere in
-// the repository (ARCHITECTURE, RELEASING, CONTRIBUTING) and are rendered as
+// the repository (FEATURES, ARCHITECTURE, RELEASING, CONTRIBUTING) and are rendered as
 // pages rather than copied. A link between two sources is written as a
 // relative path to the other .md file, so it works on GitHub, and is rewritten
 // here to the page it became. A link to any other file in the repository
@@ -48,6 +48,7 @@ export const SECTIONS = [
     title: "Start",
     pages: [
       ["getting-started", "docs/guide/getting-started.md", "Getting started"],
+      ["features", "docs/FEATURES.md", "Feature tour"],
       ["settings", "docs/guide/settings.md", "Every setting"],
       ["faq", "docs/guide/faq.md", "FAQ and troubleshooting"],
       ["handbook", "docs/guide/handbook.md", "The Handbook"],

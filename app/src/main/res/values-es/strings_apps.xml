@@ -2,7 +2,7 @@
 <!-- Spanish (español neutro: tú, never voseo). Words and tone: docs/i18n/glossary-es.md. -->
 <resources>
     <string name="apps_gallery_title">Galería</string>
-    <string name="apps_gallery_blurb">Tus capturas, ordenadas por juego</string>
+    <string name="apps_gallery_blurb">Tus capturas y clips, por día y por juego</string>
     <string name="apps_journal_title">Diario</string>
     <string name="apps_journal_blurb">Cada sesión de juego, con tus propias notas</string>
     <string name="apps_notes_title">Notas</string>
@@ -42,23 +42,13 @@
     <string name="apps_upnext_add_one">Agrega uno</string>
     <string name="apps_upnext_note">Nota</string>
     <string name="apps_upnext_played">Jugado ✓</string>
-    <string name="apps_gallery_all">Todas · %1$d</string>
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">Otras</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="one">%1$d captura</item>
-        <item quantity="other">%1$d capturas</item>
-    </plurals>
     <string name="apps_gallery_use">Usar imagen</string>
-    <string name="apps_gallery_view">Ver</string>
     <string name="apps_gallery_share">Compartir</string>
     <string name="apps_gallery_delete">Borrar</string>
     <string name="apps_gallery_looking">Buscando capturas…</string>
     <string name="apps_gallery_looking_where">Revisando ROMs/⁠screenshots, RetroArch, Pictures y DCIM.</string>
     <string name="apps_gallery_empty">Aún no hay capturas: toma una en tu emulador, o pon imágenes en ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">Buscar de nuevo</string>
-    <string name="apps_gallery_screenshot">Captura</string>
-    <string name="apps_gallery_clip">▶ Clip</string>
     <string name="apps_gallery_share_failed">No se pudo compartir</string>
     <string name="apps_gallery_share_game">Compartir %1$s</string>
     <string name="apps_gallery_share_title">Compartir</string>
@@ -72,7 +62,6 @@
     <string name="apps_gallery_select_several">Elegir varias</string>
     <string name="apps_gallery_select">Elegir</string>
     <string name="apps_gallery_unselect">Quitar</string>
-    <string name="apps_gallery_select_run">Elegir hasta aquí</string>
     <string name="apps_gallery_select_all">Elegir todas</string>
     <string name="apps_gallery_select_none">Quitar todas</string>
     <string name="apps_gallery_select_done">Listo</string>
@@ -98,6 +87,58 @@
         <item quantity="other">%1$d borradas</item>
     </plurals>
     <string name="apps_gallery_delete_some_failed">Se borraron %1$d de %2$d: no se pudo borrar el resto</string>
+
+    <string name="apps_gallery_albums">Álbumes</string>
+    <string name="apps_gallery_album_all">Todo</string>
+    <string name="apps_gallery_album_shots">Capturas</string>
+    <string name="apps_gallery_album_clips">Clips</string>
+    <string name="apps_gallery_album_favs">Favoritos</string>
+    <string name="apps_gallery_album_today">Tal día como hoy</string>
+    <string name="apps_gallery_album_recent">Esta semana</string>
+    <string name="apps_gallery_blurb_all">Todo lo que has cazado</string>
+    <string name="apps_gallery_blurb_recent">Recién salidas de los últimos siete días</string>
+    <string name="apps_gallery_blurb_today">Este mismo día, años atrás</string>
+    <string name="apps_gallery_blurb_favs">Las que se ganaron tu estrella</string>
+    <string name="apps_gallery_blurb_shots">Solo imágenes quietas</string>
+    <string name="apps_gallery_blurb_clips">Las que se mueven</string>
+    <string name="apps_gallery_albums_games">Juegos</string>
+    <string name="apps_gallery_albums_systems">Sistemas</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="one">%1$d imagen</item>
+        <item quantity="many">%1$d imágenes</item>
+        <item quantity="other">%1$d imágenes</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="one">%1$d clip</item>
+        <item quantity="many">%1$d clips</item>
+        <item quantity="other">%1$d clips</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s, %2$s</string>
+    <string name="apps_gallery_empty_favs">Aún no hay favoritos</string>
+    <string name="apps_gallery_empty_favs_how">Pulsa Y en una imagen que te encante y elige Añadir a favoritos.</string>
+    <string name="apps_gallery_empty_album">Aquí no hay nada</string>
+    <string name="apps_gallery_empty_album_how">Pulsa X para ver tus otros álbumes.</string>
+    <string name="apps_gallery_zoom">Ampliar</string>
+    <string name="apps_gallery_play">Con sonido</string>
+    <string name="apps_gallery_open">Abrir</string>
+    <string name="apps_gallery_pan">Recorrer</string>
+    <string name="apps_gallery_groups">Grupos</string>
+    <string name="apps_gallery_options">Opciones</string>
+    <string name="apps_gallery_select_group">Todo el grupo</string>
+    <string name="apps_gallery_slideshow_stop">Parar</string>
+    <string name="apps_gallery_fav">Añadir a favoritos</string>
+    <string name="apps_gallery_unfav">Quitar de favoritos</string>
+    <string name="apps_gallery_faved">Añadida a favoritos</string>
+    <string name="apps_gallery_unfaved">Quitada de favoritos</string>
+    <string name="apps_gallery_slideshow">Presentación</string>
+    <string name="apps_gallery_wallpaper">Poner de fondo</string>
+    <string name="apps_gallery_wall_done">Ya es tu fondo de pantalla</string>
+    <string name="apps_gallery_game_art">Usar como arte del juego</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="one">Compartir %1$d</item>
+        <item quantity="many">Compartir %1$d</item>
+        <item quantity="other">Compartir %1$d</item>
+    </plurals>
     <string name="apps_journal_today">Hoy</string>
     <string name="apps_journal_yesterday">Ayer</string>
     <string name="apps_journal_date_weekday">EEEE</string>

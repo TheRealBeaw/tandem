@@ -32,7 +32,7 @@ object WeekStore {
     /** Reads week.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val s = runCatching { json.decodeFromString<WeekState>(File(d, FILE).readText()) }.getOrDefault(WeekState())
+        val s = SafeJson.read<WeekState>(File(d, FILE), json) { WeekState() }
         synchronized(this) { state = s }
         // The salt is made once, on the device, the first time the board is wanted.
         if (s.salt == 0L) update { it.copy(salt = kotlin.random.Random.nextLong().takeIf { r -> r != 0L } ?: 1L) }

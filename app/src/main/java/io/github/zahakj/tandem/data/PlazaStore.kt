@@ -59,5 +59,5 @@ object PlazaStore {
      * Reads a plaza.json; a newer version's unknown fields are ignored, an older one is migrated ([PassBook.migrate]),
      * characters out of range are tidied.
      */
-    fun decode(text: String): PlazaData = PassBook.migrate(json.decodeFromString<PlazaData>(text))
+    fun decode(text: String): PlazaData = PassBook.migrate(SafeJson.decode<PlazaData>(text, json) ?: throw kotlinx.serialization.SerializationException("plaza.json"))
 }

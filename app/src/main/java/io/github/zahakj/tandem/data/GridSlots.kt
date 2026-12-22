@@ -202,6 +202,79 @@ object GridSlots {
     }
 
     /**
+     * [key] dropped on slot [at], swapping with what is there: the item whose cells it takes goes to [key]'s old place
+     * when it fits there (the cells it left, or empty ones), and the move is refused when it doesn't: nothing else
+     * is ever pushed along. Several one-cell tiles under a widget fill the cells it left, in reading order. Keys not in [present] (when
+     * given) in the way give their slot up. Nothing overlaps afterwards. Null when [key] can't go at [at]: outside
+     * the grid, past the last lane or over a page edge.
+     */
+    fun swapInto(slots: List<String>, lanes: Int, ext: Map<String, Extent>, key: String, at: Int, present: Set<String>? = null, page: Int = 0): List<String>? {
+        val l = lanes.coerceAtLeast(1)
+        val from = slots.indexOf(key)
+        if (from < 0 || at !in 0 until MAX) return null
+        val e = extentOf(ext, key, l)
+        val new = cells(at, l, e, page) ?: return null
+        if (from == at) return slots
+        val old = cells(from, l, e, page) ?: listOf(from)
+        val own = owners(slots, l, ext, page)
+        // What is under it now, first cell first (its own old cells are not in the way).
+        val under = new.map { own.getOrElse(it) { -1 } }.filter { it >= 0 && slots[it] != key }.distinct()
+        val out = slots.map { if (it == key) EMPTY else it }.toMutableList()
+        for (o in under) out[o] = EMPTY
+        while (out.size <= new.last()) out.add(EMPTY)
+        out[at] = key
+        val displaced = under.map { slots[it] }.filter { present == null || it in present }
+        val newSet = new.toHashSet()
+        val freed = old.filter { it !in newSet }.toMutableList()
+        var placed: List<String> = out
+        for ((n, k) in displaced.withIndex()) {
+            val ke = extentOf(ext, k, l)
+            val want = (if (n == 0 && from !in newSet) from else freed.firstOrNull()) ?: return null
+            // Only cells that are free once it has moved: nothing else is pushed along. No room: no swap.
+            if (!fits(placed, l, ext, k, want, null, page)) return null
+            val spot = want
+            cells(spot, l, ke, page)?.let { c -> freed.removeAll(c.toSet()) }
+            placed = putAt(placed, k, spot)
+        }
+        return trim(placed)
+    }
+
+    /**
+     * Move mode: the D-pad takes [key] [times] cells along ([dLine] lines, [dLane] lanes) from [cursor] (-1: where it
+     * sits in [base]), and it swaps with what is there ([swapInto] on [base], so what it passed keeps its place). A
+     * one-cell tile treats another widget as one stop, its first cell; cells it can't go to (a page edge) are passed.
+     * The cell reached and the slots, or null at the grid's edge.
+     */
+    fun swapStep(base: List<String>, lanes: Int, ext: Map<String, Extent>, key: String, cursor: Int, dLine: Int, dLane: Int, times: Int = 1, present: Set<String>? = null, page: Int = 0): Pair<Int, List<String>>? {
+        val l = lanes.coerceAtLeast(1)
+        val start = base.indexOf(key)
+        if (start < 0) return null
+        val own = owners(base, l, ext, page)
+        val single = extentOf(ext, key, l).single
+        var cell = if (cursor >= 0) cursor else start
+        var line = cell / l
+        var lane = cell % l
+        var last = cell
+        var left = times.coerceAtLeast(1)
+        var found: Pair<Int, List<String>>? = null
+        var tries = 0
+        while (left > 0 && tries++ < 4 * MAX / l) {
+            line += dLine; lane += dLane
+            if (line < 0 || lane !in 0 until l) break
+            cell = line * l + lane
+            if (cell >= MAX) break
+            val o = own.getOrElse(cell) { -1 }
+            val target = if (single && o >= 0 && o != start && !extentOf(ext, base[o], l).single) o else cell
+            if (target == last) continue
+            last = target
+            val out = swapInto(base, l, ext, key, target, present, page) ?: continue
+            found = target to out
+            left--
+        }
+        return found
+    }
+
+    /**
      * [key] given extent [to], its first cell staying put. One-cell tiles in the cells it now needs move to the first
      * free slots after it. Null when it can't: it would run past the last lane, or into another widget.
      */

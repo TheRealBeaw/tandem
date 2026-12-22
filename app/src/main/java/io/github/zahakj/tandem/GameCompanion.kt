@@ -164,7 +164,15 @@ object GameCompanion {
             manual = Manuals.forGame(game)?.path,
         )
         // The emulator uses both screens: no companion now, but the middle button can still hold one up (CompanionPanel).
-        if (mode == OFF) { dismiss(); session = info.takeUnless { Privacy.isHidden(game) }; return }
+        // Remembered for a restart too (after dismiss forgets the last one): Tandem's process is often killed under a
+        // heavy game, and the middle button then said Nothing playing. CompanionRestore never reopens an OFF companion.
+        if (mode == OFF) {
+            dismiss()
+            val kept = info.takeUnless { Privacy.isHidden(game) }
+            session = kept
+            main.post { if (session === kept) CompanionRestore.save(ctx.applicationContext, kept) }
+            return
+        }
         session = null
         generation++
         shownAt = android.os.SystemClock.elapsedRealtime()

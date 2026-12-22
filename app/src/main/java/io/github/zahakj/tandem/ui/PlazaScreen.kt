@@ -202,6 +202,8 @@ fun PlazaScreen() {
         onDispose {
             PlazaBottom.showPlaza = false
             PlazaBottom.visitor = null
+            // The Duos' pictures (up to 40 MB) are only drawn here: made again the next time the Plaza opens.
+            DuoSprites.clear()
             // Everyone shown has been seen: the New filter and the badge start again from here.
             PlazaStore.update { PassBook.seen(it) }
         }

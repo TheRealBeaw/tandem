@@ -55,6 +55,9 @@ fun monitorSettings(): SettingSection {
     // Re-checked when coming back from Android's Accessibility settings.
     val resumes = settingsResumes()
     val access = MonitorKeyPick.access ?: remember(resumes) { ControllerHomeService.enabled(ctx) }
+    // AYN's panel stored as off now: read again on each return and after Restore.
+    var aynCheck by remember { mutableStateOf(0) }
+    val aynOffNow = remember(resumes, aynCheck, s) { kind == DeviceKind.Thor && io.github.zahakj.tandem.monitor.AynPanel.enabled(ctx) == false }
     fun set(change: (MonitorSettings) -> MonitorSettings) {
         MonitorLink.update(ctx, change)
         // The button needs the monitor's process up from now on.
@@ -131,6 +134,34 @@ fun monitorSettings(): SettingSection {
                     Tx.s(R.string.monitor_middle), Glyph.HomeButton, Palette.Sky, Tx.s(R.string.monitor_middle_help),
                     io.github.zahakj.tandem.monitor.MiddleMode.entries.map { it.id to middleLabel(it) }, s.middle, en = "Middle button",
                 ) { id -> set { it.copy(middle = id) } }.copy(keywords = "middle button ayn panel assistant monitor fps performance overlay"),
+            )
+            // Away from Home the button stays AYN's unless the player keeps it for Tandem (issue #73).
+            add(
+                toggle(Tx.s(R.string.monitor_middle_away), Glyph.Lock, Palette.Sky, Tx.s(R.string.monitor_middle_away_help), s.middleAway, en = "Also when Tandem isn't Home") { v ->
+                    set { it.copy(middleAway = v) }
+                }.copy(keywords = "middle button ayn panel assistant launcher home default not home stock"),
+            )
+            // AYN's panel is switched off only with this (AynPanel.decide), its help the whole of what it does: it changes
+            // AYN's app, which outlives Tandem, so turn it off before uninstalling.
+            add(
+                toggle(Tx.s(R.string.monitor_ayn_off), Glyph.EyeOff, Palette.Peach, Tx.s(R.string.monitor_ayn_off_help), s.aynOff, en = "Switch off AYN's panel") { v ->
+                    set { it.copy(aynOff = v) }
+                }.copy(keywords = "ayn panel assistant switch off disable hide flash flicker middle button uninstall"),
+            )
+        }
+        // AYN's panel found switched off (by an older build, or with no Shizuku when it should have come back): one press
+        // brings it back, and the agreement to keep it off goes with it.
+        if (kind == DeviceKind.Thor && aynOffNow && !s.aynOff) {
+            add(
+                SettingRow(
+                    Tx.s(R.string.monitor_ayn_restore), Tx.s(R.string.monitor_ayn_restore_value), Palette.Peach, Glyph.Restore,
+                    Tx.s(R.string.monitor_ayn_restore_help), action = Tx.s(R.string.monitor_ayn_restore_action),
+                    keywords = "ayn panel assistant restore enable back switch on middle button broken missing", en = "Restore AYN's panel",
+                ) {
+                    set { it.copy(aynOff = false) }
+                    val a = ctx.applicationContext
+                    Thread({ io.github.zahakj.tandem.monitor.AynPanel.set(a, true); Handler(Looper.getMainLooper()).post { aynCheck++ } }, "tandem-ayn-back").start()
+                },
             )
         }
     }

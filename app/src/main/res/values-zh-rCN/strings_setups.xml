@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese. Look & feel › Setups. See docs/i18n/glossary-zh-CN.md. -->
+<resources>
+    <string name="setups_title">我的方案</string>
+    <string name="setups_note">一整套主页，一键切换</string>
+    <string name="setups_save">保存当前方案</string>
+    <string name="setups_save_detail">布局、外观、程序坞、小组件</string>
+    <string name="setups_save_help">把现在的主页原样存成一个方案：布局、主题和所有外观设置、壁纸、图标、程序坞和小组件。随时一键换回来。按键、两块屏幕的分工和声音保持不变。</string>
+    <string name="setups_name_ask">给这个方案起个名字</string>
+    <string name="setups_default_name">我的方案</string>
+    <string name="setups_default_numbered">我的方案 %1$d</string>
+    <string name="setups_saved">已保存“%1$s”。想换回来时到“我的方案”里找</string>
+    <string name="setups_saved_over">“%1$s”已更新为现在的主页</string>
+    <string name="setups_removed">已删除“%1$s”</string>
+    <string name="setups_manage_detail">用现在的主页覆盖这个方案，或者删掉它。</string>
+    <string name="setups_manage_save">覆盖保存</string>
+    <string name="setups_manage_remove">删除</string>
+    <string name="setups_mine">我的</string>
+    <string name="setups_starter">起步方案</string>
+    <string name="setups_card_help">按 A 换上，再按一次 A 换回原样。长按 A 可覆盖保存或删除。</string>
+    <string name="setups_preset_hint">按 A 换上，再按一次 A 换回原样。</string>
+    <string name="setups_no_dock">无程序坞</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="other">程序坞 %1$d 个应用</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="other">%1$d 个小组件</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Look & feel › Setups: whole homes saved under a name, and the welcome's four starting points. -->
+<resources>
+    <string name="setups_title">Setups</string>
+    <string name="setups_note">Whole homes, one press each</string>
+    <string name="setups_save">Save this setup</string>
+    <string name="setups_save_detail">Layout, look, dock, widgets</string>
+    <string name="setups_save_help">Keeps your home just as it is now under a name: the layout, the theme and every look setting, wallpapers, icons, the dock and the widgets. Come back to it with one press. Buttons, screens and sounds stay as they are.</string>
+    <string name="setups_name_ask">Name this setup</string>
+    <string name="setups_default_name">My setup</string>
+    <string name="setups_default_numbered">My setup %1$d</string>
+    <string name="setups_saved">%1$s saved. It\'s in Setups whenever you want it back</string>
+    <string name="setups_saved_over">%1$s now holds your home as it is</string>
+    <string name="setups_removed">%1$s removed</string>
+    <string name="setups_manage_detail">Save your home as it is now over this setup, or remove it.</string>
+    <string name="setups_manage_save">Save over it</string>
+    <string name="setups_manage_remove">Remove</string>
+    <string name="setups_mine">Yours</string>
+    <string name="setups_starter">Starting point</string>
+    <string name="setups_card_help">A puts it on, A again goes back to how things were. Hold A to save over it or remove it.</string>
+    <string name="setups_preset_hint">A puts it on, A again goes back to how things were.</string>
+    <string name="setups_no_dock">no dock</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="one">%1$d dock app</item>
+        <item quantity="other">%1$d dock apps</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+</resources>

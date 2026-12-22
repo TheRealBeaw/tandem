@@ -71,6 +71,7 @@ import io.github.zahakj.tandem.Selection
 import io.github.zahakj.tandem.Tx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 /*
@@ -98,8 +99,6 @@ class MemRow(
 
 object MemoryPage {
     const val ROUTE = "tool:system:memory"
-    /** The buttons under the overview: a route of their own, so the list's refreshes never pull the highlight off them. */
-    const val SIDE = "tool:system:memory:side"
     /** The highlight is about to land on a neighbour by itself (after a close): that landing makes no sound. */
     var landing = false
 
@@ -298,6 +297,7 @@ object MemoryPage {
                 continue
             }
             paused = false
+            if (Selection.held) androidx.compose.runtime.snapshotFlow { Selection.held }.first { !it }
             withContext(Dispatchers.IO) { sample() }
             delay(period)
         }
@@ -307,6 +307,8 @@ object MemoryPage {
     suspend fun listing(ctx: Context) {
         if (still) return
         while (true) {
+            // Never while the D-pad is held: a fresh list recomposed every row in view mid-glide.
+            if (Selection.held) androidx.compose.runtime.snapshotFlow { Selection.held }.first { !it }
             withContext(Dispatchers.IO) { runCatching { load(ctx) } }
             var period = MemoryMap.listPeriodMs(IdleBudget.stage(SystemClock.elapsedRealtime() - Idle.last))
             while (period == null) {
@@ -332,19 +334,7 @@ internal fun MemoryTab() {
     }
     Row(Modifier.fillMaxSize().padding(top = 4.dp)) {
         Column(Modifier.width(300.dp).fillMaxHeight()) {
-            MemoryOverview(Modifier.fillMaxWidth().weight(1f))
-            Spacer(Modifier.height(12.dp))
-            val bulk = MemoryPage.bulk
-            Row(Modifier.fillMaxWidth().padding(bottom = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (MemoryPage.privileged) {
-                    PillButton(
-                        if (bulk.isEmpty()) Tx.s(R.string.system_mem_bulk_button_none) else Tx.p(R.plurals.system_mem_bulk_button, bulk.size, bulk.size),
-                        Palette.Peach, Modifier.weight(1f).takesFocus(MemoryPage.SIDE, "bulk", false).onFocusChanged { if (it.hasFocus) MemoryPage.focused = null }, fill = true,
-                    ) { MemoryPage.closeBackground(ctx) }
-                } else {
-                    PillButton(Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, Modifier.weight(1f).takesFocus(MemoryPage.SIDE, "shizuku", false).onFocusChanged { if (it.hasFocus) MemoryPage.focused = null }, fill = true, filled = true) { askShizuku() }
-                }
-            }
+            MemoryOverview(Modifier.fillMaxWidth().weight(1f).padding(bottom = 10.dp))
         }
         Spacer(Modifier.width(12.dp))
         Box(Modifier.weight(1f).fillMaxHeight()) { MemoryList() }
@@ -386,6 +376,25 @@ private fun MemoryOverview(modifier: Modifier) {
                 Fact(Tx.s(R.string.system_mem_cache), m?.let { size(it.reclaimable) } ?: "–", Palette.Lavender, Modifier.weight(1f))
                 Fact(Tx.s(R.string.system_mem_swap), m?.let { if (it.swapTotal > 0) size(it.swapUsed) else Tx.s(R.string.system_mem_swap_none) } ?: "–", Palette.Butter, Modifier.weight(1f))
             }
+            Spacer(Modifier.height(12.dp))
+            MemoryShortcuts()
+        }
+    }
+}
+
+/**
+ * The page's shortcuts, at the foot of the overview: X closes every background app (after asking; a toast says how
+ * much it freed), or without Shizuku asks for it. One press from anywhere on the page; a tap works too.
+ */
+@Composable
+private fun MemoryShortcuts() {
+    val ctx = LocalContext.current
+    val bulk = MemoryPage.bulk
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        when {
+            !MemoryPage.privileged -> ButtonHint("X", Tx.s(R.string.system_mem_shizuku_button), Palette.Sky, onClick = { askShizuku() })
+            bulk.isEmpty() -> Text(Tx.s(R.string.system_mem_bulk_button_none), style = MaterialTheme.typography.labelMedium, color = Palette.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            else -> ButtonHint("X", Tx.p(R.plurals.system_mem_bulk_button, bulk.size, bulk.size), Palette.Peach, onClick = { MemoryPage.closeBackground(ctx) })
         }
     }
 }
@@ -424,6 +433,9 @@ private fun MemoryGraph(color: Color, modifier: Modifier) {
     }
 }
 
+/** Room kept past the highlighted row of the Memory and Storage lists: a whole row, so the next shows before it is reached. */
+internal val RowScrollRoom = 80.dp
+
 @Composable
 private fun MemoryList() {
     val ctx = LocalContext.current
@@ -438,7 +450,8 @@ private fun MemoryList() {
     val state = rememberRouteListState(route)
     KeepInView(state, keys.indexOf(target))
     val biggest = rows.maxOfOrNull { it.app.rss }?.coerceAtLeast(1) ?: 1
-    LazyColumn(
+    // ListScrolling: one bring-into-view scroll follows a held D-pad and glides, as in Settings (LazyDpad.kt).
+    ListScrolling(state, RowScrollRoom) { LazyColumn(
         Modifier.fillMaxSize().fadingEdges(state), state = state,
         contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(7.dp),
     ) {
@@ -446,7 +459,7 @@ private fun MemoryList() {
         items(rows, key = { it.key }) { r ->
             MemoryRow(r, r.app.rss.toFloat() / biggest, Modifier.takesFocus(route, r.key, r.key == target)) { MemoryPage.resume(ctx, r) }
         }
-    }
+    } }
 }
 
 @Composable
@@ -469,7 +482,8 @@ private fun MemoryRow(r: MemRow, share: Float, modifier: Modifier, onClick: () -
         modifier.fillMaxWidth().height(58.dp), glow = glow, shape = RoundedCornerShape(16.dp), entry = true,
         onFocus = {
             if (MemoryPage.landing) { MemoryPage.landing = false; Sounds.hush(60) }
-            MemoryPage.focused = r.key; Selection.current = Selected.Home
+            // While the D-pad is held the bottom screen waits for the highlight to rest (Selection.follow), as in Settings.
+            Selection.follow { MemoryPage.focused = r.key; Selection.current = Selected.Home }
         },
         onClick = onClick,
     ) {

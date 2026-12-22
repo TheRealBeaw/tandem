@@ -87,7 +87,7 @@ object WidgetStore {
     /** Reads widgets.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val c = runCatching { json.decodeFromString<WidgetConfig>(File(d, "widgets.json").readText()) }.getOrDefault(WidgetConfig())
+        val c = SafeJson.read<WidgetConfig>(File(d, "widgets.json"), json) { WidgetConfig() }
         synchronized(this) { config = c }
     }
 

@@ -541,6 +541,9 @@
     <string name="look_wall_own_done">%1$s を壁紙にしました</string>
     <string name="look_world_start">機種を開いたときのタブ</string>
     <string name="look_world_start_help">コンソールがフォルダを「機種の世界」で開くとき、最初に出すタブ：最近（遊んだことがあれば）、すべて（A〜Z順）、または前回いたタブ。</string>
+    <string name="look_console_recent">「つづきから」の列</string>
+    <string name="look_console_recent_help">Console の最初の列：最後に遊んだ順にゲームが並び、まだ始めていないものはその後ろに。すべてのゲームか、最近のものだけか。</string>
+    <string name="look_console_recent_all">すべてのゲーム</string>
     <string name="look_world_start_recent">最近</string>
     <string name="look_world_start_all">すべて</string>
     <string name="look_world_start_last">前回の続き</string>

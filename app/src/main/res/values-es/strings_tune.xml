@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish. Look & feel › Fine-tune. See docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="tune_title">Ajuste fino</string>
+    <string name="tune_help">Los detallitos que el tema elige por ti: qué tan grueso es el resaltado, cuánto hace zoom, las esquinas de las tarjetas, los íconos del dock y los logos de las carpetas.</string>
+    <string name="tune_summary">Resaltado: %1$s · esquinas: %2$s</string>
+    <string name="tune_group_highlight">Resaltado y tarjetas</string>
+
+    <string name="tune_thickness">Grosor del resaltado</string>
+    <string name="tune_thickness_help">Qué tan grueso es el marco alrededor de lo que tienes seleccionado. Todos los marcos de Tandem lo siguen, también el de esta fila: cambia de opción y mira cómo se transforma.</string>
+    <string name="tune_thickness_hairline">Finísimo</string>
+    <string name="tune_thickness_thin">Fino</string>
+    <string name="tune_thickness_regular">Normal</string>
+    <string name="tune_thickness_bold">Grueso</string>
+    <string name="tune_thickness_chunky">Gordito</string>
+
+    <string name="tune_zoom">Zoom del resaltado</string>
+    <string name="tune_zoom_help">Cuánto crece una tarjeta cuando llegas a ella: nada, un empujoncito o un gran salto.</string>
+    <string name="tune_zoom_none">Quieta</string>
+    <string name="tune_zoom_nudge">Empujoncito</string>
+    <string name="tune_zoom_lift">Se eleva</string>
+    <string name="tune_zoom_pop">Salta</string>
+    <string name="tune_zoom_big">Saltote</string>
+
+    <string name="tune_corners">Esquinas de las tarjetas</string>
+    <string name="tune_corners_help">Qué tan redondas son las tarjetas, los mosaicos y los paneles, de afiladas a suaves como un canto rodado.</string>
+
+    <string name="tune_dock_shape">Forma de los íconos del dock</string>
+    <string name="tune_dock_shape_help">La forma con la que el dock recorta los íconos de sus apps.</string>
+
+    <string name="tune_dock_count">Íconos del dock</string>
+    <string name="tune_dock_count_help">Cuántas apps caben en el dock. «Todas las apps» siempre va después.</string>
+    <plurals name="tune_dock_count_n">
+        <item quantity="one">%1$d app</item>
+        <item quantity="many">%1$d apps</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+
+    <string name="tune_dock_background">Fondo del dock</string>
+    <string name="tune_dock_background_help">Una barra suave detrás de los íconos, o los íconos flotando solos. El estilo «Solo íconos» nunca lleva fondo.</string>
+    <string name="tune_dock_background_bar">Barra</string>
+    <string name="tune_dock_background_none">Flotando</string>
+
+    <string name="tune_folder_logo">Tamaño del logo de carpeta</string>
+    <string name="tune_folder_logo_help">Qué tan ancho es el logo de un sistema o carpeta sobre su arte en la otra pantalla. El tamaño de Tandem le queda bien a casi todo el arte.</string>
+    <string name="tune_folder_logo_auto">El de Tandem</string>
+    <string name="tune_folder_logo_small">Pequeño</string>
+    <string name="tune_folder_logo_medium">Mediano</string>
+    <string name="tune_folder_logo_large">Grande</string>
+    <string name="tune_folder_logo_huge">Enorme</string>
+</resources>

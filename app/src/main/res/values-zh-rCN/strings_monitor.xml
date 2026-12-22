@@ -92,7 +92,15 @@
 
     <string name="monitor_sub_help">怎么打开、大小和卡片</string>
     <string name="monitor_middle">中间键</string>
-    <string name="monitor_middle_help">Thor 中间键打开什么。Tandem 面板会显示在下屏最上层：帧率、性能、风扇、亮度和音量，其他掌机开关再点一步就到。再按一次关闭，长按熄灭下屏。在已 root 的 Thor 上，中间键归 Tandem 时 AYN 的面板会被停用，一次都不会出现；在这里选回 AYN，或 Tandem 面板没响应时，它会立刻回来。</string>
+    <string name="monitor_middle_help">Thor 中间键打开什么。Tandem 面板会显示在下屏最上层：帧率、性能、风扇、亮度和音量，其他掌机开关再点一步就到。再按一次关闭，长按熄灭下屏。AYN 自带的面板会一起弹出并立刻被关掉，除非你在下面把它停用。</string>
+    <string name="monitor_middle_away">Tandem 不是主屏幕时也生效</string>
+    <string name="monitor_middle_away_help">关闭：当其他应用是你的主屏幕时，中间键打开 AYN 自带的面板，就像没装 Tandem 一样。开启：即便如此也由 Tandem 接管这个键。</string>
+    <string name="monitor_ayn_off">停用 AYN 面板</string>
+    <string name="monitor_ayn_off_help">需要 Shizuku。当 Tandem 是你的主屏幕、并且中间键归 Tandem 面板时，AYN 自带的面板会被停用，不会再跟着 Tandem 面板闪一下。这会改动 AYN 应用里的一项设置，即使 Tandem 不在了也会保留：关闭此项、把中间键交还给 AYN、或换用其他主屏幕时，Tandem 都会把 AYN 面板恢复。卸载 Tandem 或清除它的数据之前，请先关闭此项。</string>
+    <string name="monitor_ayn_restore">恢复 AYN 面板</string>
+    <string name="monitor_ayn_restore_help">这台 Thor 上 AYN 自带的面板已被停用，中间键打不开它。现在就恢复（需要 Shizuku）。</string>
+    <string name="monitor_ayn_restore_value">已停用</string>
+    <string name="monitor_ayn_restore_action">恢复</string>
     <string name="monitor_middle_monitor">Tandem 面板</string>
     <string name="monitor_middle_ayn">AYN 的面板</string>
     <string name="monitor_middle_split">短按：Tandem，长按：AYN</string>

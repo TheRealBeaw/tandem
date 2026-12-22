@@ -187,12 +187,14 @@ object SpotlightSteps {
 }
 
 /**
- * The clamped story's slow scroll, as a function of the time since the highlight came to rest: it waits [WAIT_MS],
+ * The clamped story's slow scroll, as a function of the time since the highlight came to rest (the later of the last
+ * input and the story showing up): it waits [WAIT_MS],
  * scrolls the [overflow] (what the clamp hides) at [speed] per second, linearly, holds the end [HOLD_MS], eases back
  * to the top over [RETURN_MS], and goes round again. Positions are in the units of [overflow] and [speed] (pixels).
  */
 object StoryDrift {
-    const val WAIT_MS = 2500L
+    /** How long the highlight rests (no input, the story on screen) before the story starts to move. */
+    const val WAIT_MS = 1500L
     const val HOLD_MS = 3000L
     const val RETURN_MS = 900L
 

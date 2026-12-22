@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Spanish. Look & feel › Setups. See docs/i18n/glossary-es.md. -->
+<resources>
+    <string name="setups_title">Mis configuraciones</string>
+    <string name="setups_note">Un inicio completo con un botón</string>
+    <string name="setups_save">Guardar esta configuración</string>
+    <string name="setups_save_detail">Diseño, look, dock, widgets</string>
+    <string name="setups_save_help">Guarda tu inicio tal como está ahora con un nombre: el diseño, el tema y todos los ajustes de aspecto, los fondos, los íconos, el dock y los widgets. Vuelve a él con un botón. Los botones, las pantallas y los sonidos se quedan como están.</string>
+    <string name="setups_name_ask">Ponle nombre a esta configuración</string>
+    <string name="setups_default_name">Mi configuración</string>
+    <string name="setups_default_numbered">Mi configuración %1$d</string>
+    <string name="setups_saved">%1$s guardada. Está en Mis configuraciones cuando la quieras de vuelta</string>
+    <string name="setups_saved_over">%1$s ahora guarda tu inicio tal como está</string>
+    <string name="setups_removed">%1$s eliminada</string>
+    <string name="setups_manage_detail">Guarda tu inicio actual encima de esta configuración, o elimínala.</string>
+    <string name="setups_manage_save">Guardar encima</string>
+    <string name="setups_manage_remove">Eliminar</string>
+    <string name="setups_mine">Tuya</string>
+    <string name="setups_starter">Punto de partida</string>
+    <string name="setups_card_help">A te la pone, A otra vez vuelve a como estaba. Mantén A para guardar encima o eliminarla.</string>
+    <string name="setups_preset_hint">A te la pone, A otra vez vuelve a como estaba.</string>
+    <string name="setups_no_dock">sin dock</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="one">%1$d app en el dock</item>
+        <item quantity="many">%1$d apps en el dock</item>
+        <item quantity="other">%1$d apps en el dock</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="many">%1$d widgets</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+</resources>

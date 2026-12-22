@@ -160,11 +160,11 @@ AYN 自带面板上的每一样东西，在 Tandem 面板里的位置：都在�
 
 ### AYN 的面板
 
-不管 Tandem 怎么处理这个键，AYN 的系统框架都会把每次按键告诉 AYN 的助手。在已 root 的 Thor 上（通过 Shizuku 或 `su` 获得 root），只要 Tandem 自己的面板占着这个键，Tandem 就只关掉助手的面板服务，所以 AYN 的面板永远不会弹出来。在以下情况它会自己恢复：你在上面选了 AYN 的面板时、有一块屏幕关着时（那层遮罩是 AYN 画的），以及 Tandem 的面板没有响应时，所以这个键永远不会失灵。它关着的时候，AYN 在音量最高和最低之外额外多出的那一档（它的第二扬声器档位）也会一起休息。
+不管 Tandem 怎么处理这个键，AYN 的系统每按一次都会通知 AYN 的助手。所以默认情况下，AYN 的面板会跟着 Tandem 面板一起弹出，再被 Tandem 立刻关掉：一闪而过，AYN 的任何设置都不会被改动。
 
-没有 root 时，AYN 的面板会和 Tandem 的一起打开，然后被 Tandem 再关掉，所以它会一闪而过。
+想去掉这一闪，打开 **停用 AYN 面板**（在设置里 **Tandem 不是主屏幕时也生效** 旁边；需要 Shizuku）。这样 Tandem 只会停用助手的面板服务，而且只在三个条件同时成立时：Tandem 是你的主屏幕、中间键归 Tandem 面板、这个开关已打开。只要有一个不成立（你换了别的主屏幕、把键交还给 AYN、或关掉开关），AYN 面板就会回来；Tandem 面板没响应时它也会回来，所以这个键永远不会失灵。停用期间，AYN 在最大和最小音量之外额外的那一档（第二个扬声器的音量）也会暂停。
 
-卸载 Tandem 之前，请先在设置里把这个键还给 AYN。如果 Tandem 已经先被删掉了，用下面这条命令（通过 adb）可以找回 AYN 的面板：`adb shell su -c "pm default-state com.odin.dualscreen.assistant/.services.TccServices; kill \$(pidof com.odin.dualscreen.assistant)"`。
+即使 Tandem 不在了，Android 也会保留这项改动，所以卸载 Tandem 或清除它的数据之前，请先关闭 **停用 AYN 面板**。如果 AYN 面板在不该停用的时候被停用了（旧版 Tandem会给所有人停用它，issue #73），Tandem 会自己把它恢复：下次开机时、更新之后、Shizuku 启动时，或者用 **恢复 AYN 面板** 立刻恢复。如果已经先卸载了 Tandem，用这条命令（通过 adb）找回 AYN 面板，然后重启 Thor：`adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`。
 
 ## 用任意按键打开
 

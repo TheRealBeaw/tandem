@@ -158,6 +158,7 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 | --- | --- |
 | Trocar de jogo | Só enquanto um jogo roda: o seletor de jogos |
 | Todos os apps | A gaveta de apps |
+| Configurações | O começo das Configurações, onde ficam todas as páginas e a busca: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> a partir da tela inicial |
 | Buscar | Buscar em todos os jogos |
 | Memória e armazenamento | O app [Sistema](system.md): o que está rodando e o que enche o portátil |
 | Ferramentas ▸ | Todos os apps do próprio Tandem num só lugar (veja [Ferramentas](#tools)) |
@@ -166,7 +167,6 @@ As chaves do dispositivo (brilho, Wi-Fi, Economia de bateria, o protetor de tela
 | Layout | Experimentar todos os layouts no próprio início (veja [Trocar de layout](#switching-layouts)); o que está em uso é nomeado ao lado. Entre os jogos de um sistema ou coleção, esta linha é **Pastas abrem como**, do mesmo jeito |
 | Desfazer | Por 15 minutos depois de uma mudança na grade de ícones, com o que ele desfaz ao lado (passos mais antigos: <kbd>Y</kbd> em um espaço vazio › **Editar grade › Desfazer a última alteração**) |
 | Ocultos | Só enquanto algo está oculto: veja [Jogos ocultos](privacy.md#hidden-games-folders-and-systems) |
-| Configurações | O começo das Configurações, onde ficam todas as páginas e a busca |
 | O Tandem 0.6.1 chegou | Só quando há um Tandem mais novo: <kbd>A</kbd> mostra as notas do lançamento e **Atualizar** (veja [Atualizações do app](getting-started.md#software-updates)) |
 
 Temas, sons e música ficam em **Configurações › Aparência** e **Configurações › Som e música**, e no app **Temas**.
@@ -589,7 +589,7 @@ Os apps do próprio Tandem abrem pela barra do sistema (Plaza, Estatísticas, Tr
 
 | App | Botões |
 | --- | --- |
-| Galeria | <kbd>A</kbd> mostra uma captura ou um clipe em tela cheia (<kbd>◀</kbd> / <kbd>▶</kbd> passam por eles), <kbd>X</kbd> compartilha, <kbd>Y</kbd> exclui depois de confirmar. <kbd>Select</kbd> (ou segurar <kbd>A</kbd> em uma) seleciona várias: <kbd>A</kbd> marca uma, <kbd>R1</kbd> todas até aqui, <kbd>X</kbd> todas, <kbd>Y</kbd> exclui as marcadas, <kbd>B</kbd> termina |
+| Galeria | A tela de cima mostra em tamanho grande a captura ou o clipe destacado; a outra tela é o navegador, uma linha do tempo agrupada por dia e por jogo. O direcional move, <kbd>L1</kbd> / <kbd>R1</kbd> pulam entre grupos e <kbd>L2</kbd> / <kbd>R2</kbd> entre dias (ou arraste a barra de datas). <kbd>A</kbd> amplia (o direcional explora a imagem) ou toca um clipe com som. <kbd>X</kbd> abre os álbuns: Tudo, Neste dia, Favoritos, Capturas, Clipes, um por jogo e um por sistema. <kbd>Y</kbd> tem Favoritar, Compartilhar, Apresentação, Usar como papel de parede, Usar como arte do jogo, Selecionar várias e Excluir. <kbd>Select</kbd> (ou segurar <kbd>A</kbd>) seleciona várias: <kbd>A</kbd> marca uma, <kbd>X</kbd> o grupo todo, <kbd>Y</kbd> compartilha, favorita ou exclui, <kbd>B</kbd> termina |
 | Diário | <kbd>A</kbd> escreve uma nota sobre uma sessão, <kbd>Y</kbd> uma nota sobre o jogo; os selos alternam entre Linha do tempo, Jogos e Com notas |
 | Notas | <kbd>A</kbd> abre um caderno, uma nota ou a parte destacada de uma nota, <kbd>X</kbd> adiciona, <kbd>Y</kbd> tem as opções, <kbd>Select</kbd> busca; o desenho tem botões próprios (veja [Notas](notes.md)) |
 | Próximos | <kbd>A</kbd> joga (ou edita uma nota), <kbd>X</kbd> adiciona um jogo ou uma nota, <kbd>Y</kbd> remove, <kbd>Select</kbd> limpa os jogos já jogados |

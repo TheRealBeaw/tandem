@@ -145,6 +145,7 @@ object SettingsPlan {
         Sub("look/icons", "look", "System icons", R.string.look_group_icons, Glyph.Handheld, R.string.settings_sub_icons_help),
         Sub("look/apps", "look", "App icons", R.string.look_group_app_icons, Glyph.Grid, R.string.settings_sub_app_icons_help),
         Sub("look/motion", "look", "Motion", R.string.settings_sub_motion, Glyph.Motion, R.string.settings_sub_motion_help),
+        Sub("look/tune", "look", "Fine-tune", R.string.tune_title, Glyph.Sliders, R.string.tune_help),
         Sub("home/grid", "home", "Grid shape", R.string.settings_sub_grid, Glyph.Dots9, R.string.settings_sub_grid_help),
         Sub("home/games", "home", "How games show", R.string.settings_sub_games, Glyph.Covers, R.string.settings_sub_games_help),
         Sub("home/dock", "home", "Dock & widgets", R.string.settings_sub_dock, Glyph.Dock, R.string.settings_sub_dock_help),
@@ -170,9 +171,9 @@ object SettingsPlan {
     /** The seven pages (in tile order), then the subpages. */
     val pages: Map<String, List<Group>> = mapOf(
         "look" to listOf(
-            Group("Colour", R.string.settings_group_colour, p("Colour & highlight", "Accent colour", "Highlight style", "Surface")),
+            Group("Colour", R.string.settings_group_colour, p("Colour & highlight", "Accent colour", "Highlight style", "Surface") + link("look/tune")),
             Group("Wallpaper, icons & motion", R.string.settings_group_wallpaper_icons, link("look/wallpaper") + link("look/icons") + link("look/apps") + link("look/motion")),
-            Group("Share", R.string.settings_group_share, p("Share looks", "Share my look", "Get a look")),
+            Group("Share", R.string.settings_group_share, p("Share looks", "Share my look")),
             Group("Language", R.string.settings_group_language, p("Language", "Language", "Calendar")),
             Group("Start over", R.string.settings_group_start_over, p("Extras", "Reset look")),
         ),
@@ -237,9 +238,14 @@ object SettingsPlan {
         "look/motion" to listOf(
             Group("Motion", R.string.settings_group_motion, p("Motion", "Animation style", "Reduce motion", "Travelling highlight") + p("Motion & home", "Floating titles", "Motion intensity") + p("Icon grid", "Swap animation")),
         ),
+        "look/tune" to listOf(
+            Group("Highlight & cards", R.string.tune_group_highlight, p("Fine-tune", "Highlight thickness", "Focus zoom", "Card corners")),
+            Group("Dock", R.string.settings_group_dock, p("Fine-tune", "Dock icon shape", "Dock icons", "Dock background")),
+            Group("Other screen", R.string.settings_group_other_screen, p("Fine-tune", "Folder logo size")),
+        ),
         "home/grid" to listOf(Group("Grid shape", R.string.settings_group_grid_shape, grid("Icon grid", "Rows of icons", "Icon roundness", "Space between icons", "Hero split", "Animated icons") + grid("Extras", "Continue card", "Flip through recent games"))),
         "home/games" to listOf(
-            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Systems open on", "Grid size", "Card shape", "Shelf look", "Game titles", "Keep cover proportions")),
+            Group("How games show", R.string.settings_group_how_games_show, p("Layout", "Games view", "Systems open on", "Continue row", "Grid size", "Card shape", "Shelf look", "Game titles", "Keep cover proportions")),
             Group("This week", R.string.week_settings_group, p("This week", "Weekly picks", "Reset suggestions")),
         ),
         "home/dock" to listOf(
@@ -247,7 +253,7 @@ object SettingsPlan {
             Group("Widgets", R.string.settings_group_widgets, p("Widgets", "Customize widgets", "Widgets on the home screen") + grid("Widgets", "Widgets on the grid", "Move the widget row onto the grid")),
         ),
         "screens/companion" to listOf(
-            Group("Companion & captures", R.string.settings_sub_companion, p("Tandem Monitor", "Middle button opens") + p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
+            Group("Companion & captures", R.string.settings_sub_companion, p("Tandem Monitor", "Middle button opens", "Also when Tandem isn't Home", "Switch off AYN's panel", "Restore AYN's panel") + p("Screen off", "Companion apps") + p("Systems & launching", "Voice in clips", "Capture notice")),
         ),
         "screens/art" to listOf(Group("Art & video", R.string.settings_group_art_video, p("Bottom screen", "Video snaps", "Moving art", "Logo size", "Name card", "Art fade"))),
         "controls/pads" to listOf(
@@ -324,7 +330,7 @@ object SettingsPlan {
     val glyphs: Map<String, Glyph> = mapOf(
         // Look & feel
         "Accent colour" to Glyph.Drop, "Highlight style" to Glyph.Highlight, "Surface" to Glyph.Glass,
-        "Share my look" to Glyph.Share, "Get a look" to Glyph.Download, "Language" to Glyph.Globe, "Calendar" to Glyph.Calendar,
+        "Share my look" to Glyph.Share, "Language" to Glyph.Globe, "Calendar" to Glyph.Calendar,
         "Reset look" to Glyph.Undo,
         "Top screen" to Glyph.TopScreen, "Bottom screen" to Glyph.BottomScreen, "Picture dimming" to Glyph.Dim,
         "Icon style" to Glyph.Shapes, "Icons from" to Glyph.Box, "Art set" to Glyph.Layers, "Real art" to Glyph.Image,
@@ -332,6 +338,8 @@ object SettingsPlan {
         "Icon pack" to Glyph.Grid, "Fit other apps" to Glyph.Layers,
         "Animation style" to Glyph.Bounce, "Reduce motion" to Glyph.Snail, "Travelling highlight" to Glyph.HighlightMove,
         "Floating titles" to Glyph.FloatText, "Motion intensity" to Glyph.Gauge, "Swap animation" to Glyph.Flip,
+        "Highlight thickness" to Glyph.Highlight, "Focus zoom" to Glyph.Zoom, "Card corners" to Glyph.Corners,
+        "Dock icon shape" to Glyph.Shapes, "Dock icons" to Glyph.Dots9, "Dock background" to Glyph.Dock, "Folder logo size" to Glyph.TextSize,
         // Home & layout
         "Icon size" to Glyph.IconSize, "Scrolling" to Glyph.Scroll, "Icon names" to Glyph.Tag, "Folders open" to Glyph.FolderOpen,
         "Recently played strip" to Glyph.History, "Resume page" to Glyph.NowPlaying, "Orbit holds" to Glyph.Orbit,
@@ -341,7 +349,7 @@ object SettingsPlan {
         "Now playing" to Glyph.NowPlaying, "Clock" to Glyph.Clock, "Battery" to Glyph.Battery, "Stats and Quick buttons" to Glyph.Star, "Screensaver" to Glyph.Screensaver,
         "Rows of icons" to Glyph.GridRows, "Icon roundness" to Glyph.Corners, "Space between icons" to Glyph.Spacing,
         "Hero split" to Glyph.Split, "Animated icons" to Glyph.AnimIcon, "Continue card" to Glyph.WideCard, "Flip through recent games" to Glyph.CardFlip,
-        "Games view" to Glyph.Views, "Systems open on" to Glyph.Home, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
+        "Games view" to Glyph.Views, "Systems open on" to Glyph.Home, "Continue row" to Glyph.History, "Grid size" to Glyph.Grid, "Card shape" to Glyph.CardShape, "Keep cover proportions" to Glyph.Image, "Shelf look" to Glyph.Shelf,
         "Game titles" to Glyph.Text, "Weekly picks" to Glyph.Star, "Reset suggestions" to Glyph.Undo,
         "Apps dock" to Glyph.Dock, "Choose dock apps" to Glyph.Checklist, "Dock style" to Glyph.Roller, "Dock on top" to Glyph.DockTop, "System bar" to Glyph.Sparkle, "Bar buttons" to Glyph.Drop,
         "Auto-hide dock" to Glyph.EyeOff, "Customize widgets" to Glyph.Widgets, "Widgets on the home screen" to Glyph.Home,
@@ -381,7 +389,7 @@ object SettingsPlan {
         "Performance mode" to Glyph.Bolt, "Fan mode" to Glyph.Fan, "Refresh rate" to Glyph.Hz, "Performance profiles" to Glyph.Sliders,
         "Pause games in sleep" to Glyph.Moon,
         "Open the Monitor with" to Glyph.Monitor, "Monitor button" to Glyph.Buttons, "Monitor gesture" to Glyph.HoldButton,
-        "Middle button" to Glyph.HomeButton, "Middle button opens" to Glyph.Pip, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
+        "Middle button" to Glyph.HomeButton, "Middle button opens" to Glyph.Pip, "Also when Tandem isn't Home" to Glyph.Lock, "Switch off AYN's panel" to Glyph.EyeOff, "Restore AYN's panel" to Glyph.Restore, "Frame rate while playing" to Glyph.Resize, "Frame-time graph" to Glyph.Chart, "GPU card" to Glyph.Gauge,
         "CPU card" to Glyph.Bolt, "Heat card" to Glyph.Fan, "Power card" to Glyph.Battery, "Memory card" to Glyph.Memory, "Monitor's own cost" to Glyph.Bug,
         "Private mode" to Glyph.Shield, "Show hidden games" to Glyph.Eye, "Offline for hidden games" to Glyph.WifiOff, "Private mode PIN" to Glyph.Lock,
         "Back up" to Glyph.Save, "Restore" to Glyph.Restore, "Import my Cocoon setup" to Glyph.Download, "Undo Cocoon import" to Glyph.Undo,
@@ -413,6 +421,7 @@ private val Synonyms = mapOf(
     "Grid size" to "bigger smaller cards columns",
     "Games view" to "list grid coverflow",
     "Systems open on" to "console world tab recent all games start first",
+    "Continue row" to "console continue recent row last played games count limit",
     "Card shape" to "box art portrait square circle",
     "Keep cover proportions" to "box art whole fit crop cut aspect ratio stretch 4x5",
     "Shelf look" to "bookcase wood matte open spines shelves wallpaper",
@@ -522,6 +531,7 @@ private fun subSummary(id: String, rows: List<SettingRow>): String {
         // "0" is the Auto option, whatever it reads in the language.
         "home/grid" -> row("Rows of icons")?.let { if (it.selected == "0") Tx.s(R.string.settings_sub_grid_auto) else it.shownValue }
         "home/dock" -> if (HomeStore.settings.showDock) value("Dock style") else Tx.s(R.string.settings_sub_dock_off)
+        "look/tune" -> fineTuneSummary()
         "screens/companion" -> value("Companion apps")
         "screens/art" -> value("Video snaps")?.let { Tx.s(R.string.settings_sub_art_videos, it) }
         "controls/pads" -> rows.count { it.en !in PadsNotPads }.let { if (it == 0) Tx.s(R.string.settings_sub_pads_none) else Tx.p(R.plurals.settings_sub_pads_connected, it) }

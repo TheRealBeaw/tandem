@@ -540,6 +540,9 @@
     <string name="look_wall_own_done">%1$s 已设为壁纸</string>
     <string name="look_world_start">平台打开时显示</string>
     <string name="look_world_start_help">主机风以“主机世界”打开文件夹时，平台先显示哪个标签：最近玩过（玩过的话）、全部游戏（按 A 到 Z），或者上次停留的标签。</string>
+    <string name="look_console_recent">“继续游玩”一行</string>
+    <string name="look_console_recent_help">Console 的第一行：按你最后一次游玩的时间排列游戏，还没开始玩的排在后面。显示全部游戏，或只显示最近的几个。</string>
+    <string name="look_console_recent_all">全部游戏</string>
     <string name="look_world_start_recent">最近玩过</string>
     <string name="look_world_start_all">全部游戏</string>
     <string name="look_world_start_last">上次停下的地方</string>

@@ -890,7 +890,8 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
         val side = width >= 420.dp && details.isNotEmpty()
         val shotCount = if (expanded) 0 else if (width >= 640.dp) 3 else if (width >= 420.dp) 2 else 0
         CompositionLocalProvider(LocalLegible provides l) {
-            Column(Modifier.fillMaxWidth()) {
+            val spot = rememberArtSpot()
+            Column(Modifier.fillMaxWidth().artScrim(spot, ArtScrim.Soft)) { ProvideArtNeed(spot) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                     Box(Modifier.weight(1f).pointerInput(game.key) { detectTapGestures { st.toggleStory() } }, contentAlignment = Alignment.BottomStart) {
                         if (logo != null) {
@@ -951,7 +952,7 @@ private fun GamePanel(st: RailState, game: Game, maxH: Dp) {
                 }
                 Spacer(Modifier.height(12.dp))
                 PanelHints(Tx.s(if (running) R.string.home_spotlight_hint_resume else R.string.home_spotlight_hint_play), menu = true, story = story != null, expanded = expanded, closes = running)
-            }
+            } }
         }
     }
 }
@@ -1076,14 +1077,15 @@ private fun AppPanel(item: GridItem) {
         Spacer(Modifier.height(12.dp))
         val l = spotLegible()
         CompositionLocalProvider(LocalLegible provides l) {
-            Column(Modifier.fillMaxWidth()) {
+            val spot = rememberArtSpot()
+            Column(Modifier.fillMaxWidth().artScrim(spot, ArtScrim.Soft)) { ProvideArtNeed(spot) {
                 val line = item.blurb.ifEmpty { item.type }
                 if (line.isNotEmpty()) {
                     Text(line, style = MaterialTheme.typography.titleMedium.overArt(), color = l.muted, maxLines = 3, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.height(12.dp))
                 }
                 PanelHints(Tx.s(R.string.home_spotlight_hint_open), menu = item.kind == TileKind.App, story = false, expanded = false)
-            }
+            } }
         }
     }
 }

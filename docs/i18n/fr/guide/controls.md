@@ -158,6 +158,7 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 | --- | --- |
 | Changer de jeu | Seulement quand un jeu tourne : le sélecteur de jeux |
 | Toutes les applis | Le tiroir d’applis |
+| Paramètres | L’accueil des Paramètres, avec toutes les pages et la recherche : <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> depuis l’accueil |
 | Rechercher | Cherche dans tous les jeux |
 | Mémoire et stockage | L’appli [Système](system.md) : ce qui tourne et ce qui remplit la console |
 | Outils ▸ | Toutes les applis de Tandem au même endroit (voir [Outils](#tools)) |
@@ -166,7 +167,6 @@ Les réglages de l’appareil (luminosité, Wi-Fi, Économiseur de batterie, l�
 | Disposition | Essaie chaque disposition de l’accueil directement sur l’accueil (voir [Changer de disposition](#switching-layouts)) ; celle en place est nommée à côté. Parmi les jeux d’un système ou d’une collection, cette ligne devient **Les dossiers s’ouvrent en**, sur le même principe |
 | Annuler | Pendant 15 minutes après un changement sur la grille d’icônes, avec à côté ce que ça défait (étapes plus anciennes : <kbd>Y</kbd> sur une case vide › **Modifier la grille › Annuler la dernière modif**) |
 | Masqués | Seulement quand quelque chose est masqué : voir [Jeux masqués](privacy.md#hidden-games-folders-and-systems) |
-| Paramètres | L’accueil des Paramètres, avec toutes les pages et la recherche |
 | Tandem 0.6.1 est sorti | Seulement quand une version plus récente de Tandem est sortie : <kbd>A</kbd> affiche ses notes de version et **Mettre à jour** (voir [Mises à jour](getting-started.md#software-updates)) |
 
 Les thèmes, les sons et la musique sont dans **Paramètres › Apparence** et **Paramètres › Son et musique**, et dans l’appli **Thèmes**.
@@ -589,7 +589,7 @@ Les applis de Tandem s’ouvrent depuis la barre système (la Place, Stats, Trop
 
 | Appli | Boutons |
 | --- | --- |
-| Galerie | <kbd>A</kbd> affiche une capture ou un clip en plein écran (<kbd>◀</kbd> / <kbd>▶</kbd> pour les faire défiler), <kbd>X</kbd> le partage, <kbd>Y</kbd> le supprime après confirmation. <kbd>Select</kbd> (ou <kbd>A</kbd> maintenu sur une capture) lance la sélection multiple : <kbd>A</kbd> en coche une, <kbd>R1</kbd> tout jusqu’ici, <kbd>X</kbd> toutes, <kbd>Y</kbd> les supprime, <kbd>B</kbd> arrête |
+| Galerie | L’écran du haut montre en grand la capture ou le clip en surbrillance ; l’autre écran sert à parcourir, une frise rangée par jour et par jeu. La croix se déplace, <kbd>L1</kbd> / <kbd>R1</kbd> sautent d’un groupe à l’autre et <kbd>L2</kbd> / <kbd>R2</kbd> d’un jour à l’autre (ou fais glisser la barre des dates). <kbd>A</kbd> zoome (la croix se balade dans l’image) ou lit un clip avec le son. <kbd>X</kbd> ouvre les albums : Tout, Ce jour-là, Favoris, Captures, Clips, un par jeu et un par système. <kbd>Y</kbd> propose Ajouter aux favoris, Partager, Diaporama, Mettre en fond d’écran, En faire une image du jeu, Sélection multiple et Supprimer. <kbd>Select</kbd> (ou <kbd>A</kbd> maintenu) lance la sélection multiple : <kbd>A</kbd> en coche une, <kbd>X</kbd> tout le groupe, <kbd>Y</kbd> les partage, les met en favoris ou les supprime, <kbd>B</kbd> arrête |
 | Journal | <kbd>A</kbd> écrit une note pour une session, <kbd>Y</kbd> une note pour le jeu ; les étiquettes passent de Chronologie à Jeux et Avec notes |
 | Notes | <kbd>A</kbd> ouvre un carnet, une note ou la partie sélectionnée d’une note, <kbd>X</kbd> ajoute, <kbd>Y</kbd> donne les options, <kbd>Select</kbd> cherche ; le dessin a ses propres boutons (voir [Notes](notes.md)) |
 | Prochains jeux | <kbd>A</kbd> lance (ou modifie une note), <kbd>X</kbd> ajoute un jeu ou une note, <kbd>Y</kbd> retire, <kbd>Select</kbd> enlève les jeux déjà joués |

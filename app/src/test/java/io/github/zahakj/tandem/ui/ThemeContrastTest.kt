@@ -39,4 +39,43 @@ class ThemeContrastTest {
         val bad = BuiltInThemes.list.mapNotNull { t -> failures(t).takeIf { it.isNotEmpty() }?.let { "${t.id}: ${it.joinToString()}" } }
         assertTrue("Contrast below WCAG AA:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
+
+    /** Every look Tandem can put together from its own parts: each built-in theme, with its own accent or any swatch, and every starter look worn on top of each. */
+    private fun everyLook(): List<Pair<String, ThemeSpec>> {
+        val out = ArrayList<Pair<String, ThemeSpec>>()
+        val accents = listOf<String?>(null) + AccentSwatches.map { it.second.toHex() }
+        for (t in BuiltInThemes.list) for (a in accents) {
+            val look = io.github.zahakj.tandem.data.Look(theme = t.id, accent = a)
+            out += "${t.id}+${a ?: "own"}" to Themes.resolve(look, reduceMotion = false)
+            for (s in StarterLooks.all) out += "${t.id}+${a ?: "own"}>${s.id}" to Themes.resolve(s.change(look), reduceMotion = false)
+        }
+        return out
+    }
+
+    @Test fun everyLookIsReadable() {
+        val bad = everyLook().mapNotNull { (n, t) -> failures(t).takeIf { it.isNotEmpty() }?.let { "$n: ${it.joinToString()}" } }
+        assertTrue("Contrast below WCAG AA:\n" + bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** Get a look shows each look's accent as text on the card of the theme worn now (the owner's purple on Paper). */
+    @Test fun aLooksAccentReadsOnTheThemeWornNow() {
+        val bad = ArrayList<String>()
+        for ((n, now) in everyLook()) for (s in StarterLooks.all) {
+            val accent = Themes.resolve(s.change(io.github.zahakj.tandem.data.Look()), reduceMotion = false).accent
+            for (surface in listOf(now.card, now.card.copy(alpha = 0.72f))) {
+                val c = Contrast.readable(accent, surface, now.text)
+                val w = Contrast.worst(c, surface)
+                if (w < 4.5f) bad += "${s.id} on $n: %.2f".format(w)
+            }
+        }
+        assertTrue(bad.take(20).joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun aPackWithPaleTextIsNudged() {
+        val pack = BuiltInThemes.Paper.copy(id = "pack:pale", text = Color(0xFFCCCCCC), muted = Color(0xFFDDDDDD), butter = Color(0xFFFFF59D), onAccent = Color.White, accent = Color(0xFFFFE49A))
+        val g = Themes.guarded(pack)
+        assertTrue(failures(g).joinToString(), failures(g).isEmpty())
+        assertTrue(failures(Themes.guarded(BuiltInThemes.PastelNight)).isEmpty())
+        assertTrue(Themes.guarded(BuiltInThemes.PastelNight) == BuiltInThemes.PastelNight)
+    }
 }

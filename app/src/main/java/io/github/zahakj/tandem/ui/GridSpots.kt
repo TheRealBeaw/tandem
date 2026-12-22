@@ -388,6 +388,8 @@ internal fun carryMove() {
     if (mv.folder == null && io.github.zahakj.tandem.data.GridSizes.sizable(mv.key) && (mv.span ?: GridWidgets.span(mv.key)) != io.github.zahakj.tandem.data.GridSpan.ONE) { GridWidgets.resizeMoving(mv); return }
     mv.order.clear()
     mv.order.addAll(mv.original)
+    mv.base = mv.original
+    mv.cursor = -1
     mv.carried = true
     Toasts.show(Tx.s(R.string.grid_carrying))
 }

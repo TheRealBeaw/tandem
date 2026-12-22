@@ -42,13 +42,6 @@
     <string name="screens_players_one">单人</string>
     <string name="screens_players">%1$s 人</string>
     <string name="screens_just_now">刚刚</string>
-    <string name="screens_not_played">还没玩过：一场新冒险等着你！</string>
-    <string name="screens_played_time">玩了 %1$s</string>
-    <plurals name="screens_played_times">
-        <item quantity="other">玩了 %1$d 次</item>
-    </plurals>
-    <string name="screens_played">玩过</string>
-    <string name="screens_played_when">%1$s · %2$s</string>
     <string name="screens_played_in_here">在这里玩了 %1$s</string>
     <plurals name="screens_games">
         <item quantity="other">%1$d 款游戏</item>
@@ -107,6 +100,7 @@
     <string name="screens_status_help">在别处玩通的游戏，选“已通关”就行。待玩的游戏玩上一阵子后，会自动变成“在玩”。</string>
     <string name="screens_status_no_status">无状态</string>
     <string name="screens_status_progress">%1$s / 约 %2$s</string>
+    <string name="screens_played_fact">已玩 %1$s</string>
     <string name="screens_switch_zoom">缩放</string>
     <string name="screens_switch_page">翻页</string>
     <string name="screens_switch_skip">跳 5 个</string>

@@ -87,7 +87,15 @@
     <string name="monitor_explain_verdict">Qué frena al juego, según lo medido: primero el calor, luego la memoria, la GPU y la CPU, y luego el ritmo irregular.</string>
     <string name="monitor_sub_help">Qué lo abre, su tamaño y sus tarjetas</string>
     <string name="monitor_middle">Botón central</string>
-    <string name="monitor_middle_help">Lo que abre el botón central del Thor. El panel de Tandem aparece en la pantalla de abajo sobre cualquier cosa: los frames por segundo, el rendimiento, el ventilador, el brillo y el volumen, con los demás interruptores de la consola a un paso. Presiona de nuevo para cerrarlo, mantén presionado para apagar la pantalla de abajo. En un Thor con root, el panel de AYN se desactiva mientras el de Tandem tenga el botón, así que nunca aparece; vuelve en cuanto lo elijas aquí o si el panel de Tandem deja de responder.</string>
+    <string name="monitor_middle_help">Lo que abre el botón central del Thor. El panel de Tandem aparece en la pantalla de abajo sobre cualquier cosa: los frames por segundo, el rendimiento, el ventilador, el brillo y el volumen, con los demás interruptores de la consola a un paso. Presiona de nuevo para cerrarlo, mantén presionado para apagar la pantalla de abajo. El panel propio de AYN se abre con él y se cierra al instante, salvo que lo desactives abajo.</string>
+    <string name="monitor_middle_away">También si Tandem no es la pantalla de inicio</string>
+    <string name="monitor_middle_away_help">Desactivado: mientras otra app sea tu pantalla de inicio, el botón central abre el panel propio de AYN, como si Tandem no estuviera instalado. Activado: Tandem se queda con el botón igualmente.</string>
+    <string name="monitor_ayn_off">Desactivar el panel de AYN</string>
+    <string name="monitor_ayn_off_help">Necesita Shizuku. Mientras Tandem sea tu pantalla de inicio y su panel tenga el botón central, el panel propio de AYN se desactiva, así nunca aparece de golpe junto al de Tandem. Esto cambia un ajuste de la app de AYN que se queda aunque Tandem ya no esté: Tandem vuelve a activar el panel de AYN cuando apagas esta opción, le devuelves el botón o eliges otra pantalla de inicio. Apágala antes de desinstalar Tandem o borrar sus datos.</string>
+    <string name="monitor_ayn_restore">Recuperar el panel de AYN</string>
+    <string name="monitor_ayn_restore_help">El panel propio de AYN está desactivado en este Thor, así que el botón central no puede abrirlo. Vuelve a activarlo ahora (necesita Shizuku).</string>
+    <string name="monitor_ayn_restore_value">Desactivado</string>
+    <string name="monitor_ayn_restore_action">Activar</string>
     <string name="monitor_middle_monitor">Panel de Tandem</string>
     <string name="monitor_middle_ayn">Panel de AYN</string>
     <string name="monitor_middle_split">Pulsar: Tandem, mantener: AYN</string>

@@ -41,20 +41,20 @@
     <string name="week_why_waiting">في قائمة الانتظار منذ %1$s. لعلّ هذا أسبوعها.</string>
     <string name="week_why_queued">وضعتها في «على الدور».</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="zero">لعبتها آخر مرة اليوم، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="one">لعبتها آخر مرة أمس، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="two">لعبتها آخر مرة قبل يومين، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="few">لعبتها آخر مرة قبل %1$d أيام، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="many">لعبتها آخر مرة قبل %1$d يومًا، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="other">لعبتها آخر مرة قبل %1$d يوم، ولك فيها %2$s حتى الآن.</item>
+        <item quantity="zero">لعبتها آخر مرة اليوم، فهل نكمل المغامرة؟</item>
+        <item quantity="one">لعبتها آخر مرة أمس، فهل نكمل المغامرة؟</item>
+        <item quantity="two">لعبتها آخر مرة قبل يومين، فهل نكمل المغامرة؟</item>
+        <item quantity="few">لعبتها آخر مرة قبل %1$d أيام، فهل نكمل المغامرة؟</item>
+        <item quantity="many">لعبتها آخر مرة قبل %1$d يومًا، فهل نكمل المغامرة؟</item>
+        <item quantity="other">لعبتها آخر مرة قبل %1$d يوم، فهل نكمل المغامرة؟</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="zero">لعبتها آخر مرة هذا الأسبوع، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="one">لعبتها آخر مرة قبل أسبوع، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="two">لعبتها آخر مرة قبل أسبوعين، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="few">لعبتها آخر مرة قبل %1$d أسابيع، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="many">لعبتها آخر مرة قبل %1$d أسبوعًا، ولك فيها %2$s حتى الآن.</item>
-        <item quantity="other">لعبتها آخر مرة قبل %1$d أسبوع، ولك فيها %2$s حتى الآن.</item>
+        <item quantity="zero">لعبتها آخر مرة هذا الأسبوع، فهل نكمل المغامرة؟</item>
+        <item quantity="one">لعبتها آخر مرة قبل أسبوع، فهل نكمل المغامرة؟</item>
+        <item quantity="two">لعبتها آخر مرة قبل أسبوعين، فهل نكمل المغامرة؟</item>
+        <item quantity="few">لعبتها آخر مرة قبل %1$d أسابيع، فهل نكمل المغامرة؟</item>
+        <item quantity="many">لعبتها آخر مرة قبل %1$d أسبوعًا، فهل نكمل المغامرة؟</item>
+        <item quantity="other">لعبتها آخر مرة قبل %1$d أسبوع، فهل نكمل المغامرة؟</item>
     </plurals>
     <string name="week_why_time_left">بقي نحو %1$s بحسب HowLongToBeat.</string>
     <plurals name="week_why_ach_left">
@@ -90,9 +90,9 @@
         <item quantity="many">أُضيفت قبل %1$d يومًا، ولم تلعبها بعد.</item>
         <item quantity="other">أُضيفت قبل %1$d يوم، ولم تلعبها بعد.</item>
     </plurals>
-    <string name="week_why_your_genre">قضيت %1$s في %2$s. وهذه ما لم تصل إليه بعد.</string>
+    <string name="week_why_barely_started">بدأتها ولم تبتعد كثيرًا. ما رأيك بجولة حقيقية هذه المرة؟</string>
+    <string name="week_why_rated_unstarted">تقييمها %1$s، وما زالت تنتظر جولتها الأولى.</string>
     <string name="week_why_new_genre">غيّر الإيقاع قليلًا: نادرًا ما تلعب %1$s.</string>
-    <string name="week_why_genre_of_week">نوع هذا الأسبوع: %1$s.</string>
 
     <plurals name="week_chip_days_ago">
         <item quantity="zero">اليوم</item>
@@ -137,8 +137,6 @@
         <item quantity="many">%1$d من %2$d إنجازًا</item>
         <item quantity="other">%1$d من %2$d إنجاز</item>
     </plurals>
-    <string name="week_fact_genre_time">وقتك في %1$s: %2$s</string>
-    <string name="week_fact_played">لعبت %1$s</string>
 
     <string name="week_menu_reroll">اختيارات أخرى</string>
     <string name="week_menu_reroll_help">يسحب من جديد لهذا الصف من «هذا الأسبوع»، من أبعد قليلًا في القائمة. وزر X يفعلها أيضًا.</string>

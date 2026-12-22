@@ -66,7 +66,7 @@ object SystemPrefs {
         synchronized(this) {
             if (file != null) return
             val f = File(ctx.applicationContext.filesDir, "systems.json")
-            data = runCatching { json.decodeFromString<SystemsData>(f.readText()) }.getOrDefault(SystemsData())
+            data = SafeJson.read<SystemsData>(f, json) { SystemsData() }
             file = f
         }
     }
@@ -74,7 +74,7 @@ object SystemPrefs {
     /** Reads systems.json again (after a restore). Blocking. */
     fun reload() {
         val f = file ?: return
-        val d = runCatching { json.decodeFromString<SystemsData>(f.readText()) }.getOrDefault(SystemsData())
+        val d = SafeJson.read<SystemsData>(f, json) { SystemsData() }
         synchronized(this) { data = d }
     }
 

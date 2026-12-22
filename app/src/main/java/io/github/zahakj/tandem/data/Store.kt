@@ -211,9 +211,23 @@ object Store {
     /** Reads library.json and settings.json again (after a restore). Blocking. */
     fun reload() {
         if (!::metaFile.isInitialized) return
-        val m = runCatching { json.decodeFromString<Map<String, GameMeta>>(metaFile.readText()) }.getOrDefault(emptyMap())
-        val s = runCatching { json.decodeFromString<Settings>(settingsFile.readText()) }.getOrDefault(Settings()).let(::keepSoundtrack)
+        val m = SafeJson.read<Map<String, GameMeta>>(metaFile, json) { emptyMap() }
+        val loaded = SafeJson.load<Settings>(settingsFile, json)
+        val s = (loaded.value ?: fallbackSettings(settingsFile.parentFile, loaded.outcome)).let(::keepSoundtrack)
         synchronized(this) { meta = m; allSettings = s }
+    }
+
+    /** Files only a Tandem that has run before has: any of them means this isn't a first start. */
+    private val dataFiles = listOf("settings.json", "library.json", "icon-grid.json", "home.json", "widgets.json", "sessions.json", "systems.json")
+
+    /**
+     * The settings when settings.json can't be used: the defaults, but a Tandem that has run before (the file is there
+     * but unreadable, or other data of Tandem's is) never starts over. No welcome, no first import over the library's
+     * details, no Cocoon import over the home.
+     */
+    internal fun fallbackSettings(dir: File?, outcome: SafeJson.Outcome): Settings {
+        val ranBefore = outcome == SafeJson.Outcome.Broken || dir != null && dataFiles.any { File(dir, it).isFile }
+        return if (!ranBefore) Settings() else Settings(autoImportDone = true, welcomeDone = true, cocoonSetupDone = true)
     }
 
     /**

@@ -172,7 +172,8 @@ private fun MediaWallpaper(file: File, dim: Float, calm: Boolean, shared: Boolea
                 if (!released) LoopingVideo(file, Modifier.fillMaxSize(), paused = held, surface = true, onReady = { if (it) still = false })
                 if (still) WallpaperStill(file, soft = false)
             }
-            else -> AsyncImage(file, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            // Measured once (ArtLights), so words straight on it (the idle clock) get the scrim and shadow it needs.
+            else -> AsyncImage(file, null, Modifier.fillMaxSize().then(rememberArtReport(file, floor = true)), contentScale = ContentScale.Crop)
         }
         Box(Modifier.fillMaxSize().background(Palette.Night.copy(alpha = dim.coerceIn(0f, 0.9f))))
         // Made ahead (a few seconds after the wallpaper shows), so opening Settings never waits for it.

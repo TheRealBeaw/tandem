@@ -57,7 +57,7 @@ object MonitorLink {
             // Until it answers again the button is AYN's (it takes it back itself once it is up). Not when it is
             // already back: AYN's panel would then stay on over Tandem's.
             app?.takeIf { MonitorDevice.kind(it) == DeviceKind.Thor }?.let { a ->
-                Thread({ if (!healthy()) AynPanel.set(a, true) }, "tandem-ayn-back").start()
+                Thread({ if (!healthy()) AynPanel.restore(a) }, "tandem-ayn-back").start()
             }
         }
 
@@ -185,9 +185,25 @@ object MonitorLink {
         val kind = MonitorDevice.kind(a)
         val needed = Shortcuts.needsService(s, kind)
         if (needed) MonitorService.start(a)
-        // Given back to AYN: its panel at once, whether or not the monitor's process is there to do it.
-        if (kind == DeviceKind.Thor && Shortcuts.middle(s, kind) == MiddleMode.Ayn) Thread({ AynPanel.set(a, true) }, "tandem-ayn-back").start()
+        // AYN's panel back on at once when Tandem may no longer keep it off (the button given back, Home elsewhere, the
+        // player's agreement withdrawn), whether or not the monitor's process is there to do it.
+        if (kind == DeviceKind.Thor && AynPanel.action(a, s) == AynAction.Restore) Thread({ AynPanel.sync(a, s) }, "tandem-ayn-back").start()
         if (needed || bound) send(a, MonitorService.MSG_PREFS)
+    }
+
+    /**
+     * Tandem came to the front: when it became Home or stopped being Home since the settings were read, the middle
+     * button changes hands now (the monitor started or told, AYN's panel given back), as a change in Settings would.
+     * AYN's panel left off when it shouldn't be (an older build, a boot without Shizuku) is switched back on too.
+     */
+    fun recheck(ctx: Context) {
+        if (app == null) return
+        val a = ctx.applicationContext
+        Thread({
+            val home = MonitorPrefs.isHome(a)
+            if (home != settings.home) android.os.Handler(android.os.Looper.getMainLooper()).post { update(a) { it.copy(home = home) } }
+            else if (MonitorDevice.kind(a) == DeviceKind.Thor && AynPanel.action(a, MonitorPrefs.load(a)) == AynAction.Restore) AynPanel.restore(a)
+        }, "tandem-home-check").start()
     }
 
     // ---- the middle button, from the accessibility service ----
@@ -215,7 +231,8 @@ object MonitorLink {
             return false
         }
         if (now < passUntil) return false
-        val mode = Shortcuts.middle(settings, MonitorDevice.kind(ctx))
+        // Home read fresh: AYN's launcher may have been picked since Tandem last looked (issue #73).
+        val mode = Shortcuts.middle(settings.copy(home = MonitorPrefs.isHome(ctx)), MonitorDevice.kind(ctx))
         if (mode == MiddleMode.Ayn || !healthy()) return false
         when (e.action) {
             KeyEvent.ACTION_DOWN -> { if (e.repeatCount == 0) downAt = now; return true }

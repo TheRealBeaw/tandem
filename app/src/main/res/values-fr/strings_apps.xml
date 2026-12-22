@@ -5,7 +5,7 @@
 <resources>
     <!-- Each built-in app's name (a tile on the home grid: keep it short) and one line about it. -->
     <string name="apps_gallery_title">Galerie</string>
-    <string name="apps_gallery_blurb">Tes captures d’écran, rangées par jeu</string>
+    <string name="apps_gallery_blurb">Tes captures et tes clips, jour après jour, jeu par jeu</string>
     <string name="apps_journal_title">Journal</string>
     <string name="apps_journal_blurb">Chaque session de jeu, avec tes propres notes</string>
     <string name="apps_notes_title">Notes</string>
@@ -55,18 +55,8 @@
     <!-- The tag on a game played since it was put on the list. -->
     <string name="apps_upnext_played">Joué ✓</string>
 
-    <!-- Gallery. The chips along the top: all screenshots, one game's, and those of no game; "All · 42". -->
-    <string name="apps_gallery_all">Tout · %1$d</string>
-    <!-- A game's chip: its title and how many screenshots: "Celeste · 12". -->
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">Autres</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="one">%1$d capture</item>
-        <item quantity="other">%1$d captures</item>
-    </plurals>
     <!-- Button hints. Use picture: when choosing a picture for an app's icon. -->
     <string name="apps_gallery_use">Utiliser</string>
-    <string name="apps_gallery_view">Voir</string>
     <string name="apps_gallery_share">Partager</string>
     <string name="apps_gallery_delete">Supprimer</string>
     <string name="apps_gallery_looking">Je cherche tes captures…</string>
@@ -74,10 +64,6 @@
     <string name="apps_gallery_looking_where">Je regarde dans ROMs/⁠screenshots, RetroArch, Pictures et DCIM.</string>
     <string name="apps_gallery_empty">Pas encore de captures : prends-en une dans ton émulateur, ou mets des images dans ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">Chercher à nouveau</string>
-    <!-- On the bottom screen, under where a screenshot of no game came from. -->
-    <string name="apps_gallery_screenshot">Capture d’écran</string>
-    <!-- On a video's thumbnail. -->
-    <string name="apps_gallery_clip">▶ Clip</string>
     <string name="apps_gallery_share_failed">Impossible de la partager</string>
     <!-- The title of Android's share sheet: "Share Celeste", or just "Share". -->
     <string name="apps_gallery_share_game">Partager %1$s</string>
@@ -93,7 +79,6 @@
     <string name="apps_gallery_select_several">Sélection multiple</string>
     <string name="apps_gallery_select">Sélectionner</string>
     <string name="apps_gallery_unselect">Désélectionner</string>
-    <string name="apps_gallery_select_run">Jusqu\'ici</string>
     <string name="apps_gallery_select_all">Tout sélectionner</string>
     <string name="apps_gallery_select_none">Tout désélectionner</string>
     <string name="apps_gallery_select_done">Terminé</string>
@@ -125,6 +110,58 @@
     </plurals>
     <string name="apps_gallery_delete_some_failed">%1$d sur %2$d supprimées : impossible de supprimer les autres</string>
 
+    <string name="apps_gallery_albums">Albums</string>
+    <string name="apps_gallery_album_all">Tout</string>
+    <string name="apps_gallery_album_shots">Captures</string>
+    <string name="apps_gallery_album_clips">Clips</string>
+    <string name="apps_gallery_album_favs">Favoris</string>
+    <string name="apps_gallery_album_today">Ce jour-là</string>
+    <string name="apps_gallery_album_recent">Cette semaine</string>
+    <string name="apps_gallery_blurb_all">Tout ce que tu as attrapé</string>
+    <string name="apps_gallery_blurb_recent">Toutes fraîches des sept derniers jours</string>
+    <string name="apps_gallery_blurb_today">Ce même jour, des années plus tôt</string>
+    <string name="apps_gallery_blurb_favs">Celles qui ont gagné ton étoile</string>
+    <string name="apps_gallery_blurb_shots">Rien que des images fixes</string>
+    <string name="apps_gallery_blurb_clips">Celles qui bougent</string>
+    <string name="apps_gallery_albums_games">Jeux</string>
+    <string name="apps_gallery_albums_systems">Systèmes</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="one">%1$d image</item>
+        <item quantity="many">%1$d images</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="one">%1$d clip</item>
+        <item quantity="many">%1$d clips</item>
+        <item quantity="other">%1$d clips</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s à %2$s</string>
+    <string name="apps_gallery_empty_favs">Pas encore de favoris</string>
+    <string name="apps_gallery_empty_favs_how">Appuie sur Y sur une image que tu adores, puis choisis Ajouter aux favoris.</string>
+    <string name="apps_gallery_empty_album">Rien par ici</string>
+    <string name="apps_gallery_empty_album_how">Appuie sur X pour tes autres albums.</string>
+    <string name="apps_gallery_zoom">Zoomer</string>
+    <string name="apps_gallery_play">Avec le son</string>
+    <string name="apps_gallery_open">Ouvrir</string>
+    <string name="apps_gallery_pan">Se balader</string>
+    <string name="apps_gallery_groups">Groupes</string>
+    <string name="apps_gallery_options">Options</string>
+    <string name="apps_gallery_select_group">Tout le groupe</string>
+    <string name="apps_gallery_slideshow_stop">Arrêter</string>
+    <string name="apps_gallery_fav">Ajouter aux favoris</string>
+    <string name="apps_gallery_unfav">Retirer des favoris</string>
+    <string name="apps_gallery_faved">Ajoutée aux favoris</string>
+    <string name="apps_gallery_unfaved">Retirée des favoris</string>
+    <string name="apps_gallery_slideshow">Diaporama</string>
+    <string name="apps_gallery_wallpaper">Mettre en fond d’écran</string>
+    <string name="apps_gallery_wall_done">C’est ton fond d’écran maintenant</string>
+    <string name="apps_gallery_game_art">En faire une image du jeu</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="one">Partager %1$d</item>
+        <item quantity="many">Partager %1$d</item>
+        <item quantity="other">Partager %1$d</item>
+    </plurals>
+
     <!-- Journal: day headings. -->
     <string name="apps_journal_today">Aujourd’hui</string>
     <string name="apps_journal_yesterday">Hier</string>
@@ -132,7 +169,6 @@
     <string name="apps_journal_date_weekday">EEEE</string>
     <!-- A date pattern (as above): an older day, "Saturday 21 November 2026". -->
     <string name="apps_journal_date_long">EEEE d MMMM yyyy</string>
-    <!-- The chips along the top. -->
     <string name="apps_journal_timeline">Chronologie</string>
     <string name="apps_journal_games">Jeux</string>
     <string name="apps_journal_with_notes">Avec notes</string>

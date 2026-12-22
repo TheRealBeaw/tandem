@@ -350,6 +350,8 @@ object FolderArtCache {
     /** Any size, to stand in while a bigger one is drawn. */
     fun any(spec: ArtSpec): ImageBitmap? = cache.get(spec.key)
 
+    fun clear() = cache.evictAll()
+
     /** Blocking: draws [spec] at [px] and keeps it. */
     fun render(ctx: Context, spec: ArtSpec, px: Int): ImageBitmap? = runCatching {
         val bmp = ImageBitmap(px, px)

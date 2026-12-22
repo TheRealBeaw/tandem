@@ -58,6 +58,9 @@
     <string name="play_problem_ok">حسنًا</string>
     <string name="play_problem_not_installed">%1$s غير مثبّت</string>
     <string name="play_problem_not_installed_text">أشغّل ألعاب %2$s بـ %1$s. احصل عليه، وافتحه مرة لإعداده، ثم اضغط A على %3$s مجددًا.</string>
+    <string name="play_problem_core_missing">نواة %1$s في RetroArch غير مثبّتة</string>
+    <string name="play_problem_core_missing_text">أشغّل ألعاب %2$s بـ RetroArch على نواة %1$s. RetroArch مثبّت، لكن هذه النواة لم تُنزَّل بعد. نزّلها من هناك، ثم اضغط A على %3$s مجددًا.</string>
+    <string name="play_problem_open_retroarch">افتح RetroArch</string>
     <string name="play_problem_no_emulator">لا محاكي لـ %1$s بعد</string>
     <string name="play_problem_no_emulator_text">أضف واحدًا في ROMs/tandem/platforms.json، أو ضع ملف منصّات من Cocoon في ROMs/platforms.</string>
     <string name="play_problem_wont_open">لم يُفتح %1$s</string>

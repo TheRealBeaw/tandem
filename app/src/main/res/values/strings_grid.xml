@@ -569,6 +569,7 @@
     <string name="grid_drag_moved_it_into_folder">Moved it into the folder</string>
     <!-- On a tile held over another: let go to make a folder of the two. Keep it short. -->
     <string name="grid_drag_new_folder">+ Folder</string>
+    <string name="grid_drag_into_folder">→ Folder</string>
     <!-- Holding Y on the icon grid picks a tile up to move it; while moving, X marks it so more can be marked. -->
     <string name="grid_hint_mark">Mark more</string>
     <!-- Beside the Y hint in a folder's header: holding Y picks a tile up. Keep it short. -->

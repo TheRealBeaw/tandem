@@ -92,7 +92,15 @@
 
     <string name="monitor_sub_help">Ce qui l’ouvre, sa taille et ses cartes</string>
     <string name="monitor_middle">Bouton central</string>
-    <string name="monitor_middle_help">Ce qu’ouvre le bouton central de la Thor. Le panneau de Tandem s’affiche sur l’écran du bas par-dessus tout : la fréquence d’images, les performances, le ventilo, la luminosité et le volume, et les autres réglages de la console à un pas. Rappuie pour le fermer, maintiens pour éteindre l’écran du bas. Sur une Thor rootée, le panneau d’AYN est coupé tant que celui de Tandem a le bouton : il ne s’affiche jamais, et revient dès que tu le choisis ici, ou si celui de Tandem ne répond plus.</string>
+    <string name="monitor_middle_help">Ce qu’ouvre le bouton central de la Thor. Le panneau de Tandem s’affiche sur l’écran du bas par-dessus tout : la fréquence d’images, les performances, le ventilo, la luminosité et le volume, et les autres réglages de la console à un pas. Rappuie pour le fermer, maintiens pour éteindre l’écran du bas. Le panneau d’AYN s’ouvre avec et se referme aussitôt, sauf si tu le coupes plus bas.</string>
+    <string name="monitor_middle_away">Même quand Tandem n’est pas l’écran d’accueil</string>
+    <string name="monitor_middle_away_help">Désactivé : tant qu’une autre app est ton écran d’accueil, le bouton central ouvre le panneau d’AYN, comme si Tandem n’était pas installé. Activé : Tandem garde le bouton quand même.</string>
+    <string name="monitor_ayn_off">Couper le panneau d’AYN</string>
+    <string name="monitor_ayn_off_help">Nécessite Shizuku. Tant que Tandem est ton écran d’accueil et que son panneau a le bouton central, le panneau d’AYN est coupé : il ne surgit plus jamais avec celui de Tandem. Ça modifie un réglage de l’app d’AYN qui reste même sans Tandem : Tandem rallume le panneau d’AYN quand tu désactives ceci, rends le bouton ou choisis un autre écran d’accueil. Désactive-le avant de désinstaller Tandem ou d’effacer ses données.</string>
+    <string name="monitor_ayn_restore">Rétablir le panneau d’AYN</string>
+    <string name="monitor_ayn_restore_help">Le panneau d’AYN est coupé sur cette Thor, le bouton central ne peut donc plus l’ouvrir. Rallume-le maintenant (nécessite Shizuku).</string>
+    <string name="monitor_ayn_restore_value">Coupé</string>
+    <string name="monitor_ayn_restore_action">Rallumer</string>
     <string name="monitor_middle_monitor">Panneau de Tandem</string>
     <string name="monitor_middle_ayn">Panneau d’AYN</string>
     <string name="monitor_middle_split">Appui : Tandem, maintien : AYN</string>

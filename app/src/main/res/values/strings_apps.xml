@@ -5,7 +5,7 @@
 <resources>
     <!-- Each built-in app's name (a tile on the home grid: keep it short) and one line about it. -->
     <string name="apps_gallery_title">Gallery</string>
-    <string name="apps_gallery_blurb">Your screenshots, sorted by game</string>
+    <string name="apps_gallery_blurb">Your screenshots and clips, by day and game</string>
     <string name="apps_journal_title">Journal</string>
     <string name="apps_journal_blurb">Every play session, with your own notes</string>
     <string name="apps_notes_title">Notes</string>
@@ -55,18 +55,8 @@
     <!-- The tag on a game played since it was put on the list. -->
     <string name="apps_upnext_played">Played ✓</string>
 
-    <!-- Gallery. The chips along the top: all screenshots, one game's, and those of no game; "All · 42". -->
-    <string name="apps_gallery_all">All · %1$d</string>
-    <!-- A game's chip: its title and how many screenshots: "Celeste · 12". -->
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">Other</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="one">%1$d screenshot</item>
-        <item quantity="other">%1$d screenshots</item>
-    </plurals>
     <!-- Button hints. Use picture: when choosing a picture for an app's icon. -->
     <string name="apps_gallery_use">Use picture</string>
-    <string name="apps_gallery_view">View</string>
     <string name="apps_gallery_share">Share</string>
     <string name="apps_gallery_delete">Delete</string>
     <string name="apps_gallery_looking">Looking for screenshots…</string>
@@ -74,10 +64,6 @@
     <string name="apps_gallery_looking_where">Checking ROMs/⁠screenshots, RetroArch, Pictures and DCIM.</string>
     <string name="apps_gallery_empty">No screenshots yet: take one in your emulator, or put pictures in ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">Look again</string>
-    <!-- On the bottom screen, under where a screenshot of no game came from. -->
-    <string name="apps_gallery_screenshot">Screenshot</string>
-    <!-- On a video's thumbnail. -->
-    <string name="apps_gallery_clip">▶ Clip</string>
     <string name="apps_gallery_share_failed">Couldn\'t share it</string>
     <!-- The title of Android's share sheet: "Share Celeste", or just "Share". -->
     <string name="apps_gallery_share_game">Share %1$s</string>
@@ -90,11 +76,10 @@
     <string name="apps_gallery_shot_deleted">Screenshot deleted</string>
     <string name="apps_gallery_clip_deleted">Clip deleted</string>
     <string name="apps_gallery_delete_failed">Couldn\'t delete it</string>
-    <!-- Selecting several screenshots at once. Hints: Select (the Select button) starts it; A picks or unpicks one, R1 picks every one from the last picked up to here, X picks every one shown (or takes them all off again), B stops. -->
+    <!-- Selecting several screenshots at once. Select (the Select button, or Y › Select several) starts it; A picks or unpicks one, Select all / Clear all every one shown, B stops. -->
     <string name="apps_gallery_select_several">Select several</string>
     <string name="apps_gallery_select">Select</string>
     <string name="apps_gallery_unselect">Unselect</string>
-    <string name="apps_gallery_select_run">Select up to here</string>
     <string name="apps_gallery_select_all">Select all</string>
     <string name="apps_gallery_select_none">Clear all</string>
     <string name="apps_gallery_select_done">Done</string>
@@ -124,6 +109,61 @@
     <!-- %1$d were deleted out of %2$d picked. -->
     <string name="apps_gallery_delete_some_failed">Deleted %1$d of %2$d: couldn\'t delete the rest</string>
 
+    <!-- Gallery: the albums, a wall of them on the bottom screen (X). On this day: pictures from today's date in earlier years. The headings: one album per game, then one per system. -->
+    <string name="apps_gallery_albums">Albums</string>
+    <string name="apps_gallery_album_all">All</string>
+    <string name="apps_gallery_album_shots">Screenshots</string>
+    <string name="apps_gallery_album_clips">Clips</string>
+    <string name="apps_gallery_album_favs">Favorites</string>
+    <string name="apps_gallery_album_today">On this day</string>
+    <!-- Gallery: the shelf (the landing). This week: an album of the last seven days. Then one playful line under each collection's name on the top screen, before its count: "Everything you've caught · 248 pictures". -->
+    <string name="apps_gallery_album_recent">This week</string>
+    <string name="apps_gallery_blurb_all">Everything you\'ve caught</string>
+    <string name="apps_gallery_blurb_recent">Fresh from the last seven days</string>
+    <string name="apps_gallery_blurb_today">This very date, years ago</string>
+    <string name="apps_gallery_blurb_favs">The ones you starred</string>
+    <string name="apps_gallery_blurb_shots">Stills only</string>
+    <string name="apps_gallery_blurb_clips">The ones that move</string>
+    <string name="apps_gallery_albums_games">Games</string>
+    <string name="apps_gallery_albums_systems">Systems</string>
+    <!-- What an album holds: "12 pictures · 3 clips". -->
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="one">%1$d picture</item>
+        <item quantity="other">%1$d pictures</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="one">%1$d clip</item>
+        <item quantity="other">%1$d clips</item>
+    </plurals>
+    <!-- When a picture was taken: the day ("Today", "Tuesday", "3 Nov"), then the time. -->
+    <string name="apps_gallery_day_time">%1$s, %2$s</string>
+    <string name="apps_gallery_empty_favs">No favorites yet</string>
+    <string name="apps_gallery_empty_favs_how">Press Y on a picture you love and pick Add to Favorites.</string>
+    <string name="apps_gallery_empty_album">Nothing here</string>
+    <string name="apps_gallery_empty_album_how">Press X for your other albums.</string>
+    <!-- Button hints on the bottom screen. Zoom: A on a picture. Play with sound: A on a clip (it plays quietly until then). Look around: the D-pad while zoomed in. Groups: L1 / R1 jump between groups of pictures. Whole group: X while selecting picks every picture of the group. -->
+    <string name="apps_gallery_zoom">Zoom</string>
+    <string name="apps_gallery_play">Play with sound</string>
+    <string name="apps_gallery_open">Open</string>
+    <string name="apps_gallery_pan">Look around</string>
+    <string name="apps_gallery_groups">Groups</string>
+    <string name="apps_gallery_options">Options</string>
+    <string name="apps_gallery_select_group">Whole group</string>
+    <string name="apps_gallery_slideshow_stop">Stop</string>
+    <!-- The Y menu. Use as game art: the screenshot becomes the game's background, gameplay or title screen picture. -->
+    <string name="apps_gallery_fav">Add to Favorites</string>
+    <string name="apps_gallery_unfav">Remove from Favorites</string>
+    <string name="apps_gallery_faved">Added to Favorites</string>
+    <string name="apps_gallery_unfaved">Removed from Favorites</string>
+    <string name="apps_gallery_slideshow">Slideshow</string>
+    <string name="apps_gallery_wallpaper">Set as wallpaper</string>
+    <string name="apps_gallery_wall_done">It\'s your wallpaper now</string>
+    <string name="apps_gallery_game_art">Use as game art</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="one">Share %1$d</item>
+        <item quantity="other">Share %1$d</item>
+    </plurals>
+
     <!-- Journal: day headings. -->
     <string name="apps_journal_today">Today</string>
     <string name="apps_journal_yesterday">Yesterday</string>
@@ -131,7 +171,6 @@
     <string name="apps_journal_date_weekday">EEEE</string>
     <!-- A date pattern (as above): an older day, "Saturday 21 November 2026". -->
     <string name="apps_journal_date_long">EEEE d MMMM yyyy</string>
-    <!-- The chips along the top. -->
     <string name="apps_journal_timeline">Timeline</string>
     <string name="apps_journal_games">Games</string>
     <string name="apps_journal_with_notes">With notes</string>

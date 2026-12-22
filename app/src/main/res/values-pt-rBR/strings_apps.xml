@@ -2,7 +2,7 @@
 <!-- Brazilian Portuguese. Tandem's built-in apps: Gallery, Journal, Notes, Up next, Files, Controller test and the manual reader. See docs/TRANSLATING.md and docs/i18n/glossary-pt-BR.md. -->
 <resources>
     <string name="apps_gallery_title">Galeria</string>
-    <string name="apps_gallery_blurb">Suas capturas de tela, organizadas por jogo</string>
+    <string name="apps_gallery_blurb">Suas capturas e clipes, por dia e por jogo</string>
     <string name="apps_journal_title">Diário</string>
     <string name="apps_journal_blurb">Cada sessão de jogo, com as suas próprias notas</string>
     <string name="apps_notes_title">Notas</string>
@@ -42,23 +42,13 @@
     <string name="apps_upnext_add_one">Adicionar um</string>
     <string name="apps_upnext_note">Nota</string>
     <string name="apps_upnext_played">Jogado ✓</string>
-    <string name="apps_gallery_all">Todas · %1$d</string>
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">Outras</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="one">%1$d captura de tela</item>
-        <item quantity="other">%1$d capturas de tela</item>
-    </plurals>
     <string name="apps_gallery_use">Usar imagem</string>
-    <string name="apps_gallery_view">Ver</string>
     <string name="apps_gallery_share">Compartilhar</string>
     <string name="apps_gallery_delete">Excluir</string>
     <string name="apps_gallery_looking">Procurando capturas de tela…</string>
     <string name="apps_gallery_looking_where">Verificando ROMs/⁠screenshots, RetroArch, Pictures e DCIM.</string>
     <string name="apps_gallery_empty">Nenhuma captura de tela ainda: faça uma no seu emulador, ou coloque imagens em ROMs/⁠screenshots</string>
     <string name="apps_gallery_look_again">Procurar de novo</string>
-    <string name="apps_gallery_screenshot">Captura de tela</string>
-    <string name="apps_gallery_clip">▶ Clipe</string>
     <string name="apps_gallery_share_failed">Não foi possível compartilhar</string>
     <string name="apps_gallery_share_game">Compartilhar %1$s</string>
     <string name="apps_gallery_share_title">Compartilhar</string>
@@ -72,7 +62,6 @@
     <string name="apps_gallery_select_several">Selecionar várias</string>
     <string name="apps_gallery_select">Selecionar</string>
     <string name="apps_gallery_unselect">Desmarcar</string>
-    <string name="apps_gallery_select_run">Selecionar até aqui</string>
     <string name="apps_gallery_select_all">Selecionar tudo</string>
     <string name="apps_gallery_select_none">Desmarcar tudo</string>
     <string name="apps_gallery_select_done">Concluir</string>
@@ -103,6 +92,58 @@
         <item quantity="other">%1$d excluídas</item>
     </plurals>
     <string name="apps_gallery_delete_some_failed">%1$d de %2$d excluídas: não foi possível excluir as demais</string>
+
+    <string name="apps_gallery_albums">Álbuns</string>
+    <string name="apps_gallery_album_all">Tudo</string>
+    <string name="apps_gallery_album_shots">Capturas</string>
+    <string name="apps_gallery_album_clips">Clipes</string>
+    <string name="apps_gallery_album_favs">Favoritos</string>
+    <string name="apps_gallery_album_today">Neste dia</string>
+    <string name="apps_gallery_album_recent">Esta semana</string>
+    <string name="apps_gallery_blurb_all">Tudo o que você capturou</string>
+    <string name="apps_gallery_blurb_recent">Fresquinhas dos últimos sete dias</string>
+    <string name="apps_gallery_blurb_today">Neste mesmo dia, anos atrás</string>
+    <string name="apps_gallery_blurb_favs">As que ganharam sua estrela</string>
+    <string name="apps_gallery_blurb_shots">Só imagens paradas</string>
+    <string name="apps_gallery_blurb_clips">As que se mexem</string>
+    <string name="apps_gallery_albums_games">Jogos</string>
+    <string name="apps_gallery_albums_systems">Sistemas</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="one">%1$d imagem</item>
+        <item quantity="many">%1$d imagens</item>
+        <item quantity="other">%1$d imagens</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="one">%1$d clipe</item>
+        <item quantity="many">%1$d clipes</item>
+        <item quantity="other">%1$d clipes</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s às %2$s</string>
+    <string name="apps_gallery_empty_favs">Nenhum favorito ainda</string>
+    <string name="apps_gallery_empty_favs_how">Aperte Y numa imagem que você ama e escolha Favoritar.</string>
+    <string name="apps_gallery_empty_album">Nada por aqui</string>
+    <string name="apps_gallery_empty_album_how">Aperte X para ver seus outros álbuns.</string>
+    <string name="apps_gallery_zoom">Ampliar</string>
+    <string name="apps_gallery_play">Com som</string>
+    <string name="apps_gallery_open">Abrir</string>
+    <string name="apps_gallery_pan">Explorar</string>
+    <string name="apps_gallery_groups">Grupos</string>
+    <string name="apps_gallery_options">Opções</string>
+    <string name="apps_gallery_select_group">O grupo todo</string>
+    <string name="apps_gallery_slideshow_stop">Parar</string>
+    <string name="apps_gallery_fav">Favoritar</string>
+    <string name="apps_gallery_unfav">Desfavoritar</string>
+    <string name="apps_gallery_faved">Favoritada</string>
+    <string name="apps_gallery_unfaved">Desfavoritada</string>
+    <string name="apps_gallery_slideshow">Apresentação</string>
+    <string name="apps_gallery_wallpaper">Usar como papel de parede</string>
+    <string name="apps_gallery_wall_done">Agora é seu papel de parede</string>
+    <string name="apps_gallery_game_art">Usar como arte do jogo</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="one">Compartilhar %1$d</item>
+        <item quantity="many">Compartilhar %1$d</item>
+        <item quantity="other">Compartilhar %1$d</item>
+    </plurals>
     <string name="apps_journal_today">Hoje</string>
     <string name="apps_journal_yesterday">Ontem</string>
     <string name="apps_journal_date_weekday">EEEE</string>

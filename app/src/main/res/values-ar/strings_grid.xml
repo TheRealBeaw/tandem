@@ -570,6 +570,7 @@
     <string name="grid_drag_moved_it_into">نُقل إلى %1$s</string>
     <string name="grid_drag_moved_it_into_folder">نُقل إلى المجلد</string>
     <string name="grid_drag_new_folder">+ مجلد</string>
+    <string name="grid_drag_into_folder">← المجلد</string>
     <string name="grid_hint_mark">حدّد المزيد</string>
     <string name="grid_hint_hold_move">مطوّلًا للنقل</string>
     <string name="grid_lift_edit">تعديل</string>

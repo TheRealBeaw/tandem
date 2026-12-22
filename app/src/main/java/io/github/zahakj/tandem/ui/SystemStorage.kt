@@ -177,7 +177,8 @@ object StoragePage {
     fun onEntry(e: StorageEntry) {
         listSide = true
         if (landing) { landing = false; Sounds.hush(60) }
-        focused = e
+        // While the D-pad is held the bottom screen waits for the highlight to rest (Selection.follow), as in Settings.
+        io.github.zahakj.tandem.Selection.follow { focused = e }
     }
 
     fun push(v: StorageView) { stack.add(v); turned(); Nav.focusTick++ }
@@ -602,7 +603,8 @@ private fun StorageList() {
             val state = rememberRouteListState(route)
             KeepInView(state, keys.indexOf(target))
             val biggest = entries.maxOfOrNull { it.bytes ?: 0 }?.coerceAtLeast(1) ?: 1
-            LazyColumn(
+            // ListScrolling: one bring-into-view scroll follows a held D-pad and glides, as in Settings (LazyDpad.kt).
+            ListScrolling(state, RowScrollRoom) { LazyColumn(
                 Modifier.fillMaxSize().fadingEdges(state), state = state,
                 contentPadding = PaddingValues(horizontal = FocusRoomSide, vertical = FocusRoom), verticalArrangement = Arrangement.spacedBy(7.dp),
             ) {
@@ -616,7 +618,7 @@ private fun StorageList() {
                         }
                     }
                 }
-            }
+            } }
         }
     }
 }

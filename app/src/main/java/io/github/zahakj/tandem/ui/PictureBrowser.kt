@@ -423,7 +423,7 @@ fun pickWallpaper(ctx: Context, slot: ScreenSlot) = PictureAsk.choose(Tx.s(R.str
 }
 
 /** Copies [uri] into the wallpapers folder under its own name (a number added when that name is taken). Blocking. */
-private fun copyWallpaper(ctx: Context, uri: Uri): File {
+internal fun copyWallpaper(ctx: Context, uri: Uri): File {
     val name = (if (uri.scheme == "file") uri.path?.let { File(it).name } else null)
         ?: ctx.contentResolver.query(uri, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
         ?: "wallpaper.png"

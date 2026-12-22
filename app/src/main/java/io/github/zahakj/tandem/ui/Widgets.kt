@@ -497,11 +497,13 @@ fun WidgetCard(
     accent: Color = scope.kind.accent,
     cursorCount: Int = 0,
     vertical: Boolean = false,
+    // False: no card under it, the words straight on the wallpaper (the Greeting's clock).
+    surface: Boolean = true,
     onClick: (Int) -> Unit = {},
     content: @Composable BoxScope.(focused: Boolean, cursor: Int) -> Unit,
 ) {
     if (!scope.interactive) {
-        Box(modifier.widgetSurface(accent)) { content(false, -1) }
+        Box(if (surface) modifier.widgetSurface(accent) else modifier) { content(false, -1) }
         return
     }
     val id = scope.widget.id
@@ -510,6 +512,7 @@ fun WidgetCard(
         accent = accent,
         cursorCount = cursorCount,
         vertical = vertical,
+        drawSurface = surface,
         onFocus = {
             // The bottom screen never has controller focus; only the top screen tracks it (for Y).
             if (scope.area == WidgetArea.Top) {

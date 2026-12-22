@@ -314,6 +314,16 @@ Tandem también se pone paquetes de íconos de Android: los gratis y los de pago
 - **Ninguno** devuelve a cada app su ícono. Una app nueva, o una actualización del paquete, aparece sola.
 - El paquete es un ajuste de esta consola: nunca va en un look que compartes.
 
+## Mis configuraciones
+
+Una configuración es tu inicio completo guardado con un nombre, para volver a él con un botón. La galería **Mis configuraciones** de **Ajustes › Aspecto** (bajo los paquetes de tema) tiene tres tipos de tarjeta, cada una una miniatura viva del inicio que trae, con su tema:
+
+- **Guardar esta configuración** guarda el inicio tal como está: el diseño, el tema y todos los ajustes de aspecto, los fondos, los íconos (el arte de los sistemas y el paquete de íconos de apps), el estilo de la otra pantalla, el dock (sus apps y si se muestra) y los widgets. Ponle nombre o deja el que sugiere.
+- **Tus configuraciones.** <kbd>A</kbd> te la pone; <kbd>A</kbd> otra vez vuelve a como estaba. Mantén <kbd>A</kbd> para guardar encima o eliminarla. Un punto marca la que estás usando.
+- **Puntos de partida**: los cuatro inicios de la bienvenida, aquí cuando quieras. <kbd>A</kbd> te pone uno, <kbd>A</kbd> otra vez lo deshace.
+
+Ponerte una configuración nunca toca tus juegos, botones, el papel de las pantallas, los sonidos ni la música. Tandem hace antes una copia de seguridad automática. Las configuraciones se quedan en la consola (`setups.json`) y no van en un look compartido. La búsqueda las encuentra por su nombre.
+
 ## Compartir looks
 
 Tu look es todo lo anterior junto: el tema y sus colores, tu acento y tu resaltado, las imágenes de fondo, los íconos de sistemas y colecciones, el diseño del inicio, el movimiento y el paquete de sonidos. **Ajustes › Aspecto › Compartir** lo empaqueta en un solo archivo `.tandem` que cualquiera puede usar, y consigue los de otras personas.
@@ -333,6 +343,8 @@ Lo que va adentro es solo cómo se ve Tandem. **Nunca** tus juegos ni sus nombre
 - Tandem hace antes un respaldo automático, así que **Ajustes › Juego y sistema › Tus datos › Restaurar** también puede traer de vuelta el look anterior.
 
 Abrir **Conseguir un look** es la única vez que Tandem lee la galería, y el modo privado la deja sin conexión (un archivo que elijas sigue funcionando). Mira [Privacidad](privacy.md).
+
+**Looks de Tandem.** «Conseguir un look» ahora es la primera tarjeta de **Ajustes › Aspecto**. Mientras la galería de la comunidad esté vacía (o Tandem sin conexión), la página muestra seis looks hechos por Tandem: **Noche de caramelo**, **Arcade neón**, **Tarde de papel**, **Medianoche mono**, **Pícnic de píxeles** y **Cristal estrellado**, cada uno en miniatura viva con sus colores. <kbd>A</kbd> te lo pone al instante en las dos pantallas (tema, acento, fondos, set de arte, estilo de íconos, resaltado y superficie); <kbd>A</kbd> otra vez te lo quita y vuelve lo que tenías. No se descarga nada.
 
 <details>
 <summary>La galería y las revisiones por las que pasa cada look</summary>

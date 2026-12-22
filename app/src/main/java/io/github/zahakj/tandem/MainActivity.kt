@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         // And the AYN performance, fan and refresh-rate modes a game's profile changed.
         Performance.startup(this)
         io.github.zahakj.tandem.data.WidgetStore.init(this)
+        io.github.zahakj.tandem.data.SetupStore.init(this)
         io.github.zahakj.tandem.data.AppPrefs.init(this)
         io.github.zahakj.tandem.data.IconGridStore.init(this)
         io.github.zahakj.tandem.ui.CocoonSetup.init(this)
@@ -365,12 +366,14 @@ class MainActivity : ComponentActivity() {
         ActiveHost.token = this
         UpdateReturn.mark(this, true)
         UpdateReturn.markHome(this, runCatching { io.github.zahakj.tandem.ui.HomeMode.isDefault(this) }.getOrDefault(false))
+        io.github.zahakj.tandem.monitor.MonitorLink.recheck(this)
         if (io.github.zahakj.tandem.data.SystemPrefs.data.keepRotationOff) {
             val app = applicationContext
             Thread({ runCatching { io.github.zahakj.tandem.ui.SystemControls.rotationOff(app) } }, "tandem-rotation").start()
         }
-        // A core may have been downloaded in RetroArch while Tandem was in the background.
-        Thread({ runCatching { RetroArchCores.refresh(Libraries.all.orEmpty().flatMap { it.platform.allPlayers }) } }, "tandem-cores").start()
+        // A core may have been downloaded in RetroArch while Tandem was in the background: listed again only then.
+        val app = applicationContext
+        Thread({ runCatching { RetroArchCores.refreshIfStale(app, Libraries.all.orEmpty().flatMap { it.platform.allPlayers }) } }, "tandem-cores").start()
         if (!homeBack) resumedNow()
     }
 
@@ -395,7 +398,10 @@ class MainActivity : ComponentActivity() {
         }
         // Any Home press from here on happens while Tandem is in front (see onNewIntent).
         stoppedSinceIntent = false
-        Sounds.hush(900)
+        // The highlight lands by itself: quiet while it does, but the player's own first D-pad move ticks at once. A
+        // plain hush here swallowed every tick for most of a second after a Home press while already home (Android
+        // pauses and resumes the activity to hand it the intent), the jump back to the start of the Continue row.
+        Sounds.hushLanding(900)
         io.github.zahakj.tandem.ui.Nav.focusTick++
         SystemBars.hide(window)
         // Back in front (from a game that ended, say): once the bottom screen is up and the companion gone, make sure no
@@ -412,6 +418,7 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         // The screen going off, or Tandem's own screensaver, isn't leaving: the library is still what shows on waking.
         if (getSystemService(android.os.PowerManager::class.java)?.isInteractive != false && !Dreaming.active) UpdateReturn.mark(this, false)
+        RetroArchCores.left()
         homeBack = false
         showing -= System.identityHashCode(this)
         // Android can run a second home activity for a moment (after an update, or bringing the launcher back): that
@@ -513,6 +520,17 @@ class MainActivity : ComponentActivity() {
         val pressed = level >= android.content.ComponentCallbacks2.TRIM_MEMORY_BACKGROUND ||
             level in android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW..android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
         if (pressed && !lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)) releaseBottom()
+        // Out of sight (a game in front): pictures only one screen draws are made again when it opens.
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN || pressed) {
+            io.github.zahakj.tandem.ui.DuoSprites.clear()
+            io.github.zahakj.tandem.ui.AppWidgetHosting.clearPreviews()
+        }
+        // Short of memory: the home's own picture caches go too (Coil trims its own); each is made again when shown.
+        if (pressed) {
+            io.github.zahakj.tandem.ui.Stills.clear()
+            io.github.zahakj.tandem.ui.FolderArtCache.clear()
+            io.github.zahakj.tandem.ui.ArtLights.clear()
+        }
     }
 
     private val dreamEnded: () -> Unit = {

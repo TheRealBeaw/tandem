@@ -110,8 +110,8 @@ class MonitorService : Service(), HubHost {
         Thread.setDefaultUncaughtExceptionHandler { t, e ->
             runCatching { MonitorPrefs.writeCrash(this, e) }
             Log.e(MonitorPrefs.TAG, "Monitor crashed", e)
-            // The button goes back to AYN until the panel is up again.
-            runCatching { AynPanel.set(this, true) }
+            // The button goes back to AYN until the panel is up again (only if it was switched off).
+            runCatching { AynPanel.restore(this) }
             crashed?.uncaughtException(t, e)
         }
         // Shizuku's binder arrives by itself only in the process that holds its provider: ask for it here.
@@ -120,15 +120,16 @@ class MonitorService : Service(), HubHost {
         io.github.zahakj.tandem.ShizukuPeers.ask = { peer?.let { runCatching { it.send(Message.obtain(null, MSG_ASK)) } } }
         settings = MonitorPrefs.load(this)
         // AYN's framework sends the press from the system (uid 1000), so it must stay exported; the signature permission
-        // keeps every other app from sending one (AndroidManifest.xml).
-        ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION) }, middlePermission(this), null, ContextCompat.RECEIVER_EXPORTED)
+        // keeps every other app from sending one (AndroidManifest.xml). Ahead of AYN's receiver, should the framework ever
+        // send it ordered: then the press can be kept from AYN without touching AYN's panel (the receiver below).
+        ContextCompat.registerReceiver(this, middle, IntentFilter().apply { addAction(MIDDLE_ACTION); priority = 999 }, middlePermission(this), null, ContextCompat.RECEIVER_EXPORTED)
         ContextCompat.registerReceiver(this, screen, IntentFilter().apply { addAction(Intent.ACTION_SCREEN_OFF); addAction(Intent.ACTION_SCREEN_ON) }, ContextCompat.RECEIVER_NOT_EXPORTED)
         runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.SCREENS), false, screensChanged) }
         // The volume keys move both volumes (audio/VolumeKeys.kt): the panel's sliders follow while it's up.
         runCatching { contentResolver.registerContentObserver(Settings.System.getUriFor(AynKeys.BOTTOM_VOLUME), false, levelsChanged) }
         ContextCompat.registerReceiver(this, volumeChanged, IntentFilter(VOLUME_CHANGED), ContextCompat.RECEIVER_EXPORTED)
         applyScreens()
-        arm()
+        arm(stop = false)
         Log.i(MonitorPrefs.TAG, "Monitor process up, ${kind}, middle button ${middle()}, shortcut ${Shortcuts.resolve(settings, kind)}")
     }
 
@@ -179,7 +180,7 @@ class MonitorService : Service(), HubHost {
             val now = SystemClock.uptimeMillis()
             val extras = intent.extras
             val map = extras?.keySet()?.associateWith { @Suppress("DEPRECATION") extras.get(it) }.orEmpty()
-            val text = "${intent.action} ${map.entries.joinToString { "${it.key}=${it.value} (${it.value?.javaClass?.simpleName})" }}"
+            val text = "${intent.action} ${map.entries.joinToString { "${it.key}=${it.value} (${it.value?.javaClass?.simpleName})" }} ordered=$isOrderedBroadcast"
             Log.i(MonitorPrefs.TAG, "Middle button: $text")
             MonitorPrefs.writeLastPress(this@MonitorService, "${System.currentTimeMillis()} $text")
             lastPress = text
@@ -191,8 +192,13 @@ class MonitorService : Service(), HubHost {
                 lastKey = null
             }
             val action = MiddleExtras.action(map)
+            // Sent ordered: every press Tandem answers (Home read fresh) is kept from AYN's receiver, which comes after
+            // this one, and AYN's panel is left alone. Sent to all at once (as seen so far), AYN hears it too.
+            val kept = isOrderedBroadcast && !cantShow &&
+                Shortcuts.middle(settings.copy(home = MonitorPrefs.isHome(this@MonitorService)), kind) == MiddleMode.Monitor
+            if (kept) abortBroadcast()
             // A release reached AYN's panel too: it toggled.
-            if (action == MiddleExtras.UP) broadcastAt = now
+            if (action == MiddleExtras.UP && !kept) broadcastAt = now
             val p = press.event(action, now) ?: return
             pressed(p, PressSource.Broadcast, now, null)
         }
@@ -206,6 +212,8 @@ class MonitorService : Service(), HubHost {
     private fun pressed(p: Press, source: PressSource, at: Long, pkg: String?) {
         if (!gate.accept(source, at)) return
         settings = MonitorPrefs.load(this)
+        // Tandem stopped (or started) being Home since the last look: the button changes hands before this press counts.
+        if ((middle() to settings.home) != armed) arm()
         val mode = middle()
         if (!mode.ours(p)) return
         val screens = runCatching { Settings.System.getInt(contentResolver, AynKeys.SCREENS, 0) }.getOrDefault(0)
@@ -272,7 +280,7 @@ class MonitorService : Service(), HubHost {
         worker.execute {
             val wait = at + AynPanel.DEBOUNCE_MS + 60 - SystemClock.uptimeMillis()
             if (wait > 0) Thread.sleep(wait)
-            if (broadcastAt >= at - 1_000) AynPanel.closeIfOpen(this, AynPanel.aynWanted(middle(), !cantShow))
+            if (broadcastAt >= at - 1_000) AynPanel.closeIfOpen(this, AynPanel.action(this, settings, !cantShow) == AynAction.Disable)
             Thread.sleep(150)
             main.post { overlay?.takeKeys() }
         }
@@ -283,14 +291,29 @@ class MonitorService : Service(), HubHost {
             screenOn = intent.action == Intent.ACTION_SCREEN_ON
             // Screen off: nothing samples, nothing draws. Back on: carry on where it was.
             if (!screenOn) sampler?.stop() else if (overlay != null) sampler?.start()
+            // Back on: another launcher may have been made Home meanwhile (no broadcast says so): the button and AYN's
+            // panel follow now rather than at the next press.
+            if (screenOn) { settings = MonitorPrefs.load(this@MonitorService); if ((middle() to settings.home) != armed) arm() }
         }
     }
 
-    /** In the foreground while the middle button is Tandem's (so Android keeps the receiver), else in the background. */
-    private fun arm() {
+    /** The button's owner, and whether Tandem was Home, as [arm] last set them up (Home alone can change AYN's panel). */
+    private var armed: Pair<MiddleMode, Boolean>? = null
+
+    /**
+     * In the foreground while the middle button (or a picked one) is Tandem's, so Android keeps the receiver. Otherwise
+     * the service has nothing to wait for: out of the foreground, and stopped when [stop] (not from onCreate, which a
+     * start in the foreground still has to answer); Tandem's binding, while it has one, keeps it up until it lets go.
+     */
+    private fun arm(stop: Boolean = true) {
+        armed = middle() to settings.home
         syncAyn()
         val wanted = Shortcuts.needsService(settings, kind) || overlay != null
-        if (!wanted) { runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }; return }
+        if (!wanted) {
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+            if (stop) { Log.i(MonitorPrefs.TAG, "Monitor not needed: service stopped"); stopSelf() }
+            return
+        }
         foreground()
     }
 
@@ -298,15 +321,16 @@ class MonitorService : Service(), HubHost {
     @Volatile private var cantShow = false
 
     /**
-     * AYN's panel service on only when AYN should have the button (AynPanel.kt): the player chose AYN, or Tandem's
-     * panel can't show.
+     * AYN's panel service as AynPanel.decide has it: switched off only while Tandem is Home, answers the button and the
+     * player agreed; switched back on when it is off otherwise; else left alone (no shell at all).
      */
     private fun syncAyn() {
         if (kind != DeviceKind.Thor) return
-        val mode = middle()
-        val ayn = AynPanel.aynWanted(mode, !cantShow)
+        val s = settings
+        val answers = !cantShow
+        if (AynPanel.action(this, s, answers) == AynAction.Leave) return
         // Shizuku reaches a process that has just started a moment later: wait for it rather than leave AYN's panel as it is.
-        worker.execute { if (Shell.waitReady(30_000)) AynPanel.set(this, ayn) else Log.w(MonitorPrefs.TAG, "No Shizuku: AYN's panel service left as it is") }
+        worker.execute { if (Shell.waitReady(30_000)) AynPanel.sync(this, s, answers) else Log.w(MonitorPrefs.TAG, "No Shizuku: AYN's panel service left as it is") }
     }
 
     /** One screen went off or came back (the Screens chip, a held middle button). */
@@ -391,7 +415,7 @@ class MonitorService : Service(), HubHost {
             overlay?.raise()
         }
         if (screenOn) s.start()
-        arm()
+        arm(stop = false)
     }
 
     /** A new sample: shown as it is, and the frame rate through the hold, so a gap never blanks it. */
@@ -411,7 +435,7 @@ class MonitorService : Service(), HubHost {
         hold.reset()
         readout = null
         announce(false)
-        arm()
+        arm(stop = false)
         if (hadKeys && o.displayId != Display.DEFAULT_DISPLAY) worker.execute { handBack(front) }
     }
 
@@ -593,7 +617,7 @@ class MonitorService : Service(), HubHost {
         runCatching { contentResolver.unregisterContentObserver(levelsChanged) }
         runCatching { unregisterReceiver(volumeChanged) }
         // Gone: the button is AYN's again until the panel comes back.
-        Thread({ runCatching { AynPanel.set(this, true) } }, "tandem-ayn-back").apply { start(); join(2_000) }
+        Thread({ runCatching { AynPanel.restore(this) } }, "tandem-ayn-back").apply { start(); join(2_000) }
         sampler?.shutdown()
         sampler = null
         overlay?.close()
@@ -656,7 +680,11 @@ class MonitorService : Service(), HubHost {
          * update). Does nothing when the button is AYN's. Android allows it from those moments; a refusal is logged.
          */
         fun start(ctx: Context) {
-            if (!Shortcuts.needsService(MonitorPrefs.load(ctx), MonitorDevice.kind(ctx))) return
+            val kind = MonitorDevice.kind(ctx)
+            // Only while Tandem answers a button (the middle one while Tandem is Home, or one the player picked): a player
+            // who keeps another launcher and never set up a button gets no service at all. AYN's panel, when it needs
+            // giving back, is MonitorStarter's and Tandem's business, never a reason to start this.
+            if (!Shortcuts.needsService(MonitorPrefs.load(ctx), kind)) return
             val i = Intent(ctx, MonitorService::class.java).putExtra(X_FOREGROUND, true)
             runCatching { ContextCompat.startForegroundService(ctx, i) }.onFailure { Log.w(MonitorPrefs.TAG, "Monitor not started: ${it.javaClass.simpleName}") }
         }

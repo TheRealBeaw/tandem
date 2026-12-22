@@ -328,7 +328,7 @@ object ScrapeConfig {
     fun reload() {
         val f = file ?: return
         val opened = runCatching { seal.open(f.readText()) }.getOrNull()
-        val s = opened?.let { runCatching { json.decodeFromString<ScrapeSettings>(it.text) }.getOrNull() } ?: ScrapeSettings()
+        val s = opened?.let { SafeJson.decode<ScrapeSettings>(it.text, json) } ?: ScrapeSettings()
         synchronized(this) { settings = s }
         if (opened?.migrate == true) save(f, s)
     }

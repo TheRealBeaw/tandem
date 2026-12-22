@@ -152,12 +152,13 @@ Every drop can be undone (<kbd>Select</kbd>, or a tap on the message).
 
 A tap on <kbd>Start</kbd> folds a panel open from the left, for going places and arranging the home screen. <kbd>B</kbd> goes back a page, then closes it; <kbd>Start</kbd> closes it too.
 
-Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are in [Quick settings](#quick-settings) instead, so nothing is in both. Its rows come in three groups:
+Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are in [Quick settings](#quick-settings) instead, so nothing is in both. Its rows come in two groups, and a third for an update:
 
 | Row | What it does |
 | --- | --- |
 | Switch games | Only while a game runs: the game switcher |
 | All apps | The apps drawer |
+| Settings | Settings' home, where every page and the search are: <kbd>Start</kbd>, <kbd>▼</kbd>, <kbd>A</kbd> from the home |
 | Search | Search all games |
 | Memory & storage | The [System](system.md) app: what's running and what fills the handheld |
 | Tools ▸ | Every one of Tandem's own apps in one place (see [Tools](#tools)) |
@@ -166,12 +167,11 @@ Switches for the device (brightness, Wi-Fi, Battery saver, the screensaver) are 
 | Layout | Try every home layout on the home itself (see [Switching layouts](#switching-layouts)); the one in use is named beside it. Among a system's or collection's games this row is **Folders open as**, the same way |
 | Undo | For 15 minutes after a change on the icon grid, with what it takes back beside it (older steps: <kbd>Y</kbd> on an empty spot › **Edit grid › Undo last change**) |
 | Hidden | Only while something is hidden: see [Hidden games](privacy.md#hidden-games-folders-and-systems) |
-| Settings | Settings' home, where every page and the search are |
 | Tandem 0.6.1 is out | Only when a newer Tandem is out: <kbd>A</kbd> shows its release notes and **Update** (see [Software updates](getting-started.md#software-updates)) |
 
 Themes, sounds and music are in **Settings › Look & feel** and **Settings › Sound & music**, and in the **Themes** app.
 
-![The Start panel folded open from the left: All apps, Search, Memory & storage, Tools (highlighted), then New, Sort and Layout (Icon grid), then Settings.](../../site/assets/screenshots/start-panel.webp "The Start panel")
+![The Start panel folded open from the left, Pip beside it: All apps, Settings, Search, Memory & storage, Tools (highlighted), then New, Sort and Layout (Icon grid).](../../site/assets/screenshots/start-panel.webp "The Start panel")
 
 ### Tools
 
@@ -589,7 +589,7 @@ Tandem's own apps open from the system bar (Plaza, Stats, Trophies, Journal, Gal
 
 | App | Buttons |
 | --- | --- |
-| Gallery | <kbd>A</kbd> views a screenshot or clip full screen (<kbd>◀</kbd> / <kbd>▶</kbd> step through), <kbd>X</kbd> shares it, <kbd>Y</kbd> deletes it after a confirm. <kbd>Select</kbd> (or holding <kbd>A</kbd> on one) selects several: <kbd>A</kbd> picks one, <kbd>R1</kbd> everything up to here, <kbd>X</kbd> all of them, <kbd>Y</kbd> deletes them, <kbd>B</kbd> stops |
+| Gallery | The top screen shows the highlighted screenshot or clip large; the other screen is the browser, a timeline grouped by day and game. The D-pad moves, <kbd>L1</kbd> / <kbd>R1</kbd> jump between groups and <kbd>L2</kbd> / <kbd>R2</kbd> between days (or drag the date scrubber). <kbd>A</kbd> zooms in (the D-pad looks around) or plays a clip with its sound. <kbd>X</kbd> opens the albums: All, On this day, Favorites, Screenshots, Clips, one per game and one per system. <kbd>Y</kbd> has Add to Favorites, Share, Slideshow, Set as wallpaper, Use as game art, Select several and Delete. <kbd>Select</kbd> (or holding <kbd>A</kbd>) selects several: <kbd>A</kbd> picks one, <kbd>X</kbd> the whole group, <kbd>Y</kbd> shares, favorites or deletes them, <kbd>B</kbd> stops |
 | Journal | <kbd>A</kbd> writes a note for a session, <kbd>Y</kbd> a note for the game; the chips switch between Timeline, Games and With notes |
 | Notes | <kbd>A</kbd> opens a notebook, a note or the highlighted part of a note, <kbd>X</kbd> adds, <kbd>Y</kbd> has the options, <kbd>Select</kbd> searches; drawing has its own buttons (see [Notes](notes.md)) |
 | Up next | <kbd>A</kbd> plays (or edits a note), <kbd>X</kbd> adds a game or note, <kbd>Y</kbd> removes, <kbd>Select</kbd> clears played games |

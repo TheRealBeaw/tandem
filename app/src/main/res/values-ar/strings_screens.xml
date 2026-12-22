@@ -48,18 +48,6 @@
     <string name="screens_players_one">لاعب واحد</string>
     <string name="screens_players">اللاعبون: %1$s</string>
     <string name="screens_just_now">للتو</string>
-    <string name="screens_not_played">لم تُلعب بعد: مغامرة جديدة بانتظارك!</string>
-    <string name="screens_played_time">لُعبت %1$s</string>
-    <plurals name="screens_played_times">
-        <item quantity="zero">لم تُلعب بعد</item>
-        <item quantity="one">لُعبت مرة واحدة</item>
-        <item quantity="two">لُعبت مرتين</item>
-        <item quantity="few">لُعبت %1$d مرات</item>
-        <item quantity="many">لُعبت %1$d مرة</item>
-        <item quantity="other">لُعبت %1$d مرة</item>
-    </plurals>
-    <string name="screens_played">لُعبت</string>
-    <string name="screens_played_when">%1$s · %2$s</string>
     <string name="screens_played_in_here">%1$s من اللعب هنا</string>
     <plurals name="screens_games">
         <item quantity="zero">لا ألعاب</item>
@@ -138,6 +126,7 @@
     <string name="screens_status_help">اختر «أنهيتها» للعبة لعبتها في مكان آخر. واللعبة في قائمة الانتظار تنتقل إلى «قيد اللعب» وحدها بعد أن تلعبها مدة.</string>
     <string name="screens_status_no_status">بلا حالة</string>
     <string name="screens_status_progress">%1$s من ~%2$s</string>
+    <string name="screens_played_fact">لعبت %1$s</string>
     <string name="screens_switch_zoom">التكبير</string>
     <string name="screens_switch_page">صفحة</string>
     <string name="screens_switch_skip">قفز 5</string>

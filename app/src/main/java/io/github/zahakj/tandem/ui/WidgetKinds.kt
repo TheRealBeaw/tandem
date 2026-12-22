@@ -1661,70 +1661,11 @@ private fun AppsWidget(s: WidgetScope, m: Modifier) {
 private fun GreetingWidget(s: WidgetScope, m: Modifier) {
     val ctx = LocalContext.current
     val now = rememberNow(60_000)
-    val date = LocalDateTime.ofInstant(Instant.ofEpochMilli(now), ZoneId.systemDefault())
-    val hour = date.hour
-    val hello = Tx.s(when (hour) { in 5..11 -> R.string.widgets_hello_morning; in 12..17 -> R.string.widgets_hello_afternoon; in 18..22 -> R.string.widgets_hello_evening; else -> R.string.widgets_pip_late })
     val total = rememberGames { Collections.visibleGames() }.size
     val last = rememberGames { Collections.continuePlaying().take(1) }.firstOrNull()
-    val time = java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT, Lang.locale).format(java.util.Date(now))
-    val games = if (total == 0) listOf(Tx.s(R.string.widgets_no_games)) else listOf(Tx.p(R.plurals.widgets_greeting_ready, total), Tx.p(R.plurals.widgets_greeting_games, total))
-    val lh = lineHeights()
-    val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale
-    WidgetCard(s, m, accent = Palette.Lavender, onClick = { if (last != null) play(ctx, last) else Toasts.show(hello) }) { _, _ ->
-        val lastCard = @Composable { mod: Modifier ->
-            if (last != null) Row(
-                mod.clip(RoundedCornerShape(14.dp)).background(Palette.Lavender.copy(alpha = 0.14f)).widgetTap(s) { play(ctx, last) }.padding(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp))) { GameArt(last) }
-                Column(Modifier.weight(1f, fill = false).padding(start = 9.dp)) {
-                    Text(Tx.s(R.string.widgets_last_played), style = MaterialTheme.typography.labelSmall, color = Palette.Mint, maxLines = 1)
-                    Text(last.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-        }
-        BoxWithConstraints(Modifier.fillMaxSize()) {
-            val pad = widgetPad(maxWidth, maxHeight).coerceAtMost(if (s.high) 14.dp else 10.dp)
-            val w = maxWidth - pad * 2
-            val h = maxHeight - pad * 2
-            Box(Modifier.fillMaxSize().padding(pad), contentAlignment = Alignment.Center) {
-                if (s.high || h > w * 1.1f) {
-                    // Pip over the time, the hello and the game count; the count, then the hello go first when it's
-                    // low or narrow, and Pip takes what's left.
-                    val roomy = w > 200.dp && h > 260.dp && last != null
-                    val heights = listOf((44 * fs).dp, lh.large, (18 * fs).dp) // time, hello, games
-                    val wanted = listOf(true, w >= 100.dp, w >= 100.dp)
-                    val room = h - 10.dp - if (roomy) 72.dp else 0.dp
-                    val kept = fitting(heights.mapIndexed { i, d -> if (wanted[i]) d else 9999.dp }, room, keep = min(w, h * 0.3f))
-                    val used = kept.sumOf { heights[it].value.toDouble() }.dp
-                    val pip = minOf(h * 0.38f, 130.dp, room - used, w)
-                    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                        Pip(pip, mood = if (hour in 0..5) 2 else 1)
-                        Spacer(Modifier.height(10.dp))
-                        if (0 in kept) FitLine(time, MaterialTheme.typography.displaySmall, Modifier.widthIn(max = w), alignment = Alignment.Center)
-                        if (1 in kept) FitLine(hello, MaterialTheme.typography.titleLarge, Modifier.widthIn(max = w), Palette.Peach, Alignment.Center)
-                        if (2 in kept) FirstFit(games, MaterialTheme.typography.bodyMedium, Modifier.widthIn(max = w), Palette.Muted, Alignment.Center)
-                        if (roomy) {
-                            Spacer(Modifier.height(12.dp))
-                            lastCard(Modifier.widthIn(max = min(w, 320.dp)))
-                        }
-                    }
-                } else {
-                    // Pip beside the time, the hello and the game count, dropping the count, then the hello, when low.
-                    val kept = fitting(listOf(lh.head, lh.title, lh.small), h) // time, hello, games
-                    val card = s.size == Wide && last != null && w >= 330.dp && h >= 60.dp
-                    Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                        Pip(min(h, 64.dp), mood = if (hour in 0..5) 2 else 1)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            FitLine(time, MaterialTheme.typography.headlineSmall, Modifier.fillMaxWidth())
-                            if (1 in kept) FitLine(hello, MaterialTheme.typography.titleSmall, Modifier.fillMaxWidth(), Palette.Peach)
-                            if (2 in kept) FirstFit(games, MaterialTheme.typography.labelMedium, Modifier.fillMaxWidth(), Palette.Muted)
-                        }
-                        if (card) lastCard(Modifier.widthIn(max = 190.dp))
-                    }
-                }
-            }
-        }
+    // The same idle clock as the bottom screen with no widgets (IdleClock): straight on the wallpaper, no card, at any
+    // size (it drops lines and shrinks the clock to fit).
+    WidgetCard(s, m, accent = Palette.Lavender, surface = false, onClick = { if (last != null) play(ctx, last) }) { _, _ ->
+        IdleClock(now, last, total, Modifier.fillMaxSize().padding(6.dp), onLast = last?.let { g -> { play(ctx, g) } })
     }
 }

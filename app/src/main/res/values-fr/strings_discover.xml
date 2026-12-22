@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-fr.md. -->
+<resources>
+    <string name="discover_banner_detail">Essaie de nouveaux looks : la communauté, un ami ou Tandem lui-même.</string>
+    <string name="discover_empty_title">Les looks de Tandem</string>
+    <string name="discover_empty_note">La galerie de la communauté se remplit encore. En attendant, essaie l’un de ceux-ci : A pour l’enfiler, A encore pour l’enlever.</string>
+    <string name="discover_starter_kind">Signé Tandem · à essayer</string>
+    <string name="discover_starter_worn">Tu le portes · A encore pour l’enlever</string>
+    <string name="discover_starter_try">A l’applique tout de suite, sur les deux écrans. Appuie encore sur A pour revenir comme avant ; choisis autre chose et il reste.</string>
+
+    <string name="discover_starter_candy">Nuit bonbon</string>
+    <string name="discover_starter_candy_blurb">Nuit pastel et ses bulles toutes douces, avec les visuels pastel de Tandem pour chaque système. Sucré, calme, très Tandem.</string>
+    <string name="discover_starter_neon">Arcade néon</string>
+    <string name="discover_starter_neon_blurb">Rose vif sur un coucher de soleil synthwave, icônes et visuels néon qui brillent. Pour les sessions tard le soir.</string>
+    <string name="discover_starter_paper">Après-midi papier</string>
+    <string name="discover_starter_paper_blurb">Clair et papier, icônes plates et visuels en papier dessinés à la main. Doux pour les yeux en plein jour.</string>
+    <string name="discover_starter_mono">Minuit mono</string>
+    <string name="discover_starter_mono_blurb">Noir profond, contours blancs, visuels monochromes. Calme, net, et sympa avec la batterie d’un écran OLED.</string>
+    <string name="discover_starter_pixel">Pique-nique pixel</string>
+    <string name="discover_starter_pixel_blurb">Vert citron sur des pixels qui dansent, grosses icônes pixel et curseur qui pulse. Une petite fête rétro.</string>
+    <string name="discover_starter_stars">Verre étoilé</string>
+    <string name="discover_starter_stars_blurb">Cartes en verre dépoli sur un ciel étoilé, lueur bleu ciel et icônes chromées qui brillent.</string>
+</resources>

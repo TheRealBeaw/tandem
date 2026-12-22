@@ -142,4 +142,59 @@ class GridSlotsTest {
         assertEquals(2, GridSlots.firstFree(slots, 0))
         assertEquals(4, GridSlots.firstFree(slots, 3, setOf("a", "b")))
     }
+
+    /** Every item's cells fit the grid and no two items share a cell. */
+    private fun assertNoOverlap(slots: List<String>, lanes: Int, ext: Map<String, GridSlots.Extent>) {
+        val taken = HashSet<Int>()
+        for ((i, k) in slots.withIndex()) {
+            if (k.isEmpty()) continue
+            val c = GridSlots.cells(i, lanes, GridSlots.extentOf(ext, k, lanes))
+            assertTrue("$k at $i runs off the grid", c != null)
+            for (x in c!!) assertTrue("$k at $i overlaps cell $x", taken.add(x))
+        }
+    }
+
+    @Test
+    fun droppingATileOnAnotherSwapsThem() {
+        assertEquals(listOf("d", "b", "c", "a"), GridSlots.swapInto(listOf("a", "b", "c", "d"), 2, emptyMap(), "a", 3))
+        // Onto an empty spot it just moves there.
+        assertEquals(listOf(e, "a", "b"), GridSlots.swapInto(listOf("a", e, "b"), 2, emptyMap(), "a", 1))
+        // Onto itself nothing changes.
+        assertEquals(listOf("a", "b"), GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", 0))
+    }
+
+    @Test
+    fun aWidgetDroppedOnTilesSendsThemToTheCellsItLeft() {
+        val ext = mapOf("w" to GridSlots.Extent(1, 2))
+        val out = GridSlots.swapInto(listOf("w", e, "x", "y"), 2, ext, "w", 2)!!
+        assertEquals(listOf("x", "y", "w"), out)
+        assertNoOverlap(out, 2, ext)
+    }
+
+    @Test
+    fun aTileDroppedOnAWidgetSwapsOnlyWhenTheWidgetFits() {
+        val ext = mapOf("w" to GridSlots.Extent(1, 2))
+        // The widget fits where the tile was: a plain swap.
+        val fits = GridSlots.swapInto(listOf("w", e, "a"), 2, ext, "a", 0)!!
+        assertEquals(listOf("a", e, "w"), fits)
+        assertNoOverlap(fits, 2, ext)
+        // It doesn't (the tile sat in the last lane): refused, nothing is pushed along.
+        assertEquals(null, GridSlots.swapInto(listOf("w", e, "a", "b"), 2, ext, "b", 0))
+    }
+
+    @Test
+    fun aDropOutsideTheGridIsRefused() {
+        val ext = mapOf("w" to GridSlots.Extent(1, 2))
+        assertEquals(null, GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", -1))
+        assertEquals(null, GridSlots.swapInto(listOf("a", "b"), 2, emptyMap(), "a", GridSlots.MAX))
+        // A two-wide widget can't start in the last lane.
+        assertEquals(null, GridSlots.swapInto(listOf("w", e, "a"), 2, ext, "w", 3))
+        // Not on the grid at all.
+        assertEquals(null, GridSlots.swapInto(listOf("a"), 2, emptyMap(), "z", 0))
+    }
+
+    @Test
+    fun aKeyNotShownGivesUpItsSlotToASwap() {
+        assertEquals(listOf("a"), GridSlots.swapInto(listOf("gone", "a"), 2, emptyMap(), "a", 0, setOf("a")))
+    }
 }

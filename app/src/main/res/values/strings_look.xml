@@ -653,6 +653,9 @@
     <string name="look_wall_own_done">%1$s is your wallpaper now</string>
     <string name="look_world_start">Systems open on</string>
     <string name="look_world_start_help">Which tab a system opens on when Console opens folders as System world: Recent (when you have played something there), All games A to Z, or the tab you were on last time.</string>
+    <string name="look_console_recent">Continue row</string>
+    <string name="look_console_recent_help">The Console\'s first row: your games by when you last played them, the ones you haven\'t started yet after. Every game, or only the latest few.</string>
+    <string name="look_console_recent_all">Every game</string>
     <string name="look_world_start_recent">Recent</string>
     <string name="look_world_start_all">All games</string>
     <string name="look_world_start_last">Where I left off</string>

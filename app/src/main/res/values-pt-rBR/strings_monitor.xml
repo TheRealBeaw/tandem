@@ -87,7 +87,15 @@
     <string name="monitor_explain_verdict">O que segura o jogo, a partir do que foi medido: primeiro o calor, depois a memória, a GPU e a CPU, e por fim o ritmo irregular.</string>
     <string name="monitor_sub_help">O que o abre, o tamanho e os cartões</string>
     <string name="monitor_middle">Botão do meio</string>
-    <string name="monitor_middle_help">O que o botão do meio do Thor abre. O painel do Tandem aparece na tela inferior sobre qualquer coisa: taxa de quadros, desempenho, ventoinha, brilho e volume, e os outros botões do portátil a um passo de distância. Aperte de novo para fechar, segure para apagar a tela inferior. Em um Thor com root, o painel da AYN fica desligado enquanto o do Tandem está com o botão, então nunca aparece; ele volta assim que você o escolher aqui, ou se o painel do Tandem parar de responder.</string>
+    <string name="monitor_middle_help">O que o botão do meio do Thor abre. O painel do Tandem aparece na tela inferior sobre qualquer coisa: taxa de quadros, desempenho, ventoinha, brilho e volume, e os outros botões do portátil a um passo de distância. Aperte de novo para fechar, segure para apagar a tela inferior. O painel da própria AYN abre junto e é fechado na hora, a não ser que você o desligue abaixo.</string>
+    <string name="monitor_middle_away">Também quando o Tandem não é a tela inicial</string>
+    <string name="monitor_middle_away_help">Desligado: enquanto outro app for sua tela inicial, o botão do meio abre o painel da própria AYN, como se o Tandem não estivesse instalado. Ligado: o Tandem fica com o botão mesmo assim.</string>
+    <string name="monitor_ayn_off">Desligar o painel da AYN</string>
+    <string name="monitor_ayn_off_help">Precisa do Shizuku. Enquanto o Tandem for sua tela inicial e o painel dele estiver com o botão do meio, o painel da própria AYN fica desligado, então ele nunca pisca junto com o do Tandem. Isso muda uma configuração do app da AYN que continua valendo mesmo sem o Tandem: o Tandem religa o painel da AYN quando você desliga esta opção, devolve o botão ou escolhe outra tela inicial. Desligue esta opção antes de desinstalar o Tandem ou apagar os dados dele.</string>
+    <string name="monitor_ayn_restore">Restaurar o painel da AYN</string>
+    <string name="monitor_ayn_restore_help">O painel da própria AYN está desligado neste Thor, então o botão do meio não consegue abri-lo. Religue agora (precisa do Shizuku).</string>
+    <string name="monitor_ayn_restore_value">Desligado</string>
+    <string name="monitor_ayn_restore_action">Religar</string>
     <string name="monitor_middle_monitor">Painel do Tandem</string>
     <string name="monitor_middle_ayn">Painel da AYN</string>
     <string name="monitor_middle_split">Apertar: Tandem, segurar: AYN</string>

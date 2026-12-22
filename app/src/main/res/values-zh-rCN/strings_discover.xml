@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-zh-CN.md. -->
+<resources>
+    <string name="discover_banner_detail">试穿新风格：来自社区、朋友，或 Tandem 自家。</string>
+    <string name="discover_empty_title">Tandem 自家风格</string>
+    <string name="discover_empty_note">社区画廊还在慢慢充实。先试穿这几套吧：按 A 换上，再按一次 A 换回来。</string>
+    <string name="discover_starter_kind">Tandem 出品 · 可试穿</string>
+    <string name="discover_starter_worn">正在试穿 · 再按 A 换回</string>
+    <string name="discover_starter_try">按 A 两块屏幕立刻换上。再按一次 A 回到原样；选了别的，就一直用着它。</string>
+
+    <string name="discover_starter_candy">糖果之夜</string>
+    <string name="discover_starter_candy_blurb">柔软泡泡的粉彩之夜，配上 Tandem 为每个平台画的马卡龙插画。甜美、安静，最有 Tandem 味。</string>
+    <string name="discover_starter_neon">霓虹街机</string>
+    <string name="discover_starter_neon_blurb">合成波晚霞上的亮粉色，发光的霓虹图标和插画。熬夜开黑专用。</string>
+    <string name="discover_starter_paper">纸上午后</string>
+    <string name="discover_starter_paper_blurb">明亮的纸张质感，扁平图标和手绘风纸艺插画。白天看也不累眼。</string>
+    <string name="discover_starter_mono">午夜黑白</string>
+    <string name="discover_starter_mono_blurb">纯黑底色、白色描边、黑白插画。安静利落，还省 OLED 的电。</string>
+    <string name="discover_starter_pixel">像素野餐</string>
+    <string name="discover_starter_pixel_blurb">飘落的像素配青柠绿，圆滚滚的像素图标和一跳一跳的选中框。一场小小的复古派对。</string>
+    <string name="discover_starter_stars">星空玻璃</string>
+    <string name="discover_starter_stars_blurb">星空下的磨砂玻璃卡片，天蓝色光晕，亮闪闪的铬金属图标。</string>
+</resources>

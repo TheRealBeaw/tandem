@@ -1003,11 +1003,7 @@ fun GameCarouselView(routeKey: String, folders: List<GroupItem>, games: List<Gam
 
 /** The dock's icon shape from Appearance. */
 val dockIconShape: Shape
-    get() = when (Store.settings.look.dockIconShape) {
-        "circle" -> CircleShape
-        "square" -> RoundedCornerShape(4.dp)
-        else -> RoundedCornerShape(14.dp)
-    }
+    get() = dockShapeOf(Store.settings.look.dockIconShape)
 
 val DockStyles: List<Pair<String, String>>
     get() = listOf(
@@ -1115,17 +1111,20 @@ internal fun sectionColor(section: Int): Color = when (section) {
 }
 
 /**
- * The Console's entries: the home's, with its one Continue card opened out into the last few games played (the one
- * running first), so the Continue tab is a row of games to pick up, led by the latest.
+ * The Console's entries: the home's, with its one Continue card opened out into the library as a console home has it
+ * (the one running first, then by last played, never-played games after; Look.consoleRecent caps it, all by default),
+ * so the Continue tab is a row of games to pick up, led by the latest. The row is lazy: only the cards on screen compose.
  */
 @Composable
 private fun consoleEntries(base: List<HomeEntry>): List<HomeEntry> {
     val ctx = LocalContext.current
     val lead = base.firstOrNull { it.key == CONTINUE_ENTRY } ?: return base
-    val recent = io.github.zahakj.tandem.Collections.continuePlaying()
-    return remember(base, recent, Lang.revision.intValue) {
+    val recent = io.github.zahakj.tandem.Collections.byLastPlayed()
+    val limit = Store.settings.look.consoleRecent
+    return remember(base, recent, limit, Lang.revision.intValue) {
         val first = lead.game
-        val games = (listOfNotNull(first) + recent).distinctBy { it.key }.filter { io.github.zahakj.tandem.Privacy.canShow(it) }.take(8)
+        val games = (listOfNotNull(first) + recent).distinctBy { it.key }.filter { io.github.zahakj.tandem.Privacy.canShow(it) }
+            .let { if (limit > 0) it.take(limit) else it }
         val opened = games.mapIndexed { i, g ->
             val lib = Libraries.of(g)
             if (i == 0) lead.copy(key = "c:${g.key}")

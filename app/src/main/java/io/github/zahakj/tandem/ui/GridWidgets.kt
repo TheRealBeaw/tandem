@@ -195,6 +195,8 @@ object GridWidgets {
         mv.span = found.first
         mv.order.clear()
         mv.order.addAll(found.second)
+        mv.base = found.second
+        mv.cursor = -1
         Sounds.toggle()
         Toasts.show(Tx.s(R.string.widgets_sized, name, found.first.label))
     }

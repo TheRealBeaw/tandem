@@ -31,6 +31,7 @@
     <!-- Small badges over a system's art. -->
     <string name="library_systems_badge_off">Désactivé</string>
     <string name="library_systems_badge_no_emulator">Sans émulateur</string>
+    <string name="library_systems_badge_no_core">Sans cœur</string>
     <string name="library_systems_badge_bottom">En bas</string>
     <string name="library_systems_no_games">Pas encore de jeux</string>
 
@@ -122,6 +123,7 @@
     <string name="library_system_emu_make_default">A : par défaut</string>
     <string name="library_system_emu_installed">Installé</string>
     <string name="library_system_emu_get">L’obtenir</string>
+    <string name="library_system_emu_get_core">Télécharger le cœur</string>
     <!-- %1$s is where it comes from, like "Play Store". -->
     <string name="library_system_emu_get_from">L’obtenir · %1$s</string>
     <!-- Under a system's hero on the bottom screen: %1$s is a play time, "3 h 20 min". -->

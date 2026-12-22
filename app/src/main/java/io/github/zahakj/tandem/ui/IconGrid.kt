@@ -203,6 +203,22 @@ data class TileMenuTarget(val key: String, val folder: String?)
  */
 class MovingTile(val key: String, val folder: String?, val order: SnapshotStateList<String>, val original: List<String>) {
     var carried by mutableStateOf(false)
+    /**
+     * The slots the D-pad swaps in ([original], or as a resize left them) and the cell it has reached: [order] is
+     * [base] with the tile swapped into [cursor] (GridSlots.swapInto), so whatever it passes keeps its place.
+     */
+    var base: List<String> = original
+    var cursor = -1
+    /** The lanes [base] is laid out in: the grid can change its rows while a tile is up (the strip makes room). */
+    var lanes = 0
+    /** Lifted by holding A: letting go of A drops it once it has moved (a release right after the lift keeps it up). */
+    var heldA = false
+    /** The item the D-pad rests it on ([base]'s at the cursor), what a rest there arms (GridDrop) and the ring. */
+    var dwellKey: String? = null
+    var dwellAct by mutableStateOf<io.github.zahakj.tandem.data.GridDrop.Action?>(null)
+    var dwellSince = 0L
+    var dwell by androidx.compose.runtime.mutableFloatStateOf(0f)
+    var armed by mutableStateOf(false)
     /** A widget resized while moving (Y): its new size, saved when it is dropped. */
     var span by mutableStateOf<io.github.zahakj.tandem.data.GridSpan?>(null)
 }
@@ -859,6 +875,16 @@ fun IconGridHome(libs: List<PlatformLibrary>) {
     // B while moving (or carrying a tile) puts the tile back; otherwise B on Home goes back to the first tile (never
     // leaves Tandem), past any empty spots.
     val anyMove = IconGrid.moving
+    // A D-pad rest on a tile or folder fills its ring (GridDrop.DWELL_MS), then arms the folder. Idle while nothing is coming.
+    LaunchedEffect(anyMove) {
+        val mv = anyMove ?: return@LaunchedEffect
+        while (IconGrid.moving === mv) {
+            if (mv.dwellAct == null || mv.armed || mv.carried) { kotlinx.coroutines.delay(60); continue }
+            androidx.compose.runtime.withFrameNanos { }
+            mv.dwell = ((android.os.SystemClock.uptimeMillis() - mv.dwellSince).toFloat() / io.github.zahakj.tandem.data.GridDrop.DWELL_MS).coerceIn(0f, 1f)
+            if (mv.dwell >= 1f) { mv.armed = true; Sounds.toggle(true); Feel.thump() }
+        }
+    }
     val homeSelect = IconGrid.selecting?.takeIf { it.folder == null }
     BackHandler(enabled = anyMove != null && (anyMove.folder == null || anyMove.carried)) { cancelMove() }
     // B always ends a move, whichever screen the grid is on: this one is added when the move starts, so it comes
@@ -1118,6 +1144,7 @@ private fun TileGrid(
         else -> -1
     }
     // Pages keep themselves in view (below): a scroll from here would leave the grid between two pages.
+    KeepScrollOnReorder(state, keys, off)
     KeepTileInView(state, if (paged) -1 else keep, vertical, follow = movingIndex >= 0)
     val zoom = rememberTileZoom(m.tile)
     // One ring for the whole grid that travels from tile to tile (TravelRing.kt); not while a tile is being moved.
@@ -1239,7 +1266,8 @@ private fun TileGrid(
                 moving = moving?.key == item.key,
                 onFocus = { onFocus(item) },
                 // Held and moved by touch, it is dragged whole (it keeps its own taps and long press).
-                drag = Modifier.gridTouch(item.key, null, item, span, watchOnly = true).graphicsLayer { alpha = if (lifted) 0.28f else 1f },
+                drag = Modifier.gridTouch(item.key, null, item, span, watchOnly = true).graphicsLayer { alpha = if (lifted) 0.28f else 1f }
+                    .holdToLift { if (IconGrid.moving == null && !GridSelect.on(null)) holdLift(item.key, null, homeShown().slots) },
             ) else CoveredSlot(m.tile, cellH)
         } else {
             // Only the tiles whose mark changes recompose.
@@ -1262,7 +1290,7 @@ private fun TileGrid(
                         canOpen(item) -> { IconGrid.openedFrom = item.key; item.open() }
                     }
                 },
-                onLongClick = { if (IconGrid.moving == null) GridSelect.toggle(null, item.key) },
+                onLongClick = { if (GridSelect.on(null)) GridSelect.toggle(null, item.key) else if (IconGrid.moving == null) holdLift(item.key, null, homeShown().slots) },
                 dragGrid = "".takeIf { item.kind != TileKind.Now },
                 travel = travel,
                 span = tileSpan, cellH = cellH, gap = m.gap, labelRoom = labelRoom,
@@ -1289,7 +1317,7 @@ private fun TileGrid(
     }
     val dropArea = Modifier.onGloballyPositioned { zone.coords = it }
     // Rows and columns hold under a fast or held D-pad: focus moves slot by slot (SlotFocus).
-    val moveKeys = Modifier.onPreviewKeyEvent { e -> moving != null && handleMoveKey(e, lanes, vertical, if (paged) m.cols else 0) || slotKey(e, nav, route, keys, owners, lanes, vertical, state::places) }
+    val moveKeys = Modifier.onPreviewKeyEvent { e -> LiftRelease.take(e) || moving != null && handleMoveKey(e, lanes, vertical, if (paged) m.cols else 0) || slotKey(e, nav, route, keys, owners, lanes, vertical, state::places) }
     val place = reorderPlacement(keys, lanes)
     // The grid scrolls after the highlight itself (FollowSlots), never by focus: pages slide (above), the rest glides.
     val scrolling: @Composable (@Composable () -> Unit) -> Unit = { content -> NoAutoScrolling(content) }
@@ -1329,7 +1357,8 @@ private fun TileGrid(
                 itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
                     // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                     val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
-                    Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = place)).zIndex(if (front || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                    val land = rememberLanding(keys[i])
+                    Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
                 }
                 if (Widgets.homeVisible()) item("widgets", span = { GridItemSpan(maxLineSpan) }) {
                     // Its own row scrolls by focus as before; the grid glides to it (FollowSlots).
@@ -1362,7 +1391,8 @@ private fun TileGrid(
                     itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
                         // Only the tiles gaining or losing focus recompose for their z order, not every visible tile.
                         val front by remember(i) { androidx.compose.runtime.derivedStateOf { i == nav.want } }
-                        Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = place)).zIndex(if (front || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
+                        val land = rememberLanding(keys[i])
+                        Box((if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (front || land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i), contentAlignment = Alignment.Center) { tileContent(i, item) }
                     }
                 }
                 ringLayer()
@@ -1761,6 +1791,7 @@ fun IconTile(
             (if (big) Modifier.size(bigW, bigH) else Modifier.size(tile))
                 .liftOrigin(FolderLooks.cornerOf(item.style, tile, corner) / tile)
                 .then(if (dragGrid != null) Modifier.gridTouch(item.key, dragFrom, item, span.takeIf { big }) else Modifier.touchEntry())
+                .then(if (dragGrid != null) Modifier.dwellRing(dragFrom, item.key) else Modifier)
                 .onFocusChanged {
                     if (it.isFocused) { IconGrid.liftTile = tile; IconGrid.liftCorner = corner; onFocus(); Sounds.move(); reportRing() }
                     else { press.pressed = false; travelRing?.leave(item.key) }
@@ -1813,13 +1844,17 @@ fun IconTile(
     }
 }
 
-/** How long A is held for a long press (marking a tile). */
-private const val LongPressMs = 450L
+/** How long A is held for a long press (lifting a grid tile to move it). */
+private const val LongPressMs = 380L
+
+private val longPressHandler by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
 
 /** A tile's press: shown pressed while A is down; [long] once a long press fired, so its release does nothing. */
 internal class TilePress {
     var pressed by mutableStateOf(false)
     var long = false
+    /** Fires the long press on time, not at the first key repeat (which comes later). */
+    var timer: Runnable? = null
 }
 
 /**
@@ -1832,11 +1867,18 @@ internal fun tileKey(e: KeyEvent, p: TilePress, onClick: () -> Unit, onLong: (()
     val ne = e.nativeKeyEvent
     val held = ne.eventTime - ne.downTime
     if (e.type == KeyEventType.KeyDown) {
-        if (ne.repeatCount == 0) { p.pressed = true; p.long = false }
+        if (ne.repeatCount == 0) {
+            p.pressed = true; p.long = false
+            p.timer?.let(longPressHandler::removeCallbacks)
+            p.timer = if (onLong == null) null else Runnable { if (p.pressed && !p.long) { p.long = true; p.pressed = false; onLong() } }
+                .also { longPressHandler.postDelayed(it, LongPressMs) }
+        }
         else if (onLong != null && p.pressed && !p.long && held >= LongPressMs) { p.long = true; p.pressed = false; onLong() }
         return true
     }
     if (e.type != KeyEventType.KeyUp) return true
+    p.timer?.let(longPressHandler::removeCallbacks)
+    p.timer = null
     val was = p.pressed
     p.pressed = false
     if (p.long) { p.long = false; return true }
@@ -1877,7 +1919,9 @@ internal fun startMove(key: String, folder: String?, current: List<String>, anno
         Toasts.show(Tx.s(R.string.grid_move_sorted, io.github.zahakj.tandem.data.FolderSort.label(it.sort))); return
     }
     IconGrid.selecting = null
-    IconGrid.moving = MovingTile(key, folder, mutableStateListOf<String>().apply { addAll(current) }, current)
+    IconGrid.moving = MovingTile(key, folder, mutableStateListOf<String>().apply { addAll(current) }, current).apply {
+        lanes = (if (folder == null) IconGrid.home else IconGrid.folderShown)?.lanes ?: 0
+    }
     if (announce) Toasts.show(Tx.s(if (GridWidgets.idOf(key) != null) R.string.grid_move_how_widget else R.string.grid_move_how))
 }
 
@@ -1890,6 +1934,17 @@ internal fun pickUp(key: String, folder: String?, current: List<String>) {
     if (IconGrid.moving?.key != key) return
     Feel.thump()
     Sounds.select()
+}
+
+/**
+ * A held on a tile: it lifts into move mode with a buzz, like Y held. The D-pad moves it; letting go of A once it has
+ * moved drops it (let go at once and it stays up: A drops it, B puts it back).
+ */
+internal fun holdLift(key: String, folder: String?, current: List<String>) {
+    if (!grabbable(key)) return
+    pickUp(key, folder, current)
+    IconGrid.moving?.takeIf { it.key == key }?.heldA = true
+    if (IconGrid.moving?.key == key) LiftRelease.pending = true
 }
 
 /** Something Y held can pick up: a tile, not an empty spot, a widget's other cells, Now playing or the Resume page. */
@@ -1948,10 +2003,13 @@ internal fun canOpen(item: GridItem): Boolean {
 /** A drops the moving tile: its slots are saved as they show, placed for [lanes] (and a resized widget's new size). */
 private fun dropMove(lanes: Int) {
     val mv = IconGrid.moving ?: return
+    if (dropMoveIntoFolder(mv)) return
     val order = mv.order.toList()
     val span = mv.span
     val name = IconGrid.menuData?.first?.item(mv.key)?.title
     val moved = GridSlots.trim(order) != GridSlots.trim(mv.original) || span != null
+    // It already sits where it is dropped: no placement glide replays the move.
+    GridDrag.landing = GridDrag.Landing(mv.key, null, 1f)
     IconGrid.moving = null
     Feel.thump()
     if (!moved) { Sounds.select(); return }
@@ -2006,17 +2064,35 @@ internal fun moveTilePage(dir: Int, lines: Int) {
         val own = mv.span?.let { GridSlots.extent(it, IconGrid.vertical) }
         if (own != null) shown.ext + (mv.key to own) else shown.ext
     }
-    var order = mv.order.toList()
-    var moved = false
-    repeat(lines.coerceAtLeast(1)) {
-        val next = GridSlots.step(order, shown.lanes, ext, mv.key, dir, 0, if (home) shown.page else 0) ?: return@repeat
-        order = next
-        moved = true
+    if (!stepMoving(mv, shown.lanes, ext, dir, 0, if (home) shown.page else 0, lines)) { Sounds.error(); return }
+    Sounds.page()
+}
+
+/** The moving tile [times] cells along from where the D-pad has it, swapped with what is there (GridSlots.swapStep). */
+private fun stepMoving(mv: MovingTile, lanes: Int, ext: Map<String, GridSlots.Extent>, dLine: Int, dLane: Int, page: Int, times: Int = 1): Boolean {
+    if (mv.lanes == 0) mv.lanes = lanes
+    else if (mv.lanes != lanes) {
+        // The grid laid itself out again meanwhile: swap in the slots as they show now, not in the old lanes.
+        mv.base = GridSlots.relayout(mv.order.toList(), mv.lanes, lanes, ext)
+        mv.cursor = -1
+        mv.lanes = lanes
     }
-    if (!moved) { Sounds.error(); return }
+    val present = (if (mv.folder == null) IconGrid.home else IconGrid.folderShown)?.present
+    val (cell, order) = GridSlots.swapStep(mv.base, lanes, ext, mv.key, mv.cursor, dLine, dLane, times, present, page) ?: return false
+    mv.cursor = cell
+    // Resting here a moment arms a folder (GridDrop): the ring fills on the moving tile; moving on starts over.
+    val on = mv.base.getOrNull(cell)?.takeIf { it.isNotEmpty() && it != mv.key && (present == null || it in present) }
+    mv.dwellKey = on
+    mv.dwellAct = on?.let {
+        val held = io.github.zahakj.tandem.data.GridDrop.Held(mv.key, GridWidgets.idOf(mv.key) != null, io.github.zahakj.tandem.data.GridTree.folderId(mv.key) != null)
+        io.github.zahakj.tandem.data.GridDrop.dwellAction(held, GridDrag.targetOf(mv.key, it, mv.folder))
+    }
+    mv.dwellSince = android.os.SystemClock.uptimeMillis()
+    mv.dwell = 0f
+    mv.armed = false
     mv.order.clear()
     mv.order.addAll(order)
-    Sounds.page()
+    return true
 }
 
 /**
@@ -2037,7 +2113,15 @@ private fun handleMoveKey(e: KeyEvent, lanes: Int, vertical: Boolean, page: Int 
     if (mv.carried) return false
     val select =e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
     if (select) {
-        if (e.type == KeyEventType.KeyUp) dropMove(lanes)
+        when {
+            // The release of the A that lifted it (held): dropped only once it has gone somewhere, else it stays up.
+            e.type == KeyEventType.KeyUp && mv.heldA -> {
+                mv.heldA = false
+                if (GridSlots.trim(mv.order.toList()) != GridSlots.trim(mv.original)) { dropMove(lanes); Nav.focusTick++ }
+            }
+            e.type == KeyEventType.KeyUp -> dropMove(lanes)
+            e.nativeKeyEvent.repeatCount == 0 -> mv.heldA = false
+        }
         return true
     }
     val (dLine, dLane) = when (e.key) {
@@ -2054,12 +2138,7 @@ private fun handleMoveKey(e: KeyEvent, lanes: Int, vertical: Boolean, page: Int 
         val own = mv.span?.let { GridSlots.extent(it, vertical) }
         if (own != null) shown + (mv.key to own) else shown
     }
-    val next = GridSlots.step(mv.order.toList(), lanes, ext, mv.key, dLine, dLane, page)
-    if (next != null) {
-        mv.order.clear()
-        mv.order.addAll(next)
-        Sounds.move()
-    }
+    if (stepMoving(mv, lanes, ext, dLine, dLane, page)) Sounds.move()
     return true
 }
 
@@ -2892,6 +2971,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                     zone.vertical = true; zone.lanes = cols; zone.keys = keys; zone.owners = IntArray(0)
                     zone.tilePx = with(density) { tile.toPx() }; zone.gapPx = with(density) { gap.toPx() }
                 }
+                KeepScrollOnReorder(state, keys, 0)
                 KeepTileInView(state, keys.indexOf(moving?.takeIf { !it.carried }?.key ?: target), vertical = true, follow = moving != null && !moving.carried, lanes = cols)
                 val place = reorderPlacement(keys, cols)
                 // What's inside rises in one after another as the panel opens (not when scrolled to later).
@@ -2903,7 +2983,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                     LazyVerticalGrid(
                         GridCells.Fixed(cols),
                         Modifier.fillMaxSize().onGloballyPositioned { zone.coords = it }.fadingEdges(state, dpad = false).onPreviewKeyEvent { e ->
-                            moving != null && handleMoveKey(e, cols, vertical = true) || slotKey(e, nav, route, keys, IntArray(0), cols, vertical = true, state::places)
+                            LiftRelease.take(e) || moving != null && handleMoveKey(e, cols, vertical = true) || slotKey(e, nav, route, keys, IntArray(0), cols, vertical = true, state::places)
                         },
                         state = state,
                         contentPadding = PaddingValues(horizontal = 20.dp, vertical = FocusRoom),
@@ -2911,10 +2991,11 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                         verticalArrangement = Arrangement.spacedBy(gap),
                     ) {
                         itemsIndexed(cells, key = { i, _ -> keys[i] }, contentType = { i, it -> cellType(keys[i], it) }) { i, item ->
+                            val land = rememberLanding(keys[i])
                             val fresh = remember { android.os.SystemClock.uptimeMillis() - openedAt < 450 }
                             Box(
                                 // Tiles glide to new places on the same spring as on the home grid (a bulk move, a sort).
-                                (if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = place)).zIndex(if (keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(if (fresh) Modifier.riseIn(fid, 0, 18.dp, 0.82f, delayMs = 70L + minOf(i, 11) * 24L) else Modifier),
+                                (if (isGapKey(keys[i])) Modifier else Modifier.animateItem(placementSpec = if (land != null) null else place).landed(land)).zIndex(if (land != null || keys[i] == moving?.key) 1f else 0f).slotFocus(nav, keys[i], i).then(if (fresh) Modifier.riseIn(fid, 0, 18.dp, 0.82f, delayMs = 70L + minOf(i, 11) * 24L) else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 if (item == null) {
@@ -2949,7 +3030,7 @@ private fun HomeFolderPanel(catalog: GridCatalog) {
                                                 canOpen(item) -> { IconGrid.openedFrom = null; item.open() }
                                             }
                                         },
-                                        onLongClick = { if (IconGrid.moving == null) GridSelect.toggle(fid, item.key) },
+                                        onLongClick = { if (GridSelect.on(fid)) GridSelect.toggle(fid, item.key) else if (IconGrid.moving == null) holdLift(item.key, fid, IconGrid.folderShown?.takeIf { IconGrid.openFolder == fid }?.slots ?: folder.items) },
                                         dragGrid = fid,
                                     )
                                 }
@@ -3235,5 +3316,99 @@ private fun BottomGridHeader(modifier: Modifier) {
                 )
             }
         }
+    }
+}
+
+/**
+ * Keeps the grid where it is when its tiles change places ([keys], lazy index [off] for slot 0). A lazy grid holds on
+ * to its first visible item by key, so a tile moved off the first column (a swap in move mode, a drop) dragged the
+ * whole grid a column along after it, as if everything had reflowed. Here the position stays by index instead: only
+ * the tiles that moved move.
+ */
+@Composable
+private fun KeepScrollOnReorder(state: LazyGridState, keys: List<String>, off: Int) {
+    val last = remember { arrayOfNulls<List<String>>(1) }
+    // After the change is applied and before the grid measures it (as KeepZoomAnchor).
+    androidx.compose.runtime.SideEffect {
+        val prev = last[0]
+        last[0] = keys
+        if (prev == null || prev === keys) return@SideEffect
+        val first = state.firstVisibleItemIndex
+        val k = prev.getOrNull(first - off) ?: return@SideEffect
+        if (keys.getOrNull(first - off) != k) state.requestScrollToItem(first, state.firstVisibleItemScrollOffset)
+    }
+}
+
+/**
+ * A drops the moving tile after a rest armed a folder (GridDrop): into the folder it rests on, or a new folder of the
+ * two (named first). False when nothing is armed: a plain drop (a swap).
+ */
+private fun dropMoveIntoFolder(mv: MovingTile): Boolean {
+    val act = mv.dwellAct?.takeIf { mv.armed } ?: return false
+    val other = mv.dwellKey ?: return false
+    val name = IconGrid.menuData?.first?.item(mv.key)?.title
+    IconGrid.moving = null
+    Feel.thump()
+    when (act) {
+        io.github.zahakj.tandem.data.GridDrop.Action.INTO_FOLDER -> {
+            val fid = io.github.zahakj.tandem.data.GridTree.folderOfTile(IconGridStore.config, other) ?: return true
+            GridUndoUi.run(GridDrag.movedInto(name, IconGridStore.folder(fid)?.name)) { IconGridStore.moveIntoFolder(mv.key, mv.folder, fid) }
+            FocusMemory.remember(routeFor(mv.folder), other)
+            Nav.focusTick++
+            Sounds.confirm()
+        }
+        io.github.zahakj.tandem.data.GridDrop.Action.NEW_FOLDER ->
+            GridDrag.makeFolder(mv.key, other, mv.folder, mv.folder, IconGrid.menuData?.first?.item(mv.key))
+        else -> { Nav.focusTick++; Sounds.back() }
+    }
+    return true
+}
+
+/**
+ * Holding A on a grid widget lifts it into move mode ([onLong]), as on a tile. Watched ahead of the widget (which
+ * takes A itself, as a click on its release): a short press still reaches the widget, and once it lifts, the grid's
+ * move keys take the release.
+ */
+@Composable
+internal fun Modifier.holdToLift(onLong: () -> Unit): Modifier {
+    val latest by androidx.compose.runtime.rememberUpdatedState(onLong)
+    val timer = remember { arrayOfNulls<Runnable>(1) }
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { timer[0]?.let(longPressHandler::removeCallbacks) } }
+    return this.onPreviewKeyEvent { e ->
+        val select = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
+        if (!select) return@onPreviewKeyEvent false
+        if (e.type == KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0) {
+            timer[0]?.let(longPressHandler::removeCallbacks)
+            timer[0] = Runnable { timer[0] = null; latest() }.also { longPressHandler.postDelayed(it, LongPressMs) }
+        } else if (e.type == KeyEventType.KeyUp) {
+            timer[0]?.let(longPressHandler::removeCallbacks)
+            timer[0] = null
+        }
+        false
+    }
+}
+
+/**
+ * The A that lifted a tile or widget by being held ([holdLift]): its key repeats and release belong to the lift, so
+ * whatever ends it (a drop, a folder, B to cancel) the release never reaches the item as a click. A new press of A
+ * means that one ended unseen (another window took it): it goes through as normal.
+ */
+internal object LiftRelease {
+    var pending = false
+
+    /** True when this select-key event ([down]: KeyDown, with [repeat]) is the lifting press's own and is swallowed. */
+    fun take(down: Boolean, repeat: Int): Boolean {
+        if (!pending) return false
+        if (down && repeat == 0) { pending = false; return false }
+        if (!down) pending = false
+        return true
+    }
+
+    fun take(e: KeyEvent): Boolean {
+        val select = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter || e.key == Key.ButtonA
+        if (!select) return false
+        // While the move is still on, its own keys (handleMoveKey) see the release first: drop on letting go.
+        if (IconGrid.moving != null) return false
+        return take(e.type == KeyEventType.KeyDown, e.nativeKeyEvent.repeatCount)
     }
 }

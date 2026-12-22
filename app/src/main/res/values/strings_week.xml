@@ -61,15 +61,15 @@
     <!-- %1$s: a month and year ("August 2026"). -->
     <string name="week_why_waiting">In your backlog since %1$s. This could be its week.</string>
     <string name="week_why_queued">You put this in Up next.</string>
-    <!-- %1$d: days since it was last played (3 to 13); %2$s: play time so far ("6 hours"). -->
+    <!-- %1$d: days since it was last played (3 to 13). The play time is on the line of facts, so not here. -->
     <plurals name="week_why_left_off_days">
-        <item quantity="one">Last played yesterday, with %2$s in it so far.</item>
-        <item quantity="other">Last played %1$d days ago, with %2$s in it so far.</item>
+        <item quantity="one">Last played yesterday. Jump back in?</item>
+        <item quantity="other">Last played %1$d days ago. Jump back in?</item>
     </plurals>
-    <!-- %1$d: weeks since it was last played; %2$s: play time so far. -->
+    <!-- %1$d: weeks since it was last played. -->
     <plurals name="week_why_left_off_weeks">
-        <item quantity="one">Last played a week ago, with %2$s in it so far.</item>
-        <item quantity="other">Last played %1$d weeks ago, with %2$s in it so far.</item>
+        <item quantity="one">Last played a week ago. Jump back in?</item>
+        <item quantity="other">Last played %1$d weeks ago. Jump back in?</item>
     </plurals>
     <!-- %1$s: time left of the main story ("2 h"). -->
     <string name="week_why_time_left">About %1$s left by HowLongToBeat.</string>
@@ -103,12 +103,12 @@
         <item quantity="one">Added yesterday, and not played yet.</item>
         <item quantity="other">Added %1$d days ago, and not played yet.</item>
     </plurals>
-    <!-- %1$s: play time; %2$s: the genre. -->
-    <string name="week_why_your_genre">You\'ve spent %1$s in %2$s. Here are the ones you haven\'t got to.</string>
+    <!-- A game played a little (under an hour) and left. -->
+    <string name="week_why_barely_started">You started this one and never got far. Give it a proper go?</string>
+    <!-- %1$s: the rating out of five ("★ 4.6"). -->
+    <string name="week_why_rated_unstarted">Rated %1$s, and still waiting for its first play.</string>
     <!-- %1$s: a genre the user rarely plays. -->
     <string name="week_why_new_genre">A change of pace: you rarely play %1$s.</string>
-    <!-- %1$s: a genre, picked for the week when nothing has been played yet. -->
-    <string name="week_why_genre_of_week">This week\'s genre: %1$s.</string>
 
     <!-- The reason in a word or two, on a small chip under each cover on the board. -->
     <plurals name="week_chip_days_ago">
@@ -143,10 +143,6 @@
         <item quantity="one">%1$d of %2$d achievement</item>
         <item quantity="other">%1$d of %2$d achievements</item>
     </plurals>
-    <!-- %1$s: a genre; %2$s: the time played in it ("41 hours"). -->
-    <string name="week_fact_genre_time">Your %1$s time: %2$s</string>
-    <!-- %1$s: play time. -->
-    <string name="week_fact_played">%1$s played</string>
 
     <!-- Y on a game on the board. -->
     <string name="week_menu_reroll">Other picks</string>

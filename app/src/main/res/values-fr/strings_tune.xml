@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- French. Look & feel › Fine-tune. See docs/i18n/glossary-fr.md. -->
+<resources>
+    <string name="tune_title">Peaufiner</string>
+    <string name="tune_help">Les petites touches que le thème choisit pour toi : l’épaisseur du curseur, son zoom, les coins des cartes, les icônes du dock et les logos des dossiers.</string>
+    <string name="tune_summary">Curseur : %1$s · coins : %2$s</string>
+    <string name="tune_group_highlight">Curseur et cartes</string>
+
+    <string name="tune_thickness">Épaisseur du curseur</string>
+    <string name="tune_thickness_help">L’épaisseur du contour autour de ce que tu as sélectionné. Tous les contours de Tandem la suivent, celui de cette ligne aussi : fais défiler et regarde-le changer.</string>
+    <string name="tune_thickness_hairline">Fin comme un cheveu</string>
+    <string name="tune_thickness_thin">Fin</string>
+    <string name="tune_thickness_regular">Normal</string>
+    <string name="tune_thickness_bold">Épais</string>
+    <string name="tune_thickness_chunky">Bien gras</string>
+
+    <string name="tune_zoom">Zoom du curseur</string>
+    <string name="tune_zoom_help">À quel point une carte grandit quand tu arrives dessus : pas du tout, un petit coup de pouce ou un grand pop.</string>
+    <string name="tune_zoom_none">Immobile</string>
+    <string name="tune_zoom_nudge">Un soupçon</string>
+    <string name="tune_zoom_lift">Envol</string>
+    <string name="tune_zoom_pop">Pop</string>
+    <string name="tune_zoom_big">Gros pop</string>
+
+    <string name="tune_corners">Coins des cartes</string>
+    <string name="tune_corners_help">L’arrondi des cartes, tuiles et panneaux, du coin bien net au galet tout doux.</string>
+
+    <string name="tune_dock_shape">Forme des icônes du dock</string>
+    <string name="tune_dock_shape_help">La forme dans laquelle le dock découpe les icônes de ses applis.</string>
+
+    <string name="tune_dock_count">Icônes du dock</string>
+    <string name="tune_dock_count_help">Combien d’applis tiennent dans le dock. « Toutes les applis » vient toujours après elles.</string>
+    <plurals name="tune_dock_count_n">
+        <item quantity="one">%1$d appli</item>
+        <item quantity="many">%1$d applis</item>
+        <item quantity="other">%1$d applis</item>
+    </plurals>
+
+    <string name="tune_dock_background">Fond du dock</string>
+    <string name="tune_dock_background_help">Une barre douce derrière les icônes, ou des icônes qui flottent toutes seules. Le style « Icônes seules » n’en a jamais.</string>
+    <string name="tune_dock_background_bar">Barre</string>
+    <string name="tune_dock_background_none">Flottantes</string>
+
+    <string name="tune_folder_logo">Taille du logo des dossiers</string>
+    <string name="tune_folder_logo_help">La largeur du logo d’un système ou d’un dossier sur son visuel, sur l’autre écran. La taille de Tandem convient à la plupart des visuels.</string>
+    <string name="tune_folder_logo_auto">Celle de Tandem</string>
+    <string name="tune_folder_logo_small">Petit</string>
+    <string name="tune_folder_logo_medium">Moyen</string>
+    <string name="tune_folder_logo_large">Grand</string>
+    <string name="tune_folder_logo_huge">Énorme</string>
+</resources>

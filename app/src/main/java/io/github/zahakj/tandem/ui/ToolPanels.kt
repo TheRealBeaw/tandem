@@ -701,7 +701,7 @@ private fun GalleryPanel(l: Legible, ctx: Context, wide: Boolean) {
     val shots = BarGallery.shots
     if (shots.isEmpty()) { PanelEmpty(Tx.s(R.string.bar_gallery_none), l); return }
     val seen = ExtrasStore.settings.barSeen["gallery"] ?: (System.currentTimeMillis() - BarFacts.FIRST_LOOK_MS)
-    val open: (Shot) -> Unit = { s -> openTool(ctx, "gallery") { FocusMemory.remember(Route.Tool("gallery").key, s.file.path) } }
+    val open: (Shot) -> Unit = { s -> openTool(ctx, "gallery") { GalleryUi.landOn = s.file.path; FocusMemory.remember(Route.Tool("gallery").key, s.file.path) } }
 
     @Composable
     fun Thumb(s: Shot, modifier: Modifier, index: Int, more: Int = 0) {

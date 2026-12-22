@@ -5,7 +5,7 @@
 <h3 align="center">The last frontend you'll install.</h3>
 
 <p align="center">
-  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel turning through its boxes, Library changing its order, and Spotlight's rail." width="820">
+  <img src="site/assets/screenshots/demo.webp" alt="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel, Library, Spotlight, and the Gallery growing a screenshot from print to full screen." width="820">
 </p>
 
 <p align="center">

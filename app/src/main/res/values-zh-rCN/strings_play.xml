@@ -57,6 +57,9 @@
     <string name="play_problem_ok">确定</string>
     <string name="play_problem_not_installed">%1$s 还没安装</string>
     <string name="play_problem_not_installed_text">我用 %1$s 来玩 %2$s 游戏。先获取它，打开一次完成设置，然后在 %3$s 上再按一次 A。</string>
+    <string name="play_problem_core_missing">RetroArch 的 %1$s 核心还没安装</string>
+    <string name="play_problem_core_missing_text">我用 RetroArch 的 %1$s 核心来玩 %2$s 游戏。RetroArch 已经装好了，但这个核心还没下载。去那里下载，然后在 %3$s 上再按一次 A。</string>
+    <string name="play_problem_open_retroarch">打开 RetroArch</string>
     <string name="play_problem_no_emulator">%1$s 还没有模拟器</string>
     <string name="play_problem_no_emulator_text">在 ROMs/tandem/platforms.json 里添加一个，或者把 Cocoon 的平台文件放进 ROMs/platforms。</string>
     <string name="play_problem_wont_open">%1$s 没有打开</string>

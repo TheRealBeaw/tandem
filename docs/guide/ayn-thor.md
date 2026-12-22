@@ -34,7 +34,7 @@ Install the APK from [GitHub Releases](https://github.com/ZahakJ/tandem/releases
 
 Tandem draws on both screens: the library on top, details for the highlighted item below. The bottom screen never takes input focus, so the controller keeps driving the library.
 
-![The bottom screen with nothing highlighted: Pip, the time, a greeting, the number of games ready to play and the last game played.](../../site/assets/screenshots/home-bottom.webp "Nothing highlighted: Pip's greeting")
+![The bottom screen with nothing highlighted: a big clock and the date straight on the wallpaper, with the last game played (or the number of games ready) under them.](../../site/assets/screenshots/home-bottom.webp "Nothing highlighted: the clock")
 ![The bottom screen while Pokémon Emerald still runs in the background: its art and logo, Playing and the time in the corner, its chips, and A Resume, Y Close and X Search.](../../site/assets/screenshots/game-bottom.webp "A running game, ready to resume")
 
 ### While you play

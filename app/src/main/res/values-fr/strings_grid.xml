@@ -569,6 +569,7 @@
     <string name="grid_drag_moved_it_into_folder">Déplacement dans le dossier</string>
     <!-- On a tile held over another: let go to make a folder of the two. Keep it short. -->
     <string name="grid_drag_new_folder">+ Dossier</string>
+    <string name="grid_drag_into_folder">→ Dossier</string>
     <string name="grid_hint_mark">En cocher d’autres</string>
     <string name="grid_hint_hold_move">Maintenir : déplacer</string>
     <string name="grid_lift_edit">Modifier</string>

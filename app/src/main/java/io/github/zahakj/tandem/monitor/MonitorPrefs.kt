@@ -46,6 +46,23 @@ data class MonitorSettings(
     /** While one screen is off (the panel's Screens, or a held middle button): the focus lock to put back after. */
     val savedFocus: Int? = null,
     val savedFocusKeys: Int? = null,
+    /**
+     * The middle button is Tandem's even while another app is Home. Off by default: a player who keeps AYN's launcher
+     * gets AYN's own panel on the button, as if Tandem weren't installed (issue #73).
+     */
+    val middleAway: Boolean = false,
+    /**
+     * The player agreed to switch AYN's own panel off while Tandem is Home and answers the middle button (AynPanel.kt),
+     * so it never flashes up with Tandem's. Off by default: without it AYN's panel is never disabled.
+     */
+    val aynOff: Boolean = false,
+    /**
+     * [AynPanel.migrate] has run once for this install: a player who had Tandem as Home with its panel on the middle
+     * button and AYN's panel already off (every older build did that) keeps it off, as agreed.
+     */
+    val aynChecked: Boolean = false,
+    /** Whether Tandem is the Home app, read by [MonitorPrefs.load] each time; never stored. */
+    @kotlinx.serialization.Transient val home: Boolean = true,
 ) {
     val middleMode: MiddleMode get() = MiddleMode.of(middle)
 
@@ -65,11 +82,41 @@ object MonitorPrefs {
 
     private fun file(ctx: Context) = File(dir(ctx), "prefs.json")
 
-    fun load(ctx: Context): MonitorSettings = runCatching { decode(file(ctx).readText()) }.getOrDefault(MonitorSettings())
+    fun load(ctx: Context): MonitorSettings {
+        val known = homeKnown(ctx)
+        val s = runCatching { decode(file(ctx).readText()) }.getOrDefault(MonitorSettings()).copy(home = known == true)
+        if (s.aynChecked) return s
+        // Once, before anything decides about AYN's panel: older builds' Home players keep it off (AynPanel.migrate).
+        // When Home can't be told for sure yet, nothing is stored and AYN's panel is left alone ([AynPanel.action]):
+        // the next load tries again.
+        val pkg = runCatching { ctx.packageManager.getPackageInfo(ctx.packageName, 0) }.getOrNull()
+        val settling = pkg != null && System.currentTimeMillis() - pkg.lastUpdateTime in 0 until SETTLE_MS
+        val upgraded = pkg != null && pkg.lastUpdateTime > pkg.firstInstallTime
+        val m = AynPanel.migrate(s, MonitorDevice.kind(ctx), known, settling, upgraded, AynPanel.enabled(ctx)?.not()) ?: return s
+        save(ctx, m)
+        Log.i(TAG, "AYN's panel: ${if (m.aynOff) "kept off, as an older build had it" else "default"} (Home $known, upgraded $upgraded)")
+        return m
+    }
+
+    /** How long after Tandem is installed or updated a "not Home" answer isn't trusted for [AynPanel.migrate]. */
+    const val SETTLE_MS = 20_000L
+
+    /** Whether Tandem is the default Home app now (none picked yet, another app, or no answer: false). As HomeMode.isDefault. */
+    fun isHome(ctx: Context): Boolean = homeKnown(ctx) == true
+
+    /** [isHome], or null when Android gave no answer. */
+    fun homeKnown(ctx: Context): Boolean? = runCatching {
+        val roles = ctx.getSystemService(android.app.role.RoleManager::class.java)
+        if (roles != null && roles.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) return@runCatching roles.isRoleHeld(android.app.role.RoleManager.ROLE_HOME)
+        ctx.packageManager.resolveActivity(
+            android.content.Intent(android.content.Intent.ACTION_MAIN).addCategory(android.content.Intent.CATEGORY_HOME),
+            android.content.pm.PackageManager.MATCH_DEFAULT_ONLY,
+        )?.activityInfo?.packageName == ctx.packageName
+    }.getOrNull()
 
     /** The settings from the file's text. Keys no longer used (an older build's `mini`) are ignored. */
     fun decode(text: String): MonitorSettings =
-        runCatching { json.decodeFromString<MonitorSettings>(text) }.getOrDefault(MonitorSettings())
+        io.github.zahakj.tandem.data.SafeJson.decode<MonitorSettings>(text, json) ?: MonitorSettings()
 
     /** The file's text for [s]: only what differs from the defaults. */
     fun encode(s: MonitorSettings): String = json.encodeToString(s)

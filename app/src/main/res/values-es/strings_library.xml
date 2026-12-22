@@ -22,6 +22,7 @@
     <string name="library_systems_none">Aún no hay juegos. Abre un sistema en Más sistemas y agrega su carpeta</string>
     <string name="library_systems_badge_off">Desact.</string>
     <string name="library_systems_badge_no_emulator">Sin emulador</string>
+    <string name="library_systems_badge_no_core">Sin núcleo</string>
     <string name="library_systems_badge_bottom">Abajo</string>
     <string name="library_systems_no_games">Aún sin juegos</string>
     <string name="library_settings_systems_title">Sistemas e inicio de juegos</string>
@@ -99,6 +100,7 @@
     <string name="library_system_emu_make_default">A: hacer predeterminado</string>
     <string name="library_system_emu_installed">Instalado</string>
     <string name="library_system_emu_get">Conseguirlo</string>
+    <string name="library_system_emu_get_core">Descargar el núcleo</string>
     <string name="library_system_emu_get_from">Conseguirlo · %1$s</string>
     <string name="library_system_played_in">%1$s jugado aquí</string>
     <string name="library_roots_sd_card">Tarjeta SD %1$s</string>

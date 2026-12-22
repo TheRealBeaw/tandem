@@ -67,7 +67,7 @@ object ControllerStore {
     /** Reads controllers.json again (after a restore). Blocking. */
     fun reload() {
         val d = dir ?: return
-        val s = runCatching { json.decodeFromString<ControllerSettings>(File(d, "controllers.json").readText()) }.getOrDefault(ControllerSettings())
+        val s = SafeJson.read<ControllerSettings>(File(d, "controllers.json"), json) { ControllerSettings() }
         synchronized(this) { apply(s) }
     }
 

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Simplified Chinese. Look & feel › Fine-tune. See docs/i18n/glossary-zh-CN.md. -->
+<resources>
+    <string name="tune_title">细节微调</string>
+    <string name="tune_help">平时交给主题决定的小地方：选中框多粗、放大多少、卡片圆角、程序坞图标和文件夹标志。</string>
+    <string name="tune_summary">选中框%1$s · %2$s</string>
+    <string name="tune_group_highlight">选中框与卡片</string>
+
+    <string name="tune_thickness">选中框粗细</string>
+    <string name="tune_thickness_help">围住当前选项的那圈框有多粗。Tandem 里所有的框都跟着它变，这一行自己的框也是，一边切换一边看吧。</string>
+    <string name="tune_thickness_hairline">发丝细</string>
+    <string name="tune_thickness_thin">细</string>
+    <string name="tune_thickness_regular">标准</string>
+    <string name="tune_thickness_bold">粗</string>
+    <string name="tune_thickness_chunky">超粗</string>
+
+    <string name="tune_zoom">选中放大</string>
+    <string name="tune_zoom_help">停在一张卡片上时它会变大多少：纹丝不动、轻轻一顶，还是“砰”地弹出来。</string>
+    <string name="tune_zoom_none">不放大</string>
+    <string name="tune_zoom_nudge">轻轻一顶</string>
+    <string name="tune_zoom_lift">浮起</string>
+    <string name="tune_zoom_pop">弹出</string>
+    <string name="tune_zoom_big">大大弹出</string>
+
+    <string name="tune_corners">卡片圆角</string>
+    <string name="tune_corners_help">卡片、图块和面板的圆润程度，从利落直角到鹅卵石般圆润。</string>
+
+    <string name="tune_dock_shape">程序坞图标形状</string>
+    <string name="tune_dock_shape_help">程序坞把应用图标裁成什么形状。</string>
+
+    <string name="tune_dock_count">程序坞图标数</string>
+    <string name="tune_dock_count_help">程序坞里放几个应用。“所有应用”总在它们后面。</string>
+    <plurals name="tune_dock_count_n">
+        <item quantity="other">%1$d 个应用</item>
+    </plurals>
+
+    <string name="tune_dock_background">程序坞背景</string>
+    <string name="tune_dock_background_help">图标后面垫一条柔和的底栏，或者让图标自己浮着。程序坞样式为“仅图标”时从不显示背景。</string>
+    <string name="tune_dock_background_bar">底栏</string>
+    <string name="tune_dock_background_none">悬浮</string>
+
+    <string name="tune_folder_logo">文件夹标志大小</string>
+    <string name="tune_folder_logo_help">另一块屏幕上，平台或文件夹图片上的标志有多宽。Tandem 默认的大小适合大多数图片。</string>
+    <string name="tune_folder_logo_auto">默认</string>
+    <string name="tune_folder_logo_small">小</string>
+    <string name="tune_folder_logo_medium">中</string>
+    <string name="tune_folder_logo_large">大</string>
+    <string name="tune_folder_logo_huge">超大</string>
+</resources>

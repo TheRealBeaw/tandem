@@ -129,14 +129,17 @@ object WeekText {
     private fun month(ms: Long) = Dates.text(ms, DateKind.MonthYear)
     private fun stars(rating: Float) = "★ " + "%.1f".format(Lang.locale, rating * 5)
 
-    /** Why the game is here, in a sentence: the bottom screen's big line, and the hero card's. */
-    fun why(p: WeekPick): String = when (val w = p.why) {
+    /**
+     * Why the game is here, in a sentence about the game itself: the bottom screen's big line, and the hero card's.
+     * Null when there is nothing to say that the row's heading doesn't already.
+     */
+    fun why(p: WeekPick): String? = when (val w = p.why) {
         is WeekWhy.Taste -> Tx.s(R.string.week_why_taste, played(w.seconds), w.genre)
         WeekWhy.TopRated -> Tx.s(R.string.week_why_top_rated)
         is WeekWhy.Waiting -> Tx.s(R.string.week_why_waiting, month(w.since))
         WeekWhy.Queued -> Tx.s(R.string.week_why_queued)
-        is WeekWhy.LeftOff -> if (w.days < 14) Tx.p(R.plurals.week_why_left_off_days, w.days, w.days, played(w.seconds))
-            else Tx.p(R.plurals.week_why_left_off_weeks, w.days / 7, w.days / 7, played(w.seconds))
+        is WeekWhy.LeftOff -> if (w.days < 14) Tx.p(R.plurals.week_why_left_off_days, w.days, w.days)
+            else Tx.p(R.plurals.week_why_left_off_weeks, w.days / 7, w.days / 7)
         is WeekWhy.TimeLeft -> Tx.s(R.string.week_why_time_left, hltb(w.seconds))
         is WeekWhy.AchLeft -> Tx.p(R.plurals.week_why_ach_left, w.total, w.earned, w.total)
         is WeekWhy.Short -> Tx.s(R.string.week_why_short, hltb(w.seconds))
@@ -149,8 +152,12 @@ object WeekText {
         is WeekWhy.Untouched -> Tx.s(R.string.week_why_untouched, month(w.since))
         is WeekWhy.Hunt -> Tx.p(R.plurals.week_why_hunt, w.total, w.earned, w.total)
         is WeekWhy.Added -> if (w.days == 0) Tx.s(R.string.week_why_added_today) else Tx.p(R.plurals.week_why_added, w.days, w.days)
-        is WeekWhy.YourGenre -> Tx.s(R.string.week_why_your_genre, played(w.seconds), w.genre)
-        is WeekWhy.NewGenre -> Tx.s(if (w.never) R.string.week_why_genre_of_week else R.string.week_why_new_genre, w.genre)
+        is WeekWhy.YourGenre -> when {
+            w.started -> Tx.s(R.string.week_why_barely_started)
+            w.rating != null -> Tx.s(R.string.week_why_rated_unstarted, stars(w.rating))
+            else -> null
+        }
+        is WeekWhy.NewGenre -> if (!w.never) Tx.s(R.string.week_why_new_genre, w.genre) else w.rating?.let { Tx.s(R.string.week_why_rated_unstarted, stars(it)) }
     }
 
     /** The reason in a word or two, on the chip under a card. */
@@ -170,7 +177,8 @@ object WeekText {
         is WeekWhy.Backlogged -> Tx.s(R.string.week_chip_since, month(w.since))
         is WeekWhy.Untouched -> Tx.s(R.string.week_chip_since, month(w.since))
         is WeekWhy.Added -> if (w.days == 0) Tx.s(R.string.week_chip_new_today) else Tx.p(R.plurals.week_chip_added, w.days, w.days)
-        is WeekWhy.YourGenre, is WeekWhy.NewGenre -> Tx.s(R.string.week_chip_fresh)
+        is WeekWhy.YourGenre -> if (w.started) tag(WeekSlot.Genre) else Tx.s(R.string.week_chip_fresh)
+        is WeekWhy.NewGenre -> Tx.s(R.string.week_chip_fresh)
     }
 
     /** The facts that back it up, for chips on the bottom screen. */
@@ -179,8 +187,6 @@ object WeekText {
             is WeekFact.TimeLeft -> Tx.s(R.string.week_fact_left, hltb(f.seconds))
             is WeekFact.Hltb -> Tx.s(R.string.week_fact_hltb, hltb(f.seconds))
             is WeekFact.Achievements -> Tx.p(R.plurals.week_fact_achievements, f.total, f.earned, f.total)
-            is WeekFact.GenreTime -> Tx.s(R.string.week_fact_genre_time, f.genre, played(f.seconds))
-            is WeekFact.Played -> Tx.s(R.string.week_fact_played, played(f.seconds))
         }
     }
 }
@@ -459,7 +465,7 @@ private fun HeroCard(g: Game, p: WeekPick, modifier: Modifier, onFocus: () -> Un
                         Spacer(Modifier.width(10.dp))
                         Text(g.title, style = MaterialTheme.typography.titleLarge.forNames().onArt(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
-                    Text(WeekText.why(p), style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodyMedium.onArt(), color = Palette.Text, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }
@@ -484,7 +490,7 @@ private fun PickCard(g: Game, p: WeekPick, modifier: Modifier, wide: Boolean, on
                     Text(WeekText.chip(p), style = MaterialTheme.typography.labelSmall, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 Text(g.title, style = MaterialTheme.typography.titleSmall.forNames(), color = Palette.Text, maxLines = if (wide) 1 else 2, overflow = TextOverflow.Ellipsis)
-                if (wide) Text(WeekText.why(p), style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (wide) WeekText.why(p)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Palette.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             }
         }
     }
@@ -510,7 +516,7 @@ fun ColumnScope.WeekReason(game: Game, onArt: Boolean, large: Boolean = false) {
         Text(WeekText.tag(p.slot), style = MaterialTheme.typography.labelLarge.let { if (onArt) it.onArt() else it }, color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
     val big = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleMedium
-    Text(WeekText.why(p), style = big.let { if (onArt) it.onArt() else it }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis)
+    WeekText.why(p)?.let { Text(it, style = big.let { s -> if (onArt) s.onArt() else s }, maxLines = if (large) 3 else 2, overflow = TextOverflow.Ellipsis) }
     val facts = WeekText.facts(p).take(3)
     if (facts.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         for (f in facts) if (onArt) Pill(f, Palette.readable(Palette.Sky), Modifier.darkChip()) else Pill(f, Palette.Sky)

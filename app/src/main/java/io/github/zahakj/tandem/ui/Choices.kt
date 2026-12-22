@@ -98,9 +98,15 @@ internal fun labelWidth(s: String): Int = s.sumOf { if (CjkBreaks.isCjk(it)) 2 e
  * [labels] side by side in a rounded track, the [selected] one lit by a pill that slides to it. [onPick] makes each
  * option tappable; the D-pad is the row's (see [SegmentRow], SettingRowCard). Given a width, the options share it;
  * without one each gets the width of the longest (within what the row leaves), so the track sits at the end of a row.
+ * With [art], each option is a small picture of itself instead of its name (a ring's thickness, a corner, a shape),
+ * drawn in the ink it is given: dark on the lit pill, light on the track.
  */
 @Composable
-fun SegmentTrack(labels: List<String>, selected: Int, color: Color, modifier: Modifier = Modifier, onPick: ((Int) -> Unit)? = null) {
+fun SegmentTrack(
+    labels: List<String>, selected: Int, color: Color, modifier: Modifier = Modifier,
+    art: (@Composable (i: Int, ink: Color) -> Unit)? = null,
+    onPick: ((Int) -> Unit)? = null,
+) {
     if (labels.isEmpty()) return
     val n = labels.size
     val at by animateFloatAsState(selected.coerceIn(0, n - 1).toFloat(), Motion.focus(), label = "segment")
@@ -118,10 +124,11 @@ fun SegmentTrack(labels: List<String>, selected: Int, color: Color, modifier: Mo
                 Box(
                     Modifier.fillMaxHeight()
                         .then(if (onPick != null) Modifier.clip(RoundedCornerShape(50)).clickable(remember { MutableInteractionSource() }, null) { pick?.invoke(i) } else Modifier)
-                        .padding(horizontal = 10.dp),
+                        .padding(horizontal = if (art != null) 7.dp else 10.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    ShrinkToFit { Text(label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1) }
+                    if (art != null) art(i, ink)
+                    else ShrinkToFit { Text(label, style = MaterialTheme.typography.labelLarge, color = ink, maxLines = 1) }
                 }
             }
         },

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Get a look's front door on Look & feel, and Tandem's own looks to try on while the community gallery fills up. -->
+<resources>
+    <string name="discover_banner_detail">Try on new looks: the community\'s, a friend\'s, or Tandem\'s own.</string>
+    <string name="discover_empty_title">Tandem\'s own looks</string>
+    <string name="discover_empty_note">The community gallery is still filling up. Meanwhile, try one of these on: A wears it, A again takes it off.</string>
+    <string name="discover_starter_kind">By Tandem · try it on</string>
+    <string name="discover_starter_worn">Wearing it · A again takes it off</string>
+    <string name="discover_starter_try">A puts it on at once, both screens. Press A on it again to go back to how things were; anything else you pick keeps it.</string>
+
+    <string name="discover_starter_candy">Candy Night</string>
+    <string name="discover_starter_candy_blurb">Pastel Night with its soft blobs and Tandem\'s pastel art for every system. Sweet, calm, very Tandem.</string>
+    <string name="discover_starter_neon">Neon Arcade</string>
+    <string name="discover_starter_neon_blurb">Hot pink on a synthwave sunset, glowing neon icons and art. For late-night sessions.</string>
+    <string name="discover_starter_paper">Paper Afternoon</string>
+    <string name="discover_starter_paper_blurb">Light and papery, flat icons and hand-drawn paper art. Easy on the eyes in daylight.</string>
+    <string name="discover_starter_mono">Midnight Mono</string>
+    <string name="discover_starter_mono_blurb">True black, white outlines, mono art. Quiet, sharp, and kind to an OLED battery.</string>
+    <string name="discover_starter_pixel">Pixel Picnic</string>
+    <string name="discover_starter_pixel_blurb">Lime on drifting pixels, chunky pixel icons and a pulsing highlight. A little retro party.</string>
+    <string name="discover_starter_stars">Starry Glass</string>
+    <string name="discover_starter_stars_blurb">Frosted glass cards over a starfield, sky-blue glow and shiny chrome icons.</string>
+</resources>

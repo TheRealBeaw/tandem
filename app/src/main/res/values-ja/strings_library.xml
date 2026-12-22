@@ -23,6 +23,7 @@
     <string name="library_systems_none">ゲームはまだありません。「ほかの機種」で機種を開いて、フォルダを追加してください</string>
     <string name="library_systems_badge_off">オフ</string>
     <string name="library_systems_badge_no_emulator">エミュなし</string>
+    <string name="library_systems_badge_no_core">コアなし</string>
     <string name="library_systems_badge_bottom">下画面</string>
     <string name="library_systems_no_games">ゲームはまだありません</string>
 
@@ -101,6 +102,7 @@
     <string name="library_system_emu_make_default">A：デフォルトにする</string>
     <string name="library_system_emu_installed">インストール済み</string>
     <string name="library_system_emu_get">入手する</string>
+    <string name="library_system_emu_get_core">コアを入手</string>
     <string name="library_system_emu_get_from">入手する · %1$s</string>
     <string name="library_system_played_in">ここで%1$sプレイ</string>
 

@@ -148,7 +148,7 @@ object Handbook {
             if (file != null) return
             val f = File(ctx.filesDir, "handbook.json")
             file = f
-            saved = runCatching { json.decodeFromString<Saved>(f.readText()) }.getOrDefault(Saved())
+            saved = SafeJson.read<Saved>(f, json) { Saved() }
         }
 
         /** The page read last, if any. */

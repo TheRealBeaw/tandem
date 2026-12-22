@@ -13,6 +13,8 @@ import androidx.compose.runtime.setValue
 object RetroArchCores {
     private const val CORE_EXTRA = "LIBRETRO"
     private const val PACKAGE = "{package}"
+    /** Away from Tandem for less than this, nobody has downloaded a core in RetroArch. */
+    private const val AWAY_MS = 5_000L
 
     /** The core files found in each cores folder; a folder that couldn't be read is not here. */
     private var listed by mutableStateOf<Map<String, Set<String>>>(emptyMap())
@@ -28,6 +30,35 @@ object RetroArchCores {
 
     /** The core's own name in a player called "RetroArch · Genesis Plus GX": what follows the dot. */
     fun coreName(spec: LaunchSpec): String = spec.name.substringAfter("· ", spec.name).trim()
+
+    // The last time Tandem went to the background and the last listing (elapsedRealtime, 0 = never), and RetroArch's
+    // lastUpdateTime per package at that listing: an update can move or clear its cores.
+    @Volatile private var leftAt = 0L
+    private var listedAt = 0L
+    private var updated = emptyMap<String, Long>()
+
+    /** Tandem went to the background, where RetroArch may be opened to download a core. */
+    fun left() { leftAt = android.os.SystemClock.elapsedRealtime() }
+
+    /**
+     * [refresh] on coming back, but only when the cores could have changed: RetroArch is installed, and this is the first
+     * listing, Tandem was away long enough to download a core there, or RetroArch was updated. A dialog or a quick
+     * swap back from a game doesn't ask root to list folders again. Blocking (package manager, Shizuku): off the main thread.
+     */
+    @Synchronized
+    fun refreshIfStale(ctx: android.content.Context, specs: Collection<LaunchSpec>) {
+        val pkgs = specs.filter { core(it) != null && Emulators.isInstalled(it.packageName) }.map { it.packageName }.toSet()
+        if (pkgs.isEmpty()) return
+        val now = android.os.SystemClock.elapsedRealtime()
+        val stamps = pkgs.associateWith { runCatching { ctx.packageManager.getPackageInfo(it, 0).lastUpdateTime }.getOrDefault(0L) }
+        val away = leftAt != 0L && now - leftAt >= AWAY_MS
+        if (listedAt != 0L && !away && stamps == updated) return
+        refresh(specs)
+        // Nothing read (no root yet: Shizuku binds a moment after start) is tried again on the next resume.
+        listedAt = if (listed.isEmpty()) 0L else now
+        updated = stamps
+        leftAt = 0L
+    }
 
     /** Lists the cores folders of [specs] again. Blocking (Shizuku): call off the main thread. */
     fun refresh(specs: Collection<LaunchSpec>) {

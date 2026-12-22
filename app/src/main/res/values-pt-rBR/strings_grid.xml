@@ -446,6 +446,7 @@
     <string name="grid_drag_moved_it_into">Movido para %1$s</string>
     <string name="grid_drag_moved_it_into_folder">Movido para a pasta</string>
     <string name="grid_drag_new_folder">+ Pasta</string>
+    <string name="grid_drag_into_folder">→ Pasta</string>
     <string name="grid_hint_mark">Marcar mais</string>
     <string name="grid_hint_hold_move">Segurar: mover</string>
     <string name="grid_lift_edit">Editar</string>

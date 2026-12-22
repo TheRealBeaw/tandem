@@ -479,12 +479,19 @@ private fun GameSpot(s: Spot, game: Game, shift: () -> Float, front: () -> Float
             FactsLine(
                 game, MaterialTheme.typography.labelLarge.onArt(), Color.White.copy(alpha = 0.9f),
                 Modifier.widthIn(max = textW).riseIn(game.key, delayMs = 300, distance = 14.dp, fromScale = 0.96f),
-                extra = if (resumable) Tx.s(R.string.home_spot_running) else playProgress(meta),
+                extra = if (resumable) Tx.s(R.string.home_spot_running) else playedFact(meta),
             )
-            TrophyStatusLine(
-                game, MaterialTheme.typography.labelLarge.onArt(), onArt = true,
-                modifier = Modifier.widthIn(max = textW).padding(top = 4.dp).riseIn(game.key, delayMs = 330, distance = 14.dp, fromScale = 0.96f), fetch = false,
-            )
+            // Measured where it sits: on bright art (LeafGreen's white cap) a soft shade of the art's own dark colour
+            // comes in behind it and its glow grows, so the coloured words read; on dark art nothing changes.
+            val trophySpot = rememberArtSpot(white = true)
+            Box(Modifier.widthIn(max = textW).padding(top = 4.dp).artScrim(trophySpot, ArtScrim.Soft)) {
+                ProvideArtNeed(trophySpot) {
+                    TrophyStatusLine(
+                        game, MaterialTheme.typography.labelLarge.artText(), onArt = true, lightWords = true,
+                        modifier = Modifier.riseIn(game.key, delayMs = 330, distance = 14.dp, fromScale = 0.96f),
+                    )
+                }
+            }
             // On this week's board: why it is there, large, with the facts behind it, in place of the story.
             if (WeekBoardOn.pickOf(game) != null) {
                 Column(

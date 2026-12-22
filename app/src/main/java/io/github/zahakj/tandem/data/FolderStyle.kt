@@ -153,7 +153,9 @@ fun IconGridConfig.pruneStyles(): IconGridConfig {
 object GridJson {
     val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
     /** Older files are moved over to folder shortcuts as they are read (GridTree.migrate). */
-    fun decode(text: String): IconGridConfig = GridTree.migrate(runCatching { json.decodeFromString<IconGridConfig>(text) }.getOrDefault(IconGridConfig()))
+    fun decode(text: String): IconGridConfig = GridTree.migrate(SafeJson.decode<IconGridConfig>(text, json) ?: IconGridConfig())
+    /** icon-grid.json, value by value (SafeJson); null when it is missing or nothing in it could be read. */
+    fun read(file: java.io.File): IconGridConfig? = SafeJson.load<IconGridConfig>(file, json).value?.let(GridTree::migrate)
     fun encode(config: IconGridConfig): String = json.encodeToString(config)
 }
 

@@ -39,12 +39,12 @@
     <string name="week_why_waiting">Na sua fila desde %1$s. Esta pode ser a semana dele.</string>
     <string name="week_why_queued">Você colocou este em “Próximos”.</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="one">Jogado pela última vez ontem, com %2$s até agora.</item>
-        <item quantity="other">Jogado pela última vez há %1$d dias, com %2$s até agora.</item>
+        <item quantity="one">Jogado pela última vez ontem. Bora continuar?</item>
+        <item quantity="other">Jogado pela última vez há %1$d dias. Bora continuar?</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="one">Jogado pela última vez há uma semana, com %2$s até agora.</item>
-        <item quantity="other">Jogado pela última vez há %1$d semanas, com %2$s até agora.</item>
+        <item quantity="one">Jogado pela última vez há uma semana. Bora continuar?</item>
+        <item quantity="other">Jogado pela última vez há %1$d semanas. Bora continuar?</item>
     </plurals>
     <string name="week_why_time_left">Faltam cerca de %1$s, segundo o HowLongToBeat.</string>
     <plurals name="week_why_ach_left">
@@ -68,9 +68,9 @@
         <item quantity="one">Adicionado ontem, e ainda não jogado.</item>
         <item quantity="other">Adicionado há %1$d dias, e ainda não jogado.</item>
     </plurals>
-    <string name="week_why_your_genre">Você passou %1$s em %2$s. Aqui estão os que você ainda não jogou.</string>
+    <string name="week_why_barely_started">Você começou e não foi muito longe. Que tal dar uma chance de verdade?</string>
+    <string name="week_why_rated_unstarted">Nota %1$s, e ainda esperando a primeira jogatina.</string>
     <string name="week_why_new_genre">Uma mudança de ritmo: você raramente joga %1$s.</string>
-    <string name="week_why_genre_of_week">O gênero da semana: %1$s.</string>
     <plurals name="week_chip_days_ago">
         <item quantity="one">Ontem</item>
         <item quantity="other">Há %1$d dias</item>
@@ -97,8 +97,6 @@
         <item quantity="one">%1$d de %2$d conquista</item>
         <item quantity="other">%1$d de %2$d conquistas</item>
     </plurals>
-    <string name="week_fact_genre_time">Seu tempo em %1$s: %2$s</string>
-    <string name="week_fact_played">%1$s jogados</string>
     <string name="week_menu_reroll">Outras sugestões</string>
     <string name="week_menu_reroll_help">Sorteia de novo esta linha de Esta semana, um pouco mais adiante na lista. O X também faz isso.</string>
     <string name="week_menu_not_for_me">Não sugerir este</string>

@@ -26,19 +26,19 @@ Chaque ligne a son petit pictogramme, pour retrouver un réglage rien qu’à so
 
 ## Apparence
 
-Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allure de Tandem et la façon dont il s’affiche, quelle que soit ta disposition. La page s’ouvre sur la galerie des thèmes et celle des packs de thèmes ; voir [Thèmes](themes.md).
+Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allure de Tandem et la façon dont il s’affiche, quelle que soit ta disposition. La page s’ouvre sur la galerie des thèmes et celle des packs de thèmes ; voir [Thèmes](themes.md). Tout en haut, la carte **Trouver un look** (de nouveaux looks à essayer), et sous les packs de thèmes, la galerie **Mes configs** (des accueils entiers enregistrés sous un nom ; voir [Mes configs](themes.md#setups)).
 
 | Groupe | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- | --- |
 | Couleur | Couleur d’accent | du thème | Ta couleur à toi pour les interrupteurs et le curseur. <kbd>◀</kbd> / <kbd>▶</kbd> essaie les pastilles ; <kbd>A</kbd> les montre toutes en cartes, et **Saisir une couleur…** accepte n’importe laquelle, comme `#FF7AB6`. |
 | Couleur | Style du curseur | du thème | Comment l’élément sélectionné est marqué : Lueur, Contour, Relief ou Pulsation. |
 | Couleur | Matière | du thème | De quoi sont faites les cartes : Plein, Verre dépoli ou Contours. |
+| Couleur | Peaufiner › | | Ouvre **Peaufiner** (plus bas) : l’épaisseur et le zoom du curseur, les coins des cartes, les icônes du dock et les logos des dossiers. |
 | Fond, icônes et animations | Fond d’écran › | | Ouvre **Fond d’écran** (plus bas). |
 | Fond, icônes et animations | Icônes des systèmes › | | Ouvre **Icônes des systèmes** (plus bas). |
 | Fond, icônes et animations | Icônes des applis › | | Ouvre **Icônes des applis** (plus bas). |
 | Fond, icônes et animations | Animations › | | Ouvre **Animations** (plus bas). |
 | Partager | Partager mon look | | Emballe tout ton look dans un seul fichier `.tandem` : thème, couleurs, fond d’écran, icônes, disposition et sons, jamais tes jeux ni tes comptes. Voir [Partager un look](themes.md#sharing-looks). |
-| Partager | Trouver un look | | Le look de quelqu’un d’autre, depuis un fichier, un lien ou la galerie de la communauté. Voir [Partager un look](themes.md#sharing-looks). |
 | Langue | Langue | Langue du système | La langue que parle Tandem : Langue du système (celle d’Android), English, العربية, 日本語, 简体中文, Français, Español ou Português (Brasil), chacune écrite dans sa propre langue. Les deux écrans changent en même temps. En العربية, tous les écrans passent en miroir et se lisent de droite à gauche : Start arrive par la droite, le panneau latéral (R2) par la gauche, et Gauche sur la croix va vers l’option, la jaquette ou la page suivante (dans le sens de la flèche à l’écran). Le texte pas encore traduit s’affiche en anglais. Sous Android 13 et plus, c’est le même réglage que Paramètres › Applications › Tandem › Langue dans Android. |
 | Langue | Calendrier | Grégorien | Le calendrier des dates affichées : Grégorien, Hégirien (Umm al-Qura), Chinois (le calendrier lunaire), Grégorien + hégirien ou Grégorien + chinois. Chaque carte montre la date du jour dans ce calendrier. Toutes les dates suivent, sur les deux écrans à la fois : les horloges et le widget horloge, le panneau latéral (R2), l’écran du bas, l’économiseur d’écran, les stats, les trophées, les sessions de jeu, le journal, les sauvegardes, les dates de déblocage Steam. Avec deux calendriers, la seconde date se place à côté de la grégorienne, ou sur une ligne plus petite en dessous quand la place manque (le widget horloge, le panneau latéral, l’écran du bas) ; une carte de trophée et les plaques de la vitrine n’ont de place que pour le calendrier principal. « Il y a 5 minutes » reste tel quel. Les dates ne changent qu’à l’affichage : ce que Tandem enregistre, les noms de fichiers et les stats de jeu exportées restent en grégorien. La recherche le trouve avec calendar, hijri, islamic, lunar ou chinese. |
 | Repartir de zéro | Réinitialiser le look | | Retour au look d’origine de Tandem (Nuit pastel) : thème, disposition, fonds d’écran, icônes et animations. Tes boutons, écrans, sons, musique et ta bibliothèque ne bougent pas. Maintiens <kbd>A</kbd> pour confirmer ; une sauvegarde automatique est faite avant. |
@@ -81,6 +81,20 @@ Couleurs, fond d’écran, icônes, animations, langue et calendrier : l’allu
 | Titres flottants | Activé | Logos, icônes et titres flottent doucement et apparaissent en montant quand ils changent. |
 | Intensité des animations | Normale | Jusqu’où ça flotte et ça rebondit : Discrète, Normale ou Pétillante. |
 | Animation d’inversion | Éparpiller | Comment les écrans échangent leur place : Éparpiller, Pousser, Retourner, Profondeur, Fondu ou Instantané. |
+
+**Apparence › Peaufiner**
+
+Les petites touches que le thème choisit d’habitude. Chaque ligne montre ses choix en petites images d’eux-mêmes (un contour de chaque épaisseur, un coin de chaque arrondi, chaque forme) : <kbd>◀</kbd> / <kbd>▶</kbd> passent de l’un à l’autre, et le panneau latéral joue chacun sur un croquis de l’accueil. Le curseur change partout d’un coup, même autour de la ligne où tu es. La marque de Pip laisse le choix au thème (ou à Tandem).
+
+| Paramètre | Par défaut | Ce que ça fait |
+| --- | --- | --- |
+| Épaisseur du curseur | du thème | L’épaisseur du contour autour de ce qui est sélectionné : Fin comme un cheveu, Fin, Normal, Épais ou Bien gras. Tous les contours de Tandem la suivent (le curseur « Soulevé » n’en a pas). |
+| Zoom du curseur | du thème | À quel point une carte grandit quand tu arrives dessus : Immobile, Un soupçon, Envol, Pop ou Gros pop. |
+| Coins des cartes | du thème | L’arrondi des cartes, tuiles et panneaux, du coin net au galet tout doux. La grille d’icônes a son propre **Arrondi des icônes**. |
+| Forme des icônes du dock | Arrondi | La forme des icônes du dock : Arrondi, Cercle ou Carré. Le panneau latéral la montre avec les applis de ton propre dock. |
+| Icônes du dock | 8 applis | Combien d’applis dans le dock, de 3 à 8 ; « Toutes les applis » vient toujours après. |
+| Fond du dock | Barre | Une barre douce derrière les icônes, ou des icônes qui flottent seules (le style « Icônes seules » n’en a jamais). |
+| Taille du logo des dossiers | Celle de Tandem | La largeur du logo d’un système ou d’un dossier sur son visuel, sur l’autre écran : celle de Tandem, Petit, Moyen, Grand ou Énorme. |
 
 ## Accueil et disposition
 
@@ -130,6 +144,7 @@ De quoi est fait l’accueil, et comment les jeux s’affichent dans un système
 | --- | --- | --- |
 | Les dossiers s’ouvrent en <!-- row: Games view --> | Celui de la disposition | Comment un système ou une collection s’ouvre avec la disposition en cours : Grille, Liste, Carrousel, Étagère (des tranches sur une bibliothèque) ou Boîtier (des cartouches dans un boîtier), et sur Console, **Monde du système**. Chaque disposition garde le sien : Rayons ouvre les dossiers sur une étagère, Carrousel en carrousel, Bibliothèque en liste, Console dans le monde du système, les autres en grille, jusqu’à ce que tu en choisisses un autre. La pastille de vue dans la barre du haut les fait défiler aussi. |
 | Les systèmes s’ouvrent sur | Récents | L’onglet sur lequel un système s’ouvre quand Console ouvre les dossiers en **Monde du système** : **Récents** (si tu y as déjà joué), **Tous les jeux** de A à Z, ou **Là où je m’étais arrêté** (l’onglet où tu étais la dernière fois). |
+| Rangée Continuer | Tous les jeux | Sur Console, la rangée Continuer : tes jeux selon ta dernière partie, puis ceux que tu n’as pas encore commencés. **Tous les jeux**, ou seulement les 8, 20 ou 50 plus récents. |
 | Taille de la grille | Moyenne | Petite, Moyenne, Grande, Énorme, ou fixée de 4 à 8 colonnes. |
 | Forme des cartes | Arrondie | Arrondie, Carrée, Ronde, Jaquette (haute) ou Large. |
 | Style de l’étagère | Bois | Le meuble derrière la vue Étagère : Bois, Mate (les couleurs du thème) ou Ouverte (juste un fin trait d’étagère). |
@@ -179,6 +194,9 @@ Quel écran montre quoi, quand tu navigues et quand tu joues.
 | Paramètre | Par défaut | Ce que ça fait |
 | --- | --- | --- |
 | Le bouton central ouvre | Acolyte | En jeu, ce que le bouton central (ou ton bouton du moniteur) affiche sur l’écran du bas : l’**Acolyte**, avec le Moniteur un cran plus loin, ou directement le **Moniteur**. Hors jeu, c’est toujours le Moniteur. Voir [Le bouton central](monitor.md#the-middle-button). |
+| Même quand Tandem n’est pas l’écran d’accueil | Désactivé | Sur une AYN Thor : si le bouton central reste à Tandem quand une autre app est ton écran d’accueil. Désactivé, c’est le panneau d’AYN qui répond, comme si Tandem n’était pas installé ; il revient à Tandem dès que Tandem est l’écran d’accueil. |
+| Couper le panneau d’AYN | Désactivé | Sur une AYN Thor, avec Shizuku : tant que Tandem est l’écran d’accueil et que son panneau a le bouton central, le panneau d’AYN est coupé et ne surgit jamais avec celui de Tandem. Il revient dès que tu désactives ceci, rends le bouton ou choisis un autre écran d’accueil. Android garde ce changement même sans Tandem : désactive-le avant de désinstaller Tandem ou d’effacer ses données. Voir [Le panneau d’AYN](monitor.md#ayns-panel). |
+| Rétablir le panneau d’AYN | (seulement si besoin) | Apparaît quand le panneau d’AYN est coupé alors qu’il ne devrait pas l’être (les anciennes versions de Tandem le coupaient chez tout le monde) : le rallume tout de suite. |
 | Applis de l’acolyte | Ton navigateur et Discord | Les quelques applis (trois au plus) de la rangée de l’acolyte, qui s’ouvrent sur l’écran du bas à côté du jeu ; A sur une appli l’ajoute ou la retire. **Choisir les applis** dans l’acolyte (Y sur sa rangée) fait la même chose. |
 | Ta voix dans les clips | Activé | Les clips de 15 secondes de l’acolyte enregistrent ton micro en plus du son du jeu. |
 | Avis de capture | Activé | Une petite carte avec une miniature en haut de l’écran du bas quand une capture d’écran ou un clip est enregistré, jamais par-dessus le jeu. Désactivé, les captures s’enregistrent en silence ; une capture ratée dit quand même pourquoi. |

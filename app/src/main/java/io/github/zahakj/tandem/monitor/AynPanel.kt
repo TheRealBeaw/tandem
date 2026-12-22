@@ -25,11 +25,15 @@ import java.io.RandomAccessFile
  *   alone when one of its components changes. So what counts is what runs (`dumpsys activity services`), not what is
  *   stored: an assistant whose service runs while it should be off (or the other way round) is restarted ([set]).
  *
- * So Tandem lends the button to AYN exactly when AYN should have it ([aynWanted]): when the player chose AYN, and when
- * Tandem's panel isn't answering. Otherwise TccServices is off, and a screen turned off is covered by Tandem itself.
- * Should AYN's panel open with Tandem's all the same, the press closes it and puts its service back off
- * ([closeIfOpen]). Without root nothing is disabled; then AYN's panel, opened by the same press, is closed again,
- * which shows it for a moment.
+ * Disabling another maker's component is stored by Android and outlives Tandem: an uninstall, cleared data or a crash
+ * would leave the Thor without AYN's panel. So it is done only when all of these hold ([decide], tested in
+ * AynPanelTest): Tandem is the default Home, the middle button is Tandem's (Tandem's panel answering it), and the player
+ * agreed, in Settings, to switch AYN's panel off (`MonitorSettings.aynOff`, off unless turned on). Without that
+ * agreement AYN's panel is never touched: opened by the same press as Tandem's, it is closed again ([closeIfOpen]),
+ * which shows it for a moment. Whenever the three no longer hold and AYN's panel is found switched off (by this build
+ * or an older one, issue #73), it is switched back on: when the button changes hands, when Tandem resumes, at boot and
+ * after an update (MonitorStarter, without the monitor's service), when Shizuku comes up (TandemApplication), and when
+ * the monitor crashes or goes.
  */
 object AynPanel {
     const val PACKAGE = "com.odin.dualscreen.assistant"
@@ -44,6 +48,75 @@ object AynPanel {
      * own cover now: turning AYN's service on for it restarted AYN's assistant, which flickered the screen.)
      */
     fun aynWanted(mode: MiddleMode, tandemAnswers: Boolean): Boolean = mode == MiddleMode.Ayn || !tandemAnswers
+
+    /**
+     * What to do about AYN's panel service, from [isHome] (Tandem is the default Home), [featureOn] (the middle button is
+     * Tandem's and Tandem's panel answers), [consent] (the player agreed to switch AYN's panel off) and [aynDisabled]
+     * (AYN's panel service is stored as off now; null: not an AYN handheld). Off only when all three hold; switched back
+     * on whenever they don't and it is off; otherwise never touched.
+     */
+    fun decide(isHome: Boolean, featureOn: Boolean, consent: Boolean, aynDisabled: Boolean?): AynAction = when {
+        aynDisabled == null -> AynAction.Leave
+        isHome && featureOn && consent -> AynAction.Disable
+        aynDisabled -> AynAction.Restore
+        else -> AynAction.Leave
+    }
+
+    /**
+     * Once per install ([MonitorSettings.aynChecked]), before [decide] first acts: a player with Tandem as Home and the
+     * middle button Tandem's (the defaults count) had AYN's panel switched off by every older build that could, so it
+     * counts as agreed ([MonitorSettings.aynOff]) and nothing changes for them. Told by AYN's panel being off now, or by
+     * this being an update ([upgraded]): an older build may have switched AYN's panel back on as it was replaced. Anyone
+     * else keeps the default. Null (nothing stored, AYN's panel left alone, asked again at the next load) while Home
+     * can't be told for sure: no answer from Android ([home] null), or "not Home" in the moments after an update
+     * ([settling]).
+     */
+    fun migrate(s: MonitorSettings, kind: DeviceKind, home: Boolean?, settling: Boolean, upgraded: Boolean, aynDisabled: Boolean?): MonitorSettings? {
+        if (kind != DeviceKind.Thor || aynDisabled == null) return s.copy(aynChecked = true)
+        if (home == null || (!home && settling)) return null
+        val at = s.copy(home = home)
+        val kept = home && Shortcuts.middle(at, kind) != MiddleMode.Ayn && (aynDisabled || upgraded)
+        return at.copy(aynOff = s.aynOff || kept, aynChecked = true)
+    }
+
+    /** [decide] for [s] (its `home` read fresh by MonitorPrefs.load) on this handheld; [answers]: Tandem's panel can show. */
+    fun action(ctx: Context, s: MonitorSettings, answers: Boolean = true): AynAction {
+        val kind = MonitorDevice.kind(ctx)
+        if (kind != DeviceKind.Thor) return AynAction.Leave
+        // Home not yet told for sure since the install or update (MonitorPrefs.load): left alone until it is.
+        if (!s.aynChecked) return AynAction.Leave
+        val featureOn = !aynWanted(Shortcuts.middle(s, kind), answers)
+        return decide(s.home, featureOn, s.aynOff, enabled(ctx)?.not())
+    }
+
+    /** Carries out [action]. Blocking (root through Shizuku): off the main thread. True when nothing is left to do. */
+    fun sync(ctx: Context, s: MonitorSettings, answers: Boolean = true): Boolean = when (action(ctx, s, answers)) {
+        AynAction.Disable -> set(ctx, false)
+        AynAction.Restore -> set(ctx, true)
+        AynAction.Leave -> true
+    }
+
+    /**
+     * Switches AYN's panel service back on, stored and running: [set] restarts AYN's assistant when its service isn't
+     * running (an enable alone leaves the button dead until it is). Blocking.
+     */
+    fun restore(ctx: Context): Boolean = if (enabled(ctx) == null) true else set(ctx, true)
+
+    /**
+     * In Tandem's process, once: when AYN's panel is stored as off on this handheld, each time Shizuku's binder arrives
+     * it is switched back on if [action] says so. Nothing is registered when it is on (the usual case).
+     */
+    fun watchShizuku(ctx: Context) {
+        val app = ctx.applicationContext
+        if (enabled(app) != false) return
+        runCatching {
+            rikka.shizuku.Shizuku.addBinderReceivedListenerSticky {
+                Thread({
+                    runCatching { if (action(app, MonitorPrefs.load(app)) == AynAction.Restore) set(app, true) }
+                }, "tandem-ayn-back").start()
+            }
+        }
+    }
 
     /** The root shell line that stores AYN's panel service as on or off (what runs is [set]'s business). */
     fun script(on: Boolean): String =
@@ -125,16 +198,26 @@ object AynPanel {
 
     /**
      * After a press of Tandem's that AYN's broadcast went with: closes AYN's panel if the same press opened it, with a
-     * release only AYN hears. Without root that is all there is; with root AYN's panel opening means its service runs
-     * when it shouldn't ([wanted] false), so it is put back off. Blocking; call it [DEBOUNCE_MS] or more after the
-     * press. True when it was open.
+     * release only AYN hears. Without the player's agreement that is all there is; with it ([keepOff]: [action] is
+     * [AynAction.Disable]) AYN's panel opening means its service runs when it shouldn't, so it is put back off.
+     * Blocking; call it [DEBOUNCE_MS] or more after the press. True when it was open.
      */
-    fun closeIfOpen(ctx: Context, wanted: Boolean): Boolean {
+    fun closeIfOpen(ctx: Context, keepOff: Boolean): Boolean {
         if (enabled(ctx) == null) return false
         if (!open(Shell.run("sh", "-c", COMMAND))) return false
         Shell.run("am", "broadcast", "-a", MonitorService.MIDDLE_ACTION, "-p", PACKAGE, "--ez", MiddleExtras.X_DOWN, "false", "--ez", MiddleExtras.X_LONG, "false")
         Log.i(MonitorPrefs.TAG, "AYN's panel opened with Tandem's; closed it")
-        if (!wanted) set(ctx, false)
+        if (keepOff) set(ctx, false)
         return true
     }
+}
+
+/** What Tandem does about AYN's panel service ([AynPanel.decide]). */
+enum class AynAction {
+    /** Switch it off (or keep it off): Tandem is Home, answers the middle button, and the player agreed. */
+    Disable,
+    /** Switch it back on: it is off, and Tandem may not keep it so. */
+    Restore,
+    /** Leave AYN's panel as it is. */
+    Leave,
 }

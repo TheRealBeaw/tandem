@@ -263,7 +263,12 @@ private fun cropToFill(view: TextureView, size: VideoSize) {
  * opening Settings or showing the other screen never decodes anything on the main thread.
  */
 object Stills {
-    private val cache = android.util.LruCache<String, ImageBitmap>(8)
+    // By size, not count: a sharp still of a 4K wallpaper is 8 MB, so eight of them were 64 MB.
+    private val cache = object : android.util.LruCache<String, ImageBitmap>(24 shl 20) {
+        override fun sizeOf(key: String, value: ImageBitmap) = value.width * value.height * 4
+    }
+
+    fun clear() = cache.evictAll()
 
     fun cached(file: File, soft: Boolean): ImageBitmap? = cache.get(key(file, soft))
 
@@ -353,22 +358,24 @@ fun WallpaperStill(file: File, soft: Boolean, modifier: Modifier = Modifier, alp
 }
 
 /**
- * A clip from the Gallery, with its sound, looping, letterboxed to its own shape. Unlike [LoopingVideo] (wallpapers,
- * always muted) this is something you chose to watch: it plays at full volume and stops when it leaves the screen
- * or Tandem is hidden.
+ * A clip from the Gallery, looping, letterboxed to its own shape. Unlike [LoopingVideo] (wallpapers, always muted)
+ * this is something you chose to watch: it plays at [volume] (the Gallery's picture plays it quietly until A asks
+ * for its sound) and stops when it leaves the screen or Tandem is hidden.
  */
 @Composable
-fun ClipVideo(file: File, modifier: Modifier = Modifier) {
+fun ClipVideo(file: File, modifier: Modifier = Modifier, volume: Float = 1f) {
     if (!rememberIsVisible()) return
     val ctx = LocalContext.current
     val player = remember(file) {
         ExoPlayer.Builder(ctx).build().apply {
             setMediaItem(MediaItem.fromUri(Uri.fromFile(file)))
             repeatMode = Player.REPEAT_MODE_ALL
+            this.volume = volume
             playWhenReady = true
             prepare()
         }
     }
+    SideEffect { player.volume = volume }
     var size by remember(file) { mutableStateOf(VideoSize.UNKNOWN) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {

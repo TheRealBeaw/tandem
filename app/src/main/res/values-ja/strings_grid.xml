@@ -449,6 +449,7 @@
     <string name="grid_drag_moved_it_into">「%1$s」へ移動しました</string>
     <string name="grid_drag_moved_it_into_folder">フォルダへ移動しました</string>
     <string name="grid_drag_new_folder">＋フォルダ</string>
+    <string name="grid_drag_into_folder">→ フォルダへ</string>
     <string name="grid_hint_mark">まとめて選ぶ</string>
     <string name="grid_hint_hold_move">長押しで移動</string>
     <string name="grid_lift_edit">編集</string>

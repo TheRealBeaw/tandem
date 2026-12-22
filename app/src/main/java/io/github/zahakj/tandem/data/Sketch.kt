@@ -44,7 +44,7 @@ object Sketches {
 
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = false }
 
-    fun decode(text: String): SketchData? = runCatching { json.decodeFromString(SketchData.serializer(), text) }.getOrNull()
+    fun decode(text: String): SketchData? = SafeJson.decode(text, SketchData.serializer(), json)
     fun encode(d: SketchData): String = json.encodeToString(SketchData.serializer(), d)
 
     /** "#RRGGBB" as an opaque ARGB int (black when it can't be read). */

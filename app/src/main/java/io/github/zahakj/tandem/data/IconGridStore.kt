@@ -123,14 +123,14 @@ object IconGridStore {
         if (dir != null) return
         val d = ctx.applicationContext.filesDir
         dir = d
-        config = runCatching { GridJson.decode(File(d, "icon-grid.json").readText()) }.getOrDefault(IconGridConfig(version = GridTree.SHORTCUTS))
+        config = (GridJson.read(File(d, "icon-grid.json")) ?: IconGridConfig(version = GridTree.SHORTCUTS))
         writer.execute { loadUndo() }
     }
 
     /** Reads icon-grid.json again (after a restore). Blocking. The undo steps go: they were for the old arrangement. */
     fun reload() {
         val d = dir ?: return
-        val c = runCatching { GridJson.decode(File(d, "icon-grid.json").readText()) }.getOrDefault(IconGridConfig(version = GridTree.SHORTCUTS))
+        val c = (GridJson.read(File(d, "icon-grid.json")) ?: IconGridConfig(version = GridTree.SHORTCUTS))
         synchronized(this) { config = c }
         clearUndo()
     }
@@ -518,9 +518,7 @@ object IconGridStore {
     /** Reads the saved steps (on the writer thread, after start). Steps taken meanwhile go after them. */
     private fun loadUndo() {
         val d = dir ?: return
-        val read = runCatching {
-            GridJson.json.decodeFromString(ListSerializer(GridUndo.serializer()), File(d, UNDO_FILE).readText())
-        }.getOrDefault(emptyList())
+        val read = SafeJson.load(File(d, UNDO_FILE), ListSerializer(GridUndo.serializer()), GridJson.json).value ?: emptyList()
         synchronized(undos) {
             if (undoLoaded) return
             undoLoaded = true
@@ -538,7 +536,7 @@ object IconGridStore {
         undoLabel = null
         config = IconGridConfig(version = GridTree.SHORTCUTS)
         if (d != null) {
-            config = runCatching { GridJson.decode(File(d, "icon-grid.json").readText()) }.getOrDefault(config)
+            config = (GridJson.read(File(d, "icon-grid.json")) ?: config)
             loadUndo()
         }
     }

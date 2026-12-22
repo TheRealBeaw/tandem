@@ -96,6 +96,7 @@ internal fun choice(
     look: (@Composable (String) -> Unit)? = null,
     details: Map<String, String>? = null,
     extra: Pair<String, () -> Unit>? = null,
+    art: (@Composable (String, Color) -> Unit)? = null,
     en: String = label,
     set: (String) -> Unit,
 ): SettingRow {
@@ -107,7 +108,7 @@ internal fun choice(
         label, options.firstOrNull { it.first == current }?.second ?: options.first().second, color, icon, help,
         onLeft = { move(-1) }, onRight = { move(1) },
         preview = preview ?: look?.let { l -> { ChoiceShowcase(options, current, color) { l(it) } } },
-        options = options, selected = current, pick = set, optionLook = look, optionDetails = details, pickerExtra = extra, en = en,
+        options = options, selected = current, pick = set, optionLook = look, optionArt = art, optionDetails = details, pickerExtra = extra, en = en,
         onClick = { if (row.picker) ChoicePicker.open(row) else set(stepIn(ids, current, 1)) },
     )
     return row
@@ -511,6 +512,12 @@ fun appearanceSections(): List<SettingSection> {
                 en = "Systems open on",
             ) { v -> updateLook { it.copy(worldStart = v) } },
             choice(
+                Tx.s(R.string.look_console_recent), Glyph.History, Palette.Butter, Tx.s(R.string.look_console_recent_help),
+                listOf("0" to Tx.s(R.string.look_console_recent_all)) + listOf(8, 20, 50).map { "$it" to Tx.p(R.plurals.home_games_count, it) },
+                look.consoleRecent.toString(),
+                en = "Continue row",
+            ) { v -> updateLook { it.copy(consoleRecent = v.toIntOrNull() ?: 0) } }.copy(keywords = "console continue recent row last played games count limit"),
+            choice(
                 Tx.s(R.string.look_games_grid_size), Glyph.Grid, Palette.Butter, Tx.s(R.string.look_games_grid_size_help),
                 Grid.sizes, look.gridSize,
                 look = { v -> GridPreview(size = v) },
@@ -724,17 +731,14 @@ fun appearanceSections(): List<SettingSection> {
             ) { on -> io.github.zahakj.tandem.data.SystemPrefs.update { it.copy(keepRotationOff = on) } },
         )),
         soundSettings(trackCount),
+        fineTuneSettings(),
         SettingSection(Tx.s(R.string.share_group), en = "Share looks", rows = listOf(
             SettingRow(
                 Tx.s(R.string.share_title), "", Palette.Mint, Glyph.Sparkle, Tx.s(R.string.share_row_help),
                 opens = true, keywords = "share export send qr code file theme gallery community upload",
                 en = "Share my look",
             ) { Nav.go(Route.ShareLook) },
-            SettingRow(
-                Tx.s(R.string.share_get_title), "", Palette.Sky, Glyph.Download, Tx.s(R.string.share_get_row_help),
-                opens = true, keywords = "import download gallery community themes browse link qr file",
-                en = "Get a look",
-            ) { Nav.go(Route.GetLook) },
+            // Get a look is the first thing on Look & feel instead (DiscoverBanner, in lookHeader).
         )),
         SettingSection(Tx.s(R.string.look_group_extras), en = "Extras", rows = listOf(
             SettingRow(
@@ -756,16 +760,22 @@ fun appearanceSections(): List<SettingSection> {
 }
 
 /**
- * The galleries at the top of Look & feel: built-in themes, then theme packs (with the pack manager card). Each is
+ * The top of Look & feel: Get a look's banner, then the galleries: built-in themes, theme packs (with the pack
+ * manager card) and setups (Setups.kt). Each is
  * one list item with its title, so highlighting a card brings the title along ([showsFromTop]); the first one brings
  * the page's top. Inside, the rows scroll with the usual room ([PaddedScrolling]), not the settings list's.
  */
 fun lookHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
-    keys = listOf(builtInThemeKeys(), packThemeKeys()),
+    keys = listOf(listOf(DISCOVER_KEY), builtInThemeKeys(), packThemeKeys(), Setups.keys()),
     content = { target, onFocusKey ->
         val look = Store.settings.look
+        // The way to new looks comes first, before the themes you already have.
+        item(key = DISCOVER_KEY) {
+            Box(Modifier.showsFromTop(FocusRoom).padding(horizontal = FocusRoomSide, vertical = FocusRoom)) { DiscoverBanner(routeKey, target, onFocusKey) }
+        }
         item(key = "gallery") {
-            Column(Modifier.showsFromTop(FocusRoom)) {
+            // A theme highlighted brings the banner above into view whole, not cut at the top.
+            Column(Modifier.showsFromTop(DiscoverBannerRoom)) {
                 SettingsHeader(Tx.s(R.string.look_gallery_themes), Tx.s(R.string.look_gallery_themes_note))
                 Spacer(Modifier.height(8.dp))
                 PaddedScrolling { BuiltInThemeRow(look.theme, target, onFocusKey) }
@@ -778,8 +788,16 @@ fun lookHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
                 PaddedScrolling { PackThemeRow(look.theme, target, onFocusKey) }
             }
         }
+        // Whole homes to switch between: save this one, yours, and the four starting points.
+        item(key = "setups") {
+            Column(Modifier.showsFromTop()) {
+                SettingsHeader(Tx.s(R.string.setups_title), Tx.s(R.string.setups_note))
+                Spacer(Modifier.height(8.dp))
+                PaddedScrolling { SetupsRow(routeKey, target, onFocusKey) }
+            }
+        }
     },
-    row = { key -> themeGalleryRow(key) },
+    row = { key -> setupGalleryRow(key) ?: themeGalleryRow(key) },
 )
 
 /** The layout gallery at the top of Home & layout, with its title (see [lookHeader]). */
@@ -810,6 +828,7 @@ fun layoutHeader(routeKey: String): SettingsHeaderSpec = SettingsHeaderSpec(
 /** The side panel for a theme or pack card in the galleries. */
 private fun themeGalleryRow(key: String): SettingRow? {
     val look = Store.allSettings.look
+    if (key == DISCOVER_KEY) return discoverRow()
     if (key == MANAGE_PACKS_KEY) {
         return SettingRow(
             Tx.s(R.string.look_gallery_packs),
@@ -1147,8 +1166,9 @@ fun LayoutPreview(
     id: String, modifier: Modifier = Modifier, rounded: Boolean = true, sketch: Boolean = false,
     look: Look = Store.allSettings.look, focusLabel: Boolean = false, strip: Float = 0f, resumePage: Boolean = false,
     drift: androidx.compose.runtime.State<Float>? = null,
+    theme: ThemeSpec? = null,
 ) {
-    val t = Themes.live
+    val t = theme ?: Themes.live
     // Shapes only, so in right to left the sketch is the mirror image, as the layouts themselves are; Spotlight's
     // rail keeps the side its setting names (SpotlightHome), so its sketch doesn't.
     Canvas(modifier.clip(RoundedCornerShape(if (rounded) 16.dp else 0.dp)).then(if (id == "spotlight") Modifier else Modifier.mirroredInRtl())) {

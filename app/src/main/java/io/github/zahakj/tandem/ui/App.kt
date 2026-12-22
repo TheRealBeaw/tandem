@@ -709,7 +709,8 @@ private fun Main(resumes: Int) {
                 }
             }
             // Trying layouts the bar steps aside: the try-on pill takes its place (LayoutSwitchHost).
-            TopBarOverlay(!fullscreen && !LayoutSwitch.open)
+            // The Gallery's picture zoomed in, a clip playing or a slideshow: the bar steps away too (GalleryApp.kt).
+            TopBarOverlay(!fullscreen && !LayoutSwitch.open && !GalleryUi.immersive)
           }
         }
         CornerHints()
@@ -732,6 +733,8 @@ private fun Main(resumes: Int) {
         GameMenu()
         // System › Storage's Y menu: here, not in the System screen, or it blurs with the screen behind it.
         StorageMenu()
+        // The Gallery's Y menu, for the same reason.
+        GalleryMenu()
         GameEditorOverlays()
         DeleteGameOverlay()
         // A game's Emulator row (its Y card or Edit) opens the picker over both.
@@ -840,6 +843,7 @@ private fun TopBarOverlay(shown: Boolean) {
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.lifecycle.compose.LocalLifecycleOwner provides owner,
         androidx.compose.ui.platform.LocalLifecycleOwner provides owner,
+        LocalBarAway provides !shown,
     ) {
         androidx.compose.ui.layout.Layout(
             content = {

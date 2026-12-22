@@ -71,6 +71,9 @@
     <!-- Titles and explanations. %1$s an emulator, %2$s a system like "Game Boy Advance", %3$s a game. -->
     <string name="play_problem_not_installed">%1$s n’est pas installé</string>
     <string name="play_problem_not_installed_text">Je lance les jeux %2$s avec %1$s. Installe-le, ouvre-le une fois pour le configurer, puis relance %3$s avec A.</string>
+    <string name="play_problem_core_missing">Le cœur %1$s de RetroArch n’est pas installé</string>
+    <string name="play_problem_core_missing_text">Je lance les jeux %2$s avec RetroArch, sur le cœur %1$s. RetroArch est installé, mais ce cœur n’a pas encore été téléchargé. Télécharge-le là-bas, puis relance %3$s avec A.</string>
+    <string name="play_problem_open_retroarch">Ouvrir RetroArch</string>
     <!-- %1$s a system. -->
     <string name="play_problem_no_emulator">Pas encore d’émulateur pour %1$s</string>
     <string name="play_problem_no_emulator_text">Ajoutes-en un dans ROMs/tandem/platforms.json, ou dépose un fichier de plateforme Cocoon dans ROMs/platforms.</string>

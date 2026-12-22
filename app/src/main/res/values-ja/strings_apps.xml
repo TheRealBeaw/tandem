@@ -3,7 +3,7 @@
      Japanese. See docs/i18n/glossary-ja.md. -->
 <resources>
     <string name="apps_gallery_title">ギャラリー</string>
-    <string name="apps_gallery_blurb">スクリーンショットをゲームごとに</string>
+    <string name="apps_gallery_blurb">スクショとクリップを、日付とゲームごとに</string>
     <string name="apps_journal_title">日記</string>
     <string name="apps_journal_blurb">遊んだ記録すべてに、自分のひとことを</string>
     <string name="apps_notes_title">メモ</string>
@@ -44,22 +44,13 @@
     <string name="apps_upnext_note">メモ</string>
     <string name="apps_upnext_played">プレイ済み ✓</string>
 
-    <string name="apps_gallery_all">すべて · %1$d</string>
-    <string name="apps_gallery_game">%1$s · %2$d</string>
-    <string name="apps_gallery_other">その他</string>
-    <plurals name="apps_gallery_count">
-        <item quantity="other">スクリーンショット%1$d枚</item>
-    </plurals>
     <string name="apps_gallery_use">この画像を使う</string>
-    <string name="apps_gallery_view">見る</string>
     <string name="apps_gallery_share">共有</string>
     <string name="apps_gallery_delete">削除</string>
     <string name="apps_gallery_looking">スクリーンショットを探しています…</string>
     <string name="apps_gallery_looking_where">ROMs/⁠screenshots、RetroArch、Pictures、DCIMを確認しています。</string>
     <string name="apps_gallery_empty">スクリーンショットはまだありません。エミュレーターで撮るか、ROMs/⁠screenshotsに画像を入れてください</string>
     <string name="apps_gallery_look_again">もう一度探す</string>
-    <string name="apps_gallery_screenshot">スクリーンショット</string>
-    <string name="apps_gallery_clip">▶ クリップ</string>
     <string name="apps_gallery_share_failed">共有できませんでした</string>
     <string name="apps_gallery_share_game">「%1$s」を共有</string>
     <string name="apps_gallery_share_title">共有</string>
@@ -73,7 +64,6 @@
     <string name="apps_gallery_select_several">まとめて選ぶ</string>
     <string name="apps_gallery_select">選ぶ</string>
     <string name="apps_gallery_unselect">選択を外す</string>
-    <string name="apps_gallery_select_run">ここまで選ぶ</string>
     <string name="apps_gallery_select_all">すべて選ぶ</string>
     <string name="apps_gallery_select_none">すべて外す</string>
     <string name="apps_gallery_select_done">完了</string>
@@ -94,6 +84,52 @@
         <item quantity="other">%1$d件を削除しました</item>
     </plurals>
     <string name="apps_gallery_delete_some_failed">%2$d件中%1$d件を削除しました。残りは削除できませんでした</string>
+
+    <string name="apps_gallery_albums">アルバム</string>
+    <string name="apps_gallery_album_all">すべて</string>
+    <string name="apps_gallery_album_shots">スクリーンショット</string>
+    <string name="apps_gallery_album_clips">クリップ</string>
+    <string name="apps_gallery_album_favs">お気に入り</string>
+    <string name="apps_gallery_album_today">過去の今日</string>
+    <string name="apps_gallery_album_recent">今週</string>
+    <string name="apps_gallery_blurb_all">つかまえた瞬間、ぜんぶ</string>
+    <string name="apps_gallery_blurb_recent">この7日間のとれたて</string>
+    <string name="apps_gallery_blurb_today">何年か前の、同じ日</string>
+    <string name="apps_gallery_blurb_favs">★をつけたとっておき</string>
+    <string name="apps_gallery_blurb_shots">静止画だけ</string>
+    <string name="apps_gallery_blurb_clips">動くやつだけ</string>
+    <string name="apps_gallery_albums_games">ゲーム</string>
+    <string name="apps_gallery_albums_systems">機種</string>
+    <plurals name="apps_gallery_n_pictures">
+        <item quantity="other">%1$d枚</item>
+    </plurals>
+    <plurals name="apps_gallery_n_clips">
+        <item quantity="other">クリップ%1$d本</item>
+    </plurals>
+    <string name="apps_gallery_day_time">%1$s %2$s</string>
+    <string name="apps_gallery_empty_favs">お気に入りはまだありません</string>
+    <string name="apps_gallery_empty_favs_how">気に入った画像でYを押して、「お気に入りに追加」を選んでください。</string>
+    <string name="apps_gallery_empty_album">ここには何もありません</string>
+    <string name="apps_gallery_empty_album_how">Xでほかのアルバムを見られます。</string>
+    <string name="apps_gallery_zoom">ズーム</string>
+    <string name="apps_gallery_play">音ありで再生</string>
+    <string name="apps_gallery_open">開く</string>
+    <string name="apps_gallery_pan">見て回る</string>
+    <string name="apps_gallery_groups">グループ</string>
+    <string name="apps_gallery_options">オプション</string>
+    <string name="apps_gallery_select_group">グループごと</string>
+    <string name="apps_gallery_slideshow_stop">やめる</string>
+    <string name="apps_gallery_fav">お気に入りに追加</string>
+    <string name="apps_gallery_unfav">お気に入りから外す</string>
+    <string name="apps_gallery_faved">お気に入りに追加しました</string>
+    <string name="apps_gallery_unfaved">お気に入りから外しました</string>
+    <string name="apps_gallery_slideshow">スライドショー</string>
+    <string name="apps_gallery_wallpaper">壁紙にする</string>
+    <string name="apps_gallery_wall_done">壁紙になりました</string>
+    <string name="apps_gallery_game_art">ゲームの画像にする</string>
+    <plurals name="apps_gallery_share_many">
+        <item quantity="other">%1$d件を共有</item>
+    </plurals>
 
     <string name="apps_journal_today">今日</string>
     <string name="apps_journal_yesterday">昨日</string>

@@ -192,6 +192,20 @@ class WeekBoardTest {
         assertTrue("no system takes the whole row: $systems", systems.values.all { it < genre.size })
     }
 
+    @Test fun genreShelfReasonsAreAboutTheGame() {
+        // Never the genre's own time again: a started game says so, a rated one gives its rating.
+        val lib = buildList {
+            add(g("played", genres = listOf("RPG"), play = 30 * hour, last = now - 3 * day, status = "finished", statusAt = now - 3 * day))
+            add(g("tried", "snes", listOf("RPG"), rating = 0.9f, play = 600, last = now - 40 * day))
+            for (i in 1..15) add(g("rpg$i", "psx", listOf("RPG"), rating = 0.8f))
+        }
+        val picks = row(build(lib), WeekSlot.Genre)!!.picks
+        for (p in picks) {
+            val w = p.why as WeekWhy.YourGenre
+            if (p.key == "snes/tried") assertTrue(w.started) else { assertFalse(w.started); assertEquals(0.8f, w.rating) }
+        }
+    }
+
     @Test fun hiddenGamesNeverShow() {
         val b = build(upNext = listOf("snes/secret"))
         assertNull(b.pickOf("snes/secret"))

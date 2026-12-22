@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Japanese. Look & feel › Setups. See docs/i18n/glossary-ja.md. -->
+<resources>
+    <string name="setups_title">マイセット</string>
+    <string name="setups_note">ホームまるごと、ワンボタンで</string>
+    <string name="setups_save">いまのホームを保存</string>
+    <string name="setups_save_detail">レイアウト・見た目・ドック・ウィジェット</string>
+    <string name="setups_save_help">いまのホームをそのまま名前をつけて保存します：レイアウト、テーマと見た目の設定ぜんぶ、壁紙、アイコン、ドック、ウィジェット。ワンボタンでいつでも戻せます。ボタン、画面の役割、サウンドはそのままです。</string>
+    <string name="setups_name_ask">このセットの名前</string>
+    <string name="setups_default_name">マイセット</string>
+    <string name="setups_default_numbered">マイセット%1$d</string>
+    <string name="setups_saved">「%1$s」を保存しました。マイセットからいつでも戻せます</string>
+    <string name="setups_saved_over">「%1$s」をいまのホームで上書きしました</string>
+    <string name="setups_removed">「%1$s」を削除しました</string>
+    <string name="setups_manage_detail">いまのホームでこのセットを上書きするか、削除します。</string>
+    <string name="setups_manage_save">上書き保存</string>
+    <string name="setups_manage_remove">削除</string>
+    <string name="setups_mine">あなたのセット</string>
+    <string name="setups_starter">おすすめの出発点</string>
+    <string name="setups_card_help">Aで切り替え、もう一度Aで元どおり。Aを長押しすると上書きや削除ができます。</string>
+    <string name="setups_preset_hint">Aで切り替え、もう一度Aで元どおり。</string>
+    <string name="setups_no_dock">ドックなし</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="other">ドックにアプリ%1$d個</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="other">ウィジェット%1$d個</item>
+    </plurals>
+</resources>

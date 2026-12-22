@@ -3,6 +3,7 @@ package io.github.zahakj.tandem.ui
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.lazy.LazyListState
@@ -36,12 +37,15 @@ internal class LaidItem(val start: Float, val end: Float, val crossStart: Float 
  * way under [from]'s column. Wholly on screen ([viewport] long): nothing to do. Partly: scroll until it is. Not laid
  * out at all while the list can scroll that way ([canScroll]): one [line] towards it, then look again.
  */
-internal fun lazyScrollFor(down: Boolean, from: LaidItem, laid: List<LaidItem>, viewport: Float, line: Float, canScroll: Boolean): Float? {
+internal fun lazyScrollFor(down: Boolean, from: LaidItem, laid: List<LaidItem>, viewport: Float, line: Float, canScroll: Boolean, follows: Boolean = false): Float? {
     val next = laid
         .filter { it !== from && it.crossStart < from.crossEnd && it.crossEnd > from.crossStart }
         .filter { if (down) it.start >= from.end - 0.5f else it.end <= from.start + 0.5f }
         .minByOrNull { if (down) it.start else -it.end }
         ?: return if (canScroll) (if (down) line else -line) else null
+    // A list that brings the highlight into view itself (ListScrolling) steps onto any line laid out, even one that
+    // only peeks in: its own scroll then moves on without stopping, where a scroll here first came to rest each step.
+    if (follows) return null
     val shown = (next.start >= 0f && next.end <= viewport) || next.end - next.start >= viewport
     return when {
         shown -> null
@@ -55,6 +59,10 @@ internal fun lazyScrollFor(down: Boolean, from: LaidItem, laid: List<LaidItem>, 
  * the edge: that line is scrolled wholly on screen first, then the focus search makes the step (as the icon grid does
  * for its own slots, IconGrid.slotKey). A step the focus search can make as things are is left to it, and so is one
  * inside the focused item (a row of chips). Only vertical lists and grids; added for every one with [fadingEdges].
+ *
+ * In a list under [ListScrolling] the highlight is brought into view by one scroll that retargets as the D-pad steps
+ * on, keeping its speed. Scrolling here as well cancelled it each step: a held D-pad moved the list in stops and
+ * starts. There this only scrolls onto a line not laid out yet while the list is at rest.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -67,6 +75,7 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
     val busy = remember { booleanArrayOf(false) }
     // Presses (a held key's repeats) that came during a step, made one after another once it is done: [0] Down, [1] Up.
     val queued = remember { IntArray(2) }
+    val follows = LocalBringIntoViewSpec.current.let { it is ListBringIntoView && it.state === state }
     return this
         .onGloballyPositioned { box[0] = it }
         .onFocusedBoundsChanged { focused[0] = it }
@@ -80,7 +89,9 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
                 queued[1 - i] = 0
                 return@onPreviewKeyEvent true
             }
-            val first = scrollNeeded(state, down, box[0], focused[0]) ?: return@onPreviewKeyEvent false
+            // Its own scroll is still bringing the highlight along: step on and let it retarget (see above).
+            if (follows && state.isScrollInProgress) return@onPreviewKeyEvent false
+            val first = scrollNeeded(state, down, box[0], focused[0], follows) ?: return@onPreviewKeyEvent false
             busy[0] = true
             scope.launch {
                 try {
@@ -89,7 +100,7 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
                     while (true) {
                         for (i in 0 until 6) {
                             state.animateScrollBy(by ?: break, tween(90))
-                            by = scrollNeeded(state, dir, box[0], focused[0])
+                            by = scrollNeeded(state, dir, box[0], focused[0], follows)
                         }
                         focus.moveFocus(if (dir) FocusDirection.Down else FocusDirection.Up)
                         dir = when {
@@ -99,7 +110,7 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
                         }
                         // The focus has moved: look again from where it is now.
                         androidx.compose.runtime.withFrameNanos { }
-                        by = scrollNeeded(state, dir, box[0], focused[0])
+                        by = scrollNeeded(state, dir, box[0], focused[0], follows)
                     }
                 } finally {
                     busy[0] = false
@@ -111,7 +122,7 @@ fun Modifier.lazyDpad(state: ScrollableState): Modifier {
 }
 
 /** [lazyScrollFor] for the list as it is now; null too when the focus isn't on one of its items, or moves inside it. */
-private fun scrollNeeded(state: ScrollableState, down: Boolean, box: LayoutCoordinates?, focused: LayoutCoordinates?): Float? {
+private fun scrollNeeded(state: ScrollableState, down: Boolean, box: LayoutCoordinates?, focused: LayoutCoordinates?, follows: Boolean = false): Float? {
     if (box == null || focused == null || !box.isAttached || !focused.isAttached) return null
     val info = laidOut(state) ?: return null
     val top = runCatching { box.localPositionOf(focused, Offset(focused.size.width / 2f, 0f)) }.getOrNull() ?: return null
@@ -122,7 +133,7 @@ private fun scrollNeeded(state: ScrollableState, down: Boolean, box: LayoutCoord
     val room = (from.end - from.start) / 4f
     if (if (down) from.end - bottom > room else top.y - from.start > room) return null
     val line = (from.end - from.start) + info.spacing
-    return lazyScrollFor(down, from, info.items, info.viewport, line, if (down) state.canScrollForward else state.canScrollBackward)
+    return lazyScrollFor(down, from, info.items, info.viewport, line, if (down) state.canScrollForward else state.canScrollBackward, follows)
 }
 
 private class Laid(val items: List<LaidItem>, val viewport: Float, val spacing: Float)

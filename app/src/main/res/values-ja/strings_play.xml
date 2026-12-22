@@ -57,6 +57,9 @@
     <string name="play_problem_ok">OK</string>
     <string name="play_problem_not_installed">%1$sがインストールされていません</string>
     <string name="play_problem_not_installed_text">%2$sのゲームは%1$sで遊びます。入手して一度開いて設定してから、もう一度「%3$s」でAを押してください。</string>
+    <string name="play_problem_core_missing">RetroArchの%1$sコアがインストールされていません</string>
+    <string name="play_problem_core_missing_text">%2$sのゲームはRetroArchの%1$sコアで遊びます。RetroArchはインストール済みですが、このコアはまだダウンロードされていません。RetroArchでダウンロードしてから、もう一度「%3$s」でAを押してください。</string>
+    <string name="play_problem_open_retroarch">RetroArchを開く</string>
     <string name="play_problem_no_emulator">%1$s用のエミュレーターがまだありません</string>
     <string name="play_problem_no_emulator_text">ROMs/tandem/platforms.jsonに追加するか、CocoonのプラットフォームファイルをROMs/platformsに入れてください。</string>
     <string name="play_problem_wont_open">%1$sが開きませんでした</string>

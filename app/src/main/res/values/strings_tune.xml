@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Look & feel › Fine-tune: the small dials a theme normally decides (the highlight, card corners, the dock). -->
+<resources>
+    <string name="tune_title">Fine-tune</string>
+    <string name="tune_help">The small touches a theme picks for you: how bold the highlight is, how far it zooms, card corners, the dock\'s icons and folder logos.</string>
+    <string name="tune_summary">%1$s highlight · %2$s corners</string>
+    <string name="tune_group_highlight">Highlight &amp; cards</string>
+
+    <string name="tune_thickness">Highlight thickness</string>
+    <string name="tune_thickness_help">How bold the ring round the thing you\'re on is. Every ring in Tandem follows it, this row\'s too, so step through and watch it change.</string>
+    <string name="tune_thickness_hairline">Hairline</string>
+    <string name="tune_thickness_thin">Thin</string>
+    <string name="tune_thickness_regular">Regular</string>
+    <string name="tune_thickness_bold">Bold</string>
+    <string name="tune_thickness_chunky">Chunky</string>
+
+    <string name="tune_zoom">Focus zoom</string>
+    <string name="tune_zoom_help">How much a card grows when you land on it: not at all, a gentle nudge, or a big pop.</string>
+    <string name="tune_zoom_none">Stay put</string>
+    <string name="tune_zoom_nudge">Nudge</string>
+    <string name="tune_zoom_lift">Lift</string>
+    <string name="tune_zoom_pop">Pop</string>
+    <string name="tune_zoom_big">Big pop</string>
+
+    <string name="tune_corners">Card corners</string>
+    <string name="tune_corners_help">How round cards, tiles and panels are, from sharp to pebble-smooth.</string>
+
+    <string name="tune_dock_shape">Dock icon shape</string>
+    <string name="tune_dock_shape_help">The shape the dock cuts its app icons to.</string>
+
+    <string name="tune_dock_count">Dock icons</string>
+    <string name="tune_dock_count_help">How many apps sit in the dock. All apps always comes after them.</string>
+    <plurals name="tune_dock_count_n">
+        <item quantity="one">%1$d app</item>
+        <item quantity="other">%1$d apps</item>
+    </plurals>
+
+    <string name="tune_dock_background">Dock background</string>
+    <string name="tune_dock_background_help">A soft bar behind the dock\'s icons, or the icons floating on their own. The Icons only dock style never has one.</string>
+    <string name="tune_dock_background_bar">Bar</string>
+    <string name="tune_dock_background_none">Floating</string>
+
+    <string name="tune_folder_logo">Folder logo size</string>
+    <string name="tune_folder_logo_help">How wide a system\'s or folder\'s logo is over its art on the other screen. Tandem\'s own size suits most art.</string>
+    <string name="tune_folder_logo_auto">Tandem\'s</string>
+    <string name="tune_folder_logo_small">Small</string>
+    <string name="tune_folder_logo_medium">Medium</string>
+    <string name="tune_folder_logo_large">Large</string>
+    <string name="tune_folder_logo_huge">Huge</string>
+</resources>

@@ -247,16 +247,21 @@ Everything AYN's own panel has, and where it is in Tandem's: on the monitor page
 
 ### AYN's panel
 
-AYN's framework tells AYN's assistant about every press, whatever Tandem does with the key. On a rooted Thor (root
-through Shizuku or `su`), Tandem switches off just the assistant's panel service while its own panel has the button,
-so AYN's panel never shows. It comes back by itself when you pick AYN's panel above, while one screen is off (AYN
-draws that cover), and whenever Tandem's panel isn't answering, so the button is never dead. While it's off, AYN's
-extra volume step past the top and bottom (its second speaker level) rests too.
+AYN's framework tells AYN's assistant about every press, whatever Tandem does with the key. So out of the box AYN's
+panel opens with Tandem's and Tandem closes it again at once: it flashes by, and nothing of AYN's is changed.
 
-Without root, AYN's panel opens with Tandem's and Tandem closes it again, so it flashes by.
+To stop the flash, turn on **Switch off AYN's panel** (in Settings beside **Also when Tandem isn't Home**; needs
+Shizuku). Tandem then switches off just the assistant's panel service, and only while all three hold: Tandem is your
+Home screen, its panel has the middle button, and that switch is on. The moment one stops holding (you pick another
+Home screen, give the button back, or turn the switch off), AYN's panel comes back; it also comes back whenever
+Tandem's panel isn't answering, so the button is never dead. While it's off, AYN's extra volume step past the top and
+bottom (its second speaker level) rests too.
 
-Before you uninstall Tandem, give the button back to AYN in Settings. If Tandem was removed first, this brings AYN's
-panel back (with adb): `adb shell su -c "pm default-state com.odin.dualscreen.assistant/.services.TccServices; kill \$(pidof com.odin.dualscreen.assistant)"`.
+Android keeps that change even after Tandem is gone, so turn **Switch off AYN's panel** off before you uninstall
+Tandem or clear its data. If AYN's panel is found off when it shouldn't be (older Tandem releases switched it off for
+everyone, issue #73), Tandem switches it back on by itself: at the next boot, after an update, when Shizuku starts, or
+at once with **Restore AYN's panel**. If Tandem was removed first, this brings AYN's panel back (with adb), then
+restart the Thor: `adb shell pm default-state com.odin.dualscreen.assistant/.services.TccServices`.
 
 ## Opening it with any button
 

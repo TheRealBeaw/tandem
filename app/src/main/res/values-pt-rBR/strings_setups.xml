@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brazilian Portuguese. Look & feel › Setups. See docs/i18n/glossary-pt-BR.md. -->
+<resources>
+    <string name="setups_title">Meus setups</string>
+    <string name="setups_note">Uma tela inicial inteira com um botão</string>
+    <string name="setups_save">Salvar este setup</string>
+    <string name="setups_save_detail">Layout, visual, dock, widgets</string>
+    <string name="setups_save_help">Guarda sua tela inicial do jeitinho que está agora, com um nome: o layout, o tema e todas as configurações de aparência, papéis de parede, ícones, o dock e os widgets. Volte para ela com um botão. Botões, telas e sons continuam como estão.</string>
+    <string name="setups_name_ask">Dê um nome a este setup</string>
+    <string name="setups_default_name">Meu setup</string>
+    <string name="setups_default_numbered">Meu setup %1$d</string>
+    <string name="setups_saved">%1$s salvo. Ele fica em Meus setups para quando quiser voltar</string>
+    <string name="setups_saved_over">%1$s agora guarda sua tela inicial como está</string>
+    <string name="setups_removed">%1$s removido</string>
+    <string name="setups_manage_detail">Salve sua tela inicial atual por cima deste setup, ou remova-o.</string>
+    <string name="setups_manage_save">Salvar por cima</string>
+    <string name="setups_manage_remove">Remover</string>
+    <string name="setups_mine">Seu</string>
+    <string name="setups_starter">Ponto de partida</string>
+    <string name="setups_card_help">O A veste, o A de novo volta a como era. Segure o A para salvar por cima ou remover.</string>
+    <string name="setups_preset_hint">O A veste, o A de novo volta a como era.</string>
+    <string name="setups_no_dock">sem dock</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="one">%1$d app no dock</item>
+        <item quantity="many">%1$d apps no dock</item>
+        <item quantity="other">%1$d apps no dock</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="one">%1$d widget</item>
+        <item quantity="many">%1$d widgets</item>
+        <item quantity="other">%1$d widgets</item>
+    </plurals>
+</resources>

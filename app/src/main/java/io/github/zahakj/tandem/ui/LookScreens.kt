@@ -209,7 +209,7 @@ private fun ShareSummary(spec: ThemeSpec, name: String, author: String) {
         ThemeMiniature(spec, ThemePacks.byId(look.theme), Modifier.fillMaxWidth().aspectRatio(1.7f).clip(RoundedCornerShape(16.dp)), moving = true, tile = 48.dp)
         Spacer(Modifier.height(10.dp))
         Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, author), style = MaterialTheme.typography.titleSmall, color = spec.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (author.isNotBlank()) Text(Tx.s(R.string.look_packs_by, author), style = MaterialTheme.typography.titleSmall, color = Palette.textOn(spec.accent, Palette.Card.copy(alpha = 0.72f)), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(8.dp))
         val scroll = rememberScrollState()
         Column(Modifier.weight(1f).fadingEdges(scroll).verticalScroll(scroll), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -358,12 +358,14 @@ fun GetLookScreen() {
     val all = GalleryState.entries.orEmpty()
     val shown = remember(all, GalleryState.query, GalleryState.tag) { GalleryIndex.search(all, GalleryState.query, GalleryState.tag) }
     val tags = remember(all) { GalleryIndex.tags(all).take(6) }
+    // Nothing in the community gallery (yet, or offline): Tandem's own looks to try on, never a blank page.
+    val starters = if (all.isEmpty() && !GalleryState.loading) StarterLooks.all else emptyList()
     val actions = listOf("a:file", "a:link", "a:search")
     val keys = actions + listOfNotNull("undo".takeIf { LookShare.undoable }) + (if (tags.isEmpty()) emptyList() else listOf("tag:") + tags.map { "tag:$it" }) +
-        shown.map { "look:${it.id}" }
+        shown.map { "look:${it.id}" } + starters.map { "starter:${it.id}" }
     val target = rememberFocusTarget(route, keys)
     val grid = rememberLazyGridState()
-    val firstLook = keys.indexOfFirst { it.startsWith("look:") }
+    val firstLook = keys.indexOfFirst { it.startsWith("look:") || it.startsWith("starter:") }
     val at = keys.indexOf(target)
     // Grid items before the looks: the actions, undo, the tags and the heading; each look is an item of its own.
     val undoItem = if (LookShare.undoable) 1 else 0
@@ -421,7 +423,8 @@ fun GetLookScreen() {
                 }
             }
             item(key = "heading", span = { GridItemSpan(maxLineSpan) }) {
-                SettingsHeader(
+                if (starters.isNotEmpty()) SettingsHeader(Tx.s(R.string.discover_empty_title), Tx.s(R.string.discover_empty_note))
+                else SettingsHeader(
                     when {
                         GalleryState.loading && all.isEmpty() -> Tx.s(R.string.share_gallery_loading)
                         all.isEmpty() -> Tx.s(R.string.share_gallery_heading)
@@ -431,7 +434,7 @@ fun GetLookScreen() {
                 )
             }
             val error = GalleryState.error
-            if (shown.isEmpty()) item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
+            if (shown.isEmpty() && starters.isEmpty()) item(key = "empty", span = { GridItemSpan(maxLineSpan) }) {
                 Text(
                     when {
                         error != null && all.isEmpty() -> error
@@ -449,6 +452,13 @@ fun GetLookScreen() {
                     Selection.current = Selected.Setting(e.name, e.author, e.description.ifBlank { null }, Palette.Accent, Tx.s(R.string.share_preview_open))
                 }) { staging { LookShare.fromGallery(ctx, e) } }
             }
+            items(starters, key = { "starter:" + it.id }) { s ->
+                val k = "starter:${s.id}"
+                StarterCard(s, Modifier.takesFocus(route, k, k == target)) {
+                    FocusMemory.remember(route, k); focused = k
+                    Selection.current = Selected.Setting(s.name, Tx.s(R.string.discover_starter_kind), s.blurb, Palette.Accent, Tx.s(R.string.share_preview_use))
+                }
+            }
         }
         Spacer(Modifier.width(8.dp))
         Box(
@@ -456,7 +466,12 @@ fun GetLookScreen() {
                 .background(Palette.Card.copy(alpha = 0.72f)).padding(18.dp),
         ) {
             val e = all.firstOrNull { it.id == focused }
-            if (e != null) GalleryDetails(e) else GetLookHelp()
+            val s = starters.firstOrNull { "starter:" + it.id == focused }
+            when {
+                e != null -> GalleryDetails(e)
+                s != null -> StarterDetails(s)
+                else -> GetLookHelp()
+            }
         }
     }
     LookPreviewPanel()

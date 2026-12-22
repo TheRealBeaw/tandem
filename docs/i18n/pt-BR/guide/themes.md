@@ -314,6 +314,16 @@ O Tandem também veste pacotes de ícones do Android: os grátis e os pagos feit
 - **Nenhum** devolve a cada app o ícone de sempre. Um app novo, ou uma atualização do pacote, aparece sozinho.
 - O pacote é uma configuração deste portátil: nunca entra num visual que você compartilha.
 
+## Meus setups
+
+Um setup é a sua tela inicial inteira salva com um nome, para voltar a ela com um botão. A galeria **Meus setups** em **Configurações › Aparência** (abaixo dos pacotes de tema) tem três tipos de card, cada um uma miniatura viva da tela inicial que ele traz, no tema dela:
+
+- **Salvar este setup** guarda a tela inicial do jeito que está: o layout, o tema e todas as configurações de aparência, os papéis de parede, os ícones (arte dos sistemas e pacote de ícones de apps), o estilo da outra tela, o dock (os apps e se aparece) e os widgets. Dê um nome ou fique com o sugerido.
+- **Seus setups.** O <kbd>A</kbd> veste; o <kbd>A</kbd> de novo volta a como era. Segure o <kbd>A</kbd> para salvar por cima ou remover. Um pontinho marca o que está em uso.
+- **Pontos de partida**: as quatro telas iniciais da boas-vindas, aqui quando quiser. O <kbd>A</kbd> veste um, o <kbd>A</kbd> de novo desfaz.
+
+Vestir um setup nunca mexe nos seus jogos, botões, no papel das telas, nos sons nem na música. O Tandem faz antes um backup automático. Os setups ficam no portátil (`setups.json`) e não vão num visual compartilhado. A busca encontra cada um pelo nome.
+
 ## Compartilhar visuais
 
 O seu visual é tudo o que está acima junto: o tema e as cores dele, a sua cor de destaque e o cursor, as imagens de
@@ -350,6 +360,8 @@ fez, as cores e o que ele muda. Nada muda até **Usar este visual**. Depois:
 
 Abrir **Obter um visual** é o único momento em que o Tandem lê a galeria, e o modo privado a mantém offline (um arquivo
 que você escolhe ainda funciona). Veja [Privacidade](privacy.md).
+
+**Visuais do Tandem.** «Obter um visual» agora é o primeiro card de **Configurações › Aparência**. Enquanto a galeria da comunidade estiver vazia (ou o Tandem offline), a página mostra seis visuais feitos pelo próprio Tandem: **Noite de bala**, **Fliperama neon**, **Tarde de papel**, **Meia-noite mono**, **Piquenique de pixels** e **Vidro estrelado**, cada um em miniatura viva com as cores dele. O <kbd>A</kbd> veste na hora nas duas telas (tema, destaque, papéis de parede, conjunto de arte, estilo de ícones, cursor e superfície); o <kbd>A</kbd> de novo tira e devolve o que você tinha. Nada é baixado.
 
 <details>
 <summary>A galeria, e as verificações pelas quais todo visual passa</summary>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic. Get a look's front door, and Tandem's own looks. See docs/i18n/glossary-ar.md. -->
+<resources>
+    <string name="discover_banner_detail">جرّب إطلالات جديدة: من المجتمع، أو من صديق، أو من Tandem نفسه.</string>
+    <string name="discover_empty_title">إطلالات من Tandem</string>
+    <string name="discover_empty_note">معرض المجتمع ما زال يمتلئ. إلى ذلك الحين جرّب واحدة من هذه: A يُلبسك إياها، وA مرة أخرى يعيدك كما كنت.</string>
+    <string name="discover_starter_kind">من Tandem · جرّبها</string>
+    <string name="discover_starter_worn">ترتديها الآن · A مرة أخرى لخلعها</string>
+    <string name="discover_starter_try">A يضعها على الشاشتين فورًا. اضغط A عليها مرة أخرى لتعود كما كنت؛ وإن اخترت شيئًا آخر تبقى معك.</string>
+
+    <string name="discover_starter_candy">ليلة الحلوى</string>
+    <string name="discover_starter_candy_blurb">ليلة الباستيل بفقاعاتها الناعمة، ورسومات Tandem الباستيلية لكل منصّة. حلوة وهادئة وTandem حتى النخاع.</string>
+    <string name="discover_starter_neon">صالة النيون</string>
+    <string name="discover_starter_neon_blurb">وردي فاقع على غروب سينثويف، وأيقونات ورسومات نيون متوهّجة. لسهرات اللعب المتأخرة.</string>
+    <string name="discover_starter_paper">عصرية ورقية</string>
+    <string name="discover_starter_paper_blurb">فاتحة كالورق، بأيقونات مسطّحة ورسومات ورقية كأنها مرسومة باليد. مريحة للعين في ضوء النهار.</string>
+    <string name="discover_starter_mono">ليل بالأبيض والأسود</string>
+    <string name="discover_starter_mono_blurb">أسود حقيقي، وحدود بيضاء، ورسومات بلون واحد. هادئة وحادّة، ورحيمة ببطارية OLED.</string>
+    <string name="discover_starter_pixel">نزهة البكسل</string>
+    <string name="discover_starter_pixel_blurb">أخضر ليموني فوق بكسلات تتطاير، وأيقونات بكسل ممتلئة، وتحديد ينبض. حفلة ريترو صغيرة.</string>
+    <string name="discover_starter_stars">زجاج النجوم</string>
+    <string name="discover_starter_stars_blurb">بطاقات من زجاج مصنفر فوق سماء مليئة بالنجوم، وتوهّج سماوي، وأيقونات كروم لامعة.</string>
+</resources>

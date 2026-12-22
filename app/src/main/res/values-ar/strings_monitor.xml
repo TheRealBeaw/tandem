@@ -92,7 +92,15 @@
 
     <string name="monitor_sub_help">ما يفتحه، وحجمه، وبطاقاته</string>
     <string name="monitor_middle">الزر الأوسط</string>
-    <string name="monitor_middle_help">ما يفتحه الزر الأوسط في Thor. تظهر لوحة Tandem على الشاشة السفلية فوق أي شيء: معدّل الإطارات والأداء والمروحة والسطوع ومستوى الصوت، وبقية مفاتيح الجهاز على بُعد خطوة. اضغط مرة أخرى لإغلاقها، واضغط مطوّلًا لإطفاء الشاشة السفلية. في Thor المزوّد بصلاحيات الجذر تُطفأ لوحة AYN ما دام الزر للوحة Tandem، فلا تظهر أبدًا، وتعود فور اختيارها هنا أو إن توقّفت لوحة Tandem عن الاستجابة.</string>
+    <string name="monitor_middle_help">ما يفتحه الزر الأوسط في Thor. تظهر لوحة Tandem على الشاشة السفلية فوق أي شيء: معدّل الإطارات والأداء والمروحة والسطوع ومستوى الصوت، وبقية مفاتيح الجهاز على بُعد خطوة. اضغط مرة أخرى لإغلاقها، واضغط مطوّلًا لإطفاء الشاشة السفلية. تنفتح لوحة AYN معها فيغلقها Tandem فورًا، إلا إذا أطفأتها من الخيار أدناه.</string>
+    <string name="monitor_middle_away">حتى حين لا يكون Tandem الشاشة الرئيسية</string>
+    <string name="monitor_middle_away_help">عند الإيقاف: إن كان تطبيق آخر هو شاشتك الرئيسية، يفتح الزر الأوسط لوحة AYN الأصلية وكأن Tandem غير مثبّت. عند التشغيل: يبقى الزر لـ Tandem في كل الأحوال.</string>
+    <string name="monitor_ayn_off">أطفئ لوحة AYN</string>
+    <string name="monitor_ayn_off_help">يحتاج إلى Shizuku. ما دام Tandem شاشتك الرئيسية ولوحته تتولّى الزر الأوسط، تُطفأ لوحة AYN فلا تلمع أبدًا مع لوحة Tandem. هذا يغيّر إعدادًا في تطبيق AYN يبقى حتى من دون Tandem: يعيد Tandem تشغيل لوحة AYN متى عطّلت هذا الخيار، أو أعدت الزر إلى AYN، أو اخترت شاشة رئيسية أخرى. عطّله قبل أن تُزيل Tandem أو تمسح بياناته.</string>
+    <string name="monitor_ayn_restore">أعد لوحة AYN</string>
+    <string name="monitor_ayn_restore_help">لوحة AYN مطفأة في هذا الـ Thor، فلا يستطيع الزر الأوسط فتحها. أعد تشغيلها الآن (يحتاج إلى Shizuku).</string>
+    <string name="monitor_ayn_restore_value">مطفأة</string>
+    <string name="monitor_ayn_restore_action">شغّلها</string>
     <string name="monitor_middle_monitor">لوحة Tandem</string>
     <string name="monitor_middle_ayn">لوحة AYN</string>
     <string name="monitor_middle_split">ضغطة: Tandem، ضغطة مطوّلة: AYN</string>

@@ -7,10 +7,10 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | File | Screen | What it shows |
 | --- | --- | --- |
 | `spotlight.webp` | Top | The Spotlight home on The Legend of Zelda: The Wind Waker HD, Wii U group (README grid) |
-| `spotlight-bottom.webp` | Bottom | The bottom screen on Captain Toad: Treasure Tracker, beside the site's hero video |
+| `spotlight-bottom.webp` | Bottom | The bottom screen on 10-in-1: Arcade Collection (3DS), beside the site's hero picture |
 | `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
 | `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
-| `demo.mp4`, `demo.webm`, `demo.webp` | Top | A 40-second tour, 1080p60: Console's Continue and the 3DS's world, Carousel, Library, Spotlight (site hero video as WebM and H.264, poster `guide/console.webp`; animated WebP, 1080 wide, for the README) |
+| `demo.mp4`, `demo.webm`, `demo.webp` | Top | A 33-second tour, 1080p60: Console's Continue and the 3DS's world, Carousel, Library, Spotlight, the Gallery (WebM and H.264, no longer on the landing page, whose hero is `guide/console.webp`; animated WebP, 1080 wide, for the README) |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front (README grid) |
 | `icon-grid.webp` | Top | The Icon grid home with widgets and the system bar in its caption strip (same capture as `home-top.webp`) |
@@ -34,7 +34,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `this-week.webp` | Top | The This week board as a page, Pick of the week highlighted |
 | `plaza.webp` | Top | The Plaza (the Dock) at dusk with made-up visitors, Bump on |
 | `plaza-bottom.webp` | Bottom | A visitor's card in the Plaza: Duo, name, greeting, games |
-| `start-panel.webp` | Top | The Start panel on Tools (private mode on, so no Plaza row) |
+| `start-panel.webp` | Top | The Start panel on Tools, Pip beside it |
 | `guide/start-tools.webp` | Top | Start › Tools, Stats highlighted (private mode on, so no Plaza row) |
 | `guide/widget-gallery.webp` | Top | The widget gallery (Start › New › Widget…), Storage highlighted |
 | `quick-radios.webp` | Top | Quick settings (hold Start) over Settings: the Wi-Fi tile filled with a green check and a made-up network, the Bluetooth tile on with nothing connected, the top bar's status icons the same (a render from `app/src/shots`, RadiosShot) |
@@ -56,7 +56,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/game-menu.webp` | Top | Y on a game (The Wind Waker HD; Arabic: Super Mario 3D Land) |
 | `guide/system-bar.webp` | Top | Spotlight with the system bar, Stats highlighted (controls guide, README, landing page) |
 | `guide/system-bar-bottom.webp` | Bottom | The same moment: the Stats preview |
-| `guide/gallery-select.webp` | Top | The Gallery selecting several screenshots (landing page) |
+| `guide/gallery-select.webp` | Top | The Gallery: a Celeste screenshot on its stage (landing page) |
 | `guide/game-edit-no-art.webp` | Top | A game's edit screen, a game with no art: Find art highlighted (a render from `app/src/shots`, GameEditShot; captioned as an illustration) |
 | `guide/game-edit-art.webp` | Top | Super Mario 3D Land's edit screen on Art: Find art, On the screens, Its art below |
 | `guide/game-edit-find-nothing.webp` | Top | Find art found nothing: the card and its next steps (GameEditShot render; captioned as an illustration) |
@@ -82,10 +82,10 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `guide/top-bar.webp` | Top | The top bar over the DS shelf: the view chip, status and clock (no Stats or Quick chips, their default) |
 | `guide/monitor-open-with.webp` | Top | Open the Monitor with on the Thor: Middle button, Pick a button…, Off |
 | `guide/systems-emulators.webp` | Top | A system in Systems and emulators |
-| `guide/game-details-bottom.webp` | Bottom | A highlighted game's details |
+| `guide/game-details-bottom.webp` | Bottom | A highlighted game's details (Captain Toad: Treasure Tracker, 3DS) |
 | `guide/peanuts-native-badge.webp` | Bottom | A natively built Switch game, ⚡ Native |
 | `guide/this-week.webp` | Top | This week as a page, a card in the first row highlighted |
-| `guide/this-week-bottom.webp` | Bottom | A This week pick (Breath of the Wild, Pick it back up) |
+| `guide/this-week-bottom.webp` | Bottom | A This week pick (Super Mario 3D Land, Pick it back up) |
 | `guide/me-editor.webp` | Top | Me on the Top tab, for a made-up "Sam" (a render from `app/src/shots`, GuidePrivacyShot) |
 | `guide/plaza.webp` | Top | The Plaza (the Dock) with made-up visitors |
 | `guide/plaza-card-bottom.webp` | Bottom | A visitor's card in the Plaza |

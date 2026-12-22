@@ -41,12 +41,12 @@
     <string name="week_why_waiting">Dans ta pile « À jouer » depuis %1$s. C’est peut-être sa semaine.</string>
     <string name="week_why_queued">Tu l’as mis dans tes prochains jeux.</string>
     <plurals name="week_why_left_off_days">
-        <item quantity="one">Lancé pour la dernière fois hier, avec déjà %2$s au compteur.</item>
-        <item quantity="other">Lancé pour la dernière fois il y a %1$d jours, avec déjà %2$s au compteur.</item>
+        <item quantity="one">Lancé pour la dernière fois hier. On s’y remet ?</item>
+        <item quantity="other">Lancé pour la dernière fois il y a %1$d jours. On s’y remet ?</item>
     </plurals>
     <plurals name="week_why_left_off_weeks">
-        <item quantity="one">Lancé pour la dernière fois il y a une semaine, avec déjà %2$s au compteur.</item>
-        <item quantity="other">Lancé pour la dernière fois il y a %1$d semaines, avec déjà %2$s au compteur.</item>
+        <item quantity="one">Lancé pour la dernière fois il y a une semaine. On s’y remet ?</item>
+        <item quantity="other">Lancé pour la dernière fois il y a %1$d semaines. On s’y remet ?</item>
     </plurals>
     <string name="week_why_time_left">Il reste environ %1$s d’après HowLongToBeat.</string>
     <plurals name="week_why_ach_left">
@@ -70,9 +70,9 @@
         <item quantity="one">Ajouté hier, pas encore lancé.</item>
         <item quantity="other">Ajouté il y a %1$d jours, pas encore lancé.</item>
     </plurals>
-    <string name="week_why_your_genre">Tu as passé %1$s dans le genre %2$s. Voici ceux que tu n’as pas encore touchés.</string>
+    <string name="week_why_barely_started">Tu l’as commencé sans aller bien loin. On lui donne vraiment sa chance ?</string>
+    <string name="week_why_rated_unstarted">Noté %1$s, et il attend toujours sa première partie.</string>
     <string name="week_why_new_genre">Pour changer : tu joues rarement au genre %1$s.</string>
-    <string name="week_why_genre_of_week">Le genre de la semaine : %1$s.</string>
 
     <plurals name="week_chip_days_ago">
         <item quantity="one">Hier</item>
@@ -101,8 +101,6 @@
         <item quantity="one">%1$d succès sur %2$d</item>
         <item quantity="other">%1$d succès sur %2$d</item>
     </plurals>
-    <string name="week_fact_genre_time">Ton temps en %1$s : %2$s</string>
-    <string name="week_fact_played">%1$s de jeu</string>
 
     <string name="week_menu_reroll">D’autres choix</string>
     <string name="week_menu_reroll_help">Relance le tirage de cette rangée de Cette semaine, un peu plus loin dans la liste. X le fait aussi.</string>

@@ -43,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
@@ -439,6 +440,9 @@ private fun Details(selected: Selected, mode: String, spotlight: Boolean, onPill
     } else if (RadioPanel.open != null) {
         // The Wi-Fi or Bluetooth list's highlighted network or device (RadioPopups.kt).
         RadioBottomView()
+    } else if (GalleryBottom.active) {
+        // The Gallery's browser: the timeline or the albums, the date scrubber and its hints (GalleryApp.kt).
+        GalleryBottomView()
     } else if (SystemBottom.active) {
         // System's highlighted app or file, or the breakdown of its tab (SystemApp.kt).
         SystemBottomView()
@@ -550,10 +554,13 @@ private fun ArtDetails(game: Game, resumable: Boolean, logoDelayMs: Long) {
         ) {
             AnimatedLogo(game, maxWidth = logo.width, maxHeight = logo.height, entranceDelayMs = logoDelayMs,
                 modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 6.dp), textAlign = TextAlign.Center)
+            // The facts, trophies and story share one soft scrim of the art's shade, as deep as the brightest of the art
+            // behind them needs for 4.5:1 (ArtSpot): none on dark art, a soft pane under white sky.
+            val spot = rememberArtSpot()
             Column(
-                Modifier.fillMaxWidth().onPlaced { infoTop = it.positionInRoot().y },
+                Modifier.fillMaxWidth().onPlaced { infoTop = it.positionInRoot().y }.artScrim(spot, ArtScrim.Soft),
                 verticalArrangement = Arrangement.spacedBy(7.dp),
-            ) { GameInfo(game, resumable, descriptionLines = lines, pinHints = false, onArt = true) }
+            ) { ProvideArtNeed(spot) { GameInfo(game, resumable, descriptionLines = lines, pinHints = false, onArt = true) } }
         }
     }
 }
@@ -576,18 +583,17 @@ internal const val StoryMinLines = 4
 
 /**
  * The most height a game's logo may take in its details on a screen [height] tall with [chrome] of paddings, so that
- * under it the facts, the played line, the trophies-and-status line, the hints and [StoryMinLines] whole lines of
- * story always fit: measured from the text sizes in use (font scale included), worked out once per screen size,
- * nothing per frame.
+ * under it the facts, the trophies-and-status line, the hints and [StoryMinLines] whole lines of story always fit:
+ * measured from the text sizes in use (font scale included), worked out once per screen size, nothing per frame.
  */
 @Composable
 internal fun detailsLogoCap(height: Dp, chrome: Dp): Dp {
     val d = androidx.compose.ui.platform.LocalDensity.current
     val story = with(d) { StoryLineHeight.toDp() }
     val words = with(d) { 20.sp.toDp() }
-    // The logo's own gap under it, the gaps between the rows, the facts, played and trophies lines, the hint pill (36
-    // dp, a little more with a large font) and the story.
-    val rest = 6.dp + 7.dp * 6 + 2.dp + words * 3 + maxOf(36.dp, words + 16.dp) + story * StoryMinLines
+    // The logo's own gap under it, the gaps between the rows, the facts and trophies lines, the hint pill (36 dp, a
+    // little more with a large font) and the story.
+    val rest = 6.dp + 7.dp * 5 + 2.dp + words * 2 + maxOf(36.dp, words + 16.dp) + story * StoryMinLines
     return (height - chrome - rest).coerceAtLeast(40.dp)
 }
 
@@ -617,9 +623,9 @@ private fun Modifier.spotlightDetailsFade(infoTop: () -> Float): Modifier =
     }
 
 /**
- * A game's details under its logo, calm: one line of facts (with the studio and players when they fit), the green
- * played line, one compact line of trophies and status when there are any, then the story on the art itself as whole
- * lines, and the button hints. Without a story, the box and a few facts.
+ * A game's details under its logo, calm: one line of facts (with the studio and players when they fit), one compact
+ * line of trophies and status when there are any, then the story on the art itself as whole lines, and the button
+ * hints. The facts end with the time played (a plain fact, once). Without a story, the box and a few facts.
  */
 @Composable
 private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLines: Int, pinHints: Boolean = true, onArt: Boolean = false) {
@@ -628,11 +634,10 @@ private fun ColumnScope.GameInfo(game: Game, resumable: Boolean, descriptionLine
     fun androidx.compose.ui.text.TextStyle.art() = if (onArt) overArt() else this
     // One quiet line of facts (system · year · genre · ★ and the rest), the studio and players joining it while the
     // line has room; a fact that comes in late (Native) joins the line, so nothing under it moves.
-    FactsLine(game, MaterialTheme.typography.labelLarge.art(), if (onArt) Palette.Text.copy(alpha = 0.88f) else Palette.Muted)
+    FactsLine(game, MaterialTheme.typography.labelLarge.art(), if (onArt) Palette.Text.copy(alpha = 0.88f) else Palette.Muted, extra = playedFact(game.meta))
     // On this week's board: why, with the facts behind it (larger while the board itself is on show).
     val onBoard = WeekBoardOn.pickOf(game) != null
     WeekReason(game, onArt, large = onBoard)
-    Text(playLine(game.meta), style = MaterialTheme.typography.titleSmall.art(), color = Palette.Mint, maxLines = 1, overflow = TextOverflow.Ellipsis)
     // Trophies and the game's status share one short line, so they never take the story's room.
     TrophyStatusLine(game, MaterialTheme.typography.labelLarge.art(), onArt)
     val description = remember(game.meta.description) { storyLine(game.meta.description) }
@@ -697,14 +702,20 @@ internal fun FactsLine(game: Game, style: androidx.compose.ui.text.TextStyle, co
  * colour; nothing (no room kept) when it has neither. Trophies looked up late slide the line in.
  */
 @Composable
-internal fun TrophyStatusLine(game: Game, style: androidx.compose.ui.text.TextStyle, onArt: Boolean, modifier: Modifier = Modifier, fetch: Boolean = true) {
-    val t = if (fetch) trophies(game) else cachedTrophies(game)
+internal fun TrophyStatusLine(
+    game: Game, style: androidx.compose.ui.text.TextStyle, onArt: Boolean, modifier: Modifier = Modifier, lightWords: Boolean = false,
+) {
+    val t = trophies(game)
     val status = game.meta.playStatus
-    val sep = if (onArt) Palette.Text.copy(alpha = 0.6f) else Palette.Muted
-    val parts = listOfNotNull(
-        t?.let { it.text to (if (onArt) Palette.readable(it.color) else it.color) },
-        status?.let { it.chip to (if (onArt) Palette.readable(it.color) else it.color) },
-    )
+    val sep = if (lightWords) Color.White.copy(alpha = 0.7f) else if (onArt) Palette.Text.copy(alpha = 0.6f) else Palette.Muted
+    // Light words over art ([artText]: a dark glow under them) keep their colour but light enough to read on that glow
+    // (a pale green "Playing" on a bright cover was lost); otherwise readable on the theme's ground.
+    fun ink(c: Color) = when {
+        lightWords -> Contrast.readable(c, Color.Black, Color.White)
+        onArt -> Palette.readable(c)
+        else -> c
+    }
+    val parts = listOfNotNull(t?.let { it.text to ink(it.color) }, status?.let { it.chip to ink(it.color) })
     androidx.compose.animation.AnimatedVisibility(
         parts.isNotEmpty(), modifier,
         enter = fadeIn() + androidx.compose.animation.expandVertically(), exit = fadeOut() + androidx.compose.animation.shrinkVertically(),
@@ -786,7 +797,6 @@ private fun GameFacts(game: Game, modifier: Modifier) {
     val box = if (heroShown) lib?.box(game) else null
     val facts = buildList {
         add(Tx.s(R.string.screens_fact_times_played) to if (meta.playCount > 0) "${meta.playCount}" else Tx.s(R.string.screens_fact_not_yet))
-        if (meta.playSeconds >= 60) add(Tx.s(R.string.screens_fact_play_time) to formatPlayLong(meta.playSeconds))
         meta.timeToBeat?.takeIf { it.any }?.let { t ->
             val h = io.github.zahakj.tandem.data.TimeToBeat
             val parts = listOfNotNull(
@@ -869,17 +879,6 @@ private fun relative(time: Long): String {
     return if (now - time < 60_000) Tx.s(R.string.screens_just_now) else Dates.relative(time, now)
 }
 
-/** "Played 1 min · 1 minute ago". Imported history (a time or a date with no count) counts as played. */
-private fun playLine(m: io.github.zahakj.tandem.data.GameMeta): String {
-    if (!m.everPlayed) return Tx.s(R.string.screens_not_played)
-    val what = when {
-        m.playSeconds > 0 -> Tx.s(R.string.screens_played_time, formatPlayLong(m.playSeconds))
-        m.playCount > 0 -> Tx.p(R.plurals.screens_played_times, m.playCount)
-        else -> Tx.s(R.string.screens_played)
-    }
-    return if (m.lastPlayed > 0) Tx.s(R.string.screens_played_when, what, relative(m.lastPlayed)) else what
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GroupDetails(title: String, subtitle: String, games: List<Game>, color: Color, hasMenu: Boolean, icon: (@Composable () -> Unit)? = null) {
@@ -958,47 +957,68 @@ private fun SettingDetails(s: Selected.Setting) {
 @Composable
 private fun Greeting() {
     val now by rememberMinute()
-    val hour = Calendar.getInstance().apply { time = now }.get(Calendar.HOUR_OF_DAY)
-    val hello = Tx.s(
-        when (hour) { in 5..11 -> R.string.screens_good_morning; in 12..17 -> R.string.screens_good_afternoon; in 18..22 -> R.string.screens_good_evening; else -> R.string.screens_up_late },
-    )
     val libs = Libraries.all
     val showHidden = Privacy.view
     // Only games that may be shown are counted, and hidden ones are never "last played" here.
     val (total, last) = remember(libs, Store.meta, showHidden) { Collections.visibleGames().size to Collections.continuePlaying().firstOrNull() }
     // The game running now is on the banner above already, so it isn't offered twice.
     val running = nowPlaying()?.game?.key
-    // Below the now-playing banner and sized to the room left (the landscape screen with a game running has well
-    // under 400 dp): Pip shrinks and the last-played card goes before anything is cut off.
-    BoxWithConstraints(Modifier.fillMaxSize().clearOfNowPlaying().padding(horizontal = 24.dp, vertical = 16.dp)) {
-        val pip = (maxHeight * 0.32f).coerceIn(64.dp, 150.dp)
-        val shownLast = last?.takeIf { it.key != running && maxHeight >= 380.dp }
-        // A touch above the middle: with Pip on top, the true centre looks low.
-        Column(Modifier.fillMaxSize().padding(bottom = maxHeight * 0.05f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-            Pip(pip, mood = if (hour in 0..5) 2 else 1)
-            Spacer(Modifier.height(16.dp))
-            // On a card that reads on any wallpaper (Legible.kt).
-            LegibleSurface(Modifier.widthIn(max = 360.dp), RoundedCornerShape(Radius.L), padding = 12.dp) { l ->
-                Column(Modifier.padding(horizontal = 10.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(Clock.always(now), style = MaterialTheme.typography.displaySmall, color = l.text, maxLines = 1)
-                    Text(hello, style = MaterialTheme.typography.titleLarge, color = l.accent(Palette.Peach, Contrast.LARGE), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(if (total == 0) Tx.s(R.string.screens_no_games) else Tx.p(R.plurals.screens_games_ready, total), style = MaterialTheme.typography.bodyMedium, color = l.muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+    // Edge to edge over the wallpaper: a still shade (drawn once) deepest behind the words, so they read on any picture.
+    Box(
+        Modifier.fillMaxSize().background(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                0f to Color.Black.copy(alpha = 0.08f), 0.45f to Color.Black.copy(alpha = 0.34f), 1f to Color.Black.copy(alpha = 0.12f),
+            ),
+        ).clearOfNowPlaying().padding(horizontal = 24.dp, vertical = 16.dp),
+    ) {
+        IdleClock(now.time, last?.takeIf { it.key != running }, total, Modifier.fillMaxSize().padding(bottom = 24.dp))
+    }
+}
+
+/**
+ * The idle clock, shared by the bottom screen with nothing highlighted and the Greeting widget, so the two never
+ * drift apart: a big light clock and the date straight on the picture (no card), and one useful line under them, the
+ * game played last (tapped, [onLast]) or how many games are ready. Sized to the room it has: the clock shrinks first,
+ * then the useful line and then the date go when it is low.
+ */
+@Composable
+internal fun IdleClock(now: Long, last: Game?, total: Int, modifier: Modifier = Modifier, onLast: (() -> Unit)? = null) {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        val clockDp = minOf(maxHeight * 0.42f, maxWidth * 0.26f, 80.dp).coerceAtLeast(22.dp)
+        val clock = with(d) { clockDp.toSp() / d.fontScale }
+        val showDate = maxHeight >= clockDp + 34.dp
+        val showLine = maxHeight >= clockDp + 86.dp
+        // White words whatever the theme: a soft scrim of the picture's shade behind them, as deep as it needs (ArtSpot).
+        val spot = rememberArtSpot(white = true)
+        Column(Modifier.artScrim(spot, ArtScrim.Soft), horizontalAlignment = Alignment.CenterHorizontally) { ProvideArtNeed(spot) {
+            Text(
+                Clock.always(java.util.Date(now)), color = Color.White, maxLines = 1,
+                style = MaterialTheme.typography.displayLarge.copy(fontSize = clock, lineHeight = clock * 1.06f, fontWeight = androidx.compose.ui.text.font.FontWeight.Light).artText(),
+            )
+            if (showDate) {
+                val (date, date2) = remember(now / 60_000) { io.github.zahakj.tandem.Dates.lines(now, io.github.zahakj.tandem.DateKind.Today) }
+                Text(date, style = MaterialTheme.typography.titleSmall.artText(), color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (date2 != null && showLine) Text(date2, style = MaterialTheme.typography.labelMedium.artText(), color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (shownLast != null) {
+            if (showLine) {
                 Spacer(Modifier.height(18.dp))
                 Row(
-                    Modifier.clip(RoundedCornerShape(16.dp)).background(Palette.Card).padding(10.dp).widthIn(max = 360.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                    Modifier.widthIn(max = 420.dp).then(if (last != null && onLast != null) Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onLast) else Modifier),
+                    verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Box(Modifier.size(54.dp).shadow(4.dp, RoundedCornerShape(10.dp)).clip(RoundedCornerShape(10.dp))) { GameArt(shownLast) }
-                    Column(Modifier.padding(start = 10.dp)) {
-                        Text(Tx.s(R.string.screens_fact_last_played), style = MaterialTheme.typography.labelMedium, color = Palette.Mint)
-                        Text(shownLast.title, style = MaterialTheme.typography.titleSmall.forNames(), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
+                    if (last != null) Box(Modifier.size(30.dp).clip(RoundedCornerShape(7.dp))) { GameArt(last) }
+                    Text(
+                        when {
+                            last != null -> listOf(Tx.s(R.string.screens_fact_last_played), last.title).joinParts()
+                            total == 0 -> Tx.s(R.string.screens_no_games)
+                            else -> Tx.p(R.plurals.screens_games_ready, total)
+                        },
+                        style = MaterialTheme.typography.titleMedium.artText(), color = Color.White.copy(alpha = 0.94f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
-        }
+        } }
     }
 }
 

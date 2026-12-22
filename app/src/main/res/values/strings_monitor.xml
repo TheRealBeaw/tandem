@@ -121,7 +121,15 @@
     <!-- Settings › Play & system › Tandem Monitor -->
     <string name="monitor_sub_help">What opens it, its size and its cards</string>
     <string name="monitor_middle">Middle button</string>
-    <string name="monitor_middle_help">What the Thor\'s middle button opens. Tandem\'s panel shows on the bottom screen over anything: the frame rate, performance, fan, brightness and volume, and the handheld\'s other switches a step away. Press again to close it, hold to turn the bottom screen off. On a rooted Thor, AYN\'s panel is switched off while Tandem\'s has the button, so it never shows; it comes back the moment you pick it here, or if Tandem\'s panel ever stops answering.</string>
+    <string name="monitor_middle_help">What the Thor\'s middle button opens. Tandem\'s panel shows on the bottom screen over anything: the frame rate, performance, fan, brightness and volume, and the handheld\'s other switches a step away. Press again to close it, hold to turn the bottom screen off. AYN\'s own panel opens with it and is closed again at once, unless you switch it off below.</string>
+    <string name="monitor_middle_away">Also when Tandem isn\'t Home</string>
+    <string name="monitor_middle_away_help">Off: while another app is your Home screen, the middle button opens AYN\'s own panel, as if Tandem weren\'t installed. On: Tandem keeps the button even then.</string>
+    <string name="monitor_ayn_off">Switch off AYN\'s panel</string>
+    <string name="monitor_ayn_off_help">Needs Shizuku. While Tandem is your Home screen and its panel has the middle button, AYN\'s own panel is switched off, so it never flashes up with Tandem\'s. This changes a setting in AYN\'s app that stays even without Tandem: Tandem switches AYN\'s panel back on when you turn this off, give the button back, or pick another Home screen. Turn this off before you uninstall Tandem or clear its data.</string>
+    <string name="monitor_ayn_restore">Restore AYN\'s panel</string>
+    <string name="monitor_ayn_restore_help">AYN\'s own panel is switched off on this Thor, so the middle button can\'t open it. Switch it back on now (needs Shizuku).</string>
+    <string name="monitor_ayn_restore_value">Switched off</string>
+    <string name="monitor_ayn_restore_action">Switch on</string>
     <string name="monitor_middle_monitor">Tandem\'s panel</string>
     <string name="monitor_middle_ayn">AYN\'s panel</string>
     <string name="monitor_middle_split">Press: Tandem, hold: AYN</string>

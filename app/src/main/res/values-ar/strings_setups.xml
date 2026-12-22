@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arabic. Look & feel › Setups. See docs/i18n/glossary-ar.md. -->
+<resources>
+    <string name="setups_title">تجهيزاتك</string>
+    <string name="setups_note">رئيسية كاملة بضغطة واحدة</string>
+    <string name="setups_save">احفظ هذا التجهيز</string>
+    <string name="setups_save_detail">التخطيط والإطلالة والشريط والأدوات</string>
+    <string name="setups_save_help">يحفظ رئيسيتك كما هي الآن باسم تختاره: التخطيط، والسمة وكل إعدادات المظهر، والخلفيات، والأيقونات، وشريط التطبيقات، والأدوات. ارجع إليها بضغطة واحدة. الأزرار والشاشتان والأصوات تبقى كما هي.</string>
+    <string name="setups_name_ask">سمِّ هذا التجهيز</string>
+    <string name="setups_default_name">تجهيزي</string>
+    <string name="setups_default_numbered">تجهيزي %1$d</string>
+    <string name="setups_saved">حُفظ «%1$s». تجده في «تجهيزاتك» متى أردته</string>
+    <string name="setups_saved_over">«%1$s» يحمل الآن رئيسيتك كما هي</string>
+    <string name="setups_removed">أُزيل «%1$s»</string>
+    <string name="setups_manage_detail">احفظ رئيسيتك كما هي الآن فوق هذا التجهيز، أو أزله.</string>
+    <string name="setups_manage_save">احفظ فوقه</string>
+    <string name="setups_manage_remove">أزله</string>
+    <string name="setups_mine">من صنعك</string>
+    <string name="setups_starter">نقطة انطلاق</string>
+    <string name="setups_card_help">A يُلبسك إياه، وA مرة أخرى يعيد كل شيء كما كان. اضغط A مطوّلًا لتحفظ فوقه أو تزيله.</string>
+    <string name="setups_preset_hint">A يُلبسك إياه، وA مرة أخرى يعيد كل شيء كما كان.</string>
+    <string name="setups_no_dock">بلا شريط</string>
+    <plurals name="setups_dock_apps">
+        <item quantity="zero">لا تطبيقات في الشريط</item>
+        <item quantity="one">تطبيق واحد في الشريط</item>
+        <item quantity="two">تطبيقان في الشريط</item>
+        <item quantity="few">%1$d تطبيقات في الشريط</item>
+        <item quantity="many">%1$d تطبيقًا في الشريط</item>
+        <item quantity="other">%1$d تطبيق في الشريط</item>
+    </plurals>
+    <plurals name="setups_widgets">
+        <item quantity="zero">بلا أدوات</item>
+        <item quantity="one">أداة واحدة</item>
+        <item quantity="two">أداتان</item>
+        <item quantity="few">%1$d أدوات</item>
+        <item quantity="many">%1$d أداة</item>
+        <item quantity="other">%1$d أداة</item>
+    </plurals>
+</resources>

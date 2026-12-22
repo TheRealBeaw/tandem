@@ -408,8 +408,17 @@ fun barCrumb(): String? {
  * status icons beside it take. Up from the top of the page reaches it, Down goes back to the page
  * (TopBarFocus), Left and Right step along it.
  */
+/**
+ * True inside the top bar while it is hidden (the icon grid has none): it stays composed there but isn't placed, and
+ * a second, invisible system bar in it took the highlight back after B from a bar app. Its button held the focus
+ * unseen (no ring, Left and Right dead, the bar's name still showing), and the grid's own bar never got it.
+ */
+val LocalBarAway = androidx.compose.runtime.compositionLocalOf { false }
+
 @Composable
 fun HeaderSystemBar(modifier: Modifier = Modifier) {
+    // The hidden top bar's copy: nothing at all, not even the returnTo check below (the shown bar does that).
+    if (LocalBarAway.current) return
     val home = Nav.route == Route.Home
     val ids = if (home && SystemBar.shownIn()) SystemBar.shownIds() else emptyList()
     // Back on the home with that button gone (the bar switched off meanwhile): the page takes the focus as usual.
@@ -431,6 +440,9 @@ fun headerSystemBarWidth(): androidx.compose.ui.unit.Dp {
     return if (n == 0) 0.dp else BarItemSize * n + BarStep * (n - 1)
 }
 
+/** How many times (50 ms apart) a bar button asks for the highlight back after B from its app: about a second. */
+private const val RETURN_TRIES = 20
+
 /** A top-bar button: registered with [TopBarFocus] like Stats and Quick, Down handing the focus back to the page. */
 @Composable
 private fun HeaderItem(id: String, live: BarLive) {
@@ -441,19 +453,22 @@ private fun HeaderItem(id: String, live: BarLive) {
     val requester = remember { FocusRequester() }
     androidx.compose.runtime.DisposableEffect(Unit) {
         TopBarFocus.chip(requester, true)
-        onDispose { TopBarFocus.chip(requester, false); if (mine[0]) TopBarFocus.holders-- }
+        onDispose { TopBarFocus.chip(requester, false); mine[0] = false; TopBarFocus.hold(mine, false) }
     }
     // Back here, not to the page (which waits, see takesFocus): B back from the app this button opened (composed
     // again when the home shows), or a popup that opened over it (its Y menu, Start) closing.
     LaunchedEffect(Unit) {
         androidx.compose.runtime.snapshotFlow { TopBarFocus.returnTo == id && layerActive(null) }.collectLatest { back ->
             if (!back) return@collectLatest
-            repeat(6) { i ->
+            // For as long as the home takes to slide back in (a second at most): six tries in 250 ms often ended before the
+            // button could take it, and the page, told to wait for it, was left without a highlight too.
+            repeat(RETURN_TRIES) { i ->
                 if (i == 0) androidx.compose.runtime.withFrameNanos { } else kotlinx.coroutines.delay(50)
                 if (mine[0]) { TopBarFocus.returnTo = null; return@collectLatest }
                 if (layerActive(null)) TopBarFocus.ask { runCatching { requester.requestFocus() } }
             }
-            if (TopBarFocus.returnTo == id) TopBarFocus.returnTo = null
+            // It never took it: the page gets its remembered item instead, so something is always highlighted.
+            if (TopBarFocus.returnTo == id) { TopBarFocus.returnTo = null; Nav.focusTick++ }
         }
     }
     BarItem(
@@ -462,7 +477,7 @@ private fun HeaderItem(id: String, live: BarLive) {
             .onFocusChanged {
                 if (it.hasFocus == mine[0]) return@onFocusChanged
                 mine[0] = it.hasFocus
-                TopBarFocus.holders += if (it.hasFocus) 1 else -1
+                TopBarFocus.hold(mine, it.hasFocus)
                 // Lost to a popup opening over the page: it comes back here when that closes.
                 if (!it.hasFocus) TopBarFocus.returnTo = TopBarGate.returnAfterLosing(id, covered = !layerActive(null), was = TopBarFocus.returnTo)
             }

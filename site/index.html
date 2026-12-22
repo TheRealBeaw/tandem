@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tandem: the last frontend you'll install</title>
-<meta name="description" content="Tandem is a free, open-source game frontend for Android handhelds: nine home layouts, each its own world, with themes, theme packs, icon packs, sound packs and original music to dress them. On a two-screen handheld like the AYN Thor, the bottom screen keeps working while you play. No ads, no accounts, no tracking.">
+<meta name="description" content="Tandem is a free, open-source game frontend for Android handhelds, made for two screens like the AYN Thor's: nine home layouts, and a bottom screen that keeps working while you play. No ads, no accounts, no tracking.">
 <meta name="theme-color" content="#13121C" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#FAF8FF" media="(prefers-color-scheme: light)">
 <meta name="color-scheme" content="dark light">
@@ -33,12 +33,9 @@
   <div class="wrap">
     <a class="brand" href="./" aria-label="Tandem home"><img src="assets/brand/pip.svg" alt="" width="34" height="33">Tandem</a>
     <div class="links">
-      <a class="opt" href="#switching">Setup</a>
       <a class="opt" href="#features">Features</a>
-      <a class="opt" href="#systems">Systems</a>
-      <a class="opt" href="#privacy">Privacy</a>
       <a class="opt" href="#install">Install</a>
-      <a href="docs/">Docs</a>
+      <a href="docs/">Guide</a>
       <a class="gh" href="https://github.com/ZahakJ/tandem"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0a8 8 0 0 0-2.53 15.59c.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.06-.49.06-.49.8.06 1.23.83 1.23.83.72 1.22 1.88.87 2.34.66.07-.52.28-.87.5-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.28.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 8 0Z"/></svg><span>GitHub</span></a>
       <button class="theme" type="button" data-theme-toggle aria-label="Switch theme"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
     </div>
@@ -49,12 +46,12 @@
 <header class="hero">
   <div class="wrap">
     <div class="copy">
-      <span class="kicker"><b>v0.14.6</b> Free and open source</span>
+      <span class="kicker"><b>v0.14.13</b> Free and open source</span>
       <h1>The last frontend<br><span class="grad">you'll install.</span></h1>
-      <p class="lede">Nine home layouts, each its own world, and themes, packs, sounds and music to dress them. On a two-screen handheld like the AYN Thor, the bottom screen keeps working while you play: Pip's companion, your notes, achievements, the real frame rate.</p>
+      <p class="lede">A free game frontend for Android handhelds, made for two screens like the AYN Thor's.</p>
       <div class="cta">
         <a class="btn primary" href="https://github.com/ZahakJ/tandem/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download the APK</a>
-        <a class="btn" href="#install">Get updates with Obtainium</a>
+        <a class="btn" href="docs/">Full guide</a>
       </div>
       <ul class="facts">
         <li>Android 11 and newer</li>
@@ -65,12 +62,12 @@
 
     <div class="device">
       <div class="shell lid">
-        <div class="glass"><video poster="assets/screenshots/guide/console.webp" width="1600" height="900" autoplay muted loop playsinline preload="metadata" aria-label="A short tour of Tandem on the AYN Thor's top screen: Console's Continue row and the Nintendo 3DS's own world, Carousel turning through its boxes, Library changing its order, and Spotlight's rail."><source src="assets/screenshots/demo.webm" type="video/webm"><source src="assets/screenshots/demo.mp4" type="video/mp4"></video></div>
+        <div class="glass"><img src="assets/screenshots/guide/console.webp" width="1600" height="900" fetchpriority="high" alt="Tandem on the top screen: the Console home on Continue, Captain Toad: Treasure Tracker big over its art, a row of recent games and the dock."></div>
       </div>
       <div class="hinge" aria-hidden="true"></div>
       <div class="shell base">
         <div class="ctl" aria-hidden="true"><div class="stick"></div><div class="dpad"></div></div>
-        <div class="glass"><img src="assets/screenshots/spotlight-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: Captain Toad: Treasure Tracker's art and logo, with its chips, maker, when it was last played and its story below."></div>
+        <div class="glass"><img src="assets/screenshots/spotlight-bottom.webp" width="1000" height="871" alt="The bottom screen at the same moment: the same game's art and logo, with its details and story below."></div>
         <div class="ctl" aria-hidden="true"><div class="abxy"><i></i><i></i><i></i><i></i></div><div class="stick"></div></div>
       </div>
       <img class="pip" src="assets/brand/pip.svg" alt="" width="90" height="87">
@@ -78,442 +75,120 @@
   </div>
 </header>
 
-<section id="how" aria-labelledby="how-title" style="padding-top:0">
+<section id="features" aria-labelledby="features-title">
   <div class="wrap">
-    <div class="head center reveal">
-      <span class="eyebrow" style="--c:var(--sky)">How it works</span>
-      <h2 id="how-title">Pick a home, play, come back</h2>
-      <p class="lede">The same three moves on every layout, on one screen or two.</p>
-    </div>
-    <div class="steps">
-      <div class="step reveal" style="--c:var(--mint)"><h3>Pick a home</h3><p>Nine layouts, each tried live from Start › Layout. Systems, folders, collections and your Android apps, by pad, stick or touch.</p></div>
-      <div class="step reveal" style="--c:var(--sky)"><h3>Press A to play</h3><p>The game opens in the emulator you chose for it, from the ones you have installed. With a second screen, its art and story wait below.</p></div>
-      <div class="step reveal" style="--c:var(--peach)"><h3>Come back mid-game</h3><p>Press Home, browse a little, pick it again: you are where you left off, not at the title screen.</p></div>
-    </div>
-  </div>
-</section>
+    <h2 id="features-title" class="sr-only">Features</h2>
 
-<section id="switching" aria-labelledby="switching-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="head center reveal">
-      <span class="eyebrow" style="--c:var(--lav)">Setup</span>
-      <h2 id="switching-title">Point it at your games. That's most of it.</h2>
-      <p class="lede">A few minutes, and Tandem works with what you already have, where you keep it.</p>
-    </div>
-    <div class="grid">
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><h3>Your games, where they are</h3><p>Any folder, on the device or an SD card. A folder per system with forgiving names (<code>n3ds</code>, <code>3DS</code> and <code>Nintendo 3DS</code> all work), or everything mixed together.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span><h3>Your emulators</h3><p>Installed ones are found and offered for each system. Other app… plays a game in anything else you have, a port or an emulator Tandem doesn't know yet.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg></span><h3>Your art and details</h3><p>Art and gamelists already next to your games are used as they are. No art yet? LaunchBox needs no account: one download and you can scrape.</p></article>
-    </div>
-    <p class="note reveal">Coming from ES-DE, Cocoon or Daijisho? Their files are read in place and never changed. <a href="docs/importing/">Importing</a> has the details.</p>
-  </div>
-</section>
-
-<section id="features" aria-labelledby="features-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow">Features</span>
-      <h2 id="features-title">What's in it</h2>
-      <p class="lede">Every screenshot here is Tandem at the AYN Thor's screen size, most of them taken on one.</p>
-    </div>
-
-    <div class="story reveal" style="--c:var(--lav)">
+    <article class="tour reveal" style="--c:var(--mint)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--lav)">Make it yours</span>
-        <h3>Dress it all the way down</h3>
-        <p>Pick a layout and a look, then keep going. Every change shows at once, and the whole look shares as one file.</p>
-        <ul>
-          <li><span><b>Three built-in themes,</b> with animated wallpapers and drawn icon styles. All their art is original.</span></li>
-          <li><span><b>Nine home layouts:</b> Shelves, an icon grid (1 to 5 rows, or sized to fit), the Carousel cinema, Library, the Console dashboard, Tandem's own Orbit, Spotlight and Stage, and the community's Prism, tried live from Start.</span></li>
-          <li><span><b>Theme packs</b> from your ROMs folder, including community packs, with each part (colours, wallpaper, icons) switchable on its own.</span></li>
-          <li><span><b>Android icon packs</b>, the ones made for Nova and Lawnchair, on every app icon: the dock, All apps and your Android games.</span></li>
-          <li><span><b>System art your way:</b> real console photos and logos fetched from the web, or Tandem's own drawn art sets.</span></li>
-          <li><span><b>Folders that make sense:</b> subfolders and genres show up with a fan of the covers inside, and open as a grid, a bookshelf, a cartridge case or a carousel.</span></li>
-        </ul>
-        <a class="more" href="docs/themes/">Themes and layouts →</a>
-      </div>
-      <figure class="shot"><img src="assets/screenshots/orbit.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Orbit home: systems ride a curved line of round icons with the Nintendo 3DS in front, its games fanned out above like cards, a Continue card at the top, the system bar's round buttons in the top bar and a small dock below."><figcaption>Orbit: your systems on a ring, their games fanned out above.</figcaption></figure>
-    </div>
-
-    <div class="story flip reveal" style="--c:var(--peach)">
-      <div class="copy">
-        <span class="eyebrow" style="--c:var(--peach)">Spotlight</span>
-        <h3>One game, the whole screen</h3>
-        <p>Spotlight shows one game at a time. Its art fills the screen, and its details sit beside a rail of covers.</p>
-        <ul>
-          <li><span><b>Big covers in the rail,</b> with whole names, and the <b>logo, story and details</b> along the bottom beside it: every genre, who made it, how many play, with your play time, last session and status. The art shows whole above. Long stories scroll by themselves after a moment.</span></li>
-          <li><span><b>Readable on any art:</b> the words sit on the picture itself, which fades into the theme's colour just above them, so bright or busy art doesn't drown them.</span></li>
-          <li><span><b>L1 and R1 switch groups:</b> your systems, your collections and lists like Most played.</span></li>
-          <li><span><b>The bottom screen joins in</b> with the same game's art in one piece, its details on the faded lower part.</span></li>
-        </ul>
-        <a class="more" href="docs/themes/">Themes and layouts →</a>
-      </div>
-      <figure class="shot"><img src="assets/screenshots/spotlight-switch.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Spotlight on a Switch game, Super Mario Maker 2: the rail of covers on the left with the highlighted one big and named, the system bar above, two screenshots on the art, then the facts, the story, the details and play time on the art itself."><figcaption>Spotlight, on the game you are about to play.</figcaption></figure>
-    </div>
-
-    <div class="story reveal" style="--c:var(--mint)">
-      <div class="copy">
-        <span class="eyebrow" style="--c:var(--mint)">Home layouts</span>
+        <span class="eyebrow">Layouts</span>
         <h3>Nine homes, each its own world</h3>
-        <p>Each layout moves its own way, and L1 and R1 always make the next bigger move: a tab, a reel, an order, a page.</p>
-        <ul>
-          <li><span><b>Console:</b> tabs for Continue, Systems and Collections, the highlighted game big over its art. A on a system opens its own world: its colour, its art, its own tabs, starting on the one you choose.</span></li>
-          <li><span><b>Carousel:</b> one game at a time, like a cinema. L1 and R1 spin to the next reel; X turns the box round to read the back.</span></li>
-          <li><span><b>Library:</b> every game in one list, with filters, seven orders, jumps by letter and Find, the details beside it.</span></li>
-          <li><span><b>Stage:</b> a page per system or collection, a row of covers on each. X finds a game on the page.</span></li>
-        </ul>
-        <a class="more" href="docs/themes/#home-layouts">Every layout →</a>
+        <p>Console, Carousel, Library, Spotlight and five more, each tried live before you pick.</p>
+        <a class="more" href="docs/themes/#home-layouts">Every layout <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/guide/console-world.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo 3DS as its own world on the Console: its name on top, its tabs Recent, Most played, All games and More, Captain Toad: Treasure Tracker big over its art, and a row of 3DS covers."><figcaption>Console, inside the Nintendo 3DS's own world.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/guide/carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Carousel layout: Mario Kart 8's box in the middle, the boxes either side turning away, its art filling the screen behind."></figure>
+    </article>
 
-    <div class="story flip reveal" style="--c:var(--butter)">
+    <article class="tour reveal" style="--c:var(--sky)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--butter)">Folder views</span>
-        <h3>Four ways to show a folder</h3>
-        <p>A grid, or one of these. Each home layout opens folders its own way, and Start › Folders open as picks another.</p>
-        <ul>
-          <li><span><b>Shelf:</b> spines on wooden shelves, one shelf per folder inside, and the highlighted game turns to show its cover.</span></li>
-          <li><span><b>Case:</b> cartridges and discs in a foam-lined case.</span></li>
-          <li><span><b>Carousel:</b> one cover at a time, the others turning away.</span></li>
-          <li><span><b>One rule for every cover:</b> of all the pictures a game has, the one that fills the spot best, cropped to fit. A small one shows whole over a blur of itself, never blown up.</span></li>
-        </ul>
-        <a class="more" href="docs/library/">Your library →</a>
+        <span class="eyebrow">Two screens</span>
+        <h3>The bottom screen keeps working</h3>
+        <p>Art and story while you browse. Pip, notes, screenshots and your apps while you play.</p>
+        <a class="more" href="docs/ayn-thor/">Two screens on the AYN Thor <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/shelf.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo DS in Shelf view: Pokémon Platinum turned out to show its cover, the other games as spines in a row, the Shelf chip in the top bar."><figcaption>The Shelf view, with one game turned out.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/companion.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The companion on the bottom screen while Captain Toad: Treasure Tracker runs: Close game, then Monitor, Screenshot, Clip and Notes, All apps, and brightness, volume and Wi-Fi."></figure>
+    </article>
 
-    <div class="story reveal" style="--c:var(--sky)">
+    <article class="tour reveal" style="--c:var(--peach)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--sky)">Two screens</span>
-        <h3>A bottom screen that keeps working</h3>
-        <p>The bottom screen follows the highlight above. When nothing is highlighted, it shows Pip, the clock and your widgets.</p>
-        <ul>
-          <li><span><b>Four bottom-screen modes:</b> details, art and info, animated art, or a big clock. Video snaps play if you have them.</span></li>
-          <li><span><b>Swap the screens with X</b> if you'd rather browse on the bottom one.</span></li>
-          <li><span><b>While you play,</b> two tabs: <b>Game</b>, the emulator's own bottom screen or the game's art and session time, and <b>Companion</b>, with Pip playing along, Close game, the Monitor, screenshots, notes, the manual and your few apps.</span></li>
-          <li><span><b>Manuals on the bottom screen,</b> or turn it off while you play.</span></li>
-          <li><span><b>Button hints live below,</b> as little pictures or in words, so the top screen stays clear.</span></li>
-          <li><span><b>15 widgets:</b> storage, battery, play stats, up next, achievements and more, on either screen, plus your Android widgets. On the icon grid you pick them from a gallery of live previews.</span></li>
-        </ul>
-        <a class="more" href="docs/ayn-thor/">Setting up the AYN Thor →</a>
+        <span class="eyebrow">Tandem Monitor</span>
+        <h3>The real frame rate</h3>
+        <p>It counts the frames that reach the screen, and says what holds a game back.</p>
+        <a class="more" href="docs/monitor/">How the monitor reads <span aria-hidden="true">→</span></a>
       </div>
-      <div class="pair">
-        <figure class="shot"><img src="assets/screenshots/game-art-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen with a highlighted game's artwork and logo, and A Play, Y Options, X Swap hints."><figcaption>Bottom screen, game highlighted.</figcaption></figure>
-        <figure class="shot"><img src="assets/screenshots/ingame-art.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen during play: the game's art and logo, with the session time and total play time."><figcaption>And while you play.</figcaption></figure>
-      </div>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/monitor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Tandem Monitor on the bottom screen during a game: 49 of 60 frames a second, a frame-time graph, a one-line verdict, and cards for the GPU, CPU, heat, power and memory."></figure>
+    </article>
 
-    <div class="story flip reveal" style="--c:var(--mint)">
+    <article class="tour reveal" style="--c:var(--lav)">
       <div class="copy">
-        <span class="eyebrow">Resume</span>
-        <h3>Back where you left off, not at the title screen</h3>
-        <p>Press Home mid-game and browse a little. Tandem keeps a Resume card for the game that is still open, and picking it again brings the emulator straight back instead of starting over.</p>
-        <ul>
-          <li><span><b>Works with Shizuku.</b> Android doesn't let apps see what else is running, so Tandem asks <a href="https://shizuku.rikka.app/">Shizuku</a>. Without it, games start fresh.</span></li>
-          <li><span><b>On Console,</b> a game still running greets you live in the hero, with Resume and Close.</span></li>
-          <li><span><b>A game switcher</b> (hold Select): a card for each running game, to resume or close, and Close all.</span></li>
-          <li><span><b>Home-screen mode:</b> make Tandem your launcher, with an apps drawer and a dock, and the Home button always lands on your game.</span></li>
-        </ul>
-        <a class="more" href="docs/resume/">How resume works →</a>
+        <span class="eyebrow">Looks</span>
+        <h3>Dress it your way</h3>
+        <p>Try a look on, fine-tune every colour, and save your whole home as a setup.</p>
+        <a class="more" href="docs/themes/">Themes, packs and setups <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/resume.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Home screen with a Continue card for a game still running in RetroArch, with A Resume and Y Close."><figcaption>The Resume card, after pressing Home mid-game.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/guide/settings-picker.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Choosing an accent colour: twelve tiles, each a small preview of the colour, from Mint and Peach to Ocean and Teal, with the theme's own ticked."></figure>
+    </article>
 
-    <div class="story reveal" style="--c:var(--peach)">
+    <article class="tour reveal" style="--c:var(--butter)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--peach)">Artwork and details</span>
-        <h3>Art and details for every game</h3>
-        <p>Box art, logos, hero images, screenshots, video snaps and descriptions, from the sources you choose, saved next to your games where other frontends can use them too.</p>
-        <ul>
-          <li><span><b>Seven sources:</b> LaunchBox and libretro thumbnails need no account; ScreenScraper, IGDB, SteamGridDB and <a href="https://iidb.iisu.network">iiDB</a> by iiSU use your own keys, and <b>Get a key</b> opens the right page so a copied key goes in with one press; HowLongToBeat adds time to beat.</span></li>
-          <li><span><b>A setup guide</b> explains each source and tests it before you start.</span></li>
-          <li><span><b>Runs in the background,</b> with progress on the bottom screen, and pauses while you play.</span></li>
-          <li><span><b>Fill in what's missing, or redo everything:</b> every game gets box art, a hero, a logo and a screenshot, the same as Find art, and what you picked by hand stays. The screen counts the games that need art, and the end says what it got.</span></li>
-          <li><span><b>One edit screen per game:</b> its art, details, emulator and folders in five tabs. Find art says what it found, and when it found nothing, what to try next: another name, the results, a picture of your own or another source.</span></li>
-          <li><span><b>The pictures on the screens:</b> a game's top and bottom screens as they will look, each with its picture and who chose it. Tandem's pick is the sharpest fit, big key art and never a picture too small for the screen; or choose your own from every picture it has, with its size and where it came from.</span></li>
-          <li><span><b>Pick art per game,</b> edit details by hand, and lock what you changed. Pictures come big enough to stay sharp on both screens.</span></li>
-        </ul>
-        <a class="more" href="docs/privacy/">What scraping sends, and to whom →</a>
+        <span class="eyebrow">Widgets</span>
+        <h3>Widgets beside your systems</h3>
+        <p>Storage, battery, play stats and a dozen more sit right on the grid.</p>
+        <a class="more" href="docs/widgets/">All 15 widgets <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/settings.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Settings: eight tiles, each with a small picture of what it holds: Look and feel, Home and layout, Two screens, Sound and music, Controls, Library and art, Play and system, and a wide Search tile; a summary of the highlighted page on the right."><figcaption>Settings: a tile per page, and a summary of the one you're on.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/icon-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The icon grid home: big system tiles with storage and battery widgets among them, the Nintendo 3DS highlighted, and a dock of Tandem's apps below."></figure>
+    </article>
 
-    <div class="story flip reveal" style="--c:var(--butter)">
+    <article class="tour reveal" style="--c:var(--sky)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--butter)">Controller first</span>
-        <h3>Every screen works from the pad</h3>
-        <p>A to open or play, B to go back, Y for options on anything. Every screen remembers what you had highlighted.</p>
-        <ul>
-          <li><span><b>Search without a keyboard:</b> an on-screen keyboard made for the D-pad finds games, apps and settings as you type.</span></li>
-          <li><span><b>Start</b> opens a side panel for search, sorting, layouts, the Plaza and settings; <b>hold Start</b> for brightness, volume and Wi-Fi. Hold A on the Wi-Fi or Bluetooth tile to join a network or pair a pad without leaving Tandem.</span></li>
-          <li><span><b>Select</b> spins Surprise me, a reel of covers that lands on a game for you.</span></li>
-          <li><span><b>Search filters</b> by system, genre, year, rating, status and more.</span></li>
-          <li><span><b>Rebind any button,</b> and open the Deck, a keyboard and trackpad for PC games and apps.</span></li>
-          <li><span><b>Bluetooth controllers:</b> make a pad's Home button work everywhere, and swap A/B and X/Y per controller for Nintendo-style pads.</span></li>
-        </ul>
-        <a class="more" href="docs/controls/">Controller reference →</a>
+        <span class="eyebrow">This week</span>
+        <h3>Picks from your own shelf</h3>
+        <p>Every Monday, a few games you already own, each with a reason, beside your stats and trophies.</p>
+        <a class="more" href="docs/library/#this-week">How This week picks <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/search.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Search with four letters typed on a D-pad keyboard, and the matching games beside it."><figcaption>Search: four letters on the D-pad keyboard.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/this-week.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The This week board: a Pick of the week banner, then rows of cards, Pick up where you left off and Because you finished, each with a cover and a reason."></figure>
+    </article>
 
-    <div class="story reveal" style="--c:var(--sky)">
+    <article class="tour reveal" style="--c:var(--peach)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--sky)">This week</span>
-        <h3>A few games from your own shelf</h3>
-        <p>Every Monday Tandem picks games you already have and says why each one. It is worked out on the handheld from how you play; nothing leaves it.</p>
-        <ul>
-          <li><span><b>A Pick of the week</b> on a banner: a game you haven't started, your kind of game, well rated.</span></li>
-          <li><span><b>Rows with a reason:</b> Pick up where you left off, Almost there, Short tonight, Because you finished, Hidden gems and more. A row shows only when something fits.</span></li>
-          <li><span><b>X re-rolls the row you're on.</b> It stays full, the rest of the board stays put, and the highlight stays on the same card.</span></li>
-          <li><span><b>Y on a pick:</b> other picks for this row, not for me, or played it elsewhere.</span></li>
-        </ul>
-        <a class="more" href="docs/library/#this-week">How This week picks →</a>
+        <span class="eyebrow">Gallery</span>
+        <h3>Every screenshot, sorted by game</h3>
+        <p>Browse, select and tidy your screenshots and clips from the pad.</p>
+        <a class="more" href="docs/controls/#built-in-apps">Tandem's built-in apps <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/this-week.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The This week board: a Pick of the week banner with the game's art, then rows of wide cards, Pick up where you left off and Because you finished, each card with its box, a reason chip and the game's name."><figcaption>This week: picks from your own library, each with why.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/guide/gallery-select.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Gallery: a Celeste screenshot on its stage, the game's name and picture count below."></figure>
+    </article>
 
-    <div class="story flip reveal" style="--c:var(--lav)">
+    <article class="tour reveal" style="--c:var(--lav)">
       <div class="copy">
-        <span class="eyebrow" style="--c:var(--lav)">Bump and the Plaza</span>
+        <span class="eyebrow">Bump</span>
         <h3>Meet the Tandems you pass</h3>
-        <p>Make your own Duo, turn on Bump and carry your handheld around. When another Tandem with Bump on comes within Bluetooth range, a phone included, you swap a small card.</p>
-        <ul>
-          <li><span><b>Me</b> is where you make your Duo, Tandem's icon come alive: two rounded screens on a hinge, a Top with a glowing glass face and a Bottom with a belly screen. Pick shapes, finishes, faces, crests, bezels, decals and charms on a live preview that moves in on what you change. L1 and R1 switch tabs; X picks a random look, Y undoes.</span></li>
-          <li><span><b>Your card</b> carries your Duo, a name, a preset greeting and a favourite game, plus your last game only if you share it. Never your location or your library.</span></li>
-          <li><span><b>The Plaza</b> is a deck above a sea of clouds where everyone you met strolls, chats and sits about, under a constellation that grows with each new friend. The sky follows your clock.</span></li>
-          <li><span><b>Off until you turn it on</b> in Settings › Play &amp; system › Bump. Bluetooth only, no internet, no account. Cards are signed, swaps are rate limited. Android 12 or newer.</span></li>
-        </ul>
-        <a class="more" href="docs/plaza/">How Bump works →</a>
+        <p>Make a Duo, turn on Bump, and swap cards over Bluetooth with players nearby.</p>
+        <a class="more" href="docs/plaza/">How Bump works <span aria-hidden="true">→</span></a>
       </div>
-      <figure class="shot"><img src="assets/screenshots/guide/me-editor.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Me: your Duo on the left, two-tone with a little camera lens on its bezel, and on the right the Top tab: rows of the same Duo with each Top shape, shell colour, screen bezel and finish."><figcaption>Me: make your Duo, then go bump into people.</figcaption></figure>
-    </div>
-
-    <div class="story reveal" style="--c:var(--sky)">
-      <div class="copy">
-        <span class="eyebrow" style="--c:var(--sky)">Tandem Monitor</span>
-        <h3>How a game really runs</h3>
-        <p>A frame counter can say 40 while the game runs at 15. Tandem Monitor counts the frames that actually reached the screen. On the Thor the middle button opens it on the bottom screen, over any game.</p>
-        <ul>
-          <li><span><b>The real frame rate</b> and the 1% low, and the game's own rate beside it when Peanuts Native reports one.</span></li>
-          <li><span><b>Judder you can see:</b> a graph of frame times that scrolls in real time, with frames held off the beat in peach.</span></li>
-          <li><span><b>A one-line verdict:</b> GPU-bound, CPU-bound on one thread, thermal throttling, memory pressure, building shaders, or smooth.</span></li>
-          <li><span><b>GPU, CPU, heat, power and memory</b> on cards, and Pip in the corner pulling a face for what they say. Or just the frame rate, a small tag beside the battery on the game's bottom screen.</span></li>
-          <li><span><b>The Thor's middle button is Tandem's:</b> refresh rate, performance and fan (with its live %) beside the numbers; brightness and volume for each screen, Wi-Fi, stick lights and the rest of AYN's switches one press away. The volume keys move both screens together. On a rooted Thor AYN's panel stays shut.</span></li>
-          <li><span><b>Press to swap, hold to dim:</b> in a game a press swaps the game's bottom screen and the companion, the Monitor one step inside. Hold it and the bottom screen goes dark; press it again to bring it back.</span></li>
-          <li><span><b>Every emulator,</b> GameNative included. A game whose emulator shows each frame twice still reads its real rate.</span></li>
-          <li><span><b>No middle button? Pick one.</b> Any button opens it over a game, with a press, a double press or a hold, and a double press still lets the first press through to the game. It works the same on a Retroid Pocket.</span></li>
-          <li><span><b>Costs nothing while hidden.</b> It reads about once a second, only while it shows, and can show what it costs.</span></li>
-        </ul>
-        <a class="more" href="docs/monitor/">How the monitor reads →</a>
-      </div>
-      <div class="pair">
-        <figure class="shot"><img src="assets/screenshots/guide/monitor-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Tandem Monitor on the bottom screen while Pokémon Emerald runs: its cover and title with Live and Cool chips and Pip, 59 of 60 display fps, chips for refresh rate, performance and the fan, Smooth over an even frame-time graph, eight cards, and Companion, Both screens and Controls along the bottom."><figcaption>A game a little behind its 60, and why.</figcaption></figure>
-        <figure class="shot"><img src="assets/screenshots/guide/monitor-peanuts-ar.webp" width="1000" height="871" loading="lazy" decoding="async" alt="An illustration of the same panel in Arabic, right to left, for a Peanuts Native game: the game's own 26 frames a second of 30."><figcaption>The game's own rate, in Arabic (an illustration).</figcaption></figure>
-      </div>
-    </div>
-
-    <div class="story flip reveal" style="--c:var(--mint)">
-      <div class="copy">
-        <span class="eyebrow" style="--c:var(--mint)">Wi-Fi and Bluetooth</span>
-        <h3>Connected or not, at a glance</h3>
-        <p>Green means connected, grey means on with nothing connected. You see it on the quick settings tiles and in the status pill on both screens.</p>
-        <ul>
-          <li><span><b>Wi-Fi's arcs</b> show the signal of the network you're on; crossed out when Wi-Fi is off.</span></li>
-          <li><span><b>Bluetooth gets a dot</b> when a device is connected, and the battery of a connected pad or headphones beside it.</span></li>
-          <li><span><b>Hold A on a tile</b> for the list: the network you're on as a card, then one row per network, strongest first, or your paired and nearby devices. Join or pair from the pad.</span></li>
-          <li><span><b>Search, sort and filter:</b> type to narrow the list, sort by signal or name, hide weak signals. L1 and R1 jump a page, and the list holds still under the highlight while it updates.</span></li>
-          <li><span><b>Nothing polls.</b> Android tells Tandem when something changes, and only while Tandem is open.</span></li>
-        </ul>
-        <a class="more" href="docs/controls/">Controller reference →</a>
-      </div>
-      <figure class="shot"><img src="assets/screenshots/quick-radios.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Quick settings: the Wi-Fi tile filled, with a green check and the network's name, the Bluetooth tile on with Nothing connected, and behind them the top bar's Wi-Fi in green and Bluetooth in grey."><figcaption>Wi-Fi connected, Bluetooth on with nothing connected.</figcaption></figure>
-    </div>
+      <figure class="shot"><img src="assets/screenshots/plaza.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Plaza at dusk: little Duo characters on a deck above a sea of clouds under string lights, one of them waving with a greeting card beside it."></figure>
+    </article>
   </div>
 </section>
 
 <section id="more" aria-labelledby="more-title" style="padding-top:0">
   <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow" style="--c:var(--peach)">And also</span>
-      <h2 id="more-title">Everything else</h2>
+    <div class="head center reveal">
+      <h2 id="more-title">And the basics, done right</h2>
     </div>
     <div class="grid">
-      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><h3>Play stats and a journal</h3><p>Play time, sessions, streaks and a 30-day chart, a journal for notes on each session, and CSV export.</p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span><h3>RetroAchievements</h3><p>Sign in to see your profile, recent unlocks and each game's full list, with filters and players' hints. Games, discs too, are matched by a hash made on the device.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><h3>Music and sounds</h3><p>Three original background grooves (Plaza, Lagoon and Terrace), nine UI sound packs, a theme pack's own music and sounds, or your own tracks. With iiDB, rest on a game and a short soundbite of it plays.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></span><h3>Settings you can find</h3><p>Eight tiles, each with a sketch of what is set inside, a small glyph on every row, and a search that finds any setting by what it does.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C9.5 4.8 6 4.5 3 5v13.5c3-.5 6.5-.2 9 1.5 2.5-1.7 6-2 9-1.5V5c-3-.5-6.5-.2-9 1.5zM12 6.5V20"/></svg></span><h3>The Handbook, built in</h3><p>These docs ship inside Tandem and read natively with the pad: search, contents on the bottom screen, real button glyphs, and <b>Y › Learn more</b> on any setting. <a href="docs/handbook/">How it works</a>.</p></article>
-      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><h3>Switch games, one save</h3><p>Games Peanuts Native has built play natively; one built in both Peanuts apps plays in the official one. On a rooted handheld the newer save follows the game between Eden Duo and Peanuts. Unpacked game folders and games kept only as a Peanuts <code>.nup</code> package count as games, and a game you have both ways shows once.</p></article>
-      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg></span><h3>Organized your way</h3><p>Folders, collections, favourites and Up next. Hide games you'd rather not see.</p></article>
-      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 10h16M4 14h10M4 18h7"/></svg></span><h3>Long stories, whole</h3><p>A game's story too long for its box scrolls by itself when you rest on it. R3 opens it in a reader, on any layout.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span><h3>A screensaver</h3><p>Your covers drift past a big clock while Pip naps. Also available as Android's own screensaver.</p></article>
-      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg></span><h3>Open data</h3><p>Systems and emulators live in an editable <code>platforms.json</code>. Your library and settings are plain JSON, with backup and restore.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/></svg></span><h3>The system bar</h3><p>The Plaza, Stats, Trophies, Journal, Gallery and Up next as coloured buttons in the top bar, on every layout. The other screen shows a live card of the one you highlight, and a tap on anything there opens it. Files, Notes and the other tools are in Start › Tools.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 17.5h7M18 14.5l3 3-3 3"/></svg></span><h3>Any app can play</h3><p>Other app… plays a game, or a whole system, in any installed app: a port, or an emulator Tandem doesn't know yet.</p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6v6H9zM9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span><h3>Memory and storage</h3><p>System shows what's running and what fills your storage. Close the apps you left open, find the biggest files and old shader caches, and delete them from the pad. <a href="docs/system/">How it works</a>.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span><h3>Stream from your PC</h3><p>PC games streamed with Moonlight sit in your library like any other game, with their art and play time.</p></article>
-      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 14l4-4"/><path d="M3.3 19a10 10 0 1 1 17.4 0"/></svg></span><h3>Performance profiles</h3><p>Pick the performance and fan mode for each game on AYN handhelds, set while it plays and put back afterwards.</p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v4M10 13h4"/></svg></span><h3>Folders that watch</h3><p>Add game folders anywhere on the device. New games show up on their own when you copy them in.</p></article>
-      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M3 3l18 18"/></svg></span><h3>Quiet while you play</h3><p>Do Not Disturb holds notifications while a game plays, then goes back as it was when you return.</p></article>
-      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M9 14.5 8 22l4-2 4 2-1-7.5"/></svg></span><h3>Steam achievements</h3><p>Your unlocks for Steam games, next to Tandem's own trophies and RetroAchievements.</p></article>
-      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5v18H6a2 2 0 0 1-2-2z"/><path d="M20 5a2 2 0 0 0-2-2h-5v18h5a2 2 0 0 0 2-2z"/></svg></span><h3>Manuals and guides</h3><p>Read a game's manual page by page, on the bottom screen while it plays. Tandem remembers your page for each game.</p></article>
-      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Light on the handheld</h3><p>Starts fast, and background work like scraping pauses the moment a game starts. Left alone for half a minute, it stops animating and uses almost no CPU.</p></article>
-      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><h3>Seven languages</h3><p>English, العربية (every screen mirrors), 日本語, 简体中文, Français, Español and Português (Brasil), with Gregorian, Hijri or Chinese dates.</p></article>
+      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><h3>Seven languages</h3><p>English, <span lang="ar" dir="rtl">العربية</span>, <span lang="ja">日本語</span>, <span lang="zh-CN">简体中文</span>, Français, Español, Português. Arabic mirrors every screen.</p></article>
+      <article class="feat reveal" style="--c:var(--butter)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Light and fast</h3><p>Starts quickly, pauses its own work when a game starts, and idles at almost no CPU.</p></article>
+      <article class="feat reveal" style="--c:var(--sky)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg></span><h3>Bring your library</h3><p>ES-DE gamelists and Cocoon backups come along, and their files are never changed.</p></article>
+      <article class="feat reveal" style="--c:var(--peach)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M7 10v4M5 12h4M15 11h.01M18 13h.01"/></svg></span><h3>104 systems</h3><p>Tandem finds the emulators you have installed and offers every one that fits.</p></article>
+      <article class="feat reveal" style="--c:var(--lav)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></span><h3>Back where you left off</h3><p>Press Home mid-game, browse, and pick it again: no title screen.</p></article>
+      <article class="feat reveal" style="--c:var(--mint)"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M3 3l18 18"/></svg></span><h3>Private by default</h3><p>No accounts, no ads, no tracking. Your library works offline.</p></article>
     </div>
+    <p class="guide reveal"><a class="btn" href="docs/features/">Every feature, in full <span aria-hidden="true">→</span></a></p>
   </div>
 </section>
 
-<section id="gallery" aria-labelledby="gallery-title" style="padding-top:0">
+<section id="install" class="final" aria-labelledby="install-title" style="padding-top:0">
   <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow" style="--c:var(--lav)">A look around</span>
-      <h2 id="gallery-title">More screenshots</h2>
-      <p class="lede">The top screen is 1920×1080, the bottom one 1240×1080.</p>
-    </div>
-    <div class="gallery">
-      <figure class="shot reveal"><img src="assets/screenshots/guide/system-bar.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Spotlight with the system bar: six round coloured buttons in the middle of the top bar, Stats highlighted, the path reading Tandem › Stats."><figcaption><b>The system bar,</b> Tandem's own apps one press up.</figcaption></figure>
-      <figure class="shot sm reveal"><img src="assets/screenshots/guide/system-bar-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="The bottom screen at the same moment: the Stats preview, a bar for each day of the week, then today, the streak and the week's total."><figcaption><b>Its preview</b> on the other screen.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/spotlight-3ds.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Spotlight on a Nintendo 3DS game, Super Mario 3D Land: square 3DS covers in the rail, its logo and two screenshots over its art, the story and details below."><figcaption><b>Spotlight</b> on a 3DS game.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/console-running.webp" width="1600" height="415" loading="lazy" decoding="async" alt="Console with Pokémon Emerald still running: Playing now, 4:53 this session in RetroArch, with A Resume and Y Close game in the hero."></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/handbook-home.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Handbook's home: the search bar, Pick up where you left off, and the Start section's cards: Getting started, Every setting, FAQ and troubleshooting, The Handbook."></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/carousel-back.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Carousel with Donkey Kong Bananza's box turned round: its name, facts, story, a screenshot and play time on the back, the reels Recent, All games and the systems above."><figcaption><b>Carousel,</b> X turns the box round.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/library.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Library in Most played order: 192 games, the filter chips, a list of games each ending with its play time, and Chants of Sennaar's art, facts and story beside it."><figcaption><b>Library,</b> every game in one list.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/stage-find.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Find on Stage's Nintendo 3DS page: mar typed on the D-pad keyboard, 16 Mario games found."><figcaption><b>Stage,</b> X finds a game on the page.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/game-edit-screen-art.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The top screen's page: the screen big showing the hero as Tandem's pick, Let Tandem choose ticked, and every picture as a tile with its kind, size and source."><figcaption><b>A screen's page:</b> Tandem's pick, or yours from every picture.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/game-edit-find-nothing.webp" width="1600" height="900" loading="lazy" decoding="async" alt="A game's edit screen on Art: Find art says nothing was found in LaunchBox, with Another name, Choose from results, Pick a picture and Set up SteamGridDB under it, and the box art, hero and logo tiles marked Missing."><figcaption><b>Edit game:</b> Find art says what happened, and what to try next.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/gallery-select.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Gallery selecting: three screenshots ticked, 3 selected under its name, and the hints Unselect, Select up to here, Select all, Delete and Done."><figcaption><b>The Gallery:</b> select several, delete them at once.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/system-memory.webp" width="1600" height="900" loading="lazy" decoding="async" alt="System on the Memory tab: free memory with a graph of the last minute, and every running app, biggest first, with its state and size."><figcaption><b>System:</b> what's running, and what to close.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/wifi-list.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Wi-Fi list: a radar beside the title, the network you're on as a card with its signal, a search field and the sort button, then one row per network, strongest first, your saved ones and the ones nearby, with signal bars, band chips and a lock or Saved."><figcaption><b>Hold A on Wi-Fi</b> to join a network from the pad.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/case.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Nintendo DS folder in Case view: cartridges in a dark foam-lined case, with one lifted."><figcaption><b>The Case view:</b> cartridges in foam.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/guide/carousel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Carousel on the Recent reel: Mario Kart 8's box in front, the boxes either side turning away, its art filling the screen behind."><figcaption><b>The Carousel view,</b> one cover at a time.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/icon-grid.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Icon grid home: big system tiles with storage and battery widgets among them, Nintendo 3DS highlighted, the system bar in the middle of the caption strip, and a dock of Tandem's apps below."><figcaption><b>The Icon grid,</b> with widgets beside your systems.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/stats.webp" width="1600" height="900" loading="lazy" decoding="async" alt="Play stats: total play time, games played, streak and sessions, above a chart of the last 30 days."><figcaption><b>Play stats,</b> with a 30-day chart.</figcaption></figure>
-      <figure class="shot sm reveal"><img src="assets/screenshots/home-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen greeting: Pip, the time, a greeting, how many games are ready to play, and the last game played."><figcaption><b>Pip says hello</b> when nothing is highlighted.</figcaption></figure>
-      <figure class="shot sm reveal"><img src="assets/screenshots/guide/companion-panel-game.webp" width="1000" height="871" loading="lazy" decoding="async" alt="The Companion tab while Pokémon Emerald runs: Pip, the game's name, its time and Close game, the Monitor card, Screenshot, Clip, Notes and Achievements, your apps, and brightness, volume and Wi-Fi along the bottom."></figure>
-      <figure class="shot sm reveal"><img src="assets/screenshots/game-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen while a game still runs: its art and logo, Playing and the time, and A Resume, Y Close."><figcaption><b>Still running?</b> A says Resume.</figcaption></figure>
-      <figure class="shot sm reveal"><img src="assets/screenshots/folder-bottom.webp" width="1000" height="871" loading="lazy" decoding="async" alt="Bottom screen for a highlighted folder: Action and Adventure, with its game count and a fan of covers."><figcaption><b>A folder</b> fans out its covers.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/start-panel.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The Start panel over a blurred home: All apps, Search, Memory and storage, Tools highlighted, then New, Sort, Layout and Settings."><figcaption><b>Start</b> opens the side panel; <b>Tools</b> holds every one of Tandem's own apps.</figcaption></figure>
-      <figure class="shot reveal"><img src="assets/screenshots/screensaver.webp" width="1600" height="900" loading="lazy" decoding="async" alt="The screensaver: a large clock and date, game covers drifting around, and a sleeping Pip."><figcaption><b>The screensaver,</b> with a sleepy Pip.</figcaption></figure>
-    </div>
-  </div>
-</section>
-
-<section id="systems" aria-labelledby="systems-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow" style="--c:var(--mint)">Systems</span>
-      <h2 id="systems-title">104 systems</h2>
-      <p class="lede">Tandem finds the emulators you have installed and offers every one that fits. A few of the 104 systems it knows:</p>
-    </div>
-    <ul class="systems reveal">
-      <li><b>Nintendo 3DS</b><span>Azahar</span></li>
-      <li><b>Nintendo DS</b><span>melonDS, DraStic, RetroArch</span></li>
-      <li><b>Nintendo Switch</b><span>Eden Duo, Eden, Peanuts Native, Asterwake</span></li>
-      <li><b>Wii U</b><span>Cemu</span></li>
-      <li><b>Wii and GameCube</b><span>Dolphin</span></li>
-      <li><b>Nintendo 64</b><span>Mupen64Plus FZ, RetroArch</span></li>
-      <li><b>Game Boy, Color, Advance</b><span>RetroArch (mGBA, Gambatte, SameBoy…)</span></li>
-      <li><b>NES and SNES</b><span>RetroArch (Mesen, Snes9x, bsnes…)</span></li>
-      <li><b>PlayStation</b><span>DuckStation, RetroArch</span></li>
-      <li><b>PlayStation 2</b><span>NetherSX2, ARMSX2</span></li>
-      <li><b>PSP</b><span>PPSSPP</span></li>
-      <li><b>PS Vita</b><span>Vita3K, native ports</span></li>
-      <li><b>PlayStation 4</b><span>Bachata S4</span></li>
-      <li><b>Dreamcast</b><span>Flycast, Redream</span></li>
-      <li><b>Saturn</b><span>Yaba Sanshiro, RetroArch</span></li>
-      <li><b>Genesis, Master System, Game Gear</b><span>RetroArch (Genesis Plus GX…)</span></li>
-      <li><b>Arcade and Neo Geo</b><span>FinalBurn Neo, MAME</span></li>
-      <li><b>Windows games</b><span>GameNative, Winlator</span></li>
-      <li><b>DOS and ScummVM</b><span>DOSBox Pure, ScummVM</span></li>
-      <li><b>PICO-8 and TIC-80</b><span>RetroArch, PICO-8</span></li>
-      <li><b>Android games</b><span>Your installed apps</span></li>
-    </ul>
-    <p class="note reveal">Missing one? Systems and emulators are defined in <code>platforms.json</code>; copy it to <code>ROMs/tandem/</code> and add yours, no update needed. <a href="docs/platforms/">The reference</a> explains every field.</p>
-  </div>
-</section>
-
-<section id="privacy" aria-labelledby="privacy-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="band reveal">
-      <div>
-        <span class="eyebrow">Privacy</span>
-        <h2 id="privacy-title">What stays on the handheld</h2>
-        <p class="lede" style="margin-bottom:22px">What you play, and for how long, stays on your handheld. There is no account and no tracking. The code is public if you want to check.</p>
-        <a class="btn" href="docs/privacy/">Read the privacy page <span aria-hidden="true">→</span></a>
-      </div>
-      <ul class="promises">
-        <li><span class="ic" style="--c:var(--mint)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M3 3l18 18"/></svg></span><div><b>No analytics, ads or accounts</b><span>No telemetry and no crash reports. Free software under the GPL.</span></div></li>
-        <li><span class="ic" style="--c:var(--sky)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></svg></span><div><b>Online only when you ask</b><span>For scraping you start, and achievements or Discord you sign in to. The exceptions: a daily update check you can turn off, and Steam's store pictures for Steam shortcuts with no art. Private mode keeps it all offline.</span></div></li>
-        <li><span class="ic" style="--c:var(--peach)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg></span><div><b>Works offline</b><span>Your library, play time and settings need no connection at all.</span></div></li>
-        <li><span class="ic" style="--c:var(--lav)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2"/></svg></span><div><b>Data you can take with you</b><span>Plain JSON, and artwork saved next to your games in the layout other frontends read.</span></div></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<section id="install" aria-labelledby="install-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow">Install</span>
-      <h2 id="install-title">Get Tandem</h2>
-      <p class="lede">One APK and a couple of minutes of setup. <a href="docs/getting-started/">The getting started guide</a> walks through every step.</p>
-    </div>
-    <div class="ways">
-      <div class="way main reveal"><h3>GitHub Releases</h3><p>Download the signed APK from the latest release and open it on your handheld.</p><a class="btn primary" href="https://github.com/ZahakJ/tandem/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Latest release</a></div>
-      <div class="way reveal"><h3>Obtainium</h3><p>Get updates straight from GitHub: in <a href="https://obtainium.imranr.dev/">Obtainium</a>, add <code>github.com/ZahakJ/tandem</code>.</p><a class="btn" href="https://obtainium.imranr.dev/">Get Obtainium</a></div>
-    </div>
-    <ol class="steps-list reveal">
-      <li>Put your games in any folder, one subfolder per system (<code>n3ds</code>, <code>GBA</code>…). <code>ROMs/</code> is the default.</li>
-      <li>Open Tandem and allow <b>All files access</b>.</li>
-      <li>Pick your games folder when asked, so emulators can open your games.</li>
-      <li>Optional: run Shizuku for resume, and scrape your art.</li>
-    </ol>
-    <div class="need reveal">
-      <div><b>Android 11+</b>Any handheld; two screens are a bonus.</div>
-      <div><b>Your games</b>On the device or an SD card. Tandem includes none.</div>
-      <div><b>Your emulators</b>Installed separately; Tandem finds them.</div>
-      <div><b>Shizuku</b>Optional, for resuming running games.</div>
-    </div>
-  </div>
-</section>
-
-<section id="faq" aria-labelledby="faq-title" style="padding-top:0">
-  <div class="wrap">
-    <div class="head reveal">
-      <span class="eyebrow" style="--c:var(--peach)">FAQ</span>
-      <h2 id="faq-title">Common questions</h2>
-    </div>
-    <div class="faq">
-      <div>
-        <details><summary>Does Tandem come with games, BIOS files or emulators?</summary><p>No. Tandem shows the games you already have and starts them in emulators you install yourself. It never downloads games or system files.</p></details>
-        <details><summary>Which devices does it run on?</summary><p>Any Android 11 or newer device. It is designed around the AYN Thor's two screens and uses a second display on any device that has one. On a single screen, everything still works.</p></details>
-        <details><summary>Why does it ask for "All files access"?</summary><p>To read your ROMs folder and its artwork quickly, and to save artwork you scrape next to your games. It also asks you to pick the ROMs folder once, so it can hand games to emulators that only open shared files.</p></details>
-        <details><summary>Is Shizuku required?</summary><p>No. Shizuku only powers resume and the game switcher: seeing whether a game is still open in its emulator. Without it, every game starts fresh. <a href="docs/resume/">More on resume</a>.</p></details>
-        <details><summary>Does it go online?</summary><p>Only for what you start: scraping artwork and details, and RetroAchievements, Steam or Discord if you sign in. It also checks GitHub once a day for a new Tandem, which you can turn off. No analytics, no ads. Bump uses Bluetooth only, never the internet, and is off until you turn it on. <a href="docs/privacy/">The privacy page</a> lists exactly what each service receives.</p></details>
-      </div>
-      <div>
-        <details><summary>My emulator isn't listed. Can I add it?</summary><p>Yes. Copy <code>platforms.json</code> to <code>ROMs/tandem/platforms.json</code> and add an entry; no rebuild needed. <a href="docs/platforms/">The reference</a> explains every field, and requests are welcome on GitHub.</p></details>
-        <details><summary>I already use another frontend. Do I lose my data?</summary><p>No. Tandem reads your games where they are, uses art in <code>downloaded_media</code>, and brings over titles, descriptions, genres, favorites and play time from ES-DE gamelists and Cocoon backups. It doesn't change their files, so your old frontend keeps working. <a href="docs/importing/">Importing</a>.</p></details>
-        <details><summary>Can it be my home screen?</summary><p>Yes, if you like: Tandem can be Android's Home app, with an apps drawer and a dock, so the Home button always brings you back to your games.</p></details>
-        <details><summary>Does it cost anything?</summary><p>No. It's GPL-3.0, with no ads, no paid tier and no account. Bug reports, emulator entries, docs and code all help.</p></details>
-        <details><summary>Is Tandem made by AYN?</summary><p>No. Tandem is an independent project, not affiliated with AYN or any emulator project.</p></details>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="final" aria-labelledby="final-title" style="padding-top:0">
-  <div class="wrap">
-    <img src="assets/brand/pip.svg" alt="" width="110" height="106">
-    <h2 id="final-title">Try it</h2>
-    <p class="lede" style="margin:0 auto 28px">Install the APK, point Tandem at your games folder, and say hi to Pip.</p>
+    <img src="assets/brand/pip.svg" alt="" width="110" height="106" loading="lazy">
+    <h2 id="install-title">Get Tandem</h2>
+    <p class="lede">Install the APK, point it at your games folder, and say hi to Pip.</p>
     <div class="cta">
-      <a class="btn primary" href="https://github.com/ZahakJ/tandem/releases/latest">Download the APK</a>
-      <a class="btn" href="docs/">Read the docs</a>
-      <a class="btn" href="https://github.com/ZahakJ/tandem">Source on GitHub</a>
-      <a class="btn" href="https://github.com/ZahakJ/tandem/discussions">Ask or share an idea</a>
+      <a class="btn primary" href="https://github.com/ZahakJ/tandem/releases/latest"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>Download the APK</a>
+      <a class="btn" href="docs/getting-started/">Getting started</a>
+      <a class="btn" href="docs/">Full guide</a>
     </div>
+    <p class="note">Updates with <a href="https://obtainium.imranr.dev/">Obtainium</a>: add <code>github.com/ZahakJ/tandem</code>. Android 11 or newer; your games and emulators are your own.</p>
   </div>
 </section>
 </main>

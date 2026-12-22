@@ -28,6 +28,7 @@
     <string name="library_systems_none">لا ألعاب بعد. افتح منصّة في «منصّات أخرى» وأضف مجلدها</string>
     <string name="library_systems_badge_off">معطّلة</string>
     <string name="library_systems_badge_no_emulator">بلا محاكي</string>
+    <string name="library_systems_badge_no_core">بلا نواة</string>
     <string name="library_systems_badge_bottom">السفلية</string>
     <string name="library_systems_no_games">لا ألعاب بعد</string>
 
@@ -111,6 +112,7 @@
     <string name="library_system_emu_make_default">A: اجعله الافتراضي</string>
     <string name="library_system_emu_installed">مثبّت</string>
     <string name="library_system_emu_get">احصل عليه</string>
+    <string name="library_system_emu_get_core">نزّل النواة</string>
     <string name="library_system_emu_get_from">احصل عليه · %1$s</string>
     <string name="library_system_played_in">%1$s من اللعب هنا</string>
 
