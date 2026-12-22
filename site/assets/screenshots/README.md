@@ -10,7 +10,7 @@ the landing page (`site/index.html`) and the README. They are WebP, resized to
 | `spotlight-bottom.webp` | Bottom | The bottom screen on 10-in-1: Arcade Collection (3DS), beside the site's hero picture |
 | `spotlight-switch.webp` | Top | Spotlight on a Switch game, two screenshots by the logo |
 | `spotlight-3ds.webp` | Top | Spotlight on a 3DS game, square covers in the rail |
-| `demo.mp4`, `demo.webm`, `demo.webp` | Top | A 33-second tour, 1080p60: Console's Continue and the 3DS's world, Carousel, Library, Spotlight, the Gallery (WebM and H.264, no longer on the landing page, whose hero is `guide/console.webp`; animated WebP, 1080 wide, for the README) |
+| `demo.avif` | Top | A 24-second tour for the README, 1640 wide at 60 fps: Console's Continue and the 3DS's world, Carousel, Library, Spotlight. Animated AVIF; keep it at twice the width it is shown at |
 | `spotlight-menu.webp` | Top | The Y menu on Spotlight |
 | `orbit.webp` | Top | The Orbit home, Nintendo 3DS in front (README grid) |
 | `icon-grid.webp` | Top | The Icon grid home with widgets and the system bar in its caption strip (same capture as `home-top.webp`) |
