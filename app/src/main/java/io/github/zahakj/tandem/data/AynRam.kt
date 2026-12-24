@@ -15,9 +15,21 @@ internal object AynRam {
 
     data class Config(val raw: String?, val apps: List<String>)
     enum class State { RUNNING, STOPPED, UNKNOWN }
-    data class Report(val state: State = State.UNKNOWN, val time: String? = null, val mode: String? = null, val boot: Boolean? = null)
+    data class Report(val state: State = State.UNKNOWN, val time: String? = null, val mode: String? = null, val boot: Boolean? = null, val modified: Long = 0)
     data class Snapshot(val config: Config, val report: Report)
     enum class Save { OK, CHANGED, FAILED }
+
+    // Stock falls back to DroidDeck without APPS. Only show explicitly selected apps in Tandem.
+    fun selected(config: Config) = if (key.containsMatchIn(config.raw.orEmpty())) config.apps else emptyList()
+
+    fun available(installed: Map<String, String>, draft: List<String>) =
+        installed.filterKeys { it !in draft && pkg.matches(it) }.toList().sortedBy { it.second.lowercase() }
+
+    fun add(draft: List<String>, name: String, self: String): List<String> {
+        if (!pkg.matches(name) || name in draft) return draft
+        // Stock checks in order. Keep Tandem after games when both screens are active.
+        return draft.filterNot { it == self } + name + draft.filter { it == self }
+    }
 
     fun parse(raw: String?): Config {
         val lines = key.findAll(raw.orEmpty()).toList()
@@ -80,11 +92,14 @@ internal object AynRam {
     /** The script's folder: the one chosen before, else the stock one, whichever holds the scripts; null when neither does. */
     fun locate(chosen: File?, stock: File): File? = listOfNotNull(chosen, stock).distinct().firstOrNull(::installed)
 
-    fun load(dir: File): Snapshot {
+    fun load(dir: File, bootTime: Long = 0): Snapshot {
         require(installed(dir))
         val config = parse(read(File(dir, "dropcache.conf")))
-        val status = runCatching { read(File(dir, "dropcache_status.txt")) }.getOrNull()
-        return Snapshot(config, report(status))
+        val file = File(dir, "dropcache_status.txt")
+        val modified = file.lastModified()
+        val last = report(runCatching { read(file) }.getOrNull()).copy(modified = modified)
+        val state = if (modified < bootTime) last.copy(state = State.UNKNOWN, mode = null) else last
+        return Snapshot(config, state)
     }
 
     // Stage beside the config. On a failed rename the original is still intact.

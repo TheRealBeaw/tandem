@@ -1,17 +1,18 @@
 package io.github.zahakj.tandem.ui
 
 import android.content.Context
+import android.content.Intent
+import android.os.SystemClock
 import android.os.Environment
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalContext
-import io.github.zahakj.tandem.Emulators
-import io.github.zahakj.tandem.Libraries
-import io.github.zahakj.tandem.PeanutsNative
+import io.github.zahakj.tandem.AndroidApps
 import io.github.zahakj.tandem.R
 import io.github.zahakj.tandem.Tx
 import io.github.zahakj.tandem.data.AynRam
+import io.github.zahakj.tandem.data.AynRamControl
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,25 +56,34 @@ internal fun aynRamSettings(): SettingSection {
     var draft by remember { mutableStateOf(emptyList<String>()) }
     var labels by remember { mutableStateOf(emptyMap<String, String>()) }
     var expanded by remember { mutableStateOf(false) }
+    var pending by remember(dir) { mutableStateOf<Pair<AynRamControl.Action, Long>?>(null) }
+    var launchable by remember { mutableStateOf(emptyMap<String, String>()) }
     var loading by remember { mutableStateOf(true) }
     var saving by remember { mutableStateOf(false) }
     var refresh by remember { mutableIntStateOf(0) }
     var invalid by remember { mutableStateOf(false) }
     val resumes = settingsResumes()
-    val libraries = Libraries.all
-    val installed = Emulators.installed
-    LaunchedEffect(dir, refresh, resumes, libraries, installed) {
+    LaunchedEffect(expanded, resumes) {
+        if (expanded) launchable = withContext(Dispatchers.IO) {
+            AndroidApps.list(ctx).associate { it.packageName to it.label } + candidates(ctx, listOf(ctx.packageName))
+        }
+    }
+    LaunchedEffect(dir, refresh, resumes) {
         loading = true
         val folder = dir
-        val players = libraries.orEmpty().filterNot { it.platform.isApps }.flatMap { it.platform.players }.map { it.packageName }
         val (found, data) = withContext(Dispatchers.IO) {
             val found = AynRam.installed(folder)
-            found to runCatching { AynRam.load(folder) }.getOrNull()
+            found to runCatching { AynRam.load(folder, System.currentTimeMillis() - SystemClock.elapsedRealtime()) }.getOrNull()
         }
-        val names = data?.config?.apps.orEmpty() + (PeanutsNative.PACKAGES + players).filter { it in installed } + ctx.packageName
+        val names = data?.config?.let(AynRam::selected).orEmpty()
         labels = withContext(Dispatchers.IO) { candidates(ctx, names) }
         invalid = found && data == null
-        if (snapshot?.config != data?.config) draft = data?.config?.apps.orEmpty()
+        if (snapshot?.config != data?.config) draft = names
+        pending?.let { (action, time) ->
+            val confirmed = data != null && AynRamControl.confirmed(action, data.report, time)
+            Toasts.show(Tx.s(if (confirmed) R.string.aynram_done else R.string.aynram_no_report))
+            pending = null
+        }
         snapshot = data
         loading = false
     }
@@ -117,14 +127,27 @@ internal fun aynRamSettings(): SettingSection {
         },
     )
     if (expanded && data != null) {
-        val changed = draft != data.config.apps
+        val changed = draft != AynRam.selected(data.config)
+        val self = ctx.packageName
+        val add = Tx.s(R.string.aynram_add)
+        val addHelp = Tx.s(R.string.aynram_add_help)
+        val busy = loading || saving
+        rows += SettingRow(add, draft.size.toString(), Palette.Mint, Glyph.Gamepad, addHelp, opens = true) {
+            if (!busy) {
+                val options = AynRam.available(launchable, draft)
+                if (options.isEmpty()) Toasts.show(Tx.s(R.string.aynram_none))
+                else ChoicePicker.open(SettingRow(add, "", Palette.Mint, Glyph.Gamepad, addHelp,
+                    options = options, optionDetails = options.associate { it.first to it.first },
+                    pick = { draft = AynRam.add(draft, it, self) }) {})
+            }
+        }
         rows += SettingRow(Tx.s(R.string.aynram_save), Tx.s(when {
             saving -> R.string.aynram_saving
             changed -> R.string.aynram_pending
             else -> R.string.aynram_saved
         }), Palette.Sky, Glyph.Save, Tx.s(R.string.aynram_save_help)) {
             when {
-                saving || loading -> Unit
+                busy -> Unit
                 draft.isEmpty() -> Toasts.show(Tx.s(R.string.aynram_empty))
                 !changed -> Toasts.show(Tx.s(R.string.aynram_saved))
                 else -> {
@@ -144,20 +167,56 @@ internal fun aynRamSettings(): SettingSection {
                 }
             }
         }
-        rows += SettingRow(Tx.s(R.string.aynram_refresh), data.report.time?.takeLast(8).orEmpty(), Palette.Mint,
-            Glyph.Refresh, Tx.s(R.string.aynram_refresh_help)) { if (!saving) refresh++ }
-        rows += SettingRow(Tx.s(R.string.aynram_folder), dir.name, Palette.Sky, Glyph.Folder, dir.path, opens = true) {
-            if (!saving && !loading) choose()
+        val run = Tx.s(R.string.aynram_run)
+        val actions = mapOf(
+            AynRamControl.Action.BASIC to Tx.s(R.string.aynram_run_basic),
+            AynRamControl.Action.PLUS to Tx.s(R.string.aynram_run_plus),
+            AynRamControl.Action.STOP to Tx.s(R.string.aynram_stop),
+        )
+        val runHelp = Tx.s(R.string.aynram_run_help)
+        rows += SettingRow(run, "", Palette.Mint,
+            Glyph.Memory, runHelp, opens = true) {
+            if (!busy) ChoicePicker.open(SettingRow(run, "", Palette.Mint, Glyph.Memory, runHelp,
+                options = actions.map { it.key.name to it.value },
+                optionDetails = actions.keys.associate { it.name to it.file }, pick = { id ->
+                    val action = AynRamControl.Action.valueOf(id)
+                    val label = actions.getValue(action)
+                    when {
+                        action != AynRamControl.Action.STOP && changed -> Toasts.show(Tx.s(R.string.aynram_save_first))
+                        action != AynRamControl.Action.STOP && draft.isEmpty() -> Toasts.show(Tx.s(R.string.aynram_empty))
+                        else -> {
+                            val folder = dir
+                            scope.launch {
+                                val script = File(folder, action.file)
+                                if (!withContext(Dispatchers.IO) { script.isFile }) {
+                                    Toasts.show(Tx.s(R.string.aynram_missing_script, action.file))
+                                    return@launch
+                                }
+                                Confirm.ask(label, Tx.s(R.string.aynram_handoff, script.path),
+                                    Tx.s(R.string.aynram_open_settings)) {
+                                    val intent = Intent(Intent.ACTION_MAIN).setClassName(
+                                        "com.rp.settings", "com.ro.settings.activity.MainSettingsActivity")
+                                    pending = action to System.currentTimeMillis()
+                                    if (runCatching { ctx.startActivity(intent) }.isFailure) {
+                                        pending = null
+                                        Toasts.show(Tx.s(R.string.aynram_manual, action.file))
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }) {})
         }
-        val self = ctx.packageName
-        for ((pkg, label) in labels.entries.sortedBy { if (it.key == self) 0 else 1 }) {
+        rows += SettingRow(Tx.s(R.string.aynram_refresh), data.report.time?.takeLast(8).orEmpty(), Palette.Mint,
+            Glyph.Refresh, Tx.s(R.string.aynram_refresh_help)) { if (!busy) refresh++ }
+        rows += SettingRow(Tx.s(R.string.aynram_folder), dir.name, Palette.Sky, Glyph.Folder, dir.path, opens = true) {
+            if (!busy) choose()
+        }
+        for (pkg in draft) {
+            val label = labels[pkg] ?: launchable[pkg] ?: pkg
             val description = Tx.s(if (pkg == self) R.string.aynram_self else R.string.aynram_app, pkg)
-            rows += toggle(label, if (pkg == self) Glyph.Memory else Glyph.Gamepad, Palette.Mint, description, pkg in draft, en = pkg) { on ->
-                if (!loading && !saving) draft = when {
-                    !on -> draft - pkg
-                    pkg == self -> draft + pkg
-                    else -> draft.filterNot { it == self } + pkg + draft.filter { it == self }
-                }
+            rows += toggle(label, if (pkg == self) Glyph.Memory else Glyph.Gamepad, Palette.Mint, description, true, en = pkg) { on ->
+                if (!busy && !on) draft = draft - pkg
             }
         }
     }

@@ -13,6 +13,41 @@ class AynRamTest {
         for (name in listOf("body", "ctl", "tuning")) File(dir, "dropcache_$name.sh").createNewFile()
     }
 
+    @Test fun pickerOnlyShowsChosenAppsAndKeepsTandemLast() {
+        assertTrue(AynRam.selected(AynRam.parse(null)).isEmpty())
+        assertTrue(AynRam.selected(AynRam.parse("WINDOW=off")).isEmpty())
+        val self = "org.example.home"
+        val saved = AynRam.selected(AynRam.parse("APPS=dev.peanuts.app,$self"))
+        val available = mapOf("dev.asterwake.android" to "Asterwake", "dev.nxnative.android.den" to "D2N",
+            self to "Tandem", "invalid name" to "Invalid")
+        assertEquals(listOf("Asterwake", "D2N"), AynRam.available(available, saved).map { it.second })
+        val added = AynRam.add(saved, "dev.asterwake.android", self)
+        assertEquals(listOf("dev.peanuts.app", "dev.asterwake.android", self), added)
+        assertEquals(added, AynRam.add(added, "dev.asterwake.android", self))
+        assertEquals("D2N", AynRam.available(available, added).single().second)
+        assertEquals(saved, added - "dev.asterwake.android")
+    }
+
+    @Test fun aPreviousBootDoesNotCountAsRunning() {
+        val folder = install()
+        val status = File(folder, "dropcache_status.txt")
+        status.writeText("AYNRAMSCRIPT\n2026-12-23 18:58:21  running (pid 11651), plus. Watching example.app")
+        assertEquals(AynRam.State.RUNNING, AynRam.load(folder).report.state)
+        val stale = AynRam.load(folder, status.lastModified() + 1).report
+        assertEquals(AynRam.State.UNKNOWN, stale.state)
+        assertFalse(AynRamControl.confirmed(AynRamControl.Action.PLUS, AynRam.load(folder).report, status.lastModified()))
+    }
+
+    @Test fun onlyMatchingReportsConfirmCommands() {
+        for (action in AynRamControl.Action.entries) {
+            assertFalse(AynRamControl.confirmed(action, AynRam.Report(), 1))
+            assertEquals(action == AynRamControl.Action.STOP,
+                AynRamControl.confirmed(action, AynRam.Report(state = AynRam.State.STOPPED, modified = 2), 1))
+            for (mode in listOf("basic", "plus")) assertEquals(action.name.lowercase() == mode,
+                AynRamControl.confirmed(action, AynRam.Report(state = AynRam.State.RUNNING, mode = mode, modified = 2), 1))
+        }
+    }
+
     @Test fun locatePrefersTheChosenFolderThenTheStockOneElseNothing() {
         val chosen = install()
         val stock = install()
